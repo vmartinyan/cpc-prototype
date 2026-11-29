@@ -10,7 +10,7 @@ import { evaluateAll } from './evaluator.js';
 import { finalizeRecord, demoPenalties } from '../data/penalties.js';
 import { autoEvaluations, snapshotOf, withStored } from './evaluations.js';
 import { DEFAULT_USERS } from './auth.js';
-import { DECLARATION_RULE_SEEDS } from '../rules/catalog.js';
+import { RULE_SEEDS, SEED_BATCHES } from '../rules/catalog.js';
 
 const KEY = 'cpc-risk-prototype-state-v1';
 
@@ -23,8 +23,9 @@ export const INITIAL_STATE = {
   variableDefOverrides: {}, // նախասահմանված փոփոխականների փոխված բնութագրեր. key → { label, unit, note, directions, hidden }
   customVariableDefs: [], // մասնագետի ստեղծած համակարգային փոփոխականներ. { key, direction, label, type, unit, note }
   ruleConfig: {}, // ruleId → { enabled, weight, params: { key: {var}|{value} } }
-  customRules: DECLARATION_RULE_SEEDS, // կառուցիչի կանոններ և կրկնօրինակներ. սկզբում՝ հայտարարագրերի կանոնները (declarationSeeds.js)
+  customRules: RULE_SEEDS, // կառուցիչի կանոններ և կրկնօրինակներ. սկզբում՝ սկզբնական կանոնները (ruleSeeds.js)
   declRulesSeeded: true, // հայտարարագրերի կանոններն արդեն կառուցիչով են (նախորդ տարբերակում՝ կոդով, կարգավորումը՝ ruleConfig)
+  rulesSeeded2: true, // նվերների, կուսակցությունների և բարեվարքության կանոնների մի մասն արդեն կառուցիչով է (SEED_BATCHES)
   formulaOverrides: {}, // 4.1-ի բարդ փոփոխականների փոխված բանաձևեր. key → { expression, label }
   derivedVars: [], // մասնագետի սահմանած բարդ փոփոխականներ. { key, direction, level?, label, expression }
   corrections: {}, // rowId → { _declaration, _table, field: value, _by, _at }
@@ -40,7 +41,21 @@ export const INITIAL_STATE = {
 };
 
 /** Նախկին կոդով կանոնների պարամետրերը և դրանց լռելյայն համակարգային փոփոխականները (պահված վիճակի փոխանցման համար) */
-const OLD_DECL_PARAMS = { 'DEC-R1': { budget: 'min_living_budget' }, 'DEC-R6': { threshold: 'cash_threshold', ratio: 'cash_ratio' }, 'DEC-R6-2': { threshold: 'cash_threshold', ratio: 'cash_ratio' } };
+const OLD_PARAMS = {
+  'DEC-R1': { budget: 'min_living_budget' }, 'DEC-R6': { threshold: 'cash_threshold', ratio: 'cash_ratio' }, 'DEC-R6-2': { threshold: 'cash_threshold', ratio: 'cash_ratio' },
+  'GIF-R1': { threshold: 'gift_large_threshold' }, 'GIF-R2': { ratio: 'gift_count_growth' }, 'GIF-R3': { ratio: 'gift_value_growth' }, 'GIF-R4': { mult: 'gift_unusual_mult' },
+  'PAR-R1': { max: 'party_max_donation' }, 'INT-R8b': { threshold: 'int_admin_count' }, 'INT-R9b': { threshold: 'int_civil_count' }, 'INT-R11': { threshold: 'cash_threshold' },
+};
+/** Սկզբնական կանոնի պայմանը՝ նախկին պարամետրերի արժեքներով (այլ փոփոխական՝ var.<այլ>, ֆիքսված արժեք՝ թվով) */
+function seedExpression(seed, params) {
+  let expression = seed.expression;
+  for (const [key, v] of Object.entries(OLD_PARAMS[seed.id] || {})) {
+    const b = params?.[key];
+    const to = b?.var && b.var !== v ? `var.${b.var}` : !b?.var && typeof b?.value === 'number' ? String(b.value) : null;
+    if (to) expression = expression.replace(new RegExp(`\\bvar\\.${v}\\b`, 'g'), to);
+  }
+  return expression;
+}
 
 function load() {
   try {
@@ -54,27 +69,27 @@ function load() {
 /** Պահված (նախորդ տարբերակների) վիճակի համապատասխանեցում ընթացիկին */
 export function migrateState(saved) {
   const st = { ...INITIAL_STATE, ...saved };
-  // նախորդ տարբերակ. հայտարարագրերի կանոնները կոդով էին (կարգավորումը՝ ruleConfig). դրանք դառնում են կառուցիչով
-  // կանոններ՝ պահպանելով անվանումը, նկարագրությունը, քաշը, միացված լինելը, կառուցիչով փոխված պայմանը և
-  // պարամետրերի արժեքները (այլ փոփոխական՝ var.<այլ>, ֆիքսված արժեք՝ թվով)
-  if (!saved.declRulesSeeded) {
+  // նախորդ տարբերակներ. կանոնները կոդով էին (կարգավորումը՝ ruleConfig). դրանք դառնում են կառուցիչով կանոններ՝
+  // պահպանելով անվանումը, նկարագրությունը, քաշը, միացված լինելը, կառուցիչով փոխված պայմանը և պարամետրերի արժեքները.
+  // այդ կանոնների կրկնօրինակները (COM-06) նույնպես դառնում են կառուցիչով կանոններ
+  for (const batch of SEED_BATCHES) {
+    if (saved[batch.flag]) continue;
     const cfg = { ...(st.ruleConfig || {}) };
     const have = new Set((st.customRules || []).map((c) => c.id));
-    const seeds = DECLARATION_RULE_SEEDS.filter((r) => !have.has(r.id)).map((r) => {
+    const seeds = RULE_SEEDS.filter((r) => batch.ids.includes(r.id) && !have.has(r.id)).map((r) => {
       const c = cfg[r.id] || {};
       delete cfg[r.id];
-      let expression = c.expression || r.expression;
-      if (!c.expression) for (const [key, v] of Object.entries(OLD_DECL_PARAMS[r.id] || {})) {
-        const b = c.params?.[key];
-        const to = b?.var && b.var !== v ? `var.${b.var}` : !b?.var && typeof b?.value === 'number' ? String(b.value) : null;
-        if (to) expression = expression.replace(new RegExp(`\\bvar\\.${v}\\b`, 'g'), to);
-      }
-      return { ...r, title: c.title || r.title, description: c.criterion || r.description, expression, weight: c.weight ?? r.weight, enabled: c.enabled ?? r.enabled };
+      return { ...r, title: c.title || r.title, description: c.criterion || r.description, expression: c.expression || seedExpression(r, c.params), weight: c.weight ?? r.weight, enabled: c.enabled ?? r.enabled };
     });
-    Object.assign(st, { ruleConfig: cfg, customRules: [...seeds, ...(st.customRules || [])], declRulesSeeded: true });
+    const custom = (st.customRules || []).map((c) => {
+      const r = c.kind === 'copy' && batch.ids.includes(c.base) && RULE_SEEDS.find((x) => x.id === c.base);
+      if (!r) return c;
+      return { id: c.id, kind: 'expression', direction: r.direction, ...(r.level ? { level: r.level } : {}), title: c.title || r.title, description: c.criterion || r.description, expression: seedExpression(r, c.params), enabled: c.enabled ?? true, ...(r.direction === 'declarations' ? { weight: c.weight ?? r.weight } : {}) };
+    });
+    Object.assign(st, { ruleConfig: cfg, customRules: [...seeds, ...custom], [batch.flag]: true });
   }
   // DEC-R1-ի պայմանը վերաձևակերպվել է (նույն արդյունք). չփոխված նախորդ պայմանը թարմացվում է
-  const r1 = DECLARATION_RULE_SEEDS.find((r) => r.id === 'DEC-R1');
+  const r1 = RULE_SEEDS.find((r) => r.id === 'DEC-R1');
   st.customRules = (st.customRules || []).map((c) => (c.id === 'DEC-R1' && c.expression === 'doc.expense_annual - 12 * var.min_living_budget * doc.persons <= 0' ? { ...c, expression: r1.expression } : c));
   // նախորդ տարբերակում պահված վիճակ՝ առանց ցուցադրական տույժերի
   if (!saved.penaltiesSeeded && !saved.penalties) st.penalties = INITIAL_STATE.penalties;

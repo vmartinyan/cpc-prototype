@@ -4,7 +4,7 @@ import { evaluateAll } from '../src/engine/evaluator.js';
 import { DEMO_VALUES } from '../src/engine/variables.js';
 import { parse, evaluate } from '../src/engine/expression.js';
 import { KEYS } from '../src/data/epd/repository.js';
-import { DECLARATION_RULE_SEEDS as SEEDS } from '../src/rules/catalog.js';
+import { RULE_SEEDS as SEEDS } from '../src/rules/catalog.js';
 
 const P = (k) => KEYS.person[k].instanceid;
 const decl = (R, code) => R.declarations.find((u) => u.code === code);
@@ -164,33 +164,6 @@ test('EPD structure: versions, rejected rows, preliminary report', () => {
   const t = decl(R, 'D-105-2025').scopes[0].exp;
   assert.equal(t.loansReceived, 30000000);
   assert.equal(t.E, 36000000);
-});
-
-test('builtin rule overridden by builder expression gives same results as code logic', async () => {
-  const { BUILTIN_RULES } = await import('../src/rules/catalog.js');
-  const collect = (R, id) => {
-    const s = [];
-    const add = (res) => { if (res?.[id]) s.push(res[id].status); };
-    R.declarations.forEach((u) => (u.scopes || []).forEach((sc) => add(sc.results)));
-    R.gifts.forEach((u) => add(u.results));
-    R.parties.persons.forEach((u) => add(u.results));
-    return s;
-  };
-  const { demoPenalties } = await import('../src/data/penalties.js');
-  const st = { ...demo, penalties: { records: demoPenalties() } };
-  for (const r of BUILTIN_RULES.filter((x) => x.builderExpression)) {
-    const code = collect(evaluateAll(st), r.id);
-    // պայմանը գնահատվում է արտահայտությամբ («and 1 == 1»՝ որպեսզի չճանաչվի որպես անփոփոխ և չհաշվարկվի կոդով)
-    const over = evaluateAll({ ...st, ruleConfig: { ...st.ruleConfig, [r.id]: { ...st.ruleConfig[r.id], expression: `(${r.builderExpression}) and 1 == 1` } } });
-    assert.equal(over.rules.find((x) => x.id === r.id).kind, 'expression', r.id);
-    assert.deepEqual(collect(over, r.id), code, r.id);
-    // անփոփոխ պայմանով պահպանված կանոնը հաշվարկվում է կոդով. նույն արդյունք (ներառյալ «կիրառելի չէ») և բացատրություն
-    const same = evaluateAll({ ...st, ruleConfig: { ...st.ruleConfig, [r.id]: { ...st.ruleConfig[r.id], expression: r.builderExpression } } });
-    const sr = same.rules.find((x) => x.id === r.id);
-    assert.ok(sr.override && sr.kind === 'builtin', r.id);
-    assert.deepEqual(collect(same, r.id), code, r.id);
-    assert.ok(code.length > 0, r.id);
-  }
 });
 
 test('declaration rules are builder rules: penalty rules (also on unpublished/missing rows) are recognised from the condition', async () => {
@@ -777,8 +750,16 @@ test('stored state from the code-rule version is migrated to builder rules (sett
       'DEC-R6': { params: { ratio: { var: 'my_ratio' } } },
       'DEC-R5': { expression: 'doc.loans_received_nonmortgage > 0' },
       'INT-R2': { params: { years: { value: 3 } } },
+      'GIF-R1': { params: { threshold: { value: 2000000 } } },
+      'INT-R6': { enabled: false },
     },
-    customRules: [{ id: 'C-1', kind: 'expression', direction: 'gifts', title: 'x', expression: 'doc.amount_amd > 0' }],
+    customRules: [
+      { id: 'C-1', kind: 'expression', direction: 'gifts', title: 'x', expression: 'doc.amount_amd > 0' },
+      // կառուցիչով փոխարինված կանոնի կրկնօրինակ (COM-06)
+      { id: 'PAR-C01', kind: 'copy', base: 'PAR-R1', title: 'Կրկնօրինակ', params: { max: { value: 5000000 } } },
+      // դեռ կոդով կանոնի կրկնօրինակը մնում է
+      { id: 'INT-C01', kind: 'copy', base: 'INT-R2', title: 'Կրկնօրինակ 2', params: { years: { value: 5 } } },
+    ],
   });
   const r = (id) => st.customRules.find((c) => c.id === id);
   assert.equal(r('DEC-R1').expression, 'doc.expense_annual <= 12 * 90000 * doc.persons');
@@ -788,11 +769,39 @@ test('stored state from the code-rule version is migrated to builder rules (sett
   assert.equal(r('DEC-R5').expression, 'doc.loans_received_nonmortgage > 0');
   assert.equal(r('DEC-R6-2').enabled, false);
   assert.ok(r('C-1'));
-  // մյուս ուղղությունների կարգավորումը մնում է, հայտարարագրերինը՝ հեռացվում
+  assert.equal(r('GIF-R1').expression, 'doc.amount_amd > 2000000');
+  assert.equal(r('INT-R6').enabled, false);
+  assert.deepEqual([r('PAR-C01').kind, r('PAR-C01').level, r('PAR-C01').expression], ['expression', 'person', 'doc.total_payments > 5000000']);
+  assert.equal(r('INT-C01').kind, 'copy');
+  // կառուցիչով փոխարինված կանոնների կարգավորումը հեռացվում է, դեռ կոդով կանոններինը՝ մնում
   assert.deepEqual(Object.keys(st.ruleConfig), ['INT-R2']);
   // կրկին բեռնելիս չի փոխվում
   assert.deepEqual(migrateState(st).customRules, st.customRules);
   // նախորդ պայմանով DEC-R1 (կառուցիչով տարբերակ) թարմացվում է
-  const old = migrateState({ declRulesSeeded: true, customRules: [{ ...SEEDS[0], expression: 'doc.expense_annual - 12 * var.min_living_budget * doc.persons <= 0' }] });
+  const old = migrateState({ declRulesSeeded: true, rulesSeeded2: true, customRules: [{ ...SEEDS[0], expression: 'doc.expense_annual - 12 * var.min_living_budget * doc.persons <= 0' }] });
   assert.equal(old.customRules[0].expression, SEEDS[0].expression);
+  // հայտարարագրերի կանոններով (առաջին տարբերակ) պահված վիճակին ավելանում են մյուս ուղղությունների կանոնները
+  const v1 = migrateState({ declRulesSeeded: true, customRules: SEEDS.filter((x) => x.direction === 'declarations') });
+  assert.deepEqual(v1.customRules.map((c) => c.id).sort(), SEEDS.map((c) => c.id).sort());
+});
+
+test('gifts, parties and integrity: converted rules are builder rules with explanations from their variables', async () => {
+  const { BUILTIN_RULES } = await import('../src/rules/catalog.js');
+  // կոդով մնացել են միայն այն կանոնները, որոնց համար կառուցիչին պակասում է հնարավորություն
+  assert.deepEqual(BUILTIN_RULES.map((r) => r.id), ['GIF-R6', 'GIF-R7', 'INT-R2', 'INT-R3', 'INT-R4', 'INT-R5b', 'INT-R7b', 'INT-R8c', 'INT-R9c']);
+  const R = evaluateAll(demo);
+  const fired = (list, id) => list.find((u) => u.results[id]?.status === 'fired')?.results[id];
+  // INT-R10. ենթամշակույթի պատասխանները՝ doc.criminal_subculture_count-ի մանրամասներում
+  assert.ok(fired(R.integrity, 'INT-R10').details.some((d) => /ենթամշակույթ/.test(d.title)));
+  // INT-R6. երեք հարցերից որևէ մեկին «Այո» (ԿԱՄ)
+  assert.deepEqual(R.integrity.find((u) => u.id === 500280).results['INT-R6'].conditions.map((c) => c.result), [false, true, null]);
+  // PAR-R1. վճարումներն ըստ տեսակի և կուսակցության
+  assert.ok(fired(R.parties.persons, 'PAR-R1').details[0].values.some((v) => v.label === 'Ըստ կուսակցությունների'));
+  // PAR-R6. ԲՊՌ-ի տվյալները, ԲՊՌ-ն անհասանելի՝ «չի գնահատվել»
+  assert.ok(fired(R.parties.persons, 'PAR-R6').details.some((d) => d.title === 'ԲՊՌ-ի տվյալներ'));
+  const off = evaluateAll({ ...demo, outages: { bpr: true } });
+  assert.ok(off.parties.persons.some((u) => u.results['PAR-R6']?.status === 'not_evaluated'));
+  // GIF-R4. ենթադասակարգում չունեցող նվերի համար՝ կիրառելի չէ, ռեֆերենսը՝ մանրամասներում
+  assert.ok(R.gifts.some((g) => g.results['GIF-R4']?.status === 'not_applicable'));
+  assert.equal(fired(R.gifts, 'GIF-R4').conditions[0].numHy.replace(/\s/g, ' '), '600 000 > 5 × 100 000 = 500 000');
 });

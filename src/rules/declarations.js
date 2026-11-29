@@ -1,7 +1,7 @@
 /**
  * Հայտարարագրերի տվյալների օգնական հաշվարկներ (SRS բաժին 4), որոնց վրա հիմնված են կառուցիչի փոփոխականները
  * (ext.civil_*, doc.loans_received_nonmortgage), և ձեռքով նշման կանոնը (DEC-R7)։ Հայտարարագրերի կանոնները
- * ստեղծվում են կառուցիչով (սկզբնականները՝ declarationSeeds.js)։
+ * ստեղծվում են կառուցիչով (սկզբնականները՝ ruleSeeds.js)։
  */
 import { v, normName } from './common.js';
 import { NotEvaluated, NotApplicable } from '../engine/expression.js';

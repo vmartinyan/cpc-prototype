@@ -9,6 +9,10 @@ import { byInstance, amd, isYes, profileChildren } from '../data/epd/repository.
 import { TAB } from '../data/epd/classifiers.js';
 import { DEFAULT_FORMULAS } from './annualExpense.js';
 import { civilKinshipOfScope, receivedLoans, civilDetail, penaltyDetail, loansDetail, savingsDetail } from '../rules/declarations.js';
+import { giftAmountDetail, peerDetail, peerMin } from '../rules/gifts.js';
+import { paymentsDetail, bprDetail, bprFound } from '../rules/parties.js';
+import { cashDetail, subcultureDetail } from '../rules/integrity.js';
+import { samePersonName } from '../rules/common.js';
 
 const ssnOf = (profileId) => byInstance('de_profile', profileId)?.ssn;
 
@@ -193,13 +197,13 @@ export const METRICS = {
   gifts: {
     levels: { gift: 'Նվերի ձևաթուղթ' },
     doc: [
-      { key: 'amount_amd', label: 'Նվերի արժեք', note: 'Նվերի արժեքը ՀՀ դրամով', get: (g) => g.gift.amount_amd },
+      { key: 'amount_amd', detailKey: 'amount', detail: giftAmountDetail, label: 'Նվերի արժեք', note: 'Նվերի արժեքը ՀՀ դրամով', get: (g) => g.gift.amount_amd },
       { key: 'count_year', label: 'Նվերների քանակ (ստացման տարի)', note: 'Ստացողի նվերների քանակ ստացման տարում', get: (g) => g.agg.countYear },
       { key: 'count_prev_year', label: 'Նվերների քանակ (նախորդ տարի)', note: 'Ստացողի նվերների քանակ նախորդ տարում', get: (g) => g.agg.countPrevYear },
       { key: 'value_year', label: 'Նվերների արժեք (ստացման տարի)', note: 'Ստացողի նվերների արժեք ստացման տարում', get: (g) => g.agg.valueYear },
       { key: 'value_prev_year', label: 'Նվերների արժեք (նախորդ տարի)', note: 'Ստացողի նվերների արժեք նախորդ տարում', get: (g) => g.agg.valuePrevYear },
       { key: 'giver_is_legal', label: 'Նվիրատուն իրավաբանական անձ է', note: 'Նվիրատուն իրավաբանական անձ է (1/0)', get: (g) => (g.gift.givertype === 2 ? 1 : 0) },
-      { key: 'peer_min', label: 'Նույն մակարդակի նվազագույն արժեք', note: 'Նույն պաշտոնի տեսակի և ենթադասակարգման նվազագույն արժեք (տարում)', get: (g) => g.agg.peerMin || 0 },
+      { key: 'peer_min', detailKey: 'peer', detail: peerDetail, label: 'Նույն մակարդակի նվազագույն արժեք', note: 'Նույն պաշտոնի տեսակի և ենթադասակարգման նվազագույն արժեք (տարում)', get: peerMin },
       { key: 'year', label: 'Ստացման տարի', get: (g) => g.gift.receiptyear },
     ],
     ext: [],
@@ -207,7 +211,7 @@ export const METRICS = {
   parties: {
     levels: { person: 'Ֆիզիկական անձ (վճարող)', report: 'Կուսակցության հաշվետվություն' },
     doc: [
-      { key: 'total_payments', level: 'person', label: 'Անձի վճարումներ (ընդամենը)', note: 'Անձի վճարումների ընդհանուր գումար (բոլոր կուսակցություններ)', get: (p) => p.total },
+      { key: 'total_payments', level: 'person', detailKey: 'payments', detail: paymentsDetail, label: 'Անձի վճարումներ (ընդամենը)', note: 'Անձի վճարումների ընդհանուր գումար (բոլոր կուսակցություններ)', get: (p) => p.total },
       { key: 'monetary_donations', level: 'person', label: 'Դրամական նվիրատվություններ', get: (p) => p.sumBy.monetary || 0 },
       { key: 'nonmonetary_donations', level: 'person', label: 'Ոչ դրամական նվիրատվություններ', get: (p) => p.sumBy.nonmonetary || 0 },
       { key: 'membership_fees', level: 'person', label: 'Անդամավճարներ', get: (p) => p.sumBy.membership || 0 },
@@ -221,21 +225,12 @@ export const METRICS = {
       { key: 'nonmonetary_total', level: 'report', label: 'Ոչ դրամական մուտքեր', note: 'Ոչ դրամական մուտքերի ընդամենը (nonmonetaryincomestotal)', get: (r) => r.totals?.nonmonetaryincomestotal || 0 },
     ],
     ext: [
-      { key: 'bpr_name_match', level: 'person', service: 'bpr', label: 'ԲՊՌ. անունը համընկնում է', note: 'ԲՊՌ. անուն-ազգանունը համընկնում է (1/0)',
-        get: (p, x) => {
-          if (!p.identifier) throw new NotEvaluated('identitydocumentnumber դատարկ է');
-          const r = x.get('bprIdentify', p.identifier); x.snap(r.snapshot);
-          if (!r.value.foundBy) throw new NotEvaluated('ԲՊՌ-ում չի գտնվել');
-          const bn = `${r.value.firstName} ${r.value.lastName}`.toLocaleLowerCase('hy').split(' ').sort().join(' ');
-          return p.names.every((n) => n.toLocaleLowerCase('hy').split(/\s+/).sort().join(' ') === bn) ? 1 : 0;
-        } },
-      { key: 'bpr_is_dead', level: 'person', service: 'bpr', label: 'ԲՊՌ. անձը մահացած է', note: 'ԲՊՌ. անձը մահացած է (1/0)',
-        get: (p, x) => {
-          if (!p.identifier) throw new NotEvaluated('identitydocumentnumber դատարկ է');
-          const r = x.get('bprIdentify', p.identifier); x.snap(r.snapshot);
-          if (!r.value.foundBy) throw new NotEvaluated('ԲՊՌ-ում չի գտնվել');
-          return r.value.isDead ? 1 : 0;
-        } },
+      { key: 'bpr_found_by_psn', level: 'person', service: 'bpr', detailKey: 'bpr', detail: bprDetail, label: 'ԲՊՌ. գտնվել է ՀԾՀ-ով', note: 'ԲՊՌ-ում անձը գտնվել է ՀԾՀ-ով (1), թե անձը հաստատող փաստաթղթի համարով (0). identitydocumentnumber-ի տեսակը որոշվում է որոնման արդյունքով (Q-44). դատարկ համարի կամ ոչ մի որոնմամբ չգտնվելու դեպքում՝ «չի գնահատվել»',
+        get: (p, x) => (bprFound(p, x).foundBy === 'psn' ? 1 : 0) },
+      { key: 'bpr_name_match', level: 'person', service: 'bpr', detailKey: 'bpr', detail: bprDetail, label: 'ԲՊՌ. անունը համընկնում է', note: 'ԲՊՌ. անուն-ազգանունը համընկնում է լրացվածի հետ (1/0). համեմատվում է անկախ հերթականությունից, մեծատառ/փոքրատառից և չակերտներից, հայրանունը չի համեմատվում (EPD-ում հայրանվան դաշտ չկա)',
+        get: (p, x) => { const b = bprFound(p, x); return p.names.every((n) => samePersonName(n, `${b.firstName} ${b.lastName}`)) ? 1 : 0; } },
+      { key: 'bpr_is_dead', level: 'person', service: 'bpr', detailKey: 'bpr', detail: bprDetail, label: 'ԲՊՌ. անձը մահացած է', note: 'ԲՊՌ. անձը մահացած է (1/0)',
+        get: (p, x) => (bprFound(p, x).isDead ? 1 : 0) },
       { key: 'pek_income_year', level: 'person', service: 'pek', label: 'ՊԵԿ. եկամուտ հաշվետու տարում', note: 'ՊԵԿ. աշխատավարձ և քաղաքացիաիրավական եկամուտ հաշվետու տարում',
         get: (p, x) => {
           if (!p.identifier) throw new NotEvaluated('identitydocumentnumber դատարկ է');
@@ -246,15 +241,18 @@ export const METRICS = {
   integrity: {
     levels: { questionnaire: 'Հարցաթերթիկ' },
     doc: [
-      { key: 'cash_total', label: 'Կանխիկ (թեկնածու և ընտանիք)', note: 'Կանխիկ՝ թեկնածու և ընտանիքի անդամներ (ՀՀ դրամ)', get: (q) => q.rows('de_integrityfinancialmeanscash').reduce((s, r) => s + (amd(r, 'amount') || 0), 0) },
+      { key: 'cash_total', detailKey: 'cash', detail: cashDetail, label: 'Կանխիկ (թեկնածու և ընտանիք)', note: 'Կանխիկ՝ թեկնածու և ընտանիքի անդամներ (ՀՀ դրամ)', get: (q) => q.rows('de_integrityfinancialmeanscash').reduce((s, r) => s + (amd(r, 'amount') || 0), 0) },
       { key: 'admin_count', label: 'Վարչական պատասխանատվությունների քանակ', get: (q) => q.rows('de_integrityliabilityadministrative').length },
       { key: 'civil_count', label: 'Քաղաքացիական գործերի քանակ', get: (q) => q.rows('de_integrityliabilitycivilcaseparticipation').length },
       { key: 'has_disciplinary', label: 'Կարգապահական պատասխանատվություն', note: 'Կարգապահական պատասխանատվություն (1/0)', get: (q) => (isYes(q.liability?.havedisciplinaryliabilities) ? 1 : 0) },
       { key: 'has_criminal', label: 'Քրեական պատասխանատվություն', note: 'Քրեական պատասխանատվություն (1/0)', get: (q) => (isYes(q.liability?.havecriminalliabilities) ? 1 : 0) },
       { key: 'has_conviction', label: 'Դատվածություն', note: 'Դատվածություն (1/0)', get: (q) => (isYes(q.liability?.haveconviction) ? 1 : 0) },
+      { key: 'has_conviction_revoked', label: 'Հանված (մարված) դատվածություն', note: 'Հանված (մարված) դատվածություն (1/0)', get: (q) => (isYes(q.liability?.isconvictionrevoked) ? 1 : 0) },
+      { key: 'has_terminated_prosecution', label: 'Քրեական հետապնդում չիրականացնելու/դադարեցնելու որոշում', note: 'Քրեական հետապնդում չիրականացնելու կամ դադարեցնելու որոշման առկայություն (1/0)', get: (q) => (isYes(q.liability?.haveunfulfilledterminatedprosecutions) ? 1 : 0) },
       { key: 'has_administrative', label: 'Վարչական պատասխանատվություն', note: 'Վարչական պատասխանատվություն (1/0)', get: (q) => (isYes(q.liability?.haveadministrativeliabilities) ? 1 : 0) },
       { key: 'has_civil', label: 'Քաղաքացիական գործեր', note: 'Քաղաքացիական գործեր (1/0)', get: (q) => (isYes(q.liability?.havecivilcaseparticipation) ? 1 : 0) },
       { key: 'is_declarant', label: 'Թեկնածուն հայտարարատու է', note: 'Թեկնածուն հայտարարատու է (1/0)', get: (q) => (q.declarations.length ? 1 : 0) },
+      { key: 'criminal_subculture_count', detailKey: 'subculture', detail: subcultureDetail, label: 'Քրեական ենթամշակույթի հետ կապ («Այո» պատասխաններ)', note: '«Այո» պատասխանների քանակը քրեական ենթամշակույթի հետ կապի հարցերին', get: (q) => q.rows('de_integrityrelationtocriminalsubculturenomineeinfo').filter((r) => isYes(r.haverelation)).length },
     ],
     ext: [
       { key: 'pek_income_prev_year', service: 'pek', label: 'ՊԵԿ. եկամուտ նախորդ տարում', note: 'ՊԵԿ. թեկնածուի եկամուտը ներկայացման նախորդ տարում',
@@ -277,7 +275,7 @@ const SIMPLE_FIELDS = {
   declarations: { year: 'de_declaration.year', is_published: 'de_declaration.wfstateid (7՝ հրապարակված)' },
   gifts: { amount_amd: 'de_gift.amount (ՀՀ դրամով՝ պահված փոխարժեքով)', giver_is_legal: 'de_gift.givertype (2՝ իրավաբանական անձ)', year: 'de_gift.receiptyear' },
   parties: { has_identifier: 'identitydocumentnumber', cash_begin: 'amountatbeginningofyear', expenditures_total: 'monetaryexpenditurestotal', amount_correction: 'amountcorrection', nonmonetary_total: 'nonmonetaryincomestotal' },
-  integrity: { has_disciplinary: 'havedisciplinaryliabilities', has_criminal: 'havecriminalliabilities', has_conviction: 'haveconviction', has_administrative: 'haveadministrativeliabilities', has_civil: 'havecivilcaseparticipation' },
+  integrity: { has_disciplinary: 'havedisciplinaryliabilities', has_conviction_revoked: 'isconvictionrevoked', has_terminated_prosecution: 'haveunfulfilledterminatedprosecutions', has_criminal: 'havecriminalliabilities', has_conviction: 'haveconviction', has_administrative: 'haveadministrativeliabilities', has_civil: 'havecivilcaseparticipation' },
 };
 for (const [dir, M] of Object.entries(METRICS)) for (const m of M.doc) {
   if (dir === 'declarations' && DEFAULT_FORMULAS[m.key]) m.editableFormula = true; // 4.1-ի բանաձևով փոփոխական (խմբագրելի)

@@ -26,21 +26,6 @@ const kwRule = ({ id, title, criterion, srsRef, flag, flagLabel, tables, varKey 
   },
 });
 
-const flagRule = ({ id, title, criterion, srsRef, flags }) => ({
-  id,
-  direction: 'integrity',
-  title,
-  criterion,
-  srsRef,
-  requirements: ['INT-03', 'INT-04'],
-  params: [],
-  evaluate(q) {
-    const values = flags.map(([f, label]) => v.bool(label, isYes(q.liability?.[f])));
-    const yes = flags.filter(([f]) => isYes(q.liability?.[f])).map(([, l]) => l);
-    return yes.length ? fired(values, `«Այո» պատասխան՝ ${yes.join(', ')}`) : notFired(values, 'Բոլոր պատասխանները «Ոչ» են');
-  },
-});
-
 const ym = (m, y) => (y ? `${String(m || 1).padStart(2, '0')}.${y}` : 'առ այսօր');
 const ymFromDate = (d) => (d ? `${d.slice(5, 7)}.${d.slice(0, 4)}` : 'առ այսօր');
 
@@ -158,84 +143,35 @@ export const integrityRules = [
       return notFired(values, 'Տվյալները համընկնում են');
     },
   },
-  flagRule({ id: 'INT-R5a', title: 'Կարգապահական պատասխանատվություն («Այո» պատասխան)', criterion: '«Այո» պատասխանը կարգապահական պատասխանատվության ենթարկված լինելու հարցին', srsRef: 'Բաժին 7, կանոն 5 (ա)', flags: [['havedisciplinaryliabilities', 'Կարգապահական պատասխանատվություն']] }),
   kwRule({ id: 'INT-R5b', title: 'Կարգապահական պատասխանատվություն (բանալի բառեր)', criterion: 'Լրացված տեքստում «ՀՀ սահմանը», «ապացույց կորցնել», «ձգձգել» բառերի առկայություն', srsRef: 'Բաժին 7, կանոն 5 (բ)', flag: 'havedisciplinaryliabilities', flagLabel: 'Կարգապահական պատասխանատվություն', varKey: 'kw_disciplinary',
     tables: [['de_integrityliabilitydisciplinary', ['liabilitytype', 'basis']], ['de_integrityliabilitydisciplinaryadditionalinformation', ['circumstancesdescription', 'appealinformationandgrounds', 'appellationfinalresult']]] }),
-  flagRule({ id: 'INT-R6', title: 'Քրեական պատասխանատվություն և դատվածություն', criterion: '«Այո» պատասխան քրեական պատասխանատվության, դատվածության կամ հանված (մարված) դատվածության հարցերից որևէ մեկին', srsRef: 'Բաժին 7, կանոն 6',
-    flags: [['havecriminalliabilities', 'Քրեական պատասխանատվություն'], ['haveconviction', 'Դատվածություն'], ['isconvictionrevoked', 'Հանված (մարված) դատվածություն']] }),
-  flagRule({ id: 'INT-R7a', title: 'Քրեական հետապնդում չիրականացնելու/դադարեցնելու որոշում («Այո» պատասխան)', criterion: '«Այո» պատասխանը որոշման առկայության հարցին', srsRef: 'Բաժին 7, կանոն 7 (ա)', flags: [['haveunfulfilledterminatedprosecutions', 'Քրեական հետապնդում չիրականացնելու/դադարեցնելու որոշում']] }),
   kwRule({ id: 'INT-R7b', title: 'Քրեական հետապնդման դադարեցում (բանալի բառեր)', criterion: 'Լրացված տեքստում «ոչ արդարացնող», «ոչ արդարացման», «ոչ ռեաբիլիտացնող», «բողոքի բացակայություն» բառերի առկայություն', srsRef: 'Բաժին 7, կանոն 7 (բ)', flag: 'haveunfulfilledterminatedprosecutions', flagLabel: 'Քրեական հետապնդում չիրականացնելու/դադարեցնելու որոշում', varKey: 'kw_prosecution',
     tables: [['de_integrityliabilityunfulfilledterminatedprosecutions', ['prosecutiondecision']]] }),
-  flagRule({ id: 'INT-R8a', title: 'Վարչական պատասխանատվություն («Այո» պատասխան)', criterion: '«Այո» պատասխանը վարչական պատասխանատվության ենթարկված լինելու հարցին', srsRef: 'Բաժին 7, կանոն 8 (ա)', flags: [['haveadministrativeliabilities', 'Վարչական պատասխանատվություն']] }),
-  {
-    id: 'INT-R8b',
-    direction: 'integrity',
-    title: 'Վարչական պատասխանատվությունների քանակ',
-    criterion: 'Վարչական պատասխանատվությունների քանակը համեմատվում է քանակի շեմի հետ',
-    srsRef: 'Բաժին 7, կանոն 8 (բ)',
-    requirements: ['INT-03', 'INT-04', 'COM-04'],
-    params: [{ key: 'threshold', label: 'Քանակի շեմ', unit: 'հատ', default: { var: 'int_admin_count' } }],
-    caveats: ['Համեմատման օպերատորը SRS-ում նշված չէ. նախատիպում՝ «քանակը ≥ շեմ»'],
-    evaluate(q, api) {
-      const t = api.param('threshold');
-      const n = q.rows('de_integrityliabilityadministrative').length;
-      const values = [v.num('Վարչական պատասխանատվությունների քանակ', n), v.num('Շեմ', t)];
-      return n >= t ? fired(values, `Քանակը (${n}) հասնում է շեմին`) : notFired(values, 'Քանակը շեմից ցածր է');
-    },
-  },
   kwRule({ id: 'INT-R8c', title: 'Վարչական պատասխանատվություն (բանալի բառեր)', criterion: 'Լրացված տեքստում «ոչ սթափ» բառի առկայություն', srsRef: 'Բաժին 7, կանոն 8 (գ)', flag: 'haveadministrativeliabilities', flagLabel: 'Վարչական պատասխանատվություն', varKey: 'kw_administrative',
     tables: [['de_integrityliabilityadministrative', ['liabilitytype', 'basis']], ['de_integrityliabilityadministrativeadditionalinformation', ['circumstancesdescription', 'appealinformationandgrounds', 'appellationfinalresult']]] }),
-  flagRule({ id: 'INT-R9a', title: 'Քաղաքացիական գործերին մասնակցություն («Այո» պատասխան)', criterion: '«Այո» պատասխանը քաղաքացիական գործերին մասնակցության հարցին', srsRef: 'Բաժին 7, կանոն 9 (ա)', flags: [['havecivilcaseparticipation', 'Քաղաքացիական գործերին մասնակցություն']] }),
-  {
-    id: 'INT-R9b',
-    direction: 'integrity',
-    title: 'Քաղաքացիական գործերի քանակ',
-    criterion: 'Քաղաքացիական գործերի քանակը համեմատվում է քանակի շեմի հետ',
-    srsRef: 'Բաժին 7, կանոն 9 (բ)',
-    requirements: ['INT-03', 'INT-04', 'COM-04'],
-    params: [{ key: 'threshold', label: 'Քանակի շեմ', unit: 'հատ', default: { var: 'int_civil_count' } }],
-    caveats: ['Համեմատման օպերատորը SRS-ում նշված չէ. նախատիպում՝ «քանակը ≥ շեմ»'],
-    evaluate(q, api) {
-      const t = api.param('threshold');
-      const n = q.rows('de_integrityliabilitycivilcaseparticipation').length;
-      const values = [v.num('Քաղաքացիական գործերի քանակ', n), v.num('Շեմ', t)];
-      return n >= t ? fired(values, `Քանակը (${n}) հասնում է շեմին`) : notFired(values, 'Քանակը շեմից ցածր է');
-    },
-  },
   kwRule({ id: 'INT-R9c', title: 'Քաղաքացիական գործեր (բանալի բառեր)', criterion: 'Լրացված տեքստում «սնանկություն», «ալիմենտ» բառերի առկայություն', srsRef: 'Բաժին 7, կանոն 9 (գ)', flag: 'havecivilcaseparticipation', flagLabel: 'Քաղաքացիական գործերին մասնակցություն', varKey: 'kw_civil',
     tables: [['de_integrityliabilitycivilcaseparticipation', ['requirement', 'additionalinformation']]] }),
-  {
-    id: 'INT-R10',
-    direction: 'integrity',
-    title: 'Քրեական ենթամշակույթին հարելու հնարավորություն',
-    criterion: '«Այո» պատասխանը քրեական ենթամշակույթի հետ կապի հարցերից որևէ մեկին',
-    srsRef: 'Բաժին 7, կանոն 10',
-    requirements: ['INT-03', 'INT-04'],
-    params: [],
-    evaluate(q) {
-      const rows = q.rows('de_integrityrelationtocriminalsubculturenomineeinfo');
-      const yes = rows.filter((r) => isYes(r.haverelation));
-      const act = (r) => lk('c_criminalsubcultureactivities', r.activity);
-      const values = rows.map((r) => v.bool(act(r), isYes(r.haverelation)));
-      yes.forEach((r) => r.description && values.push(v.text(`Նկարագրություն՝ ${act(r)}`, r.description)));
-      return yes.length ? fired(values, `«Այո» պատասխան՝ ${yes.map(act).join(', ')}`) : notFired(values, 'Բոլոր պատասխանները «Ոչ» են');
-    },
-  },
-  {
-    id: 'INT-R11',
-    direction: 'integrity',
-    title: 'Գույքային դրություն. կանխիկ դրամական միջոցներ',
-    criterion: 'Թեկնածուի և ընտանիքի անդամների կանխիկ դրամական միջոցների ընդհանուր գումարը գերազանցում է 5 մլն դրամը',
-    srsRef: 'Բաժին 7, կանոն 11 (միակ սահմանված օրինակը)',
-    requirements: ['INT-03', 'INT-04', 'COM-04'],
-    params: [{ key: 'threshold', label: 'Կանխիկի շեմ', unit: 'AMD', default: { var: 'cash_threshold' } }],
-    caveats: ['Տողերի կարգավիճակով (status) զտում չի կատարվում. որ կարգավիճակի տողերն են վերլուծվում՝ Q-40'],
-    evaluate(q, api) {
-      const t = api.param('threshold');
-      const rows = q.rows('de_integrityfinancialmeanscash');
-      const total = rows.reduce((s, r) => s + (amd(r, 'amount') || 0), 0);
-      const values = [...rows.map((r) => v.amd(`Կանխիկ՝ ${q.profileName(r.profile)}${r.familymembertype ? ` (${lk('c_familymembertype', r.familymembertype)})` : ''}${r.amount_currencyid !== 2 ? ` [${r.amount_amount} × ${r.amount_ratetodefault}]` : ''}`, amd(r, 'amount'))), v.amd('Ընդհանուր', total), v.amd('Շեմ', t)];
-      return total > t ? fired(values, 'Կանխիկի ընդհանուր գումարը գերազանցում է շեմը') : notFired(values, 'Կանխիկի ընդհանուր գումարը չի գերազանցում շեմը');
-    },
-  },
 ];
+
+// ───────────────────────────── փոփոխականների մանրամասներ (կանոնի բացատրության համար, տես declarations.js)
+
+/** Կանխիկ դրամական միջոցներն ըստ անձանց (doc.cash_total) */
+export function cashDetail(q) {
+  const rows = q.rows('de_integrityfinancialmeanscash');
+  if (!rows.length) return null;
+  return {
+    title: 'Կանխիկ դրամական միջոցներ (տողերի կարգավիճակով զտում չի կատարվում, Q-40)',
+    values: rows.map((r) => v.amd(`${q.profileName(r.profile)}${r.familymembertype ? ` (${lk('c_familymembertype', r.familymembertype)})` : ''}${r.amount_currencyid !== 2 ? ` [${r.amount_amount} × ${r.amount_ratetodefault}]` : ''}`, amd(r, 'amount'))),
+  };
+}
+
+/** Քրեական ենթամշակույթի հետ կապի հարցերի պատասխանները (doc.criminal_subculture_count) */
+export function subcultureDetail(q) {
+  const rows = q.rows('de_integrityrelationtocriminalsubculturenomineeinfo');
+  if (!rows.length) return null;
+  const act = (r) => lk('c_criminalsubcultureactivities', r.activity);
+  return {
+    title: 'Քրեական ենթամշակույթի հետ կապի հարցեր',
+    values: [...rows.map((r) => v.bool(act(r), isYes(r.haverelation))), ...rows.filter((r) => isYes(r.haverelation) && r.description).map((r) => v.text(`Նկարագրություն՝ ${act(r)}`, r.description))],
+  };
+}
