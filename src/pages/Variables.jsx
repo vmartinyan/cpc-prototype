@@ -227,7 +227,7 @@ function DerivedVarsSection({ direction }) {
   const editable = can(state.role, 'edit_rules');
   const formulas = effectiveFormulas(state);
   // 4.1-ի նախասահմանված բանաձևերը (խմբագրելի, չեն ջնջվում) + մասնագետի սահմանածները
-  const predefined = METRICS[direction].doc.filter((m) => m.editableFormula).map((m) => ({ key: m.key, label: m.label, expression: formulas[m.key], direction, predefined: true, overridden: !!state.formulaOverrides?.[m.key] }));
+  const predefined = METRICS[direction].doc.filter((m) => m.editableFormula).map((m) => ({ key: m.key, label: m.label, note: m.note, expression: formulas[m.key], direction, predefined: true, overridden: !!state.formulaOverrides?.[m.key] }));
   const list = [...predefined, ...(state.derivedVars || []).filter((d) => d.direction === direction)];
   const codeDefined = METRICS[direction].doc.filter((m) => m.kind !== 'simple' && !m.editableFormula);
   const save = (d) => {
@@ -268,6 +268,7 @@ function DerivedVarsSection({ direction }) {
                   <TableRow key={`${d.direction}:${d.key}`}>
                     <TableCell sx={{ minWidth: 220 }}>
                       <Typography variant="body2" sx={{ fontWeight: 600 }}>{d.label}{d.overridden && <Chip size="small" label="բանաձևը փոխված է" variant="outlined" color="warning" sx={{ ml: 1, height: 18 }} />}</Typography>
+                      {d.note && <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{d.note}</Typography>}
                       <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace' }}>doc.{d.key}</Typography>
                     </TableCell>
                     <TableCell><Typography variant="caption" sx={{ fontFamily: 'monospace' }}>{d.expression}</Typography></TableCell>
@@ -295,7 +296,7 @@ function DerivedVarsSection({ direction }) {
                   <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace' }}>doc.{m.key}</Typography>
                   {m.level && direction === 'parties' && <Chip size="small" label={METRICS.parties.levels[m.level]} sx={{ ml: 1, height: 18 }} />}
                 </TableCell>
-                <TableCell><Typography variant="caption">հաշվարկվում է կոդով (մի քանի տողից կամ փաստաթղթից)</Typography></TableCell>
+                <TableCell><Typography variant="caption">{m.note || 'հաշվարկվում է կոդով (մի քանի տողից կամ փաստաթղթից)'}</Typography></TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -318,6 +319,7 @@ function InfoVarTable({ rows, ns, sourceLabel, direction }) {
             <TableRow key={m.key}>
               <TableCell sx={{ minWidth: 240 }}>
                 <Typography variant="body2">{m.label}</Typography>
+                {m.note && <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{m.note}</Typography>}
                 <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace' }}>{ns}.{m.key}</Typography>
                 {m.level && direction === 'parties' && <Chip size="small" label={METRICS.parties.levels[m.level]} sx={{ ml: 1, height: 18 }} />}
               </TableCell>

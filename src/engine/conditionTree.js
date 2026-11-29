@@ -30,6 +30,60 @@ export function print(n, parent = 0, right = false) {
   }
 }
 
+const OP_HY = { or: 'ԿԱՄ', and: 'ԵՎ', '<': '<', '<=': '≤', '>': '>', '>=': '≥', '==': '=', '!=': '≠', '+': '+', '-': '−', '*': '×', '/': '÷' };
+const FN_HY = { sum: 'գումար', count: 'քանակ', min: 'նվազագույն', max: 'առավելագույն', avg: 'միջին', abs: 'բացարձակ արժեք' };
+/**
+ * AST → պայմանի տեքստ հայերեն (կանոնի բացատրության համար). փոփոխականները՝ անվանումներով «...»,
+ * գործողությունները՝ ×, ÷, −, ≤, ≥, ≠, ԵՎ, ԿԱՄ, ՈՉ. nameOf(ref|col հանգույց) → անվանում
+ */
+export function printHuman(n, nameOf, parent = 0, right = false) {
+  const rec = (x, p, r) => printHuman(x, nameOf, p, r);
+  switch (n.k) {
+    case 'num': return n.v.toLocaleString('hy-AM');
+    case 'ref': case 'col': return `«${nameOf(n)}»`;
+    case 'call': return `${FN_HY[n.fn] || n.fn}(${n.args.map((a) => rec(a)).join(', ')})`;
+    case 'neg': return `−${rec(n.e, 6)}`;
+    case 'not': { const s = `ՈՉ ${rec(n.e, 6)}`; return parent > 2 ? `(${s})` : s; }
+    case 'bin': {
+      const p = PREC[n.op];
+      const s = `${rec(n.l, p)} ${OP_HY[n.op]} ${rec(n.r, p, true)}`;
+      return p < parent || (right && p === parent && p >= 3) ? `(${s})` : s;
+    }
+    default: return '';
+  }
+}
+
+const fmtNumber = (v) => (typeof v === 'number' ? (Math.round(v * 100) / 100).toLocaleString('hy-AM').replace('-', '−') : String(v ?? '—'));
+/**
+ * AST → թվային տեքստ՝ փոփոխականների փոխարեն նրանց արժեքները (կանոնի բացատրության համար), օր.՝ «12 × 78 836 × 1».
+ * valueOf(ref|call հանգույց) → արժեք (գնահատման trace-ից)
+ */
+export function printNumbers(n, valueOf, parent = 0, right = false) {
+  const rec = (x, p, r) => printNumbers(x, valueOf, p, r);
+  switch (n.k) {
+    case 'num': return fmtNumber(n.v);
+    case 'ref': case 'call': {
+      if (n.k === 'call' && n.fn === 'abs') return `|${rec(n.args[0])}|`;
+      const v = valueOf(n);
+      const s = fmtNumber(typeof v === 'boolean' ? (v ? 1 : 0) : v);
+      return typeof v === 'number' && v < 0 && parent > 0 ? `(${s})` : s;
+    }
+    case 'neg': return `−${rec(n.e, 6)}`;
+    case 'not': { const s = `ՈՉ ${rec(n.e, 6)}`; return parent > 2 ? `(${s})` : s; }
+    case 'bin': {
+      const p = PREC[n.op];
+      const s = `${rec(n.l, p)} ${OP_HY[n.op]} ${rec(n.r, p, true)}`;
+      return p < parent || (right && p === parent && p >= 3) ? `(${s})` : s;
+    }
+    default: return '';
+  }
+}
+/** Համեմատման կողմ թվերով. բարդ կողմի դեպքում՝ նաև արդյունքը («12 × 78 836 × 1 = 946 032») */
+export function printSide(n, valueOf, value) {
+  const s = printNumbers(n, valueOf);
+  return n.k === 'ref' || n.k === 'num' || (n.k === 'call' && n.fn !== 'abs') ? s : `${s} = ${fmtNumber(typeof value === 'boolean' ? (value ? 1 : 0) : value)}`;
+}
+
 const operandOf = (n) => {
   if (n.k === 'ref') return { kind: 'ref', tok: n.raw };
   if (n.k === 'num') return { kind: 'num', value: n.v };

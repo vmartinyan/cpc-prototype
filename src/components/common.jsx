@@ -82,12 +82,72 @@ export function ValuesTable({ values }) {
       <TableBody>
         {values.map((it, i) => (
           <TableRow key={i}>
-            <TableCell sx={{ color: 'text.secondary', width: '45%' }}>{it.label}</TableCell>
+            <TableCell sx={{ color: 'text.secondary', width: '45%', pl: it.depth ? 2 + it.depth * 2.5 : undefined }}>
+              {it.label}
+              {it.formula && <Typography variant="caption" component="div" sx={{ fontFamily: 'monospace', wordBreak: 'break-word' }}>= {it.formula}</Typography>}
+            </TableCell>
             <TableCell sx={{ fontVariantNumeric: 'tabular-nums' }}><ValueCell item={it} /></TableCell>
           </TableRow>
         ))}
       </TableBody>
     </Table>
+  );
+}
+
+/**
+ * Կառուցիչով կանոնի պայմանների աղյուսակ (բացատրությունը կազմվում է պայմանից). յուրաքանչյուր պայման՝ հայերեն
+ * (փոփոխականների անվանումներով), տակը՝ թվերով (փոփոխականների արժեքներով և բարդ կողմի արդյունքով), և արդյունքը։
+ * Տեխնիկական արտահայտությունը (doc.…)՝ հուշման մեջ։ ԵՎ/ԿԱՄ խմբերը՝ նահանջով, կարճ ճանապարհով չստուգվածները՝ «չի ստուգվել»
+ */
+export function ConditionsTable({ conditions }) {
+  if (!conditions?.length) return null;
+  const res = (r) => (r === null ? <Typography variant="body2" color="text.disabled">չի ստուգվել</Typography> : <Typography variant="body2" sx={{ fontWeight: 600, color: r ? 'error.main' : 'success.main' }}>{r ? 'այո' : 'ոչ'}</Typography>);
+  return (
+    <Box sx={{ overflowX: 'auto', mt: 1 }}>
+      <Table size="small">
+        <TableHead>
+          <TableRow>
+            <TableCell sx={{ fontWeight: 700 }}>Պայման</TableCell>
+            <TableCell sx={{ fontWeight: 700, width: 130 }}>Բավարարված է</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {conditions.map((c, i) => (
+            <TableRow key={i} sx={c.result === null ? { opacity: 0.6 } : undefined}>
+              <TableCell sx={{ pl: 1 + Math.max(0, c.depth - 1) * 3 }}>
+                <Tooltip title={<Box component="span" sx={{ fontFamily: 'monospace' }}>{c.text}</Box>} placement="top-start">
+                  <Typography variant="body2" sx={{ wordBreak: 'break-word' }}>
+                    {c.joiner && <Box component="span" sx={{ fontWeight: 700, mr: 1 }}>{c.joiner === 'and' ? 'ԵՎ' : 'ԿԱՄ'}</Box>}
+                    {c.groupNegated && <Box component="span" sx={{ fontWeight: 700, mr: 1 }}>ՈՉ (խումբ)</Box>}
+                    {c.negated && <Box component="span" sx={{ fontWeight: 700, mr: 1 }}>ՈՉ</Box>}
+                    {c.textHy || c.text}
+                  </Typography>
+                </Tooltip>
+                {c.numHy && <Typography variant="body2" color="text.secondary" sx={{ fontVariantNumeric: 'tabular-nums', wordBreak: 'break-word', mt: 0.25 }}>{c.numHy}</Typography>}
+              </TableCell>
+              <TableCell>{res(c.result === null ? null : c.negated ? !c.result : c.result)}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Box>
+  );
+}
+
+/** Կանոնի արդյունքի բացատրություն. պայմաններ, փոփոխականներ (բարդերը՝ բաղադրիչներով), փոփոխականների մանրամասներ */
+export function RuleExplanation({ result: r }) {
+  return (
+    <>
+      <ConditionsTable conditions={r.conditions} />
+      {r.comparison ? <><ComparisonTable comparison={r.comparison} /><ValuesTable values={r.notes} /></> : <ValuesTable values={r.values} />}
+      {r.details?.map((d, i) => (
+        <Box key={i} sx={{ mt: 2 }}>
+          <Typography variant="subtitle2">{d.title}</Typography>
+          <ComparisonTable comparison={d.comparison} />
+          <ValuesTable values={d.values} />
+        </Box>
+      ))}
+    </>
   );
 }
 
@@ -201,7 +261,7 @@ export function RuleResults({ results, rules, showWeight, defaultExpandFired = t
             <AccordionDetails>
               <Typography variant="body2" sx={{ mb: 1 }}>{r.explanation}</Typography>
               {rule.srsRef && <Typography variant="caption" color="text.secondary">Աղբյուր՝ {rule.srsRef}</Typography>}
-              {r.comparison ? <><ComparisonTable comparison={r.comparison} /><ValuesTable values={r.notes} /></> : <ValuesTable values={r.values} />}
+              <RuleExplanation result={r} />
               <Snapshots snapshots={r.snapshots} />
             </AccordionDetails>
           </Accordion>

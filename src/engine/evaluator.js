@@ -21,9 +21,9 @@ import { STATUS } from '../rules/common.js';
 import { computeExpense, effectiveFormulas } from './annualExpense.js';
 import { indexPenalties, penaltyKey, isLinkable } from '../data/penalties.js';
 import { variableValue, variableDefOf } from './variables.js';
-import { parse, evaluate as evalExpr, dependencies, NotEvaluated, NotApplicable, truthy } from './expression.js';
-import { METRICS, resolveTable } from './metrics.js';
-import { print } from './conditionTree.js';
+import { parse, evaluate as evalExpr, dependencies, NotEvaluated, NotApplicable, truthy, COMPARISON_OPS, isLogical, normalizeRuleRef } from './expression.js';
+import { METRICS, resolveTable, tableLabel } from './metrics.js';
+import { print, printHuman, printSide } from './conditionTree.js';
 import { ExternalContext } from '../adapters/index.js';
 import { ServiceUnavailableError, setOutages, batch } from '../adapters/transport.js';
 
@@ -107,7 +107,8 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
   const vars = state.variables || {};
   const applicable = rules.filter((r) => r.enabled && r.direction === direction && (!level || (r.level || defaultLevel(direction)) === level));
 
-  const wrapExt = (snaps) => ({ get: (...a) => ext.get(...a), snap: (s) => snaps.push(...(Array.isArray(s) ? s : [s])) });
+  // նույն պատասխանը (ExternalContext-ի քեշից) մեկ կանոնի արդյունքում պահվում է մեկ անգամ
+  const wrapExt = (snaps) => ({ get: (...a) => ext.get(...a), snap: (s) => { for (const x of Array.isArray(s) ? s : [s]) if (!snaps.includes(x)) snaps.push(x); } });
 
   const finish = (rule, res, snaps) => {
     results[rule.id] = { ruleId: rule.id, ...res, snapshots: snaps, weight: rule.weight };
@@ -151,22 +152,41 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
   const M = METRICS[direction];
   // մասնագետի սահմանած բարդ փոփոխականներ (doc.<key>). գնահատվում են իրենց բանաձևով՝ նույն փաստաթղթի համար
   const derived = derivedMap(state, direction);
+  // ընթացիկ ծախսի հաշվարկի (4.1) բանաձևերով փոփոխականներ. բացատրության մեջ ցուցադրվում են բաղադրիչներով
+  const formulas = direction === 'declarations' ? effectiveFormulas(state) : {};
   for (const rule of order) {
     const snaps = [];
     if (rule.parseError) { finish(rule, { status: STATUS.notEvaluated, values: [], explanation: `Արտահայտության սխալ. ${rule.parseError}`, error: true }, snaps); continue; }
     const x = wrapExt(snaps);
     const inner = new Map();
     const stack = new Set();
+    /**
+     * Բացատրությունը կազմվում է միայն պայմանից և նրա փոփոխականներից (ոչ թե կանոնից).
+     *   • usedFormulas՝ օգտագործված բարդ փոփոխականների բանաձևերը (բաղադրիչների արժեքները՝ inner-ում)
+     *   • detailFns՝ կոդով հաշվարկվող փոփոխականների մանրամասները (օր.՝ ՔԿԱԳ-ի համեմատման աղյուսակ, տույժերի ցանկ)
+     */
+    const usedFormulas = new Map();
+    const detailFns = new Map();
+    const addDetail = (m, name) => { if (m.detail && !detailFns.has(m.detailKey || name)) detailFns.set(m.detailKey || name, () => m.detail(unit, x)); };
     try {
       const ctx = {
         resolve(ns, name) {
           if (ns === 'doc') {
             const m = M.doc.find((d) => d.key === name);
-            if (m) return m.get(unit);
+            if (m) {
+              const val = m.get(unit);
+              addDetail(m, name);
+              if (formulas[name] && !usedFormulas.has(`doc.${name}`)) {
+                usedFormulas.set(`doc.${name}`, formulas[name]);
+                try { for (const [k, v] of evalExpr(parse(formulas[name]), ctx).trace) inner.set(k, v); } catch { /* բաղադրիչները չեն ցուցադրվում */ }
+              }
+              return val;
+            }
             const dv = derived.get(name);
             if (!dv) throw new Error(`Անծանոթ դաշտ doc.${name}`);
             if (stack.has(name)) throw new NotEvaluated(`Բարդ փոփոխականի ցիկլային սահմանում՝ doc.${name}`);
             stack.add(name);
+            usedFormulas.set(`doc.${name}`, dv.expression);
             try {
               const r = evalExpr(parse(dv.expression), ctx);
               for (const [k, v] of r.trace) inner.set(k, v);
@@ -176,7 +196,9 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
           if (ns === 'ext') {
             const m = M.ext.find((d) => d.key === name);
             if (!m) throw new Error(`Անծանոթ արտաքին տվյալ ext.${name}`);
-            return m.get(unit, x);
+            const val = m.get(unit, x);
+            addDetail(m, name);
+            return val;
           }
           if (ns === 'var') {
             const val = variableValue(vars, name, refDate);
@@ -197,10 +219,23 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
           return unit.table ? unit.table(t) : [];
         },
       };
-      const { value, trace } = evalExpr(rule.ast, ctx);
-      for (const [k, v] of inner) if (!trace.has(k)) trace.set(k, v);
-      const values = [...trace.entries()].map(([k, val]) => ({ label: labelFor(direction, k, derived, state), value: typeof val === 'boolean' ? (val ? 1 : 0) : val, kind: 'num' }));
-      finish(rule, truthy(value) ? { status: STATUS.fired, values, explanation: `Պայմանը բավարարվել է. ${rule.expression}` } : { status: STATUS.notFired, values, explanation: `Պայմանը չի բավարարվել. ${rule.expression}` }, snaps);
+      const { value, trace, checks } = evalExpr(rule.ast, ctx);
+      const all = new Map([...inner, ...trace]);
+      // պայմանի փոփոխականները, իսկ բարդ փոփոխականի բաղադրիչները՝ նրա տակ (depth)
+      const order = [];
+      const add = (k, depth) => {
+        if (order.some((o) => o.k === k) || !all.has(k)) return;
+        order.push({ k, depth });
+        const f = usedFormulas.get(k);
+        if (f) { const d = dependencies(parse(f)); for (const [ns, set] of [['doc', d.doc], ['ext', d.ext], ['var', d.var]]) for (const n of set) add(`${ns}.${n}`, depth + 1); }
+      };
+      for (const k of trace.keys()) add(k, 0);
+      for (const k of all.keys()) add(k, 0);
+      const values = order.map(({ k, depth }) => { const val = all.get(k); return { label: labelFor(direction, k, derived, state), value: typeof val === 'boolean' ? (val ? 1 : 0) : val, kind: 'num', depth, ...(usedFormulas.has(k) ? { formula: usedFormulas.get(k) } : {}) }; });
+      const conditions = conditionSteps(rule.ast, checks, (n) => refName(direction, n, derived, state), trace);
+      const details = [...detailFns.values()].map((f) => { try { return f(); } catch { return null; } }).filter(Boolean);
+      const ok = truthy(value);
+      finish(rule, { status: ok ? STATUS.fired : STATUS.notFired, values, conditions, details, explanation: conditionSummary(ok, conditions) }, snaps);
       // կառուցիչով փոխված նախասահմանված կանոն. բացատրության տվյալները (համեմատման աղյուսակ, արժեքներ)՝ կոդով հաշվարկից
       if (rule.codeRule) {
         try {
@@ -216,10 +251,76 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
   return results;
 }
 
+/**
+ * Պայմանի բացատրություն՝ ստուգված պայմանների ցանկ՝ պայմանի կառուցվածքով (COM-19).
+ * [{ depth, joiner: 'and'|'or'|null, negated, text, textHy (հայերեն՝ փոփոխականների անվանումներով),
+ *    numHy (թվերով՝ փոփոխականների արժեքներով, օր.՝ «−4 800 000 ≤ 12 × 78 836 × 1 = 946 032»), op, left: { text, value }, right: { text, value }, value, result }],
+ * result՝ true/false, null՝ չի ստուգվել (ԵՎ/ԿԱՄ-ի կարճ ճանապարհ)։ Նույն գործողության շղթան (a and b and c) մեկ խումբ է.
+ * trace՝ գնահատման ընթացքում ստացված փոփոխականների արժեքները (numHy-ի համար)
+ */
+export function conditionSteps(ast, checks, nameOf, trace) {
+  const out = [];
+  const valueOf = (n) => trace?.get(n.k === 'ref' ? n.raw : n.args[0].field ? `${n.fn}(${n.args[0].table}.${n.args[0].field})` : `${n.fn}(${n.args[0].table})`);
+  const numHy = (n, c, cmp) => {
+    if (!c || !trace) return undefined;
+    if (!cmp) return printSide(n, valueOf, c.value);
+    return `${printSide(n.l, valueOf, c.l)} ${{ '<': '<', '<=': '≤', '>': '>', '>=': '≥', '==': '=', '!=': '≠' }[n.op]} ${printSide(n.r, valueOf, c.r)}`;
+  };
+  const walk = (n, depth, joiner, negated) => {
+    if (n.k === 'not') return walk(n.e, depth, joiner, !negated);
+    if (isLogical(n)) {
+      const items = [];
+      const flat = (y) => { if (y.k === 'bin' && y.op === n.op) { flat(y.l); flat(y.r); } else items.push(y); };
+      flat(n);
+      const start = out.length;
+      items.forEach((it, i) => walk(it, depth + 1, i ? n.op : joiner, false));
+      if (negated && out[start]) out[start].groupNegated = true; // ՈՉ ամբողջ խմբի համար
+      return;
+    }
+    const c = checks.get(n);
+    const cmp = n.k === 'bin' && COMPARISON_OPS.has(n.op);
+    out.push({ depth, joiner, negated, text: print(n), ...(nameOf ? { textHy: printHuman(n, nameOf) } : {}), numHy: numHy(n, c, cmp), op: cmp ? n.op : null,
+      left: cmp ? { text: print(n.l), value: c?.l } : null, right: cmp ? { text: print(n.r), value: c?.r } : null,
+      value: cmp ? undefined : c?.value, result: c ? c.result : null });
+  };
+  if (isLogical(ast) || (ast.k === 'bin' && COMPARISON_OPS.has(ast.op))) walk(ast, 0, null, false);
+  return out;
+}
+
+/** Բացատրության տեքստ. մի քանի պայմանի դեպքում՝ բավարարված պայմանների քանակով (արժեքները՝ պայմանների աղյուսակում) */
+export function conditionSummary(ok, conditions) {
+  const head = ok ? 'Պայմանը բավարարվել է' : 'Պայմանը չի բավարարվել';
+  const checked = conditions.filter((c) => c.result !== null);
+  return checked.length > 1 ? `${head} (ստուգված պայմաններ՝ ${checked.length}, որից բավարարված՝ ${checked.filter((c) => c.result).length})` : head;
+}
+
+/**
+ * Տույժերի կանոն՝ կիրառվում է նաև չհրապարակված կամ EPD-ում բացակայող հայտարարագրի տողի վրա (DEC-R3, DEC-R4).
+ * կառուցիչով կանոնը այդպիսին է, եթե պայմանը օգտագործում է տույժերի տվյալ (ext.penalty_*) և միայն այնպիսի
+ * փոփոխականներ, որոնք հասանելի են առանց հայտարարագրի բովանդակության (statusOnly), և համակարգային փոփոխականներ
+ */
+export function isPenaltyRule(r) {
+  if (r.penaltyRule) return true;
+  if (r.kind !== 'expression' || r.direction !== 'declarations' || !r.deps) return false;
+  const ok = (ns) => [...r.deps[ns]].every((k) => METRICS.declarations[ns].find((m) => m.key === k)?.statusOnly);
+  return [...r.deps.ext].some((k) => k.startsWith('penalty_')) && ok('ext') && ok('doc') && !r.deps.rule.size && !r.deps.tables.size;
+}
+
 const defaultLevel = (direction) => ({ declarations: 'scope', gifts: 'gift', parties: 'person', integrity: 'questionnaire' }[direction]);
 
 /** Մասնագետի սահմանած բարդ փոփոխականներ (state.derivedVars)՝ ըստ ուղղության */
 export const derivedMap = (state, direction) => new Map((state.derivedVars || []).filter((d) => d.direction === direction).map((d) => [d.key, d]));
+
+/** Փոփոխականի կամ աղյուսակի անվանում պայմանի հայերեն տեքստի համար (printHuman). մասնագետի փոխած անվանումը՝ variableDefOf-ով */
+function refName(direction, n, derived, state) {
+  if (n.k === 'col') return n.field ? `${tableLabel(direction, n.table)}.${n.field}` : tableLabel(direction, n.table);
+  if (n.ns === 'rule') return `${normalizeRuleRef('rule', n.name)} կանոնն աշխատել է`;
+  const m = METRICS[direction]?.[n.ns]?.find((d) => d.key === n.name);
+  if (m) return m.label;
+  if (n.ns === 'doc' && derived?.get(n.name)) return derived.get(n.name).label;
+  if (n.ns === 'var') return variableDefOf(state, n.name)?.label || n.raw;
+  return n.raw;
+}
 
 function labelFor(direction, key, derived, state) {
   const [ns, name] = key.split(/\.(.+)/);
@@ -449,7 +550,7 @@ function evaluateDeclarations(state, rules) {
 
   // Ներկայացված (հրապարակված) չլինող հայտարարագրեր և տույժերի ֆայլում առկա, բայց EPD-ում բացակայող հայտարարագրեր.
   // գնահատվում են միայն տույժերի կանոններով (DEC-R3, DEC-R4)
-  const penaltyRules = rules.filter((r) => r.penaltyRule);
+  const penaltyRules = rules.filter(isPenaltyRule);
   const statusUnit = ({ id, code, decl, profile, year, declarationType, label, check }) => {
     const refDate = `${year}-12-31`;
     const threshold = variableValue(state.variables || {}, 'dec_threshold', refDate);

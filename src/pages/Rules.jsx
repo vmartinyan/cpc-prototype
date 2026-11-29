@@ -12,14 +12,14 @@ import { useStore, can } from '../engine/store.js';
 import { DIRECTIONS } from '../rules/common.js';
 import { MANUAL_RULES, notImplementedRules, builtinById } from '../rules/catalog.js';
 import { allVariableDefs, variableAppliesTo, variableDefOf } from '../engine/variables.js';
-import { METRICS, BUILDER_EXAMPLES, resolveTable, tableLabel } from '../engine/metrics.js';
+import { METRICS, resolveTable, tableLabel } from '../engine/metrics.js';
 import { parse, dependencies } from '../engine/expression.js';
-import { evaluateAll, builtinExpressionFor, declarationWeightTotal, manualMaxWeight, WEIGHT_TOTAL } from '../engine/evaluator.js';
+import { builtinExpressionFor, declarationWeightTotal, manualMaxWeight, WEIGHT_TOTAL } from '../engine/evaluator.js';
 import WeightsDialog, { weightRows, applyWeights } from '../components/WeightsDialog.jsx';
 import { SERVICES } from '../adapters/transport.js';
 import { PageHeader, Section, SimpleTable, InfoNote, navigate } from '../components/common.jsx';
 import ExpressionEditor from '../components/ExpressionEditor.jsx';
-import { builderGroups, unknownRefs, VariablePicker, OperatorBar, ConditionBuilder, DerivedVarDialog, collectResults, derivedUsage } from '../components/BuilderParts.jsx';
+import { builderGroups, unknownRefs, VariablePicker, OperatorBar, ConditionBuilder, DerivedVarDialog, derivedUsage } from '../components/BuilderParts.jsx';
 import { treeFromExpression, treeToExpression, emptyTree } from '../engine/conditionTree.js';
 
 /**
@@ -253,7 +253,7 @@ function ParamsEditor({ params, vals, setVals, disabled, state, direction }) {
  *      • նախասահմանված կանոն՝ «Կոդով» (սկզբնական տրամաբանություն, պարամետրեր, մանրամասն բացատրություն) կամ
  *        «Կառուցիչով» (պայմանը փոխարինվում է արտահայտությամբ. վերադարձը՝ «Կոդով» ընտրելով)
  *      • կրկնօրինակ՝ կոդով տրամաբանություն և պարամետրեր
- *   3. Փորձարկում, պահպանում
+ *   3. Պահպանում
  */
 function RuleEditor({ ruleId: editId, newDirection = 'declarations' }) {
   const { state, update, results } = useStore();
@@ -278,7 +278,6 @@ function RuleEditor({ ruleId: editId, newDirection = 'declarations' }) {
   const [modeMsg, setModeMsg] = useState(null);
   const [derivedEdit, setDerivedEdit] = useState(null); // { initial } | null
   const [confirmReset, setConfirmReset] = useState(false);
-  const [test, setTest] = useState(null);
   const [wd, setWd] = useState(null); // քաշերի բաշխում (հայտարարագրեր). { rows, intro }
   const editable = can(state.role, 'edit_rules');
   const M = METRICS[form.direction];
@@ -301,8 +300,8 @@ function RuleEditor({ ruleId: editId, newDirection = 'declarations' }) {
 
   const editorRef = useRef(null);
   const insert = (tok) => editorRef.current?.insert(tok);
-  const setExpression = (expression) => { setForm((f) => ({ ...f, expression })); setTree(treeFromExpression(expression) || emptyTree()); setIncomplete(false); setTest(null); };
-  const onTree = (t) => { setTree(t); const r = treeToExpression(t); setIncomplete(r.incomplete); setForm((f) => ({ ...f, expression: r.expression })); setTest(null); };
+  const setExpression = (expression) => { setForm((f) => ({ ...f, expression })); setTree(treeFromExpression(expression) || emptyTree()); setIncomplete(false); };
+  const onTree = (t) => { setTree(t); const r = treeToExpression(t); setIncomplete(r.incomplete); setForm((f) => ({ ...f, expression: r.expression })); };
   const switchMode = (m) => {
     if (!m || m === mode) return;
     if (m === 'tree') {
@@ -317,7 +316,6 @@ function RuleEditor({ ruleId: editId, newDirection = 'declarations' }) {
     if (!s || s === source) return;
     if (s === 'builder' && !form.expression.trim()) setExpression(initialExpression(builtin, { bindings: vals }));
     setSource(s);
-    setTest(null);
   };
 
   // պահպանվող փոփոխությունները
@@ -332,7 +330,6 @@ function RuleEditor({ ruleId: editId, newDirection = 'declarations' }) {
     if (kind === 'copy') return { customRules: s.customRules.map((c) => (c.id === ruleId ? copyEntry() : c)) };
     return { customRules: kind === 'expression' ? s.customRules.map((c) => (c.id === editId ? exprEntry() : c)) : [...s.customRules, exprEntry()] };
   };
-  const runTest = () => { const R = evaluateAll({ ...state, ...patchState(state) }); setTest(collectResults(R, form.direction, ruleId)); };
   /**
    * Հայտարարագրերում նոր կանոնը և միացման/անջատման փոփոխությունը պահպանվում են քաշերի բաշխման պատուհանով
    * (միացված կանոնների քաշերի և DEC-R7-ի գումարը = 100)
@@ -369,7 +366,6 @@ function RuleEditor({ ruleId: editId, newDirection = 'declarations' }) {
     if (used.length) { setModeMsg(`doc.${d.key}-ը չի կարող ջնջվել. օգտագործվում է՝ ${used.join(', ')}`); return; }
     update((s) => ({ derivedVars: (s.derivedVars || []).filter((x) => !(x.key === d.key && x.direction === d.direction)) }));
   };
-  const ex = BUILDER_EXAMPLES[form.direction];
   const known = new Map(groups.flatMap((g) => g.items.map((it) => [it.tok, it])));
   const describe = (tok) => known.get(tok) || null;
 
@@ -420,7 +416,7 @@ function RuleEditor({ ruleId: editId, newDirection = 'declarations' }) {
             </Alert>
             <Box>
               <Typography variant="subtitle2" sx={{ mb: 1 }}>Պարամետրեր</Typography>
-              <ParamsEditor state={state} direction={builtin.direction} params={builtin.params || []} vals={vals} setVals={(v) => { setVals(v); setTest(null); }} />
+              <ParamsEditor state={state} direction={builtin.direction} params={builtin.params || []} vals={vals} setVals={setVals} />
             </Box>
             {builtin.builderExpression && (
               <Box>
@@ -465,7 +461,7 @@ function RuleEditor({ ruleId: editId, newDirection = 'declarations' }) {
             {mode === 'text' && (
               <>
                 <OperatorBar onPick={insert} />
-                <ExpressionEditor ref={editorRef} label="Պայման (արտահայտություն)" value={form.expression} describe={describe} onChange={(expression) => { setForm((f) => ({ ...f, expression })); setTest(null); }}
+                <ExpressionEditor ref={editorRef} label="Պայման (արտահայտություն)" value={form.expression} describe={describe} onChange={(expression) => { setForm((f) => ({ ...f, expression })); }}
                   error={!!parseError || unknown.length > 0}
                   helperText={parseError || (unknown.length ? `Անծանոթ՝ ${unknown.join(', ')}` : 'Ընտրեք փոփոխականը ներքևի ընտրիչից, գործողությունը՝ վերևի կոճակներից, կամ գրեք։ Բաղադրիչը ջնջվում է ամբողջությամբ, իսկ վրան սավառնելիս ցույց է տալիս անվանումը։')} />
                 <VariablePicker groups={groups} onPick={insert} onCreateDerived={editable ? () => setDerivedEdit({ initial: null }) : null}
@@ -478,28 +474,17 @@ function RuleEditor({ ruleId: editId, newDirection = 'declarations' }) {
                 Օգտագործվում են՝ փաստաթղթի փոփոխականներ {deps.doc.size}, արտաքին տվյալներ {deps.ext.size}{deps.ext.size ? ` (${[...new Set([...deps.ext].map((k) => { const svc = M.ext.find((m) => m.key === k)?.service; return svc === 'penalties' ? 'Տույժեր (արտաքին ֆայլ)' : SERVICES[svc]?.short; }))].join(', ')}. հարցումը կկատարվի միայն այս կանոնի համար, COM-14)` : ''}, համակարգային փոփոխականներ {deps.var.size}, այլ կանոններ {deps.rule.size}
               </Typography>
             )}
-            {ex && !editId && <Box><Button size="small" onClick={() => { setForm((f) => ({ ...f, title: f.title || ex.title, level: ex.level || f.level })); setExpression(ex.expression); }}>Լրացնել օրինակով</Button></Box>}
           </Stack>
         )}
       </Section>
 
       <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1, mb: 2 }}>
-        <Button variant="outlined" onClick={runTest} disabled={!conditionOk}>Փորձարկել բոլոր փաստաթղթերի վրա</Button>
         <Button variant="contained" onClick={save} disabled={!valid || !editable}>Պահպանել</Button>
         <Button onClick={() => navigate(`/rules/${form.direction}`)}>Չեղարկել</Button>
         <Box sx={{ flex: 1 }} />
         {kind === 'builtin' && editable && <Button color="warning" onClick={() => setConfirmReset(true)}>Վերականգնել սկզբնականը</Button>}
       </Stack>
 
-      {test && (
-        <Section title={`Փորձարկման արդյունք՝ աշխատել է ${test.filter((t) => t.r.status === 'fired').length} / ${test.length}`}>
-          <SimpleTable dense rows={test} onRowClick={(t) => navigate(t.path)} columns={[
-            { key: 'l', label: 'Փաստաթուղթ', render: (t) => t.label },
-            { key: 's', label: 'Արդյունք', render: (t) => <Chip size="small" color={t.r.status === 'fired' ? 'error' : t.r.status === 'not_evaluated' ? 'warning' : 'default'} variant="outlined" label={{ fired: 'Աշխատել է', not_fired: 'Չի աշխատել', not_evaluated: 'Չի գնահատվել' }[t.r.status]} /> },
-            { key: 'v', label: 'Արժեքներ', render: (t) => <Typography variant="caption">{t.r.status === 'not_evaluated' ? t.r.explanation : (t.r.values || []).map((v) => `${v.label.split(' — ')[1] || v.label} = ${typeof v.value === 'number' ? Math.round(v.value).toLocaleString('hy-AM') : v.value}`).join('; ')}</Typography> },
-          ]} />
-        </Section>
-      )}
       {derivedEdit && (
         <DerivedVarDialog open initial={derivedEdit.initial} direction={form.direction} level={level} state={state}
           usedBy={derivedEdit.initial ? derivedUsage(state, derivedEdit.initial) : []} onClose={() => setDerivedEdit(null)} onSave={saveDerived} />

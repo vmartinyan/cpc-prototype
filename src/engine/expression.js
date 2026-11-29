@@ -151,11 +151,22 @@ export const normalizeRuleRef = (ns, name) => (ns === 'rule' ? name.replace(/_/g
 
 /**
  * Գնահատում։ resolver({ns, name}) → թիվ/բուլյան; table(name) → տողերի զանգված։
- * Վերադարձնում է { value, trace }, trace-ում՝ յուրաքանչյուր օգտագործված փոփոխականի արժեքը (COM-19)։
+ * Վերադարձնում է { value, trace, checks }. trace-ում՝ յուրաքանչյուր օգտագործված փոփոխականի արժեքը (COM-19),
+ * checks-ում՝ ստուգված պայմանները (համեմատման հանգույց → { l, r, result }, ԵՎ/ԿԱՄ/ՈՉ-ի այլ օպերանդ → { value, result }).
+ * ԵՎ/ԿԱՄ-ը հաշվարկվում է կարճ ճանապարհով. չստուգված պայմանները checks-ում չկան
  */
+export const COMPARISON_OPS = new Set(['<', '<=', '>', '>=', '==', '!=']);
+export const isLogical = (n) => n.k === 'not' || (n.k === 'bin' && (n.op === 'and' || n.op === 'or'));
 export function evaluate(ast, { resolve, table }) {
   const trace = new Map();
+  const checks = new Map();
   const num = (v) => (typeof v === 'boolean' ? (v ? 1 : 0) : v);
+  // ԵՎ/ԿԱՄ/ՈՉ-ի օպերանդ, որը համեմատում չէ (օր.՝ rule.X կամ doc.flag)
+  const operand = (n) => {
+    const v = ev(n);
+    if (!isLogical(n) && !(n.k === 'bin' && COMPARISON_OPS.has(n.op))) checks.set(n, { value: num(v), result: truthy(v) });
+    return v;
+  };
   function ev(n) {
     switch (n.k) {
       case 'num': return n.v;
@@ -165,7 +176,7 @@ export function evaluate(ast, { resolve, table }) {
         return v;
       }
       case 'neg': return -num(ev(n.e));
-      case 'not': return !truthy(ev(n.e));
+      case 'not': return !truthy(operand(n.e));
       case 'call': {
         if (n.fn === 'abs') return Math.abs(num(ev(n.args[0])));
         const col = n.args[0];
@@ -183,8 +194,8 @@ export function evaluate(ast, { resolve, table }) {
         return out;
       }
       case 'bin': {
-        if (n.op === 'and') return truthy(ev(n.l)) && truthy(ev(n.r));
-        if (n.op === 'or') return truthy(ev(n.l)) || truthy(ev(n.r));
+        if (n.op === 'and') return truthy(operand(n.l)) && truthy(operand(n.r));
+        if (n.op === 'or') return truthy(operand(n.l)) || truthy(operand(n.r));
         const a = num(ev(n.l));
         const b = num(ev(n.r));
         switch (n.op) {
@@ -192,20 +203,19 @@ export function evaluate(ast, { resolve, table }) {
           case '-': return a - b;
           case '*': return a * b;
           case '/': if (b === 0) throw new NotEvaluated('Բաժանում զրոյի վրա'); return a / b;
-          case '<': return a < b;
-          case '<=': return a <= b;
-          case '>': return a > b;
-          case '>=': return a >= b;
-          case '==': return a === b;
-          case '!=': return a !== b;
-          default: throw new SyntaxError(n.op);
+          default: {
+            const result = { '<': a < b, '<=': a <= b, '>': a > b, '>=': a >= b, '==': a === b, '!=': a !== b }[n.op];
+            if (result === undefined) throw new SyntaxError(n.op);
+            checks.set(n, { l: a, r: b, result });
+            return result;
+          }
         }
       }
       default: throw new SyntaxError('Անծանոթ հանգույց');
     }
   }
   const value = ev(ast);
-  return { value, trace };
+  return { value, trace, checks };
 }
 
 export const truthy = (v) => (typeof v === 'number' ? v !== 0 && !Number.isNaN(v) : !!v);

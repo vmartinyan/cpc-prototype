@@ -4,12 +4,15 @@ import { evaluateAll } from '../src/engine/evaluator.js';
 import { DEMO_VALUES } from '../src/engine/variables.js';
 import { parse, evaluate } from '../src/engine/expression.js';
 import { KEYS } from '../src/data/epd/repository.js';
+import { DECLARATION_RULE_SEEDS as SEEDS } from '../src/rules/catalog.js';
 
 const P = (k) => KEYS.person[k].instanceid;
 const decl = (R, code) => R.declarations.find((u) => u.code === code);
 const ind = (k) => `ind:${P(k)}`;
 
-const base = { variables: {}, ruleConfig: {}, customRules: [], corrections: {}, manualFlags: [], outages: {} };
+/** Հայտարարագրերի սկզբնական կանոններ (կառուցիչով)՝ փոփոխություններով. { 'DEC-R5': { enabled: false } } */
+const seedsWith = (patch) => SEEDS.map((r) => (patch[r.id] ? { ...r, ...patch[r.id] } : r));
+const base = { variables: {}, ruleConfig: {}, customRules: SEEDS, corrections: {}, manualFlags: [], outages: {} };
 const demo = {
   ...base,
   variables: Object.fromEntries(Object.entries(DEMO_VALUES.variables).map(([k, v]) => [k, v.history])),
@@ -136,7 +139,7 @@ test('integrity', () => {
 });
 
 test('builder rules + chaining + cycles', () => {
-  const s = { ...demo, customRules: [
+  const s = { ...demo, customRules: [...SEEDS,
     { id: 'C-1', kind: 'expression', direction: 'declarations', title: 'x', expression: 'ext.cadastre_owned_count > doc.realestate_count', weight: 10 },
     { id: 'C-2', kind: 'expression', direction: 'declarations', title: 'y', expression: 'rule.C-1 and rule.DEC-R1', weight: 5 },
     { id: 'C-3', kind: 'expression', direction: 'gifts', title: 'z', expression: 'rule.C-4' },
@@ -174,28 +177,35 @@ test('builtin rule overridden by builder expression gives same results as code l
     return s;
   };
   const { demoPenalties } = await import('../src/data/penalties.js');
-  // լռելյայն անջատված կանոնները (DEC-R6-2՝ պահուստային) միացվում են համեմատության համար
-  const st = { ...demo, penalties: { records: demoPenalties() }, ruleConfig: { ...(demo.ruleConfig || {}), 'DEC-R6-2': { enabled: true } } };
-  // տույժերի կանոններ. կոդով «կիրառելի չէ» (թաքցվում է) ≈ արտահայտությամբ «չի աշխատել» (պայմանը՝ doc.is_published == 1/0)
-  const norm = (r, list) => (r.penaltyRule ? list.map((x) => (x === 'not_applicable' ? 'not_fired' : x)) : list);
+  const st = { ...demo, penalties: { records: demoPenalties() } };
   for (const r of BUILTIN_RULES.filter((x) => x.builderExpression)) {
     const code = collect(evaluateAll(st), r.id);
     // պայմանը գնահատվում է արտահայտությամբ («and 1 == 1»՝ որպեսզի չճանաչվի որպես անփոփոխ և չհաշվարկվի կոդով)
     const over = evaluateAll({ ...st, ruleConfig: { ...st.ruleConfig, [r.id]: { ...st.ruleConfig[r.id], expression: `(${r.builderExpression}) and 1 == 1` } } });
     assert.equal(over.rules.find((x) => x.id === r.id).kind, 'expression', r.id);
-    assert.deepEqual(norm(r, collect(over, r.id)), norm(r, code), r.id);
+    assert.deepEqual(collect(over, r.id), code, r.id);
     // անփոփոխ պայմանով պահպանված կանոնը հաշվարկվում է կոդով. նույն արդյունք (ներառյալ «կիրառելի չէ») և բացատրություն
     const same = evaluateAll({ ...st, ruleConfig: { ...st.ruleConfig, [r.id]: { ...st.ruleConfig[r.id], expression: r.builderExpression } } });
     const sr = same.rules.find((x) => x.id === r.id);
     assert.ok(sr.override && sr.kind === 'builtin', r.id);
     assert.deepEqual(collect(same, r.id), code, r.id);
-    if (r.penaltyRule) assert.ok(code.includes('fired'), r.id);
     assert.ok(code.length > 0, r.id);
   }
 });
 
+test('declaration rules are builder rules: penalty rules (also on unpublished/missing rows) are recognised from the condition', async () => {
+  const { isPenaltyRule, effectiveRules } = await import('../src/engine/evaluator.js');
+  const kinds = effectiveRules(base).filter((r) => r.direction === 'declarations').map((r) => `${r.id}:${r.kind}:${isPenaltyRule(r)}`);
+  assert.deepEqual(kinds, ['DEC-R1:expression:false', 'DEC-R2:expression:false', 'DEC-R3:expression:true', 'DEC-R4:expression:true', 'DEC-R5:expression:false', 'DEC-R6:expression:false', 'DEC-R6-2:expression:false']);
+  // տույժերի տվյալ + հրապարակման կարգավիճակ՝ տույժերի կանոն. բովանդակային փոփոխականով՝ ոչ
+  const mk = (expression) => effectiveRules({ ...base, customRules: [{ id: 'C', kind: 'expression', direction: 'declarations', expression }] }).find((r) => r.id === 'C');
+  assert.equal(isPenaltyRule(mk('ext.penalty_late_count >= 1 and doc.is_published == 0')), true);
+  assert.equal(isPenaltyRule(mk('ext.penalty_late_count >= 1 and doc.cash_end > 0')), false);
+  assert.equal(isPenaltyRule(mk('doc.is_published == 0')), false);
+});
+
 test('builder: short table aliases resolve to EPD tables', () => {
-  const mk = (expression) => evaluateAll({ ...demo, customRules: [{ id: 'C-T', kind: 'expression', direction: 'declarations', title: 't', expression, weight: 1 }] });
+  const mk = (expression) => evaluateAll({ ...demo, customRules: [...SEEDS, { id: 'C-T', kind: 'expression', direction: 'declarations', title: 't', expression, weight: 1 }] });
   const st = (R) => R.declarations.filter((u) => !u.statusOnly).flatMap((u) => (u.scopes || []).map((s) => s.results['C-T']?.status));
   const viaAlias = st(mk('count(realestate) > 0 and sum(cash.amountatendofyear_amd) > 1000000'));
   const viaTable = st(mk('count(de_realestatedetails) > 0 and sum(de_financialmeanscash.amountatendofyear_amd) > 1000000'));
@@ -277,9 +287,6 @@ test('DEC-R2: deceased relatives are excluded as of the submission date', async 
   // ԲՊՌ-ն DEC-R2-ում չի օգտագործվում
   const off = evaluateAll({ ...base, outages: { bpr: true } });
   assert.equal(scopeSt(decl(off, 'D-101-2025'), ind('PR-101'), 'DEC-R2'), 'not_fired');
-  // մահացածը աղյուսակում չի ցուցադրվում
-  const row = decl(R, 'D-101-2025').scopes[0].results['DEC-R2'].comparison.rows[1];
-  assert.ok(row.left.every((x) => !x.name.includes('Գագիկ')));
   setOutages({});
 });
 
@@ -363,12 +370,12 @@ test('penalty record check against EPD on entry/import: not found, published bef
 
 test('variables page: usage of simple (doc.) and external (ext.) variables', async () => {
   const { refUsage } = await import('../src/engine/variableUsage.js');
-  assert.deepEqual(refUsage({}, 'ext', 'penalty_late_count', 'declarations'), ['DEC-R3']);
-  assert.deepEqual(refUsage({}, 'ext', 'civil_family_count', 'declarations'), ['DEC-R2']);
-  assert.ok(refUsage({}, 'doc', 'bank_start', 'declarations').includes('doc.money_start')); // ընթացիկ ծախսի բանաձև
-  assert.ok(refUsage({}, 'doc', 'cash_start', 'declarations').includes('DEC-R5'));
-  // կառուցիչով փոխված պայման և մասնագետի կանոն
-  const st = { ruleConfig: { 'DEC-R3': { expression: 'ext.penalty_unsubmitted_count >= 2' } }, customRules: [{ id: 'C-1', kind: 'expression', direction: 'declarations', expression: 'ext.penalty_late_count > 1' }] };
+  assert.deepEqual(refUsage(base, 'ext', 'penalty_late_count', 'declarations'), ['DEC-R3']);
+  assert.deepEqual(refUsage(base, 'ext', 'civil_family_count', 'declarations'), ['DEC-R2']);
+  assert.ok(refUsage(base, 'doc', 'bank_start', 'declarations').includes('doc.money_start')); // ընթացիկ ծախսի բանաձև
+  assert.ok(refUsage(base, 'doc', 'cash_start', 'declarations').includes('DEC-R5'));
+  // փոխված պայման և մասնագետի նոր կանոն
+  const st = { customRules: [...seedsWith({ 'DEC-R3': { expression: 'ext.penalty_unsubmitted_count >= 2' } }), { id: 'C-1', kind: 'expression', direction: 'declarations', expression: 'ext.penalty_late_count > 1' }] };
   assert.deepEqual(refUsage(st, 'ext', 'penalty_late_count', 'declarations'), ['C-1']);
   assert.deepEqual(refUsage(st, 'ext', 'penalty_unsubmitted_count', 'declarations'), ['DEC-R3', 'DEC-R4']);
 });
@@ -402,7 +409,7 @@ test('stored evaluations: results change only after re-evaluation; local actions
   assert.equal(Object.keys(stored).length, R1.declarations.length); // նոր հայտարարագրերը՝ ավտոմատ
   const suren = (R) => R.declarations.find((u) => u.code === 'D-109-2025');
   // կանոնն անջատվել է. պահված արդյունքը չի փոխվում, նշվում է «պահանջվում է վերագնահատում»
-  const R2 = evaluateAll({ ...base, ruleConfig: { 'DEC-R2': { enabled: false } } });
+  const R2 = evaluateAll({ ...base, customRules: seedsWith({ 'DEC-R2': { enabled: false } }) });
   assert.deepEqual(autoEvaluations(R2.declarations, stored, ctx), {});
   const shown = withStored(suren(R2), stored[suren(R2).id]);
   assert.equal(shown.scopes[0].results['DEC-R2'].status, 'fired');
@@ -476,7 +483,7 @@ test('DEC-R5: mortgage loans (keyword in the received-loan row text) are not cou
   // 1.2 մլն սպառողական + 15 մլն հիփոթեքային («Հիփոթեքային վարկ…» նկարագրությամբ), կանխիկ տարեսկզբին՝ 1.5 մլն
   const r = r5(base);
   assert.equal(r.status, 'fired');
-  assert.ok(r.values.some((x) => /հիփոթեքային/.test(x.label) && x.value === 15000000));
+  assert.ok(r.values.some((x) => x.label.startsWith('doc.loans_received_nonmortgage') && x.value === 1200000));
   // բանալի բառեր չկան՝ հիփոթեքը հաշվվում է (16.2 մլն > 1.5 մլն)
   assert.equal(r5({ ...base, variables: { ...base.variables, mortgage_keywords: [{ value: [], effectiveFrom: '2020-01-01' }] } }).status, 'not_fired');
   // բառը համեմատվում է որպես բառի մաս և առանց մեծատառի տարբերության
@@ -498,14 +505,14 @@ test('DEC-R6: family-total cash, sequential conditions (a → b), (c) only in th
   // ընտանիքի անդամներ չկան՝ հայտարարատուի հաշվարկը. (գ) այլևս չի ստուգվում
   const r6 = decl(R, 'D-110-2025').scopes[0].results['DEC-R6'];
   assert.equal(r6.status, 'fired');
-  assert.ok(r6.values.some((v) => v.label === 'Պայմաններ տարեսկզբին' && v.value === '(ա) ոչ → (բ) չի ստուգվել'));
   // պահուստային DEC-R6-2-ը լռելյայն անջատված է և քաշերի գումարում չի մտնում
   assert.ok(!('DEC-R6-2' in decl(R, 'D-110-2025').scopes[0].results));
   assert.equal(declarationWeightTotal(base), 100);
-  const R2 = evaluateAll({ ...base, ruleConfig: { 'DEC-R6-2': { enabled: true } } });
+  const R2 = evaluateAll({ ...base, customRules: seedsWith({ 'DEC-R6-2': { enabled: true } }) });
   const r62 = decl(R2, 'D-110-2025').scopes[0].results['DEC-R6-2'];
   assert.equal(r62.status, 'not_fired'); // կանխիկը հիմնավորվում է նախորդ տարիների խնայողությամբ
-  assert.ok(r62.values.some((v) => v.label === 'Պայմաններ տարեվերջին' && v.value === '(ա) այո → (բ) այո → (գ) ոչ'));
+  // (գ)-ն ստուգվել է տարեվերջի համար ((ա) և (բ) բավարարված են)
+  assert.ok(r62.values.some((v) => v.label.startsWith('doc.family_prev_savings')));
 });
 
 test('DEC-10: specialist-added alienations count as income (Ե), acquisitions as acquired property (Գ), per person', async () => {
@@ -556,10 +563,10 @@ test('login via NAP (NFR-05…NFR-09): only eID/mID, PSN required, registered an
 test('weights: active declaration rules + DEC-R7 maximum must total 100', async () => {
   const { declarationWeightTotal } = await import('../src/engine/evaluator.js');
   assert.equal(declarationWeightTotal(base), 100);
-  assert.equal(declarationWeightTotal({ ...base, ruleConfig: { 'DEC-R5': { enabled: false } } }), 95);
-  assert.equal(declarationWeightTotal({ ...base, ruleConfig: { 'DEC-R5': { weight: 10 } } }), 105);
+  assert.equal(declarationWeightTotal({ ...base, customRules: seedsWith({ 'DEC-R5': { enabled: false } }) }), 95);
+  assert.equal(declarationWeightTotal({ ...base, customRules: seedsWith({ 'DEC-R5': { weight: 10 } }) }), 105);
   assert.equal(declarationWeightTotal({ ...base, ruleConfig: { 'DEC-R7': { weight: 20 } } }), 95);
-  assert.equal(declarationWeightTotal({ ...base, customRules: [{ id: 'DEC-C01', kind: 'expression', direction: 'declarations', expression: 'doc.year > 0', weight: 5, enabled: true }] }), 105);
+  assert.equal(declarationWeightTotal({ ...base, customRules: [...SEEDS, { id: 'DEC-C01', kind: 'expression', direction: 'declarations', expression: 'doc.year > 0', weight: 5, enabled: true }] }), 105);
 });
 
 test('builder: complex document variables equal their formulas over simple variables', async () => {
@@ -587,8 +594,7 @@ test('builder: complex document variables equal their formulas over simple varia
 test('condition tree: every builder expression round-trips through the row builder', async () => {
   const T = await import('../src/engine/conditionTree.js');
   const { BUILTIN_RULES } = await import('../src/rules/catalog.js');
-  const { BUILDER_EXAMPLES } = await import('../src/engine/metrics.js');
-  const exprs = [...BUILTIN_RULES.map((r) => r.builderExpression).filter(Boolean), ...Object.values(BUILDER_EXAMPLES).map((e) => e.expression),
+  const exprs = [...BUILTIN_RULES.map((r) => r.builderExpression).filter(Boolean), ...SEEDS.map((r) => r.expression),
     'not (doc.a > 1) or (doc.x - (doc.y - doc.z) >= -3 and rule.GIF-R2)', 'doc.a > 1 and (doc.b < 2 or not doc.c == 3)'];
   for (const e of exprs) {
     const { expression, incomplete } = T.treeToExpression(T.toTree(parse(e)));
@@ -611,7 +617,7 @@ test('derived (user-defined complex) variables are evaluated by their formula; c
       { key: 'loop_a', direction: 'declarations', label: 'a', expression: 'doc.loop_b + 1' },
       { key: 'loop_b', direction: 'declarations', label: 'b', expression: 'doc.loop_a + 1' },
     ],
-    customRules: [
+    customRules: [...SEEDS,
       { id: 'DEC-C01', kind: 'expression', direction: 'declarations', title: 't', expression: 'doc.cash_end > var.cash_threshold and doc.cash_end >= doc.noncash_x3', weight: 1 },
       { id: 'DEC-C02', kind: 'expression', direction: 'declarations', title: 't', expression: 'doc.loop_a > 0', weight: 1 },
     ] };
@@ -630,7 +636,7 @@ test('user-defined system variables: used in builder conditions, labelled, usage
   const st = { ...base,
     customVariableDefs: [{ key: 'cash_growth_limit', direction: 'declarations', label: 'Կանխիկի աճի սահման', type: 'number', unit: 'AMD', note: '' }],
     variables: { ...base.variables, cash_growth_limit: [{ value: 10000000, effectiveFrom: '2025-01-01' }] },
-    customRules: [{ id: 'DEC-C01', kind: 'expression', direction: 'declarations', title: 't', expression: 'doc.cash_end - doc.cash_start > var.cash_growth_limit', weight: 1 }] };
+    customRules: [...SEEDS, { id: 'DEC-C01', kind: 'expression', direction: 'declarations', title: 't', expression: 'doc.cash_end - doc.cash_start > var.cash_growth_limit', weight: 1 }] };
   const R = evaluateAll(st);
   const r25 = R.declarations.find((u) => u.code === 'D-108-2025').scopes[0].results['DEC-C01'];
   assert.equal(r25.status, 'fired'); // 25 մլն − 2 մլն > 10 մլն
@@ -653,7 +659,7 @@ test('multi-direction system variables: one value shared by rules of several dir
   const st = { ...base,
     customVariableDefs: [{ key: 'big_cash', direction: 'declarations', directions: ['declarations', 'integrity'], label: 'Խոշոր կանխիկ', type: 'number', unit: 'AMD', note: '' }],
     variables: { ...base.variables, big_cash: [{ value: 1000000, effectiveFrom: '2020-01-01' }] },
-    customRules: [
+    customRules: [...SEEDS,
       { id: 'DEC-C01', kind: 'expression', direction: 'declarations', title: 't', expression: 'doc.cash_end > var.big_cash', weight: 1 },
       { id: 'INT-C01', kind: 'expression', direction: 'integrity', title: 't', expression: 'doc.cash_total > var.big_cash' },
     ] };
@@ -691,14 +697,14 @@ test('4.1 formulas are editable: an override applies everywhere (DEC-R1, previou
   // Փ-ի նշանը հակառակ (բաց հարց 4.1-ում). փոփոխված բանաձևը կիրառվում է ամենուր
   const expr = 'doc.money_start + doc.income - doc.acquisitions - doc.money_end - doc.loans_deposits_end + doc.loans_deposits_start';
   const st = { ...base, formulaOverrides: { expense_annual: { expression: expr } },
-    customRules: [{ id: 'DEC-C01', kind: 'expression', direction: 'declarations', title: 't', expression: 'doc.expense_annual < 0', weight: 1 }] };
+    customRules: [...SEEDS, { id: 'DEC-C01', kind: 'expression', direction: 'declarations', title: 't', expression: 'doc.expense_annual < 0', weight: 1 }] };
   const R = evaluateAll(st);
   for (const u of R.declarations.filter((x) => !x.statusOnly)) for (const sc of u.scopes) {
     const e = sc.exp;
     assert.ok(Math.abs(e.annual - (e.Ds + e.E - e.G - e.Dv - e.Pv + e.Ps)) < 0.01, u.code);
     assert.equal(METRICS.declarations.doc.find((m) => m.key === 'expense_annual').get(sc), e.annual);
     assert.equal(sc.results['DEC-C01'].status, e.annual < 0 ? 'fired' : 'not_fired');
-    assert.equal(sc.results['DEC-R1'].values.find((v) => v.label.startsWith('ԸՏԾ')).value, e.annual);
+    assert.equal(sc.results['DEC-R1'].values.find((v) => v.label.startsWith('doc.expense_annual')).value, e.annual);
   }
   // ՄԱԾ-ն հետևում է ԸՏԾ-ին. նախորդ տարիների խնայողությունը նույնպես հաշվարկվում է նոր բանաձևով
   const narine = R.declarations.find((u) => u.code === 'D-107-2025').scopes[0];
@@ -719,4 +725,74 @@ test('open questions are read from docs/SRS.md', async () => {
   assert.equal(qs.find((q) => q.id === 'Q-25').accepted, false); // վերաբացված (25.11.2026)
   assert.equal(qs.find((q) => q.id === 'Q-17').accepted, false); // «Մասամբ ընդունված»՝ բաց
   assert.equal(qs.find((q) => q.id === 'Q-48').status, 'Բաց');
+});
+
+test('builder rule explanation is built from the condition: conditions, short-circuit, formula components, variable details', async () => {
+  const { demoPenalties } = await import('../src/data/penalties.js');
+  const R = evaluateAll({ ...base, penalties: { records: demoPenalties() }, customRules: seedsWith({ 'DEC-R6-2': { enabled: true } }) });
+  // DEC-R1. մեկ համեմատում՝ արժեքներով, ԸՏԾ-ն՝ իր բանաձևով և բաղադրիչներով (բաղադրիչները՝ նրա տակ)
+  const r1 = decl(R, 'D-105-2025').scopes.find((s) => s.key === ind('PR-105')).results['DEC-R1'];
+  assert.equal(r1.conditions.length, 1);
+  // ԸՏԾ (−4.8 մլն) ≤ 12 × բյուջե (2025՝ 78 836) × 1 անձ
+  assert.deepEqual([r1.conditions[0].op, r1.conditions[0].left.value, r1.conditions[0].right.value, r1.conditions[0].result], ['<=', -4800000, 12 * 78836, true]);
+  const exp = r1.values.find((v) => v.label.startsWith('doc.expense_annual'));
+  assert.ok(exp.formula.includes('doc.money_start') && exp.depth === 0);
+  assert.equal(r1.values.find((v) => v.label.startsWith('doc.money_start')).depth, 1);
+  assert.equal(r1.values.find((v) => v.label.startsWith('doc.cash_start')).depth, 2);
+  assert.equal(r1.explanation, 'Պայմանը բավարարվել է');
+  // թվերով՝ փոփոխականների արժեքներով և բարդ կողմի արդյունքով
+  assert.equal(r1.conditions[0].numHy.replace(/\s/g, ' '), '−4 800 000 ≤ 12 × 78 836 × 1 = 946 032');
+  // պայմանի հայերեն տեքստ՝ փոփոխականների կարճ անվանումներով. մասնագետի փոխած անվանումը գերադասվում է
+  assert.equal(r1.conditions[0].textHy, '«Ընթացիկ տարեկան ծախս» ≤ 12 × «Նվազագույն բյուջե (1 անձ, ամսական)» × «Անձանց թիվ»');
+  const Rn = evaluateAll({ ...base, variableDefOverrides: { min_living_budget: { label: 'ԿՆԲ' } } });
+  assert.equal(decl(Rn, 'D-105-2025').scopes[0].results['DEC-R1'].conditions[0].textHy, '«Ընթացիկ տարեկան ծախս» ≤ 12 × «ԿՆԲ» × «Անձանց թիվ»');
+  // DEC-R6-2. տարեսկզբին (ա)-ն չի բավարարվել → (բ) և (գ) չեն ստուգվել, տարեվերջին (գ)-ն՝ ոչ
+  const r62 = decl(R, 'D-110-2025').scopes[0].results['DEC-R6-2'];
+  assert.deepEqual(r62.conditions.map((c) => c.result), [false, null, null, true, true, false]);
+  assert.deepEqual(r62.conditions.map((c) => c.joiner), [null, 'and', 'and', 'or', 'and', 'and']);
+  assert.ok(r62.details.some((d) => /խնայողություն/.test(d.title) && d.values.length === 1));
+  // DEC-R2. ՔԿԱԳ-ի համեմատման աղյուսակը տալիս է ext.civil_* փոփոխականը (մահացածը չի ցուցադրվում), պատասխանը՝ մեկ անգամ
+  const r2 = decl(R, 'D-101-2025').scopes[0].results['DEC-R2'];
+  const civil = r2.details.find((d) => d.comparison);
+  assert.ok(civil.comparison.rows[1].left.every((x) => !x.name.includes('Գագիկ')));
+  assert.equal(new Set(r2.snapshots).size, r2.snapshots.length);
+  // DEC-R3. տույժերի ցանկը՝ ext.penalty_*-ից
+  const r3 = decl(R, 'D-111-2024').scopes[0].results['DEC-R3'];
+  assert.ok(r3.details.some((d) => d.values.some((v) => /41\/25/.test(v.value))));
+  // DEC-R5. վարկերի տողերը՝ հիփոթեքայինի նշումով
+  const r5 = decl(R, 'D-108-2024').scopes[0].results['DEC-R5'];
+  assert.ok(r5.details[0].values.some((v) => /հիփոթեքային/.test(v.label) && v.value === 15000000));
+  // ՈՉ և բուլյան օպերանդ
+  const C = evaluateAll({ ...base, customRules: [...SEEDS, { id: 'C-N', kind: 'expression', direction: 'declarations', title: 't', expression: 'not (doc.persons > 5) and rule.DEC-R1', weight: 0 }] });
+  const cn = decl(C, 'D-105-2025').scopes.find((s) => s.key === ind('PR-105')).results['C-N'];
+  assert.deepEqual(cn.conditions.map((c) => [c.negated, c.op, c.result]), [[true, '>', false], [false, null, true]]);
+});
+
+test('stored state from the code-rule version is migrated to builder rules (settings and parameters kept)', async () => {
+  const { migrateState } = await import('../src/engine/store.js');
+  const st = migrateState({
+    ruleConfig: {
+      'DEC-R1': { params: { budget: { value: 90000 } }, weight: 25 },
+      'DEC-R2': { enabled: false, title: 'Իմ անվանումը' },
+      'DEC-R6': { params: { ratio: { var: 'my_ratio' } } },
+      'DEC-R5': { expression: 'doc.loans_received_nonmortgage > 0' },
+      'INT-R2': { params: { years: { value: 3 } } },
+    },
+    customRules: [{ id: 'C-1', kind: 'expression', direction: 'gifts', title: 'x', expression: 'doc.amount_amd > 0' }],
+  });
+  const r = (id) => st.customRules.find((c) => c.id === id);
+  assert.equal(r('DEC-R1').expression, 'doc.expense_annual <= 12 * 90000 * doc.persons');
+  assert.equal(r('DEC-R1').weight, 25);
+  assert.deepEqual([r('DEC-R2').enabled, r('DEC-R2').title], [false, 'Իմ անվանումը']);
+  assert.ok(r('DEC-R6').expression.includes('var.my_ratio') && !r('DEC-R6').expression.includes('var.cash_ratio'));
+  assert.equal(r('DEC-R5').expression, 'doc.loans_received_nonmortgage > 0');
+  assert.equal(r('DEC-R6-2').enabled, false);
+  assert.ok(r('C-1'));
+  // մյուս ուղղությունների կարգավորումը մնում է, հայտարարագրերինը՝ հեռացվում
+  assert.deepEqual(Object.keys(st.ruleConfig), ['INT-R2']);
+  // կրկին բեռնելիս չի փոխվում
+  assert.deepEqual(migrateState(st).customRules, st.customRules);
+  // նախորդ պայմանով DEC-R1 (կառուցիչով տարբերակ) թարմացվում է
+  const old = migrateState({ declRulesSeeded: true, customRules: [{ ...SEEDS[0], expression: 'doc.expense_annual - 12 * var.min_living_budget * doc.persons <= 0' }] });
+  assert.equal(old.customRules[0].expression, SEEDS[0].expression);
 });

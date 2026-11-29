@@ -10,6 +10,7 @@ import { evaluateAll } from './evaluator.js';
 import { finalizeRecord, demoPenalties } from '../data/penalties.js';
 import { autoEvaluations, snapshotOf, withStored } from './evaluations.js';
 import { DEFAULT_USERS } from './auth.js';
+import { DECLARATION_RULE_SEEDS } from '../rules/catalog.js';
 
 const KEY = 'cpc-risk-prototype-state-v1';
 
@@ -22,7 +23,8 @@ export const INITIAL_STATE = {
   variableDefOverrides: {}, // նախասահմանված փոփոխականների փոխված բնութագրեր. key → { label, unit, note, directions, hidden }
   customVariableDefs: [], // մասնագետի ստեղծած համակարգային փոփոխականներ. { key, direction, label, type, unit, note }
   ruleConfig: {}, // ruleId → { enabled, weight, params: { key: {var}|{value} } }
-  customRules: [], // կառուցիչի կանոններ և կրկնօրինակներ
+  customRules: DECLARATION_RULE_SEEDS, // կառուցիչի կանոններ և կրկնօրինակներ. սկզբում՝ հայտարարագրերի կանոնները (declarationSeeds.js)
+  declRulesSeeded: true, // հայտարարագրերի կանոններն արդեն կառուցիչով են (նախորդ տարբերակում՝ կոդով, կարգավորումը՝ ruleConfig)
   formulaOverrides: {}, // 4.1-ի բարդ փոփոխականների փոխված բանաձևեր. key → { expression, label }
   derivedVars: [], // մասնագետի սահմանած բարդ փոփոխականներ. { key, direction, level?, label, expression }
   corrections: {}, // rowId → { _declaration, _table, field: value, _by, _at }
@@ -37,24 +39,52 @@ export const INITIAL_STATE = {
   declEvaluations: {}, // հայտարարագրերի պահված գնահատումներ (վերագնահատում). unitId → { at, by, auto, sig, localSig, score, risky, scopes }
 };
 
+/** Նախկին կոդով կանոնների պարամետրերը և դրանց լռելյայն համակարգային փոփոխականները (պահված վիճակի փոխանցման համար) */
+const OLD_DECL_PARAMS = { 'DEC-R1': { budget: 'min_living_budget' }, 'DEC-R6': { threshold: 'cash_threshold', ratio: 'cash_ratio' }, 'DEC-R6-2': { threshold: 'cash_threshold', ratio: 'cash_ratio' } };
+
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return INITIAL_STATE;
-    const saved = JSON.parse(raw);
-    const st = { ...INITIAL_STATE, ...saved };
-    // նախորդ տարբերակում պահված վիճակ՝ առանց ցուցադրական տույժերի
-    if (!saved.penaltiesSeeded && !saved.penalties) st.penalties = INITIAL_STATE.penalties;
-    // տույժերի գրառումներ առանց id-ի (նախորդ տարբերակ)
-    if (st.penalties?.records) st.penalties = { ...st.penalties, records: st.penalties.records.map((r) => finalizeRecord(r)) };
-    // ցուցադրական ՀԾՀ-ները փոխվել են (0000xxxxxx). նախորդ ՀԾՀ-ներով պահված օգտատերերը և ցուցադրական տույժերը թարմացվում են
-    const oldSsn = (x) => x && !String(x).startsWith('0000');
-    if ((st.users || []).some((u) => oldSsn(u.ssn))) Object.assign(st, { users: INITIAL_STATE.users, session: null, authLog: [] });
-    if (st.penalties?.records?.some((r) => r.id?.startsWith('PN-DEMO-') && oldSsn(r.ssn))) st.penalties = { ...st.penalties, records: [...demoPenalties(), ...st.penalties.records.filter((r) => !r.id?.startsWith('PN-DEMO-'))] };
-    return st;
+    return raw ? migrateState(JSON.parse(raw)) : INITIAL_STATE;
   } catch {
     return INITIAL_STATE;
   }
+}
+
+/** Պահված (նախորդ տարբերակների) վիճակի համապատասխանեցում ընթացիկին */
+export function migrateState(saved) {
+  const st = { ...INITIAL_STATE, ...saved };
+  // նախորդ տարբերակ. հայտարարագրերի կանոնները կոդով էին (կարգավորումը՝ ruleConfig). դրանք դառնում են կառուցիչով
+  // կանոններ՝ պահպանելով անվանումը, նկարագրությունը, քաշը, միացված լինելը, կառուցիչով փոխված պայմանը և
+  // պարամետրերի արժեքները (այլ փոփոխական՝ var.<այլ>, ֆիքսված արժեք՝ թվով)
+  if (!saved.declRulesSeeded) {
+    const cfg = { ...(st.ruleConfig || {}) };
+    const have = new Set((st.customRules || []).map((c) => c.id));
+    const seeds = DECLARATION_RULE_SEEDS.filter((r) => !have.has(r.id)).map((r) => {
+      const c = cfg[r.id] || {};
+      delete cfg[r.id];
+      let expression = c.expression || r.expression;
+      if (!c.expression) for (const [key, v] of Object.entries(OLD_DECL_PARAMS[r.id] || {})) {
+        const b = c.params?.[key];
+        const to = b?.var && b.var !== v ? `var.${b.var}` : !b?.var && typeof b?.value === 'number' ? String(b.value) : null;
+        if (to) expression = expression.replace(new RegExp(`\\bvar\\.${v}\\b`, 'g'), to);
+      }
+      return { ...r, title: c.title || r.title, description: c.criterion || r.description, expression, weight: c.weight ?? r.weight, enabled: c.enabled ?? r.enabled };
+    });
+    Object.assign(st, { ruleConfig: cfg, customRules: [...seeds, ...(st.customRules || [])], declRulesSeeded: true });
+  }
+  // DEC-R1-ի պայմանը վերաձևակերպվել է (նույն արդյունք). չփոխված նախորդ պայմանը թարմացվում է
+  const r1 = DECLARATION_RULE_SEEDS.find((r) => r.id === 'DEC-R1');
+  st.customRules = (st.customRules || []).map((c) => (c.id === 'DEC-R1' && c.expression === 'doc.expense_annual - 12 * var.min_living_budget * doc.persons <= 0' ? { ...c, expression: r1.expression } : c));
+  // նախորդ տարբերակում պահված վիճակ՝ առանց ցուցադրական տույժերի
+  if (!saved.penaltiesSeeded && !saved.penalties) st.penalties = INITIAL_STATE.penalties;
+  // տույժերի գրառումներ առանց id-ի (նախորդ տարբերակ)
+  if (st.penalties?.records) st.penalties = { ...st.penalties, records: st.penalties.records.map((r) => finalizeRecord(r)) };
+  // ցուցադրական ՀԾՀ-ները փոխվել են (0000xxxxxx). նախորդ ՀԾՀ-ներով պահված օգտատերերը և ցուցադրական տույժերը թարմացվում են
+  const oldSsn = (x) => x && !String(x).startsWith('0000');
+  if ((st.users || []).some((u) => oldSsn(u.ssn))) Object.assign(st, { users: INITIAL_STATE.users, session: null, authLog: [] });
+  if (st.penalties?.records?.some((r) => r.id?.startsWith('PN-DEMO-') && oldSsn(r.ssn))) st.penalties = { ...st.penalties, records: [...demoPenalties(), ...st.penalties.records.filter((r) => !r.id?.startsWith('PN-DEMO-'))] };
+  return st;
 }
 
 const Ctx = createContext(null);

@@ -21,9 +21,7 @@ import { effectiveFormulas, FORMULA_INPUTS, DEFAULT_FORMULAS } from '../engine/a
 import { allVariableDefs, variableAppliesTo, variableValue } from '../engine/variables.js';
 import { parse, dependencies } from '../engine/expression.js';
 import { isArithmetic, emptyCond } from '../engine/conditionTree.js';
-import { evaluateAll } from '../engine/evaluator.js';
 import { DIRECTIONS } from '../rules/common.js';
-import { SimpleTable } from './common.jsx';
 import ExpressionEditor from './ExpressionEditor.jsx';
 
 // ───────────────────────── փոփոխականների խմբեր
@@ -39,15 +37,15 @@ export function builderGroups({ direction, level, state, rules = null, excludeRu
   const formulas = effectiveFormulas(state);
   const derived = (state.derivedVars || []).filter((d) => d.direction === direction && d.key !== excludeDerivedKey && lvl(d));
   const groups = [
-    { key: 'simple', short: 'Պարզ', title: '(1ա) Պարզ փոփոխականներ՝ փաստաթղթի դաշտ', items: M.doc.filter(lvl).filter((m) => m.kind === 'simple').map((m) => ({ tok: `doc.${m.key}`, label: m.label, sub: m.source })) },
+    { key: 'simple', short: 'Պարզ', title: '(1ա) Պարզ փոփոխականներ՝ փաստաթղթի դաշտ', items: M.doc.filter(lvl).filter((m) => m.kind === 'simple').map((m) => ({ tok: `doc.${m.key}`, label: m.label, sub: m.source, note: m.note })) },
     { key: 'complex', short: 'Բարդ', title: '(1բ) Բարդ փոփոխականներ՝ հաշվարկվում են փաստաթղթի (փաստաթղթերի) տարբեր դաշտերից (COM-04)', items: [
-      ...M.doc.filter(lvl).filter((m) => m.kind !== 'simple').map((m) => ({ tok: `doc.${m.key}`, label: m.label, sub: m.editableFormula ? `= ${formulas[m.key]}` : null })),
+      ...M.doc.filter(lvl).filter((m) => m.kind !== 'simple').map((m) => ({ tok: `doc.${m.key}`, label: m.label, sub: m.editableFormula ? `= ${formulas[m.key]}` : null, note: m.note })),
       ...derived.map((d) => ({ tok: `doc.${d.key}`, label: d.label, sub: `= ${d.expression}`, derived: d })),
     ] },
-    { key: 'ext', short: 'Արտաքին', title: '(2) Արտաքին տվյալներ (պետական շտեմարաններ, արտաքին ֆայլեր)', items: M.ext.filter(lvl).map((m) => ({ tok: `ext.${m.key}`, label: m.label, color: 'info' })) },
+    { key: 'ext', short: 'Արտաքին', title: '(2) Արտաքին տվյալներ (պետական շտեմարաններ, արտաքին ֆայլեր)', items: M.ext.filter(lvl).map((m) => ({ tok: `ext.${m.key}`, label: m.label, color: 'info', note: m.note })) },
     { key: 'var', short: 'Համակարգային', title: '(3) Համակարգային փոփոխականներ (բաժին 9). արժեքը՝ այսօրվա դրությամբ', items: allVariableDefs(state).filter((v) => v.type === 'number' && variableAppliesTo(v, direction)).map((v) => {
       const val = variableValue(state.variables || {}, v.key, today);
-      return { tok: `var.${v.key}`, label: v.label, color: 'secondary', hint: val == null ? 'սահմանված չէ' : `${Number(val).toLocaleString('hy-AM')}${v.unit ? ` ${v.unit}` : ''}` };
+      return { tok: `var.${v.key}`, label: v.label, note: v.note, color: 'secondary', hint: val == null ? 'սահմանված չէ' : `${Number(val).toLocaleString('hy-AM')}${v.unit ? ` ${v.unit}` : ''}` };
     }) },
   ];
   if (rules) groups.push({ key: 'rule', short: 'Կանոններ', title: '(4) Այլ կանոնների արդյունքներ (COM-05). ճիշտ է, եթե կանոնն աշխատել է', items: rules.filter((r) => r.direction === direction && r.id !== excludeRuleId && (!level || (r.level || 'person') === level)).map((r) => ({ tok: `rule.${r.id}`, label: r.title, color: 'error' })) });
@@ -102,6 +100,7 @@ export function VariablePicker({ groups, onPick, onCreateDerived, onEditDerived,
           >
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography variant="body2" sx={{ lineHeight: 1.35 }}>{it.label}</Typography>
+              {it.note && <Typography variant="caption" color="text.secondary" title={it.note} sx={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', lineHeight: 1.3 }}>{it.note}</Typography>}
               <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace', wordBreak: 'break-word' }}>{it.tok}{it.sub ? `  ${it.sub}` : ''}</Typography>
             </Box>
             {it.group && <Chip size="small" variant="outlined" label={it.group} />}
@@ -262,19 +261,6 @@ export function ConditionBuilder({ tree, onChange, groups }) {
   return <GroupBox node={tree} onChange={onChange} options={options} />;
 }
 
-// ───────────────────────── փորձարկում
-
-/** Կանոնի արդյունքները ուղղության բոլոր փաստաթղթերի վրա (կառուցիչի «Փորձարկել») */
-export function collectResults(R, direction, ruleId) {
-  const out = [];
-  const take = (label, res, path) => { const r = res?.[ruleId]; if (r && r.status !== 'not_applicable') out.push({ id: `${label}${out.length}`, label, r, path }); };
-  if (direction === 'declarations') R.declarations.forEach((u) => (u.scopes || []).forEach((s) => take(`${u.profile.firstname} ${u.profile.lastname} ${u.year} — ${s.label}`, s.results, `/declarations/${u.id}`)));
-  if (direction === 'gifts') R.gifts.forEach((u) => take(`${u.id} ${u.gift.description}`, u.results, `/gifts/${u.id}`));
-  if (direction === 'parties') { R.parties.persons.forEach((u) => take(`${u.names.join('/')} ${u.year}`, u.results, `/parties/person/${encodeURIComponent(u.id)}`)); R.parties.reports.forEach((u) => take(`${u.party.name} ${u.year}`, u.results, `/parties/${u.id}`)); }
-  if (direction === 'integrity') R.integrity.forEach((u) => take(`${u.profile.firstname} ${u.profile.lastname}`, u.results, `/integrity/${u.id}`));
-  return out;
-}
-
 // ───────────────────────── բարդ փոփոխական
 
 const KEY_RE = /^[a-z][a-z0-9_]{1,40}$/;
@@ -288,7 +274,6 @@ export function DerivedVarDialog({ open, initial, direction: fixedDirection, lev
   // 4.1-ի նախասահմանված բանաձև. բաղադրիչներ՝ միայն պարզ դաշտերը և 4.1-ի այլ բանաձևերը (հաշվարկվում է 4.1-ի հաշվարկում)
   const core = !!initial?.predefined;
   const [f, setF] = useState(() => initial || { key: '', label: '', expression: '', direction: fixedDirection || 'declarations' });
-  const [preview, setPreview] = useState(null);
   const editorRef = useRef(null);
   const dir = f.direction;
   const allGroups = builderGroups({ direction: dir, level, state, excludeDerivedKey: initial?.key });
@@ -325,16 +310,6 @@ export function DerivedVarDialog({ open, initial, direction: fixedDirection, lev
   const taken = METRICS[dir].doc.some((m) => m.key === f.key) || (state.derivedVars || []).some((d) => d.key === f.key && d.direction === dir && d !== initial);
   const keyErr = !editing && f.key && (!KEY_RE.test(f.key) ? 'Լատինատառ փոքրատառեր, թվեր և «_», սկսվում է տառով' : taken ? 'Այս նշանն արդեն զբաղված է' : null);
   const valid = f.label.trim() && KEY_RE.test(f.key) && !keyErr && f.expression.trim() && !err;
-  const runPreview = () => {
-    const draft = { ...f, level: dir === 'parties' ? level || 'person' : undefined };
-    const others = (state.derivedVars || []).filter((d) => d !== initial);
-    const id = '__PREVIEW__';
-    const previewRule = { id, kind: 'expression', direction: dir, level: draft.level, title: 'preview', expression: `doc.${f.key} == doc.${f.key}`, weight: 0 };
-    const R = evaluateAll(core
-      ? { ...state, formulaOverrides: { ...(state.formulaOverrides || {}), [f.key]: { expression: f.expression } }, customRules: [...(state.customRules || []), previewRule] }
-      : { ...state, derivedVars: [...others, draft], customRules: [...(state.customRules || []), previewRule] });
-    setPreview(collectResults(R, dir, id).map((t) => ({ ...t, value: t.r.values?.find((v) => v.label.startsWith(`doc.${f.key} `))?.value })));
-  };
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
       <DialogTitle sx={{ pr: 6 }}>
@@ -356,25 +331,13 @@ export function DerivedVarDialog({ open, initial, direction: fixedDirection, lev
             <TextField size="small" label="Նշան" value={f.key} disabled={editing} onChange={(e) => setF({ ...f, key: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '') })} error={!!keyErr} helperText={keyErr || `կանոնում՝ doc.${f.key || '…'}`} sx={{ width: { sm: 220 } }} />
           </Stack>
           <OperatorBar arithmeticOnly onPick={(t) => editorRef.current?.insert(t)} />
-          <ExpressionEditor ref={editorRef} label="Բանաձև" value={f.expression} describe={(tok) => known.get(tok) || null} onChange={(expression) => { setF((x) => ({ ...x, expression })); setPreview(null); }}
+          <ExpressionEditor ref={editorRef} label="Բանաձև" value={f.expression} describe={(tok) => known.get(tok) || null} onChange={(expression) => { setF((x) => ({ ...x, expression })); }}
             error={!!err} helperText={err || 'Ընտրեք փոփոխականը ներքևի ընտրիչից, գործողությունը՝ վերևի կոճակներից։ Օրինակ՝ var.cash_ratio * doc.noncash_end'} />
           <VariablePicker groups={groups} onPick={(t) => editorRef.current?.insert(t)} height={220} />
-          {preview && (
-            <Box>
-              <Typography variant="subtitle2" sx={{ mb: 0.5 }}>Արժեքները փաստաթղթերում ({preview.length})</Typography>
-              <Box sx={{ maxHeight: 220, overflowY: 'auto' }}>
-                <SimpleTable dense rows={preview} columns={[
-                  { key: 'l', label: 'Փաստաթուղթ', render: (t) => t.label },
-                  { key: 'v', label: 'Արժեք', align: 'right', render: (t) => (t.r.status === 'not_evaluated' ? <Typography variant="caption" color="warning.main">{t.r.explanation}</Typography> : typeof t.value === 'number' ? t.value.toLocaleString('hy-AM', { maximumFractionDigits: 2 }) : '—') },
-                ]} />
-              </Box>
-            </Box>
-          )}
         </Stack>
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2 }}>
         {core && initial.overridden && onRestore && <Button color="warning" onClick={() => onRestore(initial.key)}>Վերականգնել սկզբնականը</Button>}
-        <Button onClick={runPreview} disabled={!valid}>Հաշվել փաստաթղթերում</Button>
         <Box sx={{ flex: 1 }} />
         <Button onClick={onClose}>Չեղարկել</Button>
         <Button variant="contained" disabled={!valid} onClick={() => onSave({ key: f.key, label: f.label.trim(), expression: f.expression.trim(), direction: dir, ...(dir === 'parties' ? { level: initial?.level || level || 'person' } : {}) })}>Պահպանել</Button>
