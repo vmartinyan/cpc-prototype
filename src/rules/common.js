@@ -29,10 +29,6 @@ export const v = {
   bool: (label, value) => ({ label, value, kind: 'bool' }),
 };
 
-export const fired = (values, explanation, extra) => ({ status: STATUS.fired, values, explanation, ...extra });
-export const notFired = (values, explanation, extra) => ({ status: STATUS.notFired, values, explanation, ...extra });
-export const notApplicable = (explanation, values = []) => ({ status: STATUS.notApplicable, values, explanation });
-
 /** Անվան նորմալացում համադրման համար. փոքրատառ, առանց չակերտների և ավելորդ բացատների (Q-41՝ ճշգրիտ համընկնում) */
 export function normName(s) {
   return (s || '')
@@ -46,19 +42,6 @@ export function samePersonName(a, b) {
   const ta = normName(a).split(' ').filter(Boolean).sort().join(' ');
   const tb = normName(b).split(' ').filter(Boolean).sort().join(' ');
   return ta && ta === tb;
-}
-
-/** Բանալի բառերի որոնում տեքստային դաշտերում (INT-06). վերադարձնում է գտնված բառերը և դաշտերը */
-export function findKeywords(rows, fields, keywords, tableLabel) {
-  const hits = [];
-  for (const r of rows)
-    for (const f of fields) {
-      const text = r[f];
-      if (!text) continue;
-      const low = text.toLocaleLowerCase('hy');
-      for (const kw of keywords) if (kw && low.includes(kw.toLocaleLowerCase('hy'))) hits.push({ keyword: kw, field: `${tableLabel}.${f}`, text });
-    }
-  return hits;
 }
 
 export const fmtAmd = (n) => (n === null || n === undefined || Number.isNaN(n) ? '—' : `${Math.round(n).toLocaleString('hy-AM')} ֏`);

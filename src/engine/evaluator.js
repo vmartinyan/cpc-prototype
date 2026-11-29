@@ -15,7 +15,7 @@
  */
 import { current, byInstance, children, detailRows, sectionOf, profileChildren, profileName, liveProfileOf, liveProfileBySsn } from '../data/epd/repository.js';
 import { lk, WF, DECLARATION_TYPE, DECLARANT_TYPE, INTEGRITY_STUDY_STATE } from '../data/epd/classifiers.js';
-import { BUILTIN_RULES, MANUAL_RULES } from '../rules/catalog.js';
+import { MANUAL_RULES } from '../rules/catalog.js';
 import { PARTY_POLICY } from '../rules/parties.js';
 import { STATUS } from '../rules/common.js';
 import { computeExpense, effectiveFormulas } from './annualExpense.js';
@@ -29,58 +29,15 @@ import { ServiceUnavailableError, setOutages, batch } from '../adapters/transpor
 
 // ───────────────────────────── կանոնների կազմաձևում
 
-/**
- * Նախասահմանված կանոնի համարժեք պայմանը կառուցիչում՝ պարամետրերի կապերով
- * (այլ փոփոխականի կապը՝ var.<այլ>, ֆիքսված թվային արժեքը՝ թվով)
- */
-export function builtinExpressionFor(builtin, bindings) {
-  let expr = builtin.builderExpression || '';
-  for (const p of builtin.params || []) {
-    const b = bindings?.[p.key];
-    const defVar = p.default?.var;
-    if (!defVar || !b) continue;
-    const re = new RegExp(`\\bvar\\.${defVar}\\b`, 'g');
-    if (b.var && b.var !== defVar) expr = expr.replace(re, `var.${b.var}`);
-    else if (!b.var && typeof b.value === 'number') expr = expr.replace(re, String(b.value));
-  }
-  return expr;
-}
-const normExpr = (e) => { try { return print(parse(e)); } catch { return null; } };
-
-/** Կիրառվող կանոնների ցանկ՝ ներկառուցված (կազմաձևված) + կառուցիչով ստեղծված */
+/** Կիրառվող կանոնների ցանկ. բոլոր կանոնները կառուցիչով են (COM-01, COM-06) */
 export function effectiveRules(state) {
-  const cfg = state.ruleConfig || {};
   const compile = (expression) => {
     try { const ast = parse(expression); return { ast, deps: dependencies(ast), parseError: null }; } catch (e) { return { ast: null, deps: null, parseError: e.message }; }
   };
-  const builtins = BUILTIN_RULES.map((r) => {
-    const c = cfg[r.id] || {};
-    const common = {
-      id: r.id, direction: r.direction, level: r.level, srsRef: r.srsRef, requirements: r.requirements, external: r.external, partial: r.partial,
-      title: c.title || r.title,
-      criterion: c.criterion || r.criterion,
-      enabled: c.enabled ?? r.defaultEnabled ?? true,
-      weight: r.direction === 'declarations' ? c.weight ?? r.weight : undefined,
-    };
-    const bindings = { ...Object.fromEntries((r.params || []).map((p) => [p.key, p.default])), ...(c.params || {}) };
-    // Նախասահմանված կանոնի պայմանը վերասահմանված է կառուցիչով (COM-01)
-    if (c.expression) {
-      // պայմանը համարժեք է սկզբնականին. հաշվարկվում է կոդով (նույն արդյունք և մանրամասն բացատրություն)
-      if (r.builderExpression && normExpr(c.expression) && normExpr(c.expression) === normExpr(builtinExpressionFor(r, bindings))) return { ...r, ...common, bindings, override: true, expression: c.expression };
-      // պայմանը փոխված է. արդյունքը՝ պայմանով, բացատրության տվյալները (աղյուսակներ, արժեքներ)՝ կոդից
-      return { ...common, kind: 'expression', override: true, penaltyRule: r.penaltyRule, expression: c.expression, external: undefined, partial: undefined, codeRule: r, bindings, ...compile(c.expression) };
-    }
-    return { ...r, ...common, bindings };
-  });
-  const copies = (state.customRules || []).filter((c) => c.kind === 'copy').map((c) => {
-    const base = BUILTIN_RULES.find((b) => b.id === c.base);
-    if (!base) return null;
-    return { ...base, id: c.id, title: c.title, criterion: c.criterion || base.criterion, kind: 'copy', base: c.base, srsRef: `Կրկնօրինակ՝ ${base.id} (${base.srsRef})`, enabled: c.enabled ?? true, weight: base.direction === 'declarations' ? c.weight ?? base.weight : undefined, bindings: { ...Object.fromEntries((base.params || []).map((p) => [p.key, p.default])), ...(c.params || {}) } };
-  }).filter(Boolean);
   const custom = (state.customRules || []).filter((c) => c.kind === 'expression').map((c) => {
-    return { ...c, kind: 'expression', srsRef: 'Ստեղծված է կառուցիչով (COM-01)', ...compile(c.expression), enabled: c.enabled ?? true, weight: c.direction === 'declarations' ? Number(c.weight) || 0 : undefined };
+    return { ...c, kind: 'expression', ...compile(c.expression), enabled: c.enabled ?? true, weight: c.direction === 'declarations' ? Number(c.weight) || 0 : undefined };
   });
-  return [...builtins, ...copies, ...custom];
+  return custom;
 }
 
 /** Կառուցիչի կանոնների կախվածությունների հերթականություն (Kahn), ցիկլերի հայտնաբերում */
@@ -120,30 +77,8 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
     return finish(rule, { status: STATUS.notEvaluated, values: [], explanation: `Սխալ. ${e.message}`, error: true }, snaps);
   };
 
-  const apiFor = (rule, x) => ({
-      ext: x,
-      snap: x.snap,
-      param(key) {
-        const p = (rule.params || []).find((pp) => pp.key === key);
-        const b = rule.bindings?.[key];
-        if (b === null || b === undefined || (b.value === undefined && !b.var) || b.value === '' || b.value === null) throw new NotEvaluated(`Կանոնի «${p?.label || key}» պարամետրը սահմանված չէ`);
-        if (b.var) {
-          const val = variableValue(vars, b.var, refDate);
-          if (val === null) throw new NotEvaluated(`Համակարգային փոփոխականը «${variableDefOf(state, b.var)?.label || b.var}» սահմանված չէ (SRS բաժին 9)`);
-          return val;
-        }
-        return b.value;
-      },
-  });
-  // 1) ներկառուցված կանոններ և դրանց կրկնօրինակներ
-  for (const rule of applicable.filter((r) => r.kind === 'builtin' || r.kind === 'copy')) {
-    const snaps = [];
-    const x = wrapExt(snaps);
-    try { finish(rule, rule.evaluate(unit, apiFor(rule, x)), snaps); } catch (e) { fail(rule, e, snaps); }
-  }
-
-  // 2) կառուցիչով ստեղծված կանոններ (շղթայավորում)
-  const custom = applicable.filter((r) => r.kind === 'expression');
+  // կանոններ (շղթայավորում՝ COM-05)
+  const custom = applicable;
   const { order, cyclic } = topoOrder(custom);
   for (const id of cyclic) {
     const rule = custom.find((r) => r.id === id);
@@ -167,14 +102,16 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
      */
     const usedFormulas = new Map();
     const detailFns = new Map();
-    const addDetail = (m, name) => { if (m.detail && !detailFns.has(m.detailKey || name)) detailFns.set(m.detailKey || name, () => m.detail(unit, x)); };
+    // փոփոխականների հաշվարկին անհրաժեշտ համակարգային փոփոխականներ (օր.՝ decl.*-ի համար՝ համեմատվող տարիները)
+    const env = { variable(key) { const val = variableValue(vars, key, refDate); if (val === null) throw new NotEvaluated(`Համակարգային փոփոխականը «${variableDefOf(state, key)?.label || key}» սահմանված չէ`); return val; } };
+    const addDetail = (m, name) => { if (m.detail && !detailFns.has(m.detailKey || name)) detailFns.set(m.detailKey || name, () => m.detail(unit, x, env)); };
     try {
       const ctx = {
         resolve(ns, name) {
           if (ns === 'doc') {
             const m = M.doc.find((d) => d.key === name);
             if (m) {
-              const val = m.get(unit);
+              const val = m.get(unit, x, env);
               addDetail(m, name);
               if (formulas[name] && !usedFormulas.has(`doc.${name}`)) {
                 usedFormulas.set(`doc.${name}`, formulas[name]);
@@ -196,7 +133,14 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
           if (ns === 'ext') {
             const m = M.ext.find((d) => d.key === name);
             if (!m) throw new Error(`Անծանոթ արտաքին տվյալ ext.${name}`);
-            const val = m.get(unit, x);
+            const val = m.get(unit, x, env);
+            addDetail(m, name);
+            return val;
+          }
+          if (ns === 'decl') {
+            const m = M.decl?.find((d) => d.key === name);
+            if (!m) throw new Error(`Անծանոթ հայտարարագրի տվյալ decl.${name}`);
+            const val = m.get(unit, x, env);
             addDetail(m, name);
             return val;
           }
@@ -219,7 +163,7 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
           return unit.table ? unit.table(t) : [];
         },
       };
-      const { value, trace, checks } = evalExpr(rule.ast, ctx);
+      const { value, trace, checks, found, lists } = evalExpr(rule.ast, ctx);
       const all = new Map([...inner, ...trace]);
       // պայմանի փոփոխականները, իսկ բարդ փոփոխականի բաղադրիչները՝ նրա տակ (depth)
       const order = [];
@@ -231,21 +175,18 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
       };
       for (const k of trace.keys()) add(k, 0);
       for (const k of all.keys()) add(k, 0);
-      const values = order.map(({ k, depth }) => { const val = all.get(k); return { label: labelFor(direction, k, derived, state), value: typeof val === 'boolean' ? (val ? 1 : 0) : val, kind: 'num', depth, ...(usedFormulas.has(k) ? { formula: usedFormulas.get(k) } : {}) }; });
+      const values = order.map(({ k, depth }) => { const val = all.get(k); return { label: labelFor(direction, k, derived, state), value: typeof val === 'boolean' ? (val ? 1 : 0) : Array.isArray(val) ? (val.join('; ') || '— (դատարկ)') : val, kind: Array.isArray(val) ? 'text' : 'num', depth, ...(usedFormulas.has(k) ? { formula: usedFormulas.get(k) } : {}) }; });
       const conditions = conditionSteps(rule.ast, checks, (n) => refName(direction, n, derived, state), trace);
       const details = [...detailFns.values()].map((f) => { try { return f(); } catch { return null; } }).filter(Boolean);
+      // keywords(). գտնված բառերը, դաշտը և տեքստը
+      if ([...trace.keys()].some((k) => k.startsWith('keywords('))) details.push({ title: 'Բանալի բառեր', values: found.length ? found.map((h) => ({ label: `Գտնվել է «${h.keyword}»՝ ${tableLabel(direction, h.table)}.${h.field}`, value: h.text, kind: 'text' })) : [{ label: 'Արդյունք', value: 'Բանալի բառեր չեն գտնվել', kind: 'text' }] });
+      // missing()/common(). որ տարրերն են բացակայում մյուս ցուցակում կամ համընկնում
+      if (lists.length) details.push({ title: 'Ցուցակների համադրում (անկախ բառերի հերթականությունից, մեծատառից և չակերտներից)', values: lists.map((l) => {
+        const [a, b] = l.args.map((n) => `«${refName(direction, n, derived, state)}»`);
+        return { label: l.fn === 'missing' ? `${a}-ից չկան ${b}-ում` : `${a}-ից կան ${b}-ում`, value: l.items.join('; ') || '—', kind: 'text' };
+      }) });
       const ok = truthy(value);
       finish(rule, { status: ok ? STATUS.fired : STATUS.notFired, values, conditions, details, explanation: conditionSummary(ok, conditions) }, snaps);
-      // կառուցիչով փոխված նախասահմանված կանոն. բացատրության տվյալները (համեմատման աղյուսակ, արժեքներ)՝ կոդով հաշվարկից
-      if (rule.codeRule) {
-        try {
-          const code = rule.codeRule.evaluate(unit, apiFor({ params: rule.codeRule.params, bindings: rule.bindings }, x));
-          const res = results[rule.id];
-          const extra = (code.comparison ? code.notes : code.values) || [];
-          const more = extra.filter((v) => !(typeof v.value === 'number' && values.some((e) => e.value === v.value)));
-          results[rule.id] = { ...res, comparison: code.comparison, values: code.comparison ? res.values : [...values, ...more], notes: code.comparison ? [...values, ...(code.notes || [])] : undefined };
-        } catch { /* կոդով հաշվարկը չի կիրառվում (օր.՝ «կիրառելի չէ»). մնում են պայմանի արժեքները */ }
-      }
     } catch (e) { fail(rule, e, snaps); }
   }
   return results;
@@ -260,7 +201,7 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
  */
 export function conditionSteps(ast, checks, nameOf, trace) {
   const out = [];
-  const valueOf = (n) => trace?.get(n.k === 'ref' ? n.raw : n.args[0].field ? `${n.fn}(${n.args[0].table}.${n.args[0].field})` : `${n.fn}(${n.args[0].table})`);
+  const valueOf = (n) => trace?.get(n.k === 'ref' ? n.raw : print(n));
   const numHy = (n, c, cmp) => {
     if (!c || !trace) return undefined;
     if (!cmp) return printSide(n, valueOf, c.value);
@@ -300,7 +241,6 @@ export function conditionSummary(ok, conditions) {
  * փոփոխականներ, որոնք հասանելի են առանց հայտարարագրի բովանդակության (statusOnly), և համակարգային փոփոխականներ
  */
 export function isPenaltyRule(r) {
-  if (r.penaltyRule) return true;
   if (r.kind !== 'expression' || r.direction !== 'declarations' || !r.deps) return false;
   const ok = (ns) => [...r.deps[ns]].every((k) => METRICS.declarations[ns].find((m) => m.key === k)?.statusOnly);
   return [...r.deps.ext].some((k) => k.startsWith('penalty_')) && ok('ext') && ok('doc') && !r.deps.rule.size && !r.deps.tables.size;
@@ -324,6 +264,7 @@ function refName(direction, n, derived, state) {
 
 function labelFor(direction, key, derived, state) {
   const [ns, name] = key.split(/\.(.+)/);
+  if (resolveTable(direction, ns)) return `${key} — ${tableLabel(direction, ns)}`;
   const m = METRICS[direction]?.[ns]?.find((d) => d.key === name);
   if (m) return `${key} — ${m.label}`;
   if (ns === 'doc' && derived?.get(name)) return `${key} — ${derived.get(name).label}`;

@@ -7,7 +7,13 @@
  *   ext.<անուն>     — արտաքին համակարգից ստացվող տվյալ (օր.՝ ext.pek_income_year)
  *   var.<անուն>     — համակարգային փոփոխական (օր.՝ var.cash_threshold)
  *   rule.<ID>       — այլ կանոնի արդյունք (1՝ աշխատել է, 0՝ ոչ), օր.՝ rule.GIF_R1 կամ rule.GIF-R1
+ *   decl.<անուն>    — կապված անձի հայտարարագրերի տվյալ (օր.՝ decl.relatives՝ նախորդ տարիների հայտարարագրերի ազգականներ)
  * Ագրեգատներ (COM-04). sum(աղյուսակ.դաշտ), count(աղյուսակ), min(...), max(...), avg(...), abs(x)
+ * Ցուցակներ. missing(A, B)՝ A-ի քանի տարր չկա B-ում, common(A, B)՝ A-ի քանի տարր կա B-ում. A-ն և B-ն՝ աղյուսակ.դաշտ կամ
+ *   ցուցակ-փոփոխական (doc./decl.). համեմատվում է անկախ բառերի հերթականությունից, մեծատառից և չակերտներից (sameText)։
+ *   Ցուցակը կարելի է օգտագործել միայն այս ֆունկցիաներում (թվաբանության և համեմատման մեջ՝ սխալ)
+ * Բանալի բառեր. keywords(var.<ցուցակ>, աղյուսակ.դաշտ, ...)՝ դաշտերի տեքստում գտնված բառերի քանակ (բառի մաս,
+ *   առանց մեծատառ/փոքրատառ տարբերության). գտնված բառերը վերադարձվում են found-ում (բացատրության համար)
  *   «_amd» վերջավորությամբ դաշտը փոխարկվում է դրամի՝ տողի հետ պահված փոխարժեքով (DEC-11)։
  * Գործողություններ. + - * /  < <= > >= == !=  and/or/not (կամ ԵՎ/ԿԱՄ/ՈՉ), փակագծեր։
  * Օրինակ (COM-04). doc.cash_end + 12 * ext.pek_income_year < var.cash_threshold
@@ -112,11 +118,11 @@ export function parse(src) {
         if (!isOp(')')) { args.push(argE()); while (isOp(',')) { p++; args.push(argE()); } }
         eat('op', ')');
         const fn = t.v.toLowerCase();
-        if (!['sum', 'count', 'min', 'max', 'avg', 'abs'].includes(fn)) throw new SyntaxError(`Անծանոթ ֆունկցիա «${t.v}»`);
+        if (!['sum', 'count', 'min', 'max', 'avg', 'abs', 'keywords', 'missing', 'common'].includes(fn)) throw new SyntaxError(`Անծանոթ ֆունկցիա «${t.v}»`);
         return { k: 'call', fn, args };
       }
       const [ns, ...rest] = t.v.split('.');
-      if (!['doc', 'ext', 'var', 'rule'].includes(ns) || !rest.length) throw new SyntaxError(`«${t.v}». փոփոխականը պետք է սկսվի doc., ext., var. կամ rule.`);
+      if (!['doc', 'ext', 'var', 'rule', 'decl'].includes(ns) || !rest.length) throw new SyntaxError(`«${t.v}». փոփոխականը պետք է սկսվի doc., ext., var., decl. կամ rule.`);
       return { k: 'ref', ns, name: rest.join('.'), raw: t.v };
     }
     throw new SyntaxError(`Անսպասելի «${t.v}»`);
@@ -125,7 +131,7 @@ export function parse(src) {
   // Աղյուսակը՝ EPD անունով (de_...) կամ կարճ տերմինով (cash, bank_accounts, ...՝ metrics.TABLE_ALIASES)
   function argE() {
     const t = peek();
-    if (t && t.t === 'id' && (/^de_/.test(t.v) || /^[a-z][a-z0-9_]*(\.[a-z0-9_]+)?$/.test(t.v)) && !/^(doc|ext|var|rule)\./.test(t.v)) { p++; const [table, ...f] = t.v.split('.'); return { k: 'col', table, field: f.join('.') || null }; }
+    if (t && t.t === 'id' && (/^de_/.test(t.v) || /^[a-z][a-z0-9_]*(\.[a-z0-9_]+)?$/.test(t.v)) && !/^(doc|ext|var|rule|decl)\./.test(t.v)) { p++; const [table, ...f] = t.v.split('.'); return { k: 'col', table, field: f.join('.') || null }; }
     return orE();
   }
 
@@ -136,7 +142,7 @@ export function parse(src) {
 
 /** Հավաքում է արտահայտության կախվածությունները (կանոններ, արտաքին տվյալներ, փոփոխականներ) */
 export function dependencies(ast) {
-  const deps = { rule: new Set(), ext: new Set(), var: new Set(), doc: new Set(), tables: new Set() };
+  const deps = { rule: new Set(), ext: new Set(), var: new Set(), doc: new Set(), decl: new Set(), tables: new Set() };
   (function walk(n) {
     if (!n) return;
     if (n.k === 'ref') deps[n.ns].add(normalizeRuleRef(n.ns, n.name));
@@ -160,6 +166,8 @@ export const isLogical = (n) => n.k === 'not' || (n.k === 'bin' && (n.op === 'an
 export function evaluate(ast, { resolve, table }) {
   const trace = new Map();
   const checks = new Map();
+  const found = []; // keywords(). [{ keyword, table, field, text }]
+  const lists = []; // missing()/common(). [{ fn, args: [A, B], items }]՝ բացակայող կամ համընկնող տարրերը
   const num = (v) => (typeof v === 'boolean' ? (v ? 1 : 0) : v);
   // ԵՎ/ԿԱՄ/ՈՉ-ի օպերանդ, որը համեմատում չէ (օր.՝ rule.X կամ doc.flag)
   const operand = (n) => {
@@ -179,6 +187,31 @@ export function evaluate(ast, { resolve, table }) {
       case 'not': return !truthy(operand(n.e));
       case 'call': {
         if (n.fn === 'abs') return Math.abs(num(ev(n.args[0])));
+        if (n.fn === 'missing' || n.fn === 'common') {
+          if (n.args.length !== 2) throw new SyntaxError(`${n.fn}()-ը ընդունում է երկու ցուցակ՝ ${n.fn}(A, B)`);
+          const [a, b] = n.args.map(listOf);
+          const items = a.filter((x) => (n.fn === 'common') === b.some((y) => sameText(x, y)));
+          lists.push({ fn: n.fn, args: n.args, items });
+          trace.set(`${n.fn}(${n.args.map(argKey).join(', ')})`, items.length);
+          return items.length;
+        }
+        if (n.fn === 'keywords') {
+          const [list, ...cols] = n.args;
+          if (!list || list.k !== 'ref' || list.ns !== 'var') throw new SyntaxError('keywords()-ի առաջին արգումենտը բանալի բառերի ցուցակ է (var.…)');
+          if (!cols.length || cols.some((c) => c.k !== 'col' || !c.field)) throw new SyntaxError('keywords()-ում նշեք աղյուսակի դաշտերը՝ աղյուսակ.դաշտ');
+          const words = resolve('var', list.name);
+          if (!Array.isArray(words)) throw new SyntaxError(`${list.raw}-ը բանալի բառերի ցուցակ չէ`);
+          trace.set(list.raw, words);
+          let count = 0;
+          for (const c of cols) for (const row of table(c.table)) {
+            const text = row[c.field];
+            if (!text) continue;
+            const low = String(text).toLocaleLowerCase('hy');
+            for (const w of words) if (w && low.includes(String(w).toLocaleLowerCase('hy'))) { count++; found.push({ keyword: w, table: c.table, field: c.field, text }); }
+          }
+          trace.set(`keywords(${[list.raw, ...cols.map((c) => `${c.table}.${c.field}`)].join(', ')})`, count);
+          return count;
+        }
         const col = n.args[0];
         if (!col || col.k !== 'col') throw new SyntaxError(`${n.fn}()-ի արգումենտը պետք է լինի EPD աղյուսակ (de_...)`);
         const rows = table(col.table);
@@ -198,6 +231,7 @@ export function evaluate(ast, { resolve, table }) {
         if (n.op === 'or') return truthy(operand(n.l)) || truthy(operand(n.r));
         const a = num(ev(n.l));
         const b = num(ev(n.r));
+        if (Array.isArray(a) || Array.isArray(b)) throw new SyntaxError('Ցուցակը կարելի է օգտագործել միայն missing()/common() ֆունկցիաներում');
         switch (n.op) {
           case '+': return a + b;
           case '-': return a - b;
@@ -214,9 +248,26 @@ export function evaluate(ast, { resolve, table }) {
       default: throw new SyntaxError('Անծանոթ հանգույց');
     }
   }
+  // ցուցակի արգումենտ. աղյուսակ.դաշտ (փաստաթղթի տողերի արժեքները) կամ ցուցակ-փոփոխական
+  function listOf(arg) {
+    if (arg.k === 'col') {
+      if (!arg.field) throw new SyntaxError(`Նշեք դաշտը՝ ${arg.table}.դաշտ`);
+      const v = table(arg.table).map((r) => r[arg.field]).filter((x) => x !== null && x !== undefined && x !== '');
+      trace.set(argKey(arg), v);
+      return v;
+    }
+    const v = ev(arg);
+    if (!Array.isArray(v)) throw new SyntaxError(`«${argKey(arg)}»-ը ցուցակ չէ`);
+    return v;
+  }
   const value = ev(ast);
-  return { value, trace, checks };
+  return { value, trace, checks, found, lists };
 }
+
+const argKey = (a) => (a.k === 'col' ? (a.field ? `${a.table}.${a.field}` : a.table) : a.k === 'ref' ? a.raw : '…');
+const normTokens = (x) => String(x ?? '').toLocaleLowerCase('hy').replace(/[«»"'“”„]/g, '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean).sort().join(' ');
+/** Տեքստերի համադրում ցուցակներում. անկախ բառերի հերթականությունից, մեծատառից, չակերտներից և ավելորդ բացատներից */
+export const sameText = (a, b) => { const x = normTokens(a); return !!x && x === normTokens(b); };
 
 export const truthy = (v) => (typeof v === 'number' ? v !== 0 && !Number.isNaN(v) : !!v);
 

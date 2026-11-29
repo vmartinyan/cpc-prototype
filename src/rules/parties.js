@@ -9,7 +9,7 @@
  * Կանոնները կառուցիչով են (COM-01, սկզբնականները՝ ruleSeeds.js)։
  * Կանոնները քաշ չունեն (PAR-03, Q-42)։
  */
-import { v, fired, notFired, samePersonName } from './common.js';
+import { v } from './common.js';
 import { NotEvaluated } from '../engine/expression.js';
 
 export const PARTY_POLICY = {

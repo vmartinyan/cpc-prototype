@@ -26,13 +26,14 @@ export const INITIAL_STATE = {
   customRules: RULE_SEEDS, // կառուցիչի կանոններ և կրկնօրինակներ. սկզբում՝ սկզբնական կանոնները (ruleSeeds.js)
   declRulesSeeded: true, // հայտարարագրերի կանոններն արդեն կառուցիչով են (նախորդ տարբերակում՝ կոդով, կարգավորումը՝ ruleConfig)
   rulesSeeded2: true, // նվերների, կուսակցությունների և բարեվարքության կանոնների մի մասն արդեն կառուցիչով է (SEED_BATCHES)
+  rulesSeeded3: true, // բանալի բառերի կանոններն արդեն կառուցիչով են (keywords())
+  rulesSeeded4: true, // ցուցակների համադրման կանոններն արդեն կառուցիչով են (missing()/common(), decl.*)
   formulaOverrides: {}, // 4.1-ի բարդ փոփոխականների փոխված բանաձևեր. key → { expression, label }
   derivedVars: [], // մասնագետի սահմանած բարդ փոփոխականներ. { key, direction, level?, label, expression }
   corrections: {}, // rowId → { _declaration, _table, field: value, _by, _at }
   manualFlags: [], // { id, direction, unitId, weight, note, by, at }
   conclusions: {}, // `${direction}:${unitId}` → { status, text, by, at }
   outages: {}, // service → true
-  demoApplied: false,
   // վարչական տույժեր (COM-11). { records: [...], imports: [{ fileName, at, by, added, replaced }] }. null՝ տվյալներ չկան.
   // լռելյայն՝ ցուցադրական տվյալներ (mock EPD-ի անձանց համար), որպեսզի DEC-R3/DEC-R4-ի օրինակները երևան
   penalties: { records: demoPenalties(), imports: [{ fileName: 'Ցուցադրական տվյալներ', at: null, by: null, added: demoPenalties().length, replaced: true }] },
@@ -44,7 +45,7 @@ export const INITIAL_STATE = {
 const OLD_PARAMS = {
   'DEC-R1': { budget: 'min_living_budget' }, 'DEC-R6': { threshold: 'cash_threshold', ratio: 'cash_ratio' }, 'DEC-R6-2': { threshold: 'cash_threshold', ratio: 'cash_ratio' },
   'GIF-R1': { threshold: 'gift_large_threshold' }, 'GIF-R2': { ratio: 'gift_count_growth' }, 'GIF-R3': { ratio: 'gift_value_growth' }, 'GIF-R4': { mult: 'gift_unusual_mult' },
-  'PAR-R1': { max: 'party_max_donation' }, 'INT-R8b': { threshold: 'int_admin_count' }, 'INT-R9b': { threshold: 'int_civil_count' }, 'INT-R11': { threshold: 'cash_threshold' },
+  'PAR-R1': { max: 'party_max_donation' }, 'INT-R5b': { keywords: 'kw_disciplinary' }, 'INT-R7b': { keywords: 'kw_prosecution' }, 'INT-R8c': { keywords: 'kw_administrative' }, 'INT-R9c': { keywords: 'kw_civil' }, 'INT-R8b': { threshold: 'int_admin_count' }, 'INT-R9b': { threshold: 'int_civil_count' }, 'INT-R11': { threshold: 'cash_threshold' },
 };
 /** Սկզբնական կանոնի պայմանը՝ նախկին պարամետրերի արժեքներով (այլ փոփոխական՝ var.<այլ>, ֆիքսված արժեք՝ թվով) */
 function seedExpression(seed, params) {
@@ -87,6 +88,11 @@ export function migrateState(saved) {
       return { id: c.id, kind: 'expression', direction: r.direction, ...(r.level ? { level: r.level } : {}), title: c.title || r.title, description: c.criterion || r.description, expression: seedExpression(r, c.params), enabled: c.enabled ?? true, ...(r.direction === 'declarations' ? { weight: c.weight ?? r.weight } : {}) };
     });
     Object.assign(st, { ruleConfig: cfg, customRules: [...seeds, ...custom], [batch.flag]: true });
+  }
+  // INT-R2…R4-ի «Համեմատվող տարիների քանակ» պարամետրը դարձել է համակարգային փոփոխական (var.int_decl_years)
+  if (!saved.rulesSeeded4) {
+    const years = ['INT-R2', 'INT-R3', 'INT-R4'].map((id) => saved.ruleConfig?.[id]?.params?.years?.value).find((y) => typeof y === 'number');
+    if (years && !st.variables?.int_decl_years?.length) st.variables = { ...st.variables, int_decl_years: [{ value: years, effectiveFrom: '2020-01-01' }] };
   }
   // DEC-R1-ի պայմանը վերաձևակերպվել է (նույն արդյունք). չփոխված նախորդ պայմանը թարմացվում է
   const r1 = RULE_SEEDS.find((r) => r.id === 'DEC-R1');

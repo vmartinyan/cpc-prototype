@@ -15,13 +15,12 @@ export function weightRows(rules, { exclude = [], include = [], extra = [] } = {
 }
 
 /**
- * Քաշերը state-ում. նախասահմանված կանոններ և DEC-R7՝ ruleConfig, կառուցիչով կանոններ և կրկնօրինակներ՝ customRules
+ * Քաշերը state-ում. կանոններինը՝ customRules, DEC-R7-ի առավելագույն քաշը՝ ruleConfig
  * @param weights { [ruleId]: weight }
  */
 export function applyWeights(s, weights, manual) {
   const ruleConfig = { ...(s.ruleConfig || {}) };
   const customRules = (s.customRules || []).map((c) => (c.id in weights ? { ...c, weight: weights[c.id] } : c));
-  for (const [id, w] of Object.entries(weights)) if (!customRules.some((c) => c.id === id)) ruleConfig[id] = { ...(ruleConfig[id] || {}), weight: w };
   ruleConfig['DEC-R7'] = { ...(ruleConfig['DEC-R7'] || {}), weight: manual };
   return { ruleConfig, customRules };
 }

@@ -1,20 +1,18 @@
 import { useMemo, useRef, useState } from 'react';
 import {
-  Box, Button, Chip, Stack, Switch, Tab, Tabs, TextField, MenuItem, Typography, Alert, IconButton, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions, Divider, Paper, Grid, FormControlLabel, ToggleButton, ToggleButtonGroup,
+  Box, Button, Chip, Stack, Switch, Tab, Tabs, TextField, MenuItem, Typography, Alert, IconButton, Tooltip, Dialog, DialogTitle, DialogContent, Paper, FormControlLabel, ToggleButton, ToggleButtonGroup,
 } from '@mui/material';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { useStore, can } from '../engine/store.js';
 import { DIRECTIONS } from '../rules/common.js';
-import { MANUAL_RULES, notImplementedRules, builtinById } from '../rules/catalog.js';
-import { allVariableDefs, variableAppliesTo, variableDefOf } from '../engine/variables.js';
-import { METRICS, resolveTable, tableLabel } from '../engine/metrics.js';
+import { MANUAL_RULES, notImplementedRules } from '../rules/catalog.js';
+import { METRICS } from '../engine/metrics.js';
 import { parse, dependencies } from '../engine/expression.js';
-import { builtinExpressionFor, declarationWeightTotal, manualMaxWeight, WEIGHT_TOTAL } from '../engine/evaluator.js';
+import { declarationWeightTotal, manualMaxWeight, WEIGHT_TOTAL } from '../engine/evaluator.js';
 import WeightsDialog, { weightRows, applyWeights } from '../components/WeightsDialog.jsx';
 import { SERVICES } from '../adapters/transport.js';
 import { PageHeader, Section, SimpleTable, InfoNote, navigate } from '../components/common.jsx';
@@ -81,12 +79,6 @@ export default function RulesPage({ tab, editId }) {
   );
 }
 
-function bindingLabel(b, state) {
-  if (!b) return 'սահմանված չէ';
-  if (b.var) return `փոփոխական՝ ${variableDefOf(state, b.var)?.label || b.var}`;
-  return `արժեք՝ ${Array.isArray(b.value) ? b.value.join(', ') : b.value}`;
-}
-
 function RuleList({ dir }) {
   const { state, update, results } = useStore();
   const editable = can(state.role, 'edit_rules');
@@ -98,11 +90,7 @@ function RuleList({ dir }) {
   // քաշերի բաշխման պատուհան. { rows, intro, change: (s) => patch } (change՝ պահպանվող գործողությունը, քաշերի հետ միասին)
   const [wd, setWd] = useState(null);
 
-  const cfgPatch = (s, id, patch) => {
-    const custom = s.customRules.find((c) => c.id === id);
-    if (custom) return { customRules: s.customRules.map((c) => (c.id === id ? { ...c, ...patch } : c)) };
-    return { ruleConfig: { ...s.ruleConfig, [id]: { ...(s.ruleConfig[id] || {}), ...patch } } };
-  };
+  const cfgPatch = (s, id, patch) => ({ customRules: s.customRules.map((c) => (c.id === id ? { ...c, ...patch } : c)) });
   /**
    * Հայտարարագրերում գումարը փոխող գործողություն. եթե գումարը մնում է 100 (օր.՝ 0 քաշով կանոն), պահպանվում է անմիջապես,
    * հակառակ դեպքում բացվում է քաշերի բաշխման պատուհանը
@@ -110,12 +98,6 @@ function RuleList({ dir }) {
   const act = ({ change, delta = 0, always = false, intro, rowsOpt }) => {
     if (!isDecl || (!always && delta === 0 && total === WEIGHT_TOTAL)) { update(change); return; }
     setWd({ rows: weightRows(results.rules, rowsOpt), intro, change });
-  };
-  /** COM-06. պատրաստի կանոնի կրկնօրինակ՝ այլ պարամետրերով (օր.՝ այլ շեմով) */
-  const copy = (r) => {
-    const n = state.customRules.filter((c) => c.base === r.id).length + 1;
-    const entry = { id: `${r.id}-K${n}`, kind: 'copy', base: r.id, title: `${r.title} (կրկնօրինակ ${n})`, enabled: true, params: {}, ...(isDecl ? { weight: 0 } : {}) };
-    act({ always: true, change: (s) => ({ customRules: [...s.customRules, entry] }), intro: `Կրկնօրինակ՝ ${entry.id}. նշեք դրա քաշը և վերաբաշխեք մյուսները։`, rowsOpt: { extra: [{ id: entry.id, title: entry.title, weight: 0, isNew: true }] } });
   };
   const toggle = (r, enabled) => act({
     change: (s) => cfgPatch(s, r.id, { enabled }), delta: Number(r.weight) || 0,
@@ -161,20 +143,10 @@ function RuleList({ dir }) {
                 <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 0.5 }}>
                   <Typography sx={{ fontWeight: 700 }}>{r.id}</Typography>
                   <Typography sx={{ fontWeight: 600 }}>{r.title}</Typography>
-                  {(r.kind !== 'builtin' || r.override) && <Chip size="small" color="info" variant="outlined" label={r.override ? 'պայմանը՝ կառուցիչով' : r.kind === 'copy' ? 'կրկնօրինակ' : 'կառուցիչ'} />}
-                  {r.partial && <Chip size="small" color="warning" variant="outlined" label="մասնակի" />}
-                  {r.external?.map((s) => <Chip key={s} size="small" variant="outlined" label={`արտաքին՝ ${SERVICES[s].short}`} />)}
                   {r.level && r.direction === 'parties' && <Chip size="small" variant="outlined" label={METRICS.parties.levels[r.level]} />}
                 </Stack>
-                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{r.criterion || r.description || r.expression}</Typography>
-                {r.kind === 'expression' && <Typography variant="body2" sx={{ mt: 0.5, fontFamily: 'monospace' }}>{r.expression}</Typography>}
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>Աղբյուր՝ {r.srsRef}{r.requirements ? ` · պահանջներ՝ ${r.requirements.join(', ')}` : ''}</Typography>
-                {(r.params || []).length > 0 && r.kind !== 'expression' && (
-                  <Typography variant="caption" sx={{ display: 'block', mt: 0.5 }}>
-                    Պարամետրեր. {(r.params || []).map((p) => `${p.label} — ${bindingLabel(r.bindings[p.key], state)}`).join('; ')}
-                  </Typography>
-                )}
-                {r.caveats?.map((c, i) => <Typography key={i} variant="caption" color="warning.dark" sx={{ display: 'block' }}>• {c}</Typography>)}
+                {r.description && <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{r.description}</Typography>}
+                <Typography variant="body2" sx={{ mt: 0.5, fontFamily: 'monospace' }}>{r.expression}</Typography>
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
                   Արդյունքներ՝ աշխատել է {st.fired || 0}, չի աշխատել {st.not_fired || 0}, չի գնահատվել {st.not_evaluated || 0}
                 </Typography>
@@ -182,8 +154,7 @@ function RuleList({ dir }) {
               <Stack direction="row" spacing={1} sx={{ alignItems: 'flex-start' }}>
                 {r.direction === 'declarations' && <Tooltip title={r.enabled ? 'Քաշը փոխվում է «Քաշերի բաշխում» պատուհանում' : 'Անջատված է. քաշը գումարում չի մտնում'}><Chip variant="outlined" color={r.weight ? 'default' : 'warning'} label={`Քաշ ${r.weight ?? 0}`} sx={{ mt: 0.5, fontWeight: 600 }} /></Tooltip>}
                 {editable && <Tooltip title="Խմբագրել"><IconButton onClick={() => navigate(`/rules/edit/${r.id}`)}><EditOutlinedIcon /></IconButton></Tooltip>}
-                {editable && r.kind === 'builtin' && (r.params || []).length > 0 && <Tooltip title="Կրկնօրինակել (COM-06). պատճենը կարելի է կարգավորել այլ պարամետրերով"><IconButton onClick={() => copy(r)}><ContentCopyIcon /></IconButton></Tooltip>}
-                {editable && r.kind !== 'builtin' && !r.override && <Tooltip title="Ջնջել"><IconButton onClick={() => remove(r)}><DeleteOutlineIcon /></IconButton></Tooltip>}
+                {editable && <Tooltip title="Ջնջել"><IconButton onClick={() => remove(r)}><DeleteOutlineIcon /></IconButton></Tooltip>}
                 <Tooltip title={r.enabled ? 'Միացված' : 'Անջատված'}><Switch checked={r.enabled} disabled={!editable} onChange={(e) => toggle(r, e.target.checked)} /></Tooltip>
               </Stack>
             </Stack>
@@ -210,91 +181,43 @@ function RuleList({ dir }) {
 
 // ───────────────────────── Կանոնի խմբագրում (միասնական էջ)
 
-const initialExpression = (builtin, rule) => builtinExpressionFor(builtin, rule.bindings);
-
-/** Կոդով իրականացված կանոնի պարամետրեր. կապվում են համակարգային փոփոխականի հետ (COM-03) կամ ստանում ֆիքսված արժեք */
-function ParamsEditor({ params, vals, setVals, disabled, state, direction }) {
-  if (!params.length) return <Typography variant="body2" color="text.secondary">Այս կանոնը կարգավորվող պարամետրեր չունի։</Typography>;
-  return (
-    <>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>Պարամետրը կարելի է կապել համակարգային փոփոխականի հետ (COM-03) կամ տալ ֆիքսված արժեք։</Typography>
-      {params.map((p) => {
-        const b = vals[p.key];
-        const mode = b?.var ? 'var' : b && b.value !== undefined ? 'value' : 'none';
-        const varOptions = allVariableDefs(state).filter((v) => (p.kind === 'list' ? v.type === 'list' : v.type === 'number') && (variableAppliesTo(v, direction) || v.key === b?.var));
-        return (
-          <Box key={p.key} sx={{ mb: 1.5 }}>
-            <Typography variant="subtitle2" sx={{ mb: 0.75 }}>{p.label}{p.unit ? ` (${p.unit})` : ''}</Typography>
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-              <TextField size="small" select value={mode} label="Աղբյուր" disabled={disabled} sx={{ minWidth: 160 }} onChange={(e) => setVals({ ...vals, [p.key]: e.target.value === 'var' ? { var: varOptions[0]?.key } : e.target.value === 'value' ? { value: p.kind === 'list' ? [] : 0 } : null })}>
-                <MenuItem value="var">Փոփոխական</MenuItem><MenuItem value="value">Ֆիքսված արժեք</MenuItem><MenuItem value="none">Սահմանված չէ</MenuItem>
-              </TextField>
-              {mode === 'var' && (
-                <TextField size="small" select fullWidth label="Փոփոխական" value={b.var} disabled={disabled} onChange={(e) => setVals({ ...vals, [p.key]: { var: e.target.value } })}>
-                  {varOptions.map((v) => <MenuItem key={v.key} value={v.key}>{v.label}</MenuItem>)}
-                </TextField>
-              )}
-              {mode === 'value' && (p.kind === 'list'
-                ? <TextField size="small" fullWidth label="Արժեքներ (ստորակետով)" disabled={disabled} value={(b.value || []).join(', ')} onChange={(e) => setVals({ ...vals, [p.key]: { value: e.target.value.split(',').map((s) => s.trim()).filter(Boolean) } })} />
-                : <TextField size="small" type="number" fullWidth label="Արժեք" disabled={disabled} value={b.value} onChange={(e) => setVals({ ...vals, [p.key]: { value: e.target.value === '' ? '' : Number(e.target.value) } })} />)}
-            </Stack>
-          </Box>
-        );
-      })}
-    </>
-  );
-}
-
 /**
  * Կանոնի խմբագրում՝ միասնական էջ բոլոր կանոնների համար (#/rules/edit/<ID>, նորը՝ #/rules/new/<ուղղություն>).
  *   1. Ընդհանուր տվյալներ՝ ID, ուղղություն, քաշ, միացված, անվանում, նկարագրություն
- *   2. Պայման.
- *      • կառուցիչով ստեղծված կանոն՝ կառուցիչ (տողերով կամ տեքստով)
- *      • նախասահմանված կանոն՝ «Կոդով» (սկզբնական տրամաբանություն, պարամետրեր, մանրամասն բացատրություն) կամ
- *        «Կառուցիչով» (պայմանը փոխարինվում է արտահայտությամբ. վերադարձը՝ «Կոդով» ընտրելով)
- *      • կրկնօրինակ՝ կոդով տրամաբանություն և պարամետրեր
+ *   2. Պայման՝ կառուցիչով (տողերով կամ տեքստով). բոլոր կանոնները կառուցիչով են (COM-01)
  *   3. Պահպանում
  */
 function RuleEditor({ ruleId: editId, newDirection = 'declarations' }) {
   const { state, update, results } = useStore();
   const eff = editId ? results.rules.find((r) => r.id === editId) : null;
   const custom = editId ? state.customRules.find((c) => c.id === editId) : null;
-  const kind = !editId ? 'new' : custom?.kind === 'copy' ? 'copy' : custom ? 'expression' : builtinById[editId] ? 'builtin' : null;
-  const builtin = kind === 'builtin' ? builtinById[editId] : kind === 'copy' ? builtinById[custom.base] : null;
-  const hasCode = kind === 'builtin' || kind === 'copy';
+  const kind = !editId ? 'new' : custom ? 'expression' : null;
 
   const [form, setForm] = useState(() => {
-    if (kind === 'builtin' || kind === 'copy') return { id: eff.id, direction: eff.direction, level: eff.level || 'person', title: eff.title || '', description: eff.criterion || '', weight: eff.weight ?? 0, enabled: eff.enabled, expression: eff.override ? eff.expression : initialExpression(builtin, eff) };
     if (kind === 'expression') return { ...custom, description: custom.description || '', enabled: custom.enabled ?? true };
     return { id: '', direction: newDirection, level: 'person', title: '', description: '', expression: '', weight: 0, enabled: true };
   });
-  // պարամետրերի կապերը. նախասահմանված կանոնի դեպքում՝ նաև կառուցիչով փոխարինված պայմանի ժամանակ (պահպանվում են ruleConfig-ում)
-  const [vals, setVals] = useState(() => (builtin ? { ...Object.fromEntries((builtin.params || []).map((p) => [p.key, p.default])), ...(kind === 'builtin' ? state.ruleConfig[editId]?.params : custom.params) } : {}));
-  // պայմանի աղբյուր (նախասահմանված կանոն). «code»՝ կոդով, «builder»՝ կառուցիչով (ruleConfig.expression)
-  const [source, setSource] = useState(() => (kind === 'builtin' && eff.override ? 'builder' : hasCode ? 'code' : 'builder'));
   const [tree, setTree] = useState(() => treeFromExpression(form.expression));
   const [mode, setMode] = useState(() => (treeFromExpression(form.expression) ? 'tree' : 'text'));
   const [incomplete, setIncomplete] = useState(false);
   const [modeMsg, setModeMsg] = useState(null);
   const [derivedEdit, setDerivedEdit] = useState(null); // { initial } | null
-  const [confirmReset, setConfirmReset] = useState(false);
   const [wd, setWd] = useState(null); // քաշերի բաշխում (հայտարարագրեր). { rows, intro }
   const editable = can(state.role, 'edit_rules');
   const M = METRICS[form.direction];
   const level = form.direction === 'parties' ? form.level : null;
   const isDecl = form.direction === 'declarations';
-  const byBuilder = source === 'builder';
 
   const ruleId = form.id || editId || `${{ declarations: 'DEC', parties: 'PAR', gifts: 'GIF', integrity: 'INT' }[form.direction]}-C${String(state.customRules.length + 1).padStart(2, '0')}`;
   const groups = builderGroups({ direction: form.direction, level, state, rules: results.rules, excludeRuleId: ruleId });
   let parseError = null;
   let deps = null;
-  if (byBuilder && form.expression.trim()) {
+  if (form.expression.trim()) {
     try { deps = dependencies(parse(form.expression)); } catch (e) { parseError = e.message; }
   }
   const unknown = deps ? unknownRefs(deps, groups) : [];
-  const treeIncomplete = byBuilder && mode === 'tree' && incomplete;
-  const conditionOk = !byBuilder || (form.expression.trim() && !parseError && !unknown.length && !treeIncomplete);
+  const treeIncomplete = mode === 'tree' && incomplete;
+  const conditionOk = form.expression.trim() && !parseError && !unknown.length && !treeIncomplete;
   const valid = form.title.trim() && conditionOk && (editId || !results.rules.some((r) => r.id === ruleId));
   const weight = isDecl ? Math.max(0, Math.min(100, Number(form.weight) || 0)) : undefined;
 
@@ -312,22 +235,9 @@ function RuleEditor({ ruleId: editId, newDirection = 'declarations' }) {
     setModeMsg(null);
     setMode(m);
   };
-  const switchSource = (s) => {
-    if (!s || s === source) return;
-    if (s === 'builder' && !form.expression.trim()) setExpression(initialExpression(builtin, { bindings: vals }));
-    setSource(s);
-  };
-
   // պահպանվող փոփոխությունները
-  const builtinCfg = () => {
-    const { expression: _e, ...rest } = state.ruleConfig[ruleId] || {};
-    return { ...rest, title: form.title.trim() || builtin.title, criterion: form.description.trim() || builtin.criterion, enabled: form.enabled, params: vals, ...(isDecl ? { weight } : {}), ...(byBuilder ? { expression: form.expression } : {}) };
-  };
-  const copyEntry = () => ({ ...custom, title: form.title.trim() || custom.title, criterion: form.description.trim() || builtin.criterion, enabled: form.enabled, params: vals, ...(isDecl ? { weight } : {}) });
   const exprEntry = () => ({ ...form, id: ruleId, kind: 'expression', level: level || undefined, weight });
   const patchState = (s) => {
-    if (kind === 'builtin') return { ruleConfig: { ...s.ruleConfig, [ruleId]: builtinCfg() } };
-    if (kind === 'copy') return { customRules: s.customRules.map((c) => (c.id === ruleId ? copyEntry() : c)) };
     return { customRules: kind === 'expression' ? s.customRules.map((c) => (c.id === editId ? exprEntry() : c)) : [...s.customRules, exprEntry()] };
   };
   /**
@@ -346,11 +256,6 @@ function RuleEditor({ ruleId: editId, newDirection = 'declarations' }) {
   };
   const saveWithWeights = (weights, manual) => {
     update((s) => { const p = patchState(s); return { ...p, ...applyWeights({ ...s, ...p }, weights, manual) }; });
-    navigate(`/rules/${form.direction}`);
-  };
-  const resetAll = () => {
-    // քաշը և միացված լինելը պահպանվում են (քաշերի գումարը չի խախտվում)
-    update((s) => { const { [ruleId]: cur, ...rest } = s.ruleConfig; const keep = Object.fromEntries(Object.entries(cur || {}).filter(([k]) => k === 'weight' || k === 'enabled')); return { ruleConfig: Object.keys(keep).length ? { ...rest, [ruleId]: keep } : rest }; });
     navigate(`/rules/${form.direction}`);
   };
   const saveDerived = (d) => {
@@ -392,97 +297,52 @@ function RuleEditor({ ruleId: editId, newDirection = 'declarations' }) {
           </Stack>
           <TextField size="small" label="Անվանում" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
           <TextField size="small" label="Չափորոշիչ (նկարագրություն)" multiline minRows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-          {builtin && (
-            <Typography variant="body2" color="text.secondary">
-              Աղբյուր՝ {eff.srsRef}{eff.requirements ? ` · պահանջներ՝ ${eff.requirements.join(', ')}` : ''}
-              {builtin.criterion !== form.description && <><br /><b>Սկզբնական չափորոշիչ՝</b> {builtin.criterion}</>}
-            </Typography>
-          )}
         </Stack>
       </Section>
 
-      <Section title="Պայման" actions={kind === 'builtin' && (
-        <ToggleButtonGroup size="small" exclusive value={source} onChange={(e, v) => switchSource(v)}>
-          <ToggleButton value="code" sx={{ px: 1.5, py: 0.25 }}>Կոդով (սկզբնական)</ToggleButton>
-          <ToggleButton value="builder" sx={{ px: 1.5, py: 0.25 }}>Կառուցիչով</ToggleButton>
-        </ToggleButtonGroup>
-      )}>
-        {hasCode && !byBuilder && (
-          <Stack spacing={2}>
-            <Alert severity="info">
-              Պայմանը հաշվարկվում է կոդով իրականացված տրամաբանությամբ, որը տալիս է մանրամասն բացատրություն (արժեքներ, համեմատման աղյուսակներ)։ Այստեղ կարգավորվում են պարամետրերը (շեմեր, ցուցակներ)։
-              {kind === 'builtin' && ' Պայմանն ինքնին փոխելու համար ընտրեք «Կառուցիչով»։'}
-              {kind === 'copy' && ` Կրկնօրինակ է՝ ${builtin.id}-ի տրամաբանությամբ։`}
-            </Alert>
-            <Box>
-              <Typography variant="subtitle2" sx={{ mb: 1 }}>Պարամետրեր</Typography>
-              <ParamsEditor state={state} direction={builtin.direction} params={builtin.params || []} vals={vals} setVals={setVals} />
-            </Box>
-            {builtin.builderExpression && (
-              <Box>
-                <Typography variant="subtitle2">Համարժեք պայման կառուցիչում (տեղեկատվական)</Typography>
-                <Typography variant="body2" sx={{ fontFamily: 'monospace', wordBreak: 'break-word' }}>{builtin.builderExpression}</Typography>
-              </Box>
-            )}
-            {builtin.caveats?.length > 0 && (
-              <Box>
-                <Typography variant="subtitle2">Նշումներ</Typography>
-                {builtin.caveats.map((c, i) => <Typography key={i} variant="body2" color="warning.dark">• {c}</Typography>)}
-              </Box>
-            )}
+      <Section title="Պայման">
+        <Stack spacing={2}>
+          <Stack direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+            <ToggleButtonGroup size="small" exclusive value={mode} onChange={(e, v) => switchMode(v)}>
+              <ToggleButton value="tree" sx={{ px: 1.5, py: 0.25 }}>Տողերով</ToggleButton>
+              <ToggleButton value="text" sx={{ px: 1.5, py: 0.25 }}>Տեքստով</ToggleButton>
+            </ToggleButtonGroup>
+            <Box sx={{ flex: 1 }} />
+            {editable && <Button size="small" startIcon={<AddIcon />} onClick={() => setDerivedEdit({ initial: null })}>Նոր բարդ փոփոխական</Button>}
           </Stack>
-        )}
-        {byBuilder && (
-          <Stack spacing={2}>
-            {kind === 'builtin' && (
-              <Alert severity="warning">
-                Կանոնը կհաշվարկվի ստորև նշված պայմանով։ Եթե պայմանը չփոխեք, արդյունքը և բացատրությունը կմնան նույնը։ Փոխված պայմանի դեպքում արդյունքը կորոշի նոր պայմանը, իսկ բացատրության մեջ կմնան սկզբնական հաշվարկի տվյալները (աղյուսակներ, արժեքներ)։ Շեմերը նշվում են պայմանում («Պարամետրեր» բաժինը չի կիրառվում)։ Սկզբնական հաշվարկին կարող եք վերադառնալ «Կոդով» ընտրելով։
-                {!builtin.builderExpression && ' Այս կանոնի տրամաբանությունը կառուցիչի փոփոխականներով ամբողջությամբ չի արտահայտվում. պայմանը կազմեք ինքնուրույն։'}
-              </Alert>
-            )}
-            <Stack direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
-              <ToggleButtonGroup size="small" exclusive value={mode} onChange={(e, v) => switchMode(v)}>
-                <ToggleButton value="tree" sx={{ px: 1.5, py: 0.25 }}>Տողերով</ToggleButton>
-                <ToggleButton value="text" sx={{ px: 1.5, py: 0.25 }}>Տեքստով</ToggleButton>
-              </ToggleButtonGroup>
-              <Box sx={{ flex: 1 }} />
-              {editable && <Button size="small" startIcon={<AddIcon />} onClick={() => setDerivedEdit({ initial: null })}>Նոր բարդ փոփոխական</Button>}
-            </Stack>
-            {modeMsg && <Alert severity="warning" onClose={() => setModeMsg(null)}>{modeMsg}</Alert>}
-            {mode === 'tree' && tree && (
-              <>
-                <ConditionBuilder tree={tree} onChange={onTree} groups={groups} />
-                <Typography variant="caption" color="text.secondary">
-                  Ձախ կողմում ընտրեք փոփոխականը (որոնմամբ), աջում՝ փոփոխական, թիվ կամ բանաձև (օր.՝ 3 * doc.noncash_end)։ Բարդ հաշվարկի համար ստեղծեք «Նոր բարդ փոփոխական» և օգտագործեք այն պայմանում։
-                  {treeIncomplete && <b> Լրացրեք բոլոր տողերը կամ հեռացրեք դատարկները։</b>}
-                </Typography>
-              </>
-            )}
-            {mode === 'text' && (
-              <>
-                <OperatorBar onPick={insert} />
-                <ExpressionEditor ref={editorRef} label="Պայման (արտահայտություն)" value={form.expression} describe={describe} onChange={(expression) => { setForm((f) => ({ ...f, expression })); }}
-                  error={!!parseError || unknown.length > 0}
-                  helperText={parseError || (unknown.length ? `Անծանոթ՝ ${unknown.join(', ')}` : 'Ընտրեք փոփոխականը ներքևի ընտրիչից, գործողությունը՝ վերևի կոճակներից, կամ գրեք։ Բաղադրիչը ջնջվում է ամբողջությամբ, իսկ վրան սավառնելիս ցույց է տալիս անվանումը։')} />
-                <VariablePicker groups={groups} onPick={insert} onCreateDerived={editable ? () => setDerivedEdit({ initial: null }) : null}
-                  onEditDerived={editable ? (d) => setDerivedEdit({ initial: d }) : null} onDeleteDerived={editable ? deleteDerived : null} />
-              </>
-            )}
-            {mode === 'tree' && unknown.length > 0 && <Alert severity="error">Անծանոթ բաղադրիչներ՝ {unknown.join(', ')}</Alert>}
-            {deps && !parseError && (
+          {modeMsg && <Alert severity="warning" onClose={() => setModeMsg(null)}>{modeMsg}</Alert>}
+          {mode === 'tree' && tree && (
+            <>
+              <ConditionBuilder tree={tree} onChange={onTree} groups={groups} />
               <Typography variant="caption" color="text.secondary">
-                Օգտագործվում են՝ փաստաթղթի փոփոխականներ {deps.doc.size}, արտաքին տվյալներ {deps.ext.size}{deps.ext.size ? ` (${[...new Set([...deps.ext].map((k) => { const svc = M.ext.find((m) => m.key === k)?.service; return svc === 'penalties' ? 'Տույժեր (արտաքին ֆայլ)' : SERVICES[svc]?.short; }))].join(', ')}. հարցումը կկատարվի միայն այս կանոնի համար, COM-14)` : ''}, համակարգային փոփոխականներ {deps.var.size}, այլ կանոններ {deps.rule.size}
+                Ձախ կողմում ընտրեք փոփոխականը (որոնմամբ), աջում՝ փոփոխական, թիվ կամ բանաձև (օր.՝ 3 * doc.noncash_end)։ Բարդ հաշվարկի համար ստեղծեք «Նոր բարդ փոփոխական» և օգտագործեք այն պայմանում։
+                {treeIncomplete && <b> Լրացրեք բոլոր տողերը կամ հեռացրեք դատարկները։</b>}
               </Typography>
-            )}
-          </Stack>
-        )}
+            </>
+          )}
+          {mode === 'text' && (
+            <>
+              <OperatorBar onPick={insert} />
+              <ExpressionEditor ref={editorRef} label="Պայման (արտահայտություն)" value={form.expression} describe={describe} onChange={(expression) => { setForm((f) => ({ ...f, expression })); }}
+                error={!!parseError || unknown.length > 0}
+                helperText={parseError || (unknown.length ? `Անծանոթ՝ ${unknown.join(', ')}` : 'Ընտրեք փոփոխականը ներքևի ընտրիչից, գործողությունը՝ վերևի կոճակներից, կամ գրեք։ Բաղադրիչը ջնջվում է ամբողջությամբ, իսկ վրան սավառնելիս ցույց է տալիս անվանումը։')} />
+              <VariablePicker groups={groups} onPick={insert} onCreateDerived={editable ? () => setDerivedEdit({ initial: null }) : null}
+                onEditDerived={editable ? (d) => setDerivedEdit({ initial: d }) : null} onDeleteDerived={editable ? deleteDerived : null} />
+            </>
+          )}
+          {mode === 'tree' && unknown.length > 0 && <Alert severity="error">Անծանոթ բաղադրիչներ՝ {unknown.join(', ')}</Alert>}
+          {deps && !parseError && (
+            <Typography variant="caption" color="text.secondary">
+              Օգտագործվում են՝ փաստաթղթի փոփոխականներ {deps.doc.size}, արտաքին տվյալներ {deps.ext.size}{deps.ext.size ? ` (${[...new Set([...deps.ext].map((k) => { const svc = M.ext.find((m) => m.key === k)?.service; return svc === 'penalties' ? 'Տույժեր (արտաքին ֆայլ)' : SERVICES[svc]?.short; }))].join(', ')}. հարցումը կկատարվի միայն այս կանոնի համար, COM-14)` : ''}, համակարգային փոփոխականներ {deps.var.size}, այլ կանոններ {deps.rule.size}
+            </Typography>
+          )}
+        </Stack>
       </Section>
 
       <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1, mb: 2 }}>
         <Button variant="contained" onClick={save} disabled={!valid || !editable}>Պահպանել</Button>
         <Button onClick={() => navigate(`/rules/${form.direction}`)}>Չեղարկել</Button>
         <Box sx={{ flex: 1 }} />
-        {kind === 'builtin' && editable && <Button color="warning" onClick={() => setConfirmReset(true)}>Վերականգնել սկզբնականը</Button>}
       </Stack>
 
       {derivedEdit && (
@@ -490,11 +350,6 @@ function RuleEditor({ ruleId: editId, newDirection = 'declarations' }) {
           usedBy={derivedEdit.initial ? derivedUsage(state, derivedEdit.initial) : []} onClose={() => setDerivedEdit(null)} onSave={saveDerived} />
       )}
       {wd && <WeightsDialog state={state} rows={wd.rows} intro={wd.intro} onClose={() => setWd(null)} onSave={saveWithWeights} />}
-      <Dialog open={confirmReset} onClose={() => setConfirmReset(false)}>
-        <DialogTitle>Վերականգնել սկզբնականը</DialogTitle>
-        <DialogContent><Typography>{ruleId}-ի անվանումը, չափորոշիչը, պարամետրերը և պայմանը կվերադառնան սկզբնական արժեքներին (քաշը և միացված լինելը չեն փոխվում)։ Շարունակե՞լ։</Typography></DialogContent>
-        <DialogActions><Button onClick={() => setConfirmReset(false)}>Ոչ</Button><Button color="warning" variant="contained" onClick={resetAll}>Այո</Button></DialogActions>
-      </Dialog>
     </Box>
   );
 }

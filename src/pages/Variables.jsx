@@ -4,7 +4,7 @@ import TuneIcon from '@mui/icons-material/Tune';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { useStore, can } from '../engine/store.js';
-import { DEMO_VALUES, variableValue, allVariableDefs, varDirections, variableDefByKey, hiddenCodeVariables } from '../engine/variables.js';
+import { variableValue, allVariableDefs, varDirections, variableDefByKey, hiddenCodeVariables } from '../engine/variables.js';
 import { variableImpact, refUsage } from '../engine/variableUsage.js';
 import { SERVICES } from '../adapters/transport.js';
 import { DIRECTIONS } from '../rules/common.js';
@@ -26,7 +26,6 @@ export default function VariablesPage({ tab: tabParam }) {
   const tab = TABS.includes(tabParam) ? tabParam : 'declarations';
   const { state, update } = useStore();
   const [edit, setEdit] = useState(null);
-  const [demoOpen, setDemoOpen] = useState(false);
   const [defEdit, setDefEdit] = useState(null); // { initial, directions } | null՝ մասնագետի ստեղծած փոփոխականի բնութագրեր
   const [msg, setMsg] = useState(null);
   const editable = can(state.role, 'edit_variables');
@@ -64,22 +63,11 @@ export default function VariablesPage({ tab: tabParam }) {
     setDefEdit(null);
   };
 
-  const applyDemo = () => {
-    update((s) => ({
-      demoApplied: true,
-      variables: { ...s.variables, ...Object.fromEntries(Object.entries(DEMO_VALUES.variables).map(([k, v]) => [k, v.history])) },
-      ruleConfig: { ...s.ruleConfig, ...Object.fromEntries(Object.entries(DEMO_VALUES.ruleParams).filter(([k]) => k !== 'why').map(([id, p]) => [id, { ...(s.ruleConfig[id] || {}), params: { ...(s.ruleConfig[id]?.params || {}), ...Object.fromEntries(Object.entries(p).map(([k, val]) => [k, { value: val }])) } }])) },
-    }));
-    setDemoOpen(false);
-  };
-
   return (
     <>
-      <PageHeader title="Մոդուլի փոփոխականներ" subtitle="SRS բաժին 9. համակարգային փոփոխականներ (կանոնի 3-րդ տեսակի փոփոխական). ունեն գործողության սկզբի ամսաթիվ (COM-03)"
-        actions={editable && <Button variant="outlined" color="warning" onClick={() => setDemoOpen(true)}>Լրացնել ցուցադրական արժեքներ…</Button>} />
+      <PageHeader title="Մոդուլի փոփոխականներ" subtitle="SRS բաժին 9. համակարգային փոփոխականներ (կանոնի 3-րդ տեսակի փոփոխական). ունեն գործողության սկզբի ամսաթիվ (COM-03)" />
       <InfoNote>
-        Արժեքները վերցված են SRS-ից և օրինակ են։ Այն փոփոխականները, որոնց արժեքը SRS-ում տրված չէ («ԿԿՀ-ից», «Արժեքը սահմանված չէ»), թողնված են դատարկ. դրանցից կախված կանոնները «չի գնահատվել» կարգավիճակում են։ Կենսաապահովման նվազագույն բյուջեն նախասահմանված է նվազագույն սպառողական զամբյուղի արժեքներով (Q-47(բ))։
-        {state.demoApplied && ' Ներկա պահին կիրառված են ցուցադրական արժեքներ (տես ստորև)։'}
+        Արժեքները վերցված են SRS-ից և օրինակ են։ Այն փոփոխականների համար, որոնց արժեքը SRS-ում տրված չէ, նախատիպում դրված են օրինակային արժեքներ, իսկ դրանց աղբյուրը նշված է փոփոխականի նկարագրության մեջ (օր.՝ նվերի անսովոր արժեքի բազմապատկիչ՝ 5, համեմատվող հայտարարագրերի տարիներ՝ 3)։ Կենսաապահովման նվազագույն բյուջեն նախասահմանված է նվազագույն սպառողական զամբյուղի արժեքներով (Q-47(բ))։ Արժեք չունեցող փոփոխականից կախված կանոնը «չի գնահատվել» կարգավիճակում է։
       </InfoNote>
       {!editable && <InfoNote severity="warning">Փոփոխականները սահմանում և թարմացնում է կանոնների պատասխանատուն (COM-03, NFR-02)։</InfoNote>}
       {msg && <Alert severity="warning" sx={{ mb: 2 }} onClose={() => setMsg(null)}>{msg}</Alert>}
@@ -153,23 +141,13 @@ export default function VariablesPage({ tab: tabParam }) {
             </Section>
             <SimpleVarsSection direction={tab} />
             <DerivedVarsSection key={tab} direction={tab} />
+            <DeclVarsSection direction={tab} />
             <ExternalVarsSection direction={tab} />
           </>
         );
       })()}
       {defEdit && <CustomVarDialog initial={defEdit.initial} defaultDirections={defEdit.directions} state={state} onClose={() => setDefEdit(null)} onSave={saveDef} onRestore={restoreDef} />}
       <EditDialog def={edit?.def} impact={edit?.impact || []} history={edit ? history(edit.def) : []} onClose={() => setEdit(null)} onSave={(h) => { update((s) => ({ variables: { ...s.variables, [edit.def.key]: h } })); setEdit(null); }} />
-      <Dialog open={demoOpen} onClose={() => setDemoOpen(false)} maxWidth="sm">
-        <DialogTitle>Ցուցադրական արժեքներ</DialogTitle>
-        <DialogContent>
-          <Alert severity="warning" sx={{ mb: 2 }}>Այս արժեքները SRS-ում սահմանված չեն և կիրառվում են միայն ցուցադրման նպատակով, որպեսզի համապատասխան կանոնները գնահատվեն։ ԿԿՀ-ի վերջնական արժեքներով փոխարինելու կարիք ունեն։</Alert>
-          <Typography variant="subtitle2">Նվերի անսովոր արժեքի բազմապատկիչ (GIF-R4)</Typography>
-          <Typography variant="body2" sx={{ mb: 1 }}>5. {DEMO_VALUES.variables.gift_unusual_mult.why}</Typography>
-          <Typography variant="subtitle2">Համեմատվող տարիների քանակ (INT-R2, INT-R3, INT-R4)</Typography>
-          <Typography variant="body2">3. {DEMO_VALUES.ruleParams.why}</Typography>
-        </DialogContent>
-        <DialogActions><Button onClick={() => setDemoOpen(false)}>Չեղարկել</Button><Button variant="contained" color="warning" onClick={applyDemo}>Կիրառել</Button></DialogActions>
-      </Dialog>
     </>
   );
 }
@@ -355,6 +333,20 @@ function ExternalVarsSection({ direction }) {
         Արժեքները ստացվում են արտաքին համակարգերից (<Link component="button" variant="body2" onClick={() => navigate('/external')} sx={{ verticalAlign: 'baseline' }}>«Արտաքին համակարգեր»</Link>) կամ մոդուլում վարվող տույժերից գնահատման պահին և այստեղ չեն խմբագրվում։ Աղբյուրի անհասանելիության դեպքում դրանցից կախված կանոնները «չի գնահատվել» կարգավիճակում են։ Կանոնների կառուցիչում՝ ext.&lt;նշան&gt;։
       </Typography>
       {rows.length ? <InfoVarTable rows={rows} ns="ext" sourceLabel="Աղբյուր" direction={direction} /> : <Typography color="text.secondary">Այս ուղղությունում արտաքին փոփոխականներ չկան։</Typography>}
+    </Section>
+  );
+}
+
+/** Կապված հայտարարագրերի փոփոխականներ (decl.*). տեղեկատվական */
+function DeclVarsSection({ direction }) {
+  const rows = (METRICS[direction].decl || []).map((m) => ({ ...m, sourceText: m.type === 'list' ? 'ցուցակ (missing()/common()-ի համար)' : 'թիվ' }));
+  if (!rows.length) return null;
+  return (
+    <Section title="Կապված հայտարարագրերի փոփոխականներ (decl.*)">
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+        {direction === 'integrity' ? 'Թեկնածուի նախորդ տարիների տարեկան հայտարարագրերի տվյալներ (տարիների քանակը՝ «Համեմատվող հայտարարագրերի տարիներ» փոփոխականով, Q-32)։' : 'Նվեր ստացողի հայտարարագրերի տվյալներ։'} Հաշվարկվում են կոդով։
+      </Typography>
+      <InfoVarTable rows={rows} ns="decl" sourceLabel="Տեսակ" direction={direction} />
     </Section>
   );
 }

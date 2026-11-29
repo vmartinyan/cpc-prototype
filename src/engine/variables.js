@@ -33,8 +33,8 @@ export const VARIABLE_DEFS = [
     history: [{ value: 3, effectiveFrom: '2020-01-01' }], srsValue: 'ԿԿՀ-ի օրինակ՝ 30/10 նվեր', note: 'Նվերների քանակի աճի շեմ (ընթացիկ/նախորդ տարի). SRS-ում շեմի ձևը (հարաբերակցություն, թե տարբերություն) սահմանված չէ. նախատիպում 30/10 օրինակը մեկնաբանված է որպես 3 անգամ հարաբերակցություն' },
   { key: 'gift_value_growth', direction: 'gifts', label: 'Արժեքի աճի շեմ', unit: 'անգամ', type: 'number',
     history: [{ value: 6, effectiveFrom: '2020-01-01' }], srsValue: 'ԿԿՀ-ի օրինակ՝ 3 մլն/500 հազար', note: 'Նվերների արժեքի աճի շեմ (ընթացիկ/նախորդ տարի). 3 մլն/500 հազար օրինակը մեկնաբանված է որպես 6 անգամ հարաբերակցություն' },
-  { key: 'gift_unusual_mult', direction: 'gifts', label: 'Անսովոր արժեքի բազմապատկիչ', note: 'Նվերի անսովոր արժեքի բազմապատկիչ (նվազագույն արժեքի նկատմամբ)', unit: 'անգամ', type: 'number',
-    history: [], srsValue: 'Արժեքը սահմանված չէ (կանոնի տեքստում օրինակ՝ 5)' },
+  { key: 'gift_unusual_mult', direction: 'gifts', label: 'Անսովոր արժեքի բազմապատկիչ', note: 'Նվերի անսովոր արժեքի բազմապատկիչ (նվազագույն արժեքի նկատմամբ). արժեքը SRS-ում սահմանված չէ, նախատիպում՝ 5՝ SRS 6-ի կանոնի տեքստի օրինակից («եթե բազմապատիկը 5 է»)', unit: 'անգամ', type: 'number',
+    history: [{ value: 5, effectiveFrom: '2020-01-01' }], srsValue: 'Արժեքը սահմանված չէ (կանոնի տեքստում օրինակ՝ 5)' },
   { key: 'gift_ai_upper_mult', direction: 'gifts', label: 'AI վերին բազմապատկիչ', unit: 'անգամ', type: 'number',
     history: [], srsValue: 'Արժեքը սահմանված չէ', note: 'Նվերի արժեքի վերին բազմապատկիչ (AI գնահատականի նկատմամբ). Կանոնը չի իրականացված (Q-21)' },
   { key: 'gift_ai_lower_mult', direction: 'gifts', label: 'AI ստորին բազմապատկիչ', unit: 'անգամ', type: 'number',
@@ -53,6 +53,8 @@ export const VARIABLE_DEFS = [
     history: [{ value: 10, effectiveFrom: '2020-01-01' }], srsValue: '10 (օրինակ)' },
   { key: 'int_civil_count', direction: 'integrity', label: 'Քաղաքացիական գործերի քանակի շեմ', unit: 'հատ', type: 'number',
     history: [{ value: 3, effectiveFrom: '2020-01-01' }], srsValue: '3 (օրինակ)' },
+  { key: 'int_decl_years', direction: 'integrity', label: 'Համեմատվող հայտարարագրերի տարիներ', unit: 'տարի', type: 'number', note: 'Բարեվարքության հարցաթերթիկը համեմատվում է թեկնածուի նախորդ այսքան տարվա տարեկան հայտարարագրերի հետ (decl.* փոփոխականներ, INT-05). արժեքը SRS-ում սահմանված չէ (Q-32), նախատիպում՝ 3',
+    history: [{ value: 3, effectiveFrom: '2020-01-01' }], srsValue: 'Արժեքը սահմանված չէ (Q-32)' },
 
   // ── Կուսակցություններ
   { key: 'party_max_donation', direction: 'parties', label: 'Նվիրատվության առավելագույն չափ', unit: 'AMD', type: 'number',
@@ -100,12 +102,11 @@ export const ENGINE_USAGE = {
   mortgage_keywords: { id: 'doc.loans_received_nonmortgage', direction: 'declarations' },
 };
 
-/** Որտեղ է օգտագործվում համակարգային փոփոխականը (կառուցիչի պայմաններ, պարամետրեր, բարդ փոփոխականներ) */
+/** Որտեղ է օգտագործվում համակարգային փոփոխականը (կանոնների պայմաններ, բարդ փոփոխականներ) */
 export function variableUsage(state, key) {
   const re = new RegExp(`\\bvar\\.${key}\\b`);
   const out = [];
-  for (const r of state?.customRules || []) if ((r.kind === 'expression' && re.test(r.expression || '')) || Object.values(r.params || {}).some((b) => b?.var === key)) out.push(r.id);
-  for (const [id, c] of Object.entries(state?.ruleConfig || {})) if (re.test(c.expression || '') || Object.values(c.params || {}).some((b) => b?.var === key)) out.push(id);
+  for (const r of state?.customRules || []) if (re.test(r.expression || '')) out.push(r.id);
   for (const d of state?.derivedVars || []) if (re.test(d.expression || '')) out.push(`doc.${d.key}`);
   return [...new Set(out)];
 }
@@ -120,18 +121,3 @@ export function variableValue(variables, key, date) {
   return pick.value;
 }
 
-/**
- * «Ցուցադրական արժեքներ». օգտատիրոջ կողմից սեղմելով լրացվող արժեքներ այն փոփոխականների
- * և կանոնի պարամետրերի համար, որոնք SRS-ում սահմանված չեն։ Լռելյայն չեն կիրառվում։
- */
-export const DEMO_VALUES = {
-  variables: {
-    gift_unusual_mult: { history: [{ value: 5, effectiveFrom: '2020-01-01' }], why: 'Օրինակը վերցված է SRS 6-ի կանոնի տեքստից («եթե բազմապատիկը 5 է»)' },
-  },
-  ruleParams: {
-    'INT-R2': { years: 3 },
-    'INT-R3': { years: 3 },
-    'INT-R4': { years: 3 },
-    why: 'Համեմատվող տարիների քանակը SRS-ում սահմանված չէ (Q-32). 3-ը ցուցադրական արժեք է',
-  },
-};

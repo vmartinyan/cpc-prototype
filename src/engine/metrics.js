@@ -9,9 +9,9 @@ import { byInstance, amd, isYes, profileChildren } from '../data/epd/repository.
 import { TAB } from '../data/epd/classifiers.js';
 import { DEFAULT_FORMULAS } from './annualExpense.js';
 import { civilKinshipOfScope, receivedLoans, civilDetail, penaltyDetail, loansDetail, savingsDetail } from '../rules/declarations.js';
-import { giftAmountDetail, peerDetail, peerMin } from '../rules/gifts.js';
+import { giftAmountDetail, peerDetail, peerMin, giverName, contractParties, contractsDetail, recipientRelatives, relativesDetail } from '../rules/gifts.js';
 import { paymentsDetail, bprDetail, bprFound } from '../rules/parties.js';
-import { cashDetail, subcultureDetail } from '../rules/integrity.js';
+import { cashDetail, subcultureDetail, declRelatives, declPartyNames, declHasParty, declPositions, workPositionsInWindow, hasPartyMembership, declWindowDetail } from '../rules/integrity.js';
 import { samePersonName } from '../rules/common.js';
 
 const ssnOf = (profileId) => byInstance('de_profile', profileId)?.ssn;
@@ -27,7 +27,7 @@ export const directionTables = {
   parties: [],
   integrity: [
     'de_integrityworkpositions', 'de_integrityinterestspublicofficerelatives', 'de_integrityinterestspartymembership',
-    'de_integrityliabilitydisciplinary', 'de_integrityliabilityconviction', 'de_integrityliabilityrevocatedconviction',
+    'de_integrityliabilitydisciplinary', 'de_integrityliabilitydisciplinaryadditionalinformation', 'de_integrityliabilityadministrativeadditionalinformation', 'de_integrityliabilityconviction', 'de_integrityliabilityrevocatedconviction',
     'de_integrityliabilityunfulfilledterminatedprosecutions', 'de_integrityliabilityadministrative',
     'de_integrityliabilitycivilcaseparticipation', 'de_integrityfinancialmeanscash', 'de_integrityfinancialmeansbankaccountbalances',
   ],
@@ -59,10 +59,12 @@ export const TABLE_ALIASES = {
     { alias: 'official_relatives', table: 'de_integrityinterestspublicofficerelatives', label: 'Պետական պաշտոն զբաղեցնող հարազատներ' },
     { alias: 'party_membership', table: 'de_integrityinterestspartymembership', label: 'Կուսակցական անդամակցություն' },
     { alias: 'disciplinary', table: 'de_integrityliabilitydisciplinary', label: 'Կարգապահական պատասխանատվություն' },
+    { alias: 'disciplinary_info', table: 'de_integrityliabilitydisciplinaryadditionalinformation', label: 'Կարգապահական պատասխանատվություն. լրացուցիչ տեղեկություններ' },
     { alias: 'convictions', table: 'de_integrityliabilityconviction', label: 'Դատվածություն' },
     { alias: 'revoked_convictions', table: 'de_integrityliabilityrevocatedconviction', label: 'Հանված կամ մարված դատվածություն' },
     { alias: 'prosecutions', table: 'de_integrityliabilityunfulfilledterminatedprosecutions', label: 'Քրեական հետապնդում չիրականացնելու/դադարեցնելու որոշումներ' },
     { alias: 'administrative', table: 'de_integrityliabilityadministrative', label: 'Վարչական պատասխանատվություն' },
+    { alias: 'administrative_info', table: 'de_integrityliabilityadministrativeadditionalinformation', label: 'Վարչական պատասխանատվություն. լրացուցիչ տեղեկություններ' },
     { alias: 'civil_cases', table: 'de_integrityliabilitycivilcaseparticipation', label: 'Քաղաքացիական գործերին մասնակցություն' },
     { alias: 'cash', table: 'de_integrityfinancialmeanscash', label: 'Կանխիկ դրամական միջոցներ' },
     { alias: 'bank_accounts', table: 'de_integrityfinancialmeansbankaccountbalances', label: 'Բանկային հաշիվների մնացորդներ' },
@@ -203,10 +205,16 @@ export const METRICS = {
       { key: 'value_year', label: 'Նվերների արժեք (ստացման տարի)', note: 'Ստացողի նվերների արժեք ստացման տարում', get: (g) => g.agg.valueYear },
       { key: 'value_prev_year', label: 'Նվերների արժեք (նախորդ տարի)', note: 'Ստացողի նվերների արժեք նախորդ տարում', get: (g) => g.agg.valuePrevYear },
       { key: 'giver_is_legal', label: 'Նվիրատուն իրավաբանական անձ է', note: 'Նվիրատուն իրավաբանական անձ է (1/0)', get: (g) => (g.gift.givertype === 2 ? 1 : 0) },
+      { key: 'giver_name', type: 'list', label: 'Նվիրատուի անվանում', note: 'Իրավաբանական անձի անվանումը կամ ֆիզիկական անձի անուն-ազգանունը (մեկ տարրով ցուցակ՝ missing()/common()-ի համար)', get: giverName },
       { key: 'peer_min', detailKey: 'peer', detail: peerDetail, label: 'Նույն մակարդակի նվազագույն արժեք', note: 'Նույն պաշտոնի տեսակի և ենթադասակարգման նվազագույն արժեք (տարում)', get: peerMin },
       { key: 'year', label: 'Ստացման տարի', get: (g) => g.gift.receiptyear },
     ],
     ext: [],
+    // ստացողի հայտարարագրերը (բոլոր տարիները)
+    decl: [
+      { key: 'contract_parties', type: 'list', detailKey: 'contracts', detail: contractsDetail, label: 'Ստացողի 5 մլն դրամից ավել պայմանագրերի կողմեր', note: 'Ստացողի բոլոր հայտարարագրերի «5 մլն դրամից ավել պայմանագրեր» բաժնի այն պայմանագրերի կողմերը, որոնց արժեքը գերազանցում է 5 մլն դրամը', get: contractParties },
+      { key: 'relatives', type: 'list', detailKey: 'relatives', detail: relativesDetail, label: 'Ստացողի ընտանիքի անդամներ և ազգականներ', note: 'Ստացողի բոլոր հայտարարագրերում նշված ընտանիքի անդամների և մերձավոր ազգականների անուն-ազգանունները (ՀԾՀ, հայրանուն և ծննդյան ամսաթիվ նվիրատուի համար չկան, Q-41)', get: recipientRelatives },
+    ],
   },
   parties: {
     levels: { person: 'Ֆիզիկական անձ (վճարող)', report: 'Կուսակցության հաշվետվություն' },
@@ -240,6 +248,13 @@ export const METRICS = {
   },
   integrity: {
     levels: { questionnaire: 'Հարցաթերթիկ' },
+    // թեկնածուի նախորդ տարիների հայտարարագրեր (INT-05)
+    decl: [
+      { key: 'relatives', type: 'list', detailKey: 'declwin', detail: (q, x, env) => declWindowDetail(q, env), label: 'Հայտարարագրերի մերձավոր ազգականներ', note: 'Մերձավոր ազգականների անուն-ազգանունները. Թեկնածուի նախորդ N տարվա տարեկան հայտարարագրերից (N՝ «Համեմատվող հայտարարագրերի տարիներ», Q-32). թեկնածուն հայտարարատու չէ կամ հայտարարագիր չկա՝ «կիրառելի չէ»', get: (q, x, env) => declRelatives(q, env) },
+      { key: 'party_names', type: 'list', detailKey: 'declwin', detail: (q, x, env) => declWindowDetail(q, env), label: 'Հայտարարագրերի կուսակցություններ', note: 'Կուսակցական անդամակցության բաժնում նշված կուսակցությունները. Թեկնածուի նախորդ N տարվա տարեկան հայտարարագրերից (N՝ «Համեմատվող հայտարարագրերի տարիներ», Q-32). թեկնածուն հայտարարատու չէ կամ հայտարարագիր չկա՝ «կիրառելի չէ»', get: (q, x, env) => declPartyNames(q, env) },
+      { key: 'has_party_membership', detailKey: 'declwin', detail: (q, x, env) => declWindowDetail(q, env), label: 'Հայտարարագրերում՝ կուսակցական անդամակցություն', note: 'Որևէ հայտարարագրում՝ անդամակցության «Այո» պատասխան կամ լրացված կուսակցություն (1/0). Թեկնածուի նախորդ N տարվա տարեկան հայտարարագրերից (N՝ «Համեմատվող հայտարարագրերի տարիներ», Q-32). թեկնածուն հայտարարատու չէ կամ հայտարարագիր չկա՝ «կիրառելի չէ»', get: (q, x, env) => declHasParty(q, env) },
+      { key: 'positions', type: 'list', detailKey: 'declwin', detail: (q, x, env) => declWindowDetail(q, env), label: 'Հայտարարագրերի պաշտոններ', note: 'Զբաղեցրած և այլ պաշտոնները՝ «հաստատություն — պաշտոն (սկիզբ–ավարտ)» (հաստատությունը հայտարարագրում դասակարգիչ է, հարցաթերթիկում՝ տեքստ, Q-32). Թեկնածուի նախորդ N տարվա տարեկան հայտարարագրերից (N՝ «Համեմատվող հայտարարագրերի տարիներ», Q-32). թեկնածուն հայտարարատու չէ կամ հայտարարագիր չկա՝ «կիրառելի չէ»', get: (q, x, env) => declPositions(q, env) },
+    ],
     doc: [
       { key: 'cash_total', detailKey: 'cash', detail: cashDetail, label: 'Կանխիկ (թեկնածու և ընտանիք)', note: 'Կանխիկ՝ թեկնածու և ընտանիքի անդամներ (ՀՀ դրամ)', get: (q) => q.rows('de_integrityfinancialmeanscash').reduce((s, r) => s + (amd(r, 'amount') || 0), 0) },
       { key: 'admin_count', label: 'Վարչական պատասխանատվությունների քանակ', get: (q) => q.rows('de_integrityliabilityadministrative').length },
@@ -253,6 +268,8 @@ export const METRICS = {
       { key: 'has_civil', label: 'Քաղաքացիական գործեր', note: 'Քաղաքացիական գործեր (1/0)', get: (q) => (isYes(q.liability?.havecivilcaseparticipation) ? 1 : 0) },
       { key: 'is_declarant', label: 'Թեկնածուն հայտարարատու է', note: 'Թեկնածուն հայտարարատու է (1/0)', get: (q) => (q.declarations.length ? 1 : 0) },
       { key: 'criminal_subculture_count', detailKey: 'subculture', detail: subcultureDetail, label: 'Քրեական ենթամշակույթի հետ կապ («Այո» պատասխաններ)', note: '«Այո» պատասխանների քանակը քրեական ենթամշակույթի հետ կապի հարցերին', get: (q) => q.rows('de_integrityrelationtocriminalsubculturenomineeinfo').filter((r) => isYes(r.haverelation)).length },
+      { key: 'has_party_membership', label: 'Կուսակցական անդամակցություն', note: 'Հարցաթերթիկում՝ կուսակցական անդամակցության «Այո» պատասխան կամ լրացված կուսակցություն (1/0)', get: hasPartyMembership },
+      { key: 'work_positions_in_window', type: 'list', label: 'Հարցաթերթիկի պաշտոններ՝ համեմատվող տարիներում', note: 'Հարցաթերթիկի աշխատանքային գործունեության այն պաշտոնները՝ «հաստատություն — պաշտոն (սկիզբ–ավարտ)», որոնց ժամանակահատվածը համընկնում է համեմատվող հայտարարագրերի տարիների հետ (տես decl.*)', get: (q, x, env) => workPositionsInWindow(q, env) },
     ],
     ext: [
       { key: 'pek_income_prev_year', service: 'pek', label: 'ՊԵԿ. եկամուտ նախորդ տարում', note: 'ՊԵԿ. թեկնածուի եկամուտը ներկայացման նախորդ տարում',

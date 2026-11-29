@@ -42,10 +42,11 @@ export function builderGroups({ direction, level, state, rules = null, excludeRu
       ...M.doc.filter(lvl).filter((m) => m.kind !== 'simple').map((m) => ({ tok: `doc.${m.key}`, label: m.label, sub: m.editableFormula ? `= ${formulas[m.key]}` : null, note: m.note })),
       ...derived.map((d) => ({ tok: `doc.${d.key}`, label: d.label, sub: `= ${d.expression}`, derived: d })),
     ] },
+    ...(M.decl?.length ? [{ key: 'decl', short: 'Հայտարարագրեր', title: direction === 'integrity' ? '(2ա) Թեկնածուի նախորդ տարիների հայտարարագրեր (decl.*)' : '(2ա) Ստացողի հայտարարագրեր (decl.*)', items: M.decl.map((m) => ({ tok: `decl.${m.key}`, label: m.label, note: m.note, color: 'info', hint: m.type === 'list' ? 'ցուցակ' : undefined })) }] : []),
     { key: 'ext', short: 'Արտաքին', title: '(2) Արտաքին տվյալներ (պետական շտեմարաններ, արտաքին ֆայլեր)', items: M.ext.filter(lvl).map((m) => ({ tok: `ext.${m.key}`, label: m.label, color: 'info', note: m.note })) },
-    { key: 'var', short: 'Համակարգային', title: '(3) Համակարգային փոփոխականներ (բաժին 9). արժեքը՝ այսօրվա դրությամբ', items: allVariableDefs(state).filter((v) => v.type === 'number' && variableAppliesTo(v, direction)).map((v) => {
+    { key: 'var', short: 'Համակարգային', title: '(3) Համակարգային փոփոխականներ (բաժին 9). արժեքը՝ այսօրվա դրությամբ', items: allVariableDefs(state).filter((v) => (v.type === 'number' || v.type === 'list') && variableAppliesTo(v, direction)).map((v) => {
       const val = variableValue(state.variables || {}, v.key, today);
-      return { tok: `var.${v.key}`, label: v.label, note: v.note, color: 'secondary', hint: val == null ? 'սահմանված չէ' : `${Number(val).toLocaleString('hy-AM')}${v.unit ? ` ${v.unit}` : ''}` };
+      return { tok: `var.${v.key}`, label: v.label, note: v.note, color: 'secondary', hint: val == null ? 'սահմանված չէ' : v.type === 'list' ? `ցուցակ՝ ${val.length} բառ (keywords()-ի համար)` : `${Number(val).toLocaleString('hy-AM')}${v.unit ? ` ${v.unit}` : ''}` };
     }) },
   ];
   if (rules) groups.push({ key: 'rule', short: 'Կանոններ', title: '(4) Այլ կանոնների արդյունքներ (COM-05). ճիշտ է, եթե կանոնն աշխատել է', items: rules.filter((r) => r.direction === direction && r.id !== excludeRuleId && (!level || (r.level || 'person') === level)).map((r) => ({ tok: `rule.${r.id}`, label: r.title, color: 'error' })) });
@@ -56,7 +57,7 @@ export function builderGroups({ direction, level, state, rules = null, excludeRu
 export function unknownRefs(deps, groups) {
   const known = new Set(groups.flatMap((g) => g.items.map((it) => it.tok)));
   const out = [];
-  for (const ns of ['doc', 'ext', 'var', 'rule']) for (const d of deps[ns]) if (!known.has(`${ns}.${d}`)) out.push(`${ns}.${d}`);
+  for (const ns of ['doc', 'ext', 'var', 'rule', 'decl']) for (const d of deps[ns]) if (!known.has(`${ns}.${d}`)) out.push(`${ns}.${d}`);
   return out;
 }
 
@@ -120,6 +121,9 @@ const OPERATORS = [
   [['<', '<', 'Փոքր է'], ['≤', '<=', 'Փոքր է կամ հավասար'], ['>', '>', 'Մեծ է'], ['≥', '>=', 'Մեծ է կամ հավասար'], ['=', '==', 'Հավասար է'], ['≠', '!=', 'Հավասար չէ']],
   [['ԵՎ', 'and', 'Երկու պայմաններն էլ ճիշտ են'], ['ԿԱՄ', 'or', 'Պայմաններից առնվազն մեկը ճիշտ է'], ['ՈՉ', 'not', 'Պայմանը ճիշտ չէ']],
   [['(', '(', 'Բացվող փակագիծ'], [')', ')', 'Փակվող փակագիծ']],
+  [['բանալի բառեր', 'keywords(', 'Բանալի բառերի որոնում՝ գտնված բառերի քանակը. keywords(var.ցուցակ, աղյուսակ.դաշտ, աղյուսակ.դաշտ, …)'],
+    ['բացակայողներ', 'missing(', 'A ցուցակի քանի տարր չկա B ցուցակում. missing(A, B), A-ն և B-ն՝ աղյուսակ.դաշտ կամ ցուցակ-փոփոխական'],
+    ['համընկնողներ', 'common(', 'A ցուցակի քանի տարր կա B ցուցակում. common(A, B)']],
 ];
 export function OperatorBar({ onPick, arithmeticOnly = false }) {
   const groups = arithmeticOnly ? [OPERATORS[0], OPERATORS[3]] : OPERATORS;
@@ -347,6 +351,5 @@ export function DerivedVarDialog({ open, initial, direction: fixedDirection, lev
 }
 
 /** Կանոններ, որոնք օգտագործում են բարդ փոփոխականը */
-export const derivedUsage = (state, d) => (state.customRules || []).filter((r) => r.kind === 'expression' && r.direction === d.direction && new RegExp(`\\bdoc\\.${d.key}\\b`).test(r.expression || '')).map((r) => r.id)
-  .concat(Object.entries(state.ruleConfig || {}).filter(([, c]) => c.expression && new RegExp(`\\bdoc\\.${d.key}\\b`).test(c.expression)).map(([id]) => id))
+export const derivedUsage = (state, d) => (state.customRules || []).filter((r) => r.direction === d.direction && new RegExp(`\\bdoc\\.${d.key}\\b`).test(r.expression || '')).map((r) => r.id)
   .concat((state.derivedVars || []).filter((x) => x !== d && x.direction === d.direction && new RegExp(`\\bdoc\\.${d.key}\\b`).test(x.expression)).map((x) => `doc.${x.key}`));

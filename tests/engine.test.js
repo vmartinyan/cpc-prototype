@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { evaluateAll } from '../src/engine/evaluator.js';
-import { DEMO_VALUES } from '../src/engine/variables.js';
 import { parse, evaluate } from '../src/engine/expression.js';
 import { KEYS } from '../src/data/epd/repository.js';
 import { RULE_SEEDS as SEEDS } from '../src/rules/catalog.js';
@@ -13,11 +12,8 @@ const ind = (k) => `ind:${P(k)}`;
 /** Հայտարարագրերի սկզբնական կանոններ (կառուցիչով)՝ փոփոխություններով. { 'DEC-R5': { enabled: false } } */
 const seedsWith = (patch) => SEEDS.map((r) => (patch[r.id] ? { ...r, ...patch[r.id] } : r));
 const base = { variables: {}, ruleConfig: {}, customRules: SEEDS, corrections: {}, manualFlags: [], outages: {} };
-const demo = {
-  ...base,
-  variables: Object.fromEntries(Object.entries(DEMO_VALUES.variables).map(([k, v]) => [k, v.history])),
-  ruleConfig: { 'INT-R2': { params: { years: { value: 3 } } }, 'INT-R3': { params: { years: { value: 3 } } }, 'INT-R4': { params: { years: { value: 3 } } } },
-};
+// նախկին «ցուցադրական արժեքները» (նվերի անսովոր արժեքի բազմապատկիչ, համեմատվող տարիներ) այժմ լռելյայն են
+const demo = base;
 const st = (u, id) => u.results?.[id]?.status;
 const scopeSt = (u, key, id) => u.scopes.find((s) => s.key === key)?.results[id]?.status;
 
@@ -30,15 +26,19 @@ test('expression parser', () => {
   assert.equal(r2.value, true);
 });
 
-test('default state: undefined variables → not evaluated', () => {
+test('default state: all variables used by rules have values; an undefined variable → not evaluated', () => {
   const R = evaluateAll(base);
   const d = decl(R, 'D-105-2025');
-  // կենսաապահովման նվազագույն բյուջեն նախասահմանված է → DEC-R1-ը գնահատվում է առանց ցուցադրական արժեքների
+  // կենսաապահովման նվազագույն բյուջեն նախասահմանված է
   assert.equal(scopeSt(d, ind('PR-105'), 'DEC-R1'), 'fired');
   const ani = R.gifts.find((g) => g.gift.giftsubclassification === 1 && g.gift.originalprofile === P('PR-110'));
-  assert.equal(st(ani, 'GIF-R4'), 'not_evaluated');
+  assert.notEqual(st(ani, 'GIF-R4'), 'not_evaluated');
   const iq = R.integrity.find((q) => q.code === 'IQ-201');
-  assert.equal(st(iq, 'INT-R2'), 'not_evaluated');
+  assert.notEqual(st(iq, 'INT-R2'), 'not_evaluated');
+  // արժեքը ջնջված է՝ «չի գնահատվել»
+  const R0 = evaluateAll({ ...base, variables: { gift_unusual_mult: [], int_decl_years: [] } });
+  assert.equal(st(R0.gifts.find((g) => g.id === ani.id), 'GIF-R4'), 'not_evaluated');
+  assert.equal(st(R0.integrity.find((q) => q.code === 'IQ-201'), 'INT-R2'), 'not_evaluated');
 });
 
 test('declarations with demo values', () => {
@@ -566,8 +566,7 @@ test('builder: complex document variables equal their formulas over simple varia
 
 test('condition tree: every builder expression round-trips through the row builder', async () => {
   const T = await import('../src/engine/conditionTree.js');
-  const { BUILTIN_RULES } = await import('../src/rules/catalog.js');
-  const exprs = [...BUILTIN_RULES.map((r) => r.builderExpression).filter(Boolean), ...SEEDS.map((r) => r.expression),
+  const exprs = [...SEEDS.map((r) => r.expression),
     'not (doc.a > 1) or (doc.x - (doc.y - doc.z) >= -3 and rule.GIF-R2)', 'doc.a > 1 and (doc.b < 2 or not doc.c == 3)'];
   for (const e of exprs) {
     const { expression, incomplete } = T.treeToExpression(T.toTree(parse(e)));
@@ -772,23 +771,25 @@ test('stored state from the code-rule version is migrated to builder rules (sett
   assert.equal(r('GIF-R1').expression, 'doc.amount_amd > 2000000');
   assert.equal(r('INT-R6').enabled, false);
   assert.deepEqual([r('PAR-C01').kind, r('PAR-C01').level, r('PAR-C01').expression], ['expression', 'person', 'doc.total_payments > 5000000']);
-  assert.equal(r('INT-C01').kind, 'copy');
-  // կառուցիչով փոխարինված կանոնների կարգավորումը հեռացվում է, դեռ կոդով կանոններինը՝ մնում
-  assert.deepEqual(Object.keys(st.ruleConfig), ['INT-R2']);
+  assert.deepEqual([r('INT-C01').kind, r('INT-C01').expression], ['expression', SEEDS.find((x) => x.id === 'INT-R2').expression]);
+  // կանոնների կարգավորումը հեռացվում է, INT-R2…R4-ի տարիների պարամետրը դառնում է համակարգային փոփոխական
+  assert.deepEqual(Object.keys(st.ruleConfig), []);
+  assert.equal(st.variables.int_decl_years[0].value, 3);
   // կրկին բեռնելիս չի փոխվում
   assert.deepEqual(migrateState(st).customRules, st.customRules);
   // նախորդ պայմանով DEC-R1 (կառուցիչով տարբերակ) թարմացվում է
   const old = migrateState({ declRulesSeeded: true, rulesSeeded2: true, customRules: [{ ...SEEDS[0], expression: 'doc.expense_annual - 12 * var.min_living_budget * doc.persons <= 0' }] });
-  assert.equal(old.customRules[0].expression, SEEDS[0].expression);
+  assert.equal(old.customRules.find((c) => c.id === 'DEC-R1').expression, SEEDS[0].expression);
   // հայտարարագրերի կանոններով (առաջին տարբերակ) պահված վիճակին ավելանում են մյուս ուղղությունների կանոնները
   const v1 = migrateState({ declRulesSeeded: true, customRules: SEEDS.filter((x) => x.direction === 'declarations') });
   assert.deepEqual(v1.customRules.map((c) => c.id).sort(), SEEDS.map((c) => c.id).sort());
 });
 
 test('gifts, parties and integrity: converted rules are builder rules with explanations from their variables', async () => {
-  const { BUILTIN_RULES } = await import('../src/rules/catalog.js');
-  // կոդով մնացել են միայն այն կանոնները, որոնց համար կառուցիչին պակասում է հնարավորություն
-  assert.deepEqual(BUILTIN_RULES.map((r) => r.id), ['GIF-R6', 'GIF-R7', 'INT-R2', 'INT-R3', 'INT-R4', 'INT-R5b', 'INT-R7b', 'INT-R8c', 'INT-R9c']);
+  // կոդով կանոններ չկան. բոլոր կանոնները կառուցիչով են
+  const catalog = await import('../src/rules/catalog.js');
+  assert.equal(catalog.BUILTIN_RULES, undefined);
+  assert.ok(SEEDS.every((r) => r.kind === 'expression'));
   const R = evaluateAll(demo);
   const fired = (list, id) => list.find((u) => u.results[id]?.status === 'fired')?.results[id];
   // INT-R10. ենթամշակույթի պատասխանները՝ doc.criminal_subculture_count-ի մանրամասներում
@@ -804,4 +805,39 @@ test('gifts, parties and integrity: converted rules are builder rules with expla
   // GIF-R4. ենթադասակարգում չունեցող նվերի համար՝ կիրառելի չէ, ռեֆերենսը՝ մանրամասներում
   assert.ok(R.gifts.some((g) => g.results['GIF-R4']?.status === 'not_applicable'));
   assert.equal(fired(R.gifts, 'GIF-R4').conditions[0].numHy.replace(/\s/g, ' '), '600 000 > 5 × 100 000 = 500 000');
+});
+
+test('builder: keywords() finds list words in table fields (part of word, case-insensitive) and explains the hits', () => {
+  const ast = parse('keywords(var.kw, t.a, t.b) > 1');
+  const rows = [{ a: 'Հատել է ՀՀ սահմանը', b: null }, { a: 'ոչինչ', b: 'ՁԳՁԳԵԼ է գործը' }];
+  const r = evaluate(ast, { resolve: () => ['հհ սահման', 'ձգձգել', ''], table: () => rows });
+  assert.equal(r.value, true);
+  assert.deepEqual(r.found.map((h) => [h.keyword, h.field]), [['հհ սահման', 'a'], ['ձգձգել', 'b']]);
+  assert.throws(() => evaluate(parse('keywords(doc.x, t.a) > 0'), { resolve: () => 1, table: () => [] }), /ցուցակ/);
+  assert.throws(() => evaluate(parse('keywords(var.kw) > 0'), { resolve: () => [], table: () => [] }), /դաշտ/);
+  // կանոնում. «Այո» պատասխանի դեպքում՝ որոնում, գտնված բառը՝ բացատրության մեջ
+  const R = evaluateAll(demo);
+  const hit = R.integrity.map((u) => u.results['INT-R5b']).find((x) => x?.status === 'fired');
+  const kw = hit.details.find((d) => d.title === 'Բանալի բառեր');
+  assert.ok(kw.values.length > 0 && kw.values.every((v) => v.label.startsWith('Գտնվել է «')));
+  assert.equal(hit.conditions[1].textHy.startsWith('բանալի բառեր(«'), true);
+});
+
+test('builder: missing()/common() compare lists (names in any word order) and decl.* gives the linked declarations', async () => {
+  const r = evaluate(parse('missing(t.n, decl.rel) == 1 and common(decl.rel, t.n) == 1'), { resolve: () => ['Աննա Պետրոսյան', 'Գագիկ Սարգսյան'], table: () => [{ n: '«պետրոսյան»  աննա' }, { n: 'Վահե Ղազարյան' }] });
+  assert.equal(r.value, true);
+  assert.deepEqual(r.lists.map((l) => [l.fn, l.items]), [['missing', ['Վահե Ղազարյան']], ['common', ['Աննա Պետրոսյան']]]);
+  // ցուցակը թվաբանության մեջ՝ սխալ
+  assert.throws(() => evaluate(parse('decl.rel > 0'), { resolve: () => ['a'], table: () => [] }), /missing\(\)\/common\(\)/);
+  // INT-R3. հարցաթերթիկի ազգականը չկա հայտարարագրերում. բացակայողները՝ բացատրության մեջ
+  const R = evaluateAll(demo);
+  const hit = R.integrity.map((u) => u.results['INT-R3']).find((x) => x?.status === 'fired');
+  assert.ok(hit.details.some((d) => /Ցուցակների համադրում/.test(d.title) && d.values[0].value !== '—'));
+  assert.ok(hit.details.some((d) => d.title === 'Համեմատված հայտարարագրեր'));
+  // տարիները սահմանված չեն՝ «չի գնահատվել», թեկնածուն հայտարարատու չէ՝ «կիրառելի չէ»
+  const R0 = evaluateAll({ ...base, variables: { int_decl_years: [] } });
+  const st0 = new Set(R0.integrity.map((u) => u.results['INT-R2']?.status));
+  assert.ok(st0.has('not_evaluated') && st0.has('not_applicable') && !st0.has('fired'));
+  // GIF-R7. ֆիզիկական անձ նվիրատուն՝ ստացողի ազգական
+  assert.ok(R.gifts.some((g) => g.results['GIF-R7']?.status === 'fired'));
 });
