@@ -14,7 +14,7 @@
  *  • DEC-10  ճշգրտումներից առաջ և հետո արդյունքներ
  */
 import { current, byInstance, children, detailRows, sectionOf, profileChildren, profileName, liveProfileOf, liveProfileBySsn } from '../data/epd/repository.js';
-import { lk, WF, DECLARATION_TYPE, DECLARANT_TYPE, INTEGRITY_STUDY_STATE } from '../data/epd/classifiers.js';
+import { lk, WF, DECLARATION_TYPE, DECLARANT_TYPE, INTEGRITY_STUDY_STATE, ANALYZED_STATES } from '../data/epd/classifiers.js';
 import { MANUAL_RULES } from '../rules/catalog.js';
 import { PARTY_POLICY } from '../rules/parties.js';
 import { STATUS } from '../rules/common.js';
@@ -37,7 +37,22 @@ export function effectiveRules(state) {
   const custom = (state.customRules || []).filter((c) => c.kind === 'expression').map((c) => {
     return { ...c, kind: 'expression', ...compile(c.expression), enabled: c.enabled ?? true, weight: c.direction === 'declarations' ? Number(c.weight) || 0 : undefined };
   });
-  return custom;
+  return custom.sort((x, y) => compareRuleIds(x.id, y.id));
+}
+
+/**
+ * Կանոնների հերթականություն ըստ նույնացուցչի. ուղղություն (DEC, PAR, GIF, INT), ապա սկզբնական կանոններ (R) ըստ համարի
+ * (R2 < R10, R6 < R6-2, R5a < R5b), ապա մասնագետի ավելացրած կանոնները (C01, C02…)։ Պահված հերթականությունից անկախ
+ */
+const DIRECTION_ORDER = { DEC: 0, PAR: 1, GIF: 2, INT: 3 };
+export function compareRuleIds(a, b) {
+  const key = (id) => {
+    const m = /^([A-Z]+)-([A-Z]+)(\d+)(.*)$/.exec(id || '');
+    return m ? [DIRECTION_ORDER[m[1]] ?? 9, m[2] === 'R' ? 0 : 1, Number(m[3]), m[4]] : [9, 9, 0, String(id)];
+  };
+  const [x, y] = [key(a), key(b)];
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i];
+  return x[3].localeCompare(y[3]);
 }
 
 /** Կառուցիչի կանոնների կախվածությունների հերթականություն (Kahn), ցիկլերի հայտնաբերում */
@@ -103,7 +118,11 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
     const usedFormulas = new Map();
     const detailFns = new Map();
     // փոփոխականների հաշվարկին անհրաժեշտ համակարգային փոփոխականներ (օր.՝ decl.*-ի համար՝ համեմատվող տարիները)
-    const env = { variable(key) { const val = variableValue(vars, key, refDate); if (val === null) throw new NotEvaluated(`Համակարգային փոփոխականը «${variableDefOf(state, key)?.label || key}» սահմանված չէ`); return val; } };
+    const env = {
+      variable(key) { return env.variableAt(key, refDate); },
+      /** համակարգային փոփոխականի արժեքը տվյալ ամսաթվի դրությամբ (օր.՝ սպառողական զամբյուղը ըստ տարիների, PAR-R3) */
+      variableAt(key, date) { const val = variableValue(vars, key, date); if (val === null) throw new NotEvaluated(`Համակարգային փոփոխականը «${variableDefOf(state, key)?.label || key}» սահմանված չէ`); return val; },
+    };
     const addDetail = (m, name) => { if (m.detail && !detailFns.has(m.detailKey || name)) detailFns.set(m.detailKey || name, () => m.detail(unit, x, env)); };
     try {
       const ctx = {
@@ -313,22 +332,21 @@ export function combinedScore(scopes, manual) {
 
 // ───────────────────────────── հայտարարագրեր
 
-const { declaration: DWF } = WF;
 
 /**
  * Վերլուծվում են միայն «Տարեկան» հայտարարագրերը («Պաշտոնը ստանձնելու» և «Պաշտոնը դադարեցնելու» տեսակների մոտեցումը
- * քննարկվում է)։ Մոդուլը վերցնում է բոլոր կարգավիճակները (DEC-R3, DEC-R4-ի համար). «ներկայացված» է համարվում միայն
- * հրապարակված հայտարարագիրը, և բովանդակային կանոններով գնահատվում են միայն հրապարակվածները։
+ * քննարկվում է)։ EPD-ից ստացվում են միայն հրապարակված (7) և ուղղման դիմում (36) կարգավիճակի հայտարարագրերը (NFR-10,
+ * ANALYZED_STATES). «ներկայացված» է համարվում հրապարակված հայտարարագիրը (ուղղման դիմումը պահպանում է publishedon-ը)։
+ * Չստացված հայտարարագրի տույժերը ցուցադրվում են «Հայտարարագիր չկա (տույժ)» տողով (DEC-R3, DEC-R4)։
  */
-const isPublished = (d) => d.wfstateid === DWF.published;
+const isPublished = (d) => ANALYZED_STATES.declaration.includes(d.wfstateid);
 
 /**
- * Անձի (կենդանի պրոֆիլի instanceid) ընթացիկ, ներկայացված (ոչ սևագիր) տարեկան հայտարարագրերը։
- * publishedOnly՝ միայն հրապարակվածները (հայտարարագրերի ուղղություն). մյուս ուղղությունների
- * համեմատություններում (նվերներ, կուսակցություններ, բարեվարքություն) կարգավիճակի կանոնը չի փոխվել։
+ * Անձի (կենդանի պրոֆիլի instanceid) ընթացիկ, վերլուծվող կարգավիճակի (հրապարակված, ուղղման դիմում) տարեկան հայտարարագրերը
+ * (բոլոր ուղղությունների համար, NFR-10)
  */
-export function declarationsOfPerson(liveInstanceId, { publishedOnly = false } = {}) {
-  return current('de_declaration').filter((d) => d.originaldeclarant === liveInstanceId && (publishedOnly ? isPublished(d) : d.wfstateid !== DWF.draft) && d.declarationtype === DECLARATION_TYPE.yearly);
+export function declarationsOfPerson(liveInstanceId) {
+  return current('de_declaration').filter((d) => d.originaldeclarant === liveInstanceId && isPublished(d) && d.declarationtype === DECLARATION_TYPE.yearly);
 }
 
 /**
@@ -361,7 +379,7 @@ export function familyComposition(d) {
  * Նախորդ հայտարարագիր չլինելու դեպքում՝ 0։ Առանձին հաշվարկում՝ անձի սեփական տողերը, ընտանիքի կազմով՝ նախորդ տարիների ընտանիքի կազմը
  */
 function previousSavings(person, year, corrections, family, formulas) {
-  const prev = declarationsOfPerson(person, { publishedOnly: true }).filter((p) => p.year < year && (!family || p.declaranttype !== DECLARANT_TYPE.family)).sort((a, b) => a.year - b.year);
+  const prev = declarationsOfPerson(person).filter((p) => p.year < year && (!family || p.declaranttype !== DECLARANT_TYPE.family)).sort((a, b) => a.year - b.year);
   const years = prev.map((p) => {
     const fc = family ? familyComposition(p) : null;
     const e = computeExpense(fc ? fc.decls : [p], fc ? fc.filter : (r) => r.familymembertype === null, corrections, formulas);
@@ -408,7 +426,8 @@ const PENALTY_DECLARANT = { 'Պ/Ա': DECLARANT_TYPE.officer, 'Ը/Ա': DECLARANT_
  */
 export function penaltyHistory(records) {
   const byKey = new Map();
-  for (const d of current('de_declaration')) {
+  // միայն EPD-ից ստացվող (վերլուծվող կարգավիճակի) հայտարարագրերը (NFR-10)
+  for (const d of current('de_declaration').filter(isPublished)) {
     const ssn = declarationSsn(d);
     if (!ssn) continue;
     const k = penaltyKey(ssn, d.year, d.declarationtype);
@@ -460,7 +479,7 @@ function evaluateDeclarations(state, rules) {
       events, late: events.filter((e) => e.kind === 'late'), unsubmitted: events.filter((e) => e.kind === 'unsubmitted'), records: events.map((e) => e.record),
     };
   };
-  const allDecls = current('de_declaration').filter((d) => d.declarationtype === DECLARATION_TYPE.yearly);
+  const allDecls = current('de_declaration').filter((d) => d.declarationtype === DECLARATION_TYPE.yearly && isPublished(d));
 
   // Գնահատման միավոր՝ պաշտոնատար անձի (և կուսակցության ղեկավարի) հրապարակված տարեկան հայտարարագիրը. ընտանիքի անդամների հայտարարագրերը կապվում են parentdeclaration-ով (DEC-05)
   const roots = allDecls.filter((d) => d.declaranttype !== DECLARANT_TYPE.family && isPublished(d));
@@ -489,7 +508,7 @@ function evaluateDeclarations(state, rules) {
     units.push({ ...base, ...cur, original, corrections: myCorrections, threshold, manual, manualFlag, risky: threshold !== null && cur.score >= threshold });
   }
 
-  // Ներկայացված (հրապարակված) չլինող հայտարարագրեր և տույժերի ֆայլում առկա, բայց EPD-ում բացակայող հայտարարագրեր.
+  // Տույժերի ֆայլում առկա, բայց EPD-ից չստացված (սևագիր, չներկայացված կամ ուղղման ընթացքում) հայտարարագրեր.
   // գնահատվում են միայն տույժերի կանոններով (DEC-R3, DEC-R4)
   const penaltyRules = rules.filter(isPenaltyRule);
   const statusUnit = ({ id, code, decl, profile, year, declarationType, label, check }) => {
@@ -503,10 +522,6 @@ function evaluateDeclarations(state, rules) {
     const { score, indicators } = combinedScore([scope], manualFlag);
     return { id, code, decl, profile, year, declarationType, statusOnly: true, missing: !decl, penalties: check.yearRecords || check.records, scopes: [scope], linked: [], fam: [], original: null, corrections: {}, threshold, manual, manualFlag, score, indicators, risky: threshold !== null && score >= threshold };
   };
-  for (const d of allDecls.filter((x) => !isPublished(x))) {
-    const profile = byInstance('de_profile', d.originaldeclarant);
-    units.push(statusUnit({ id: d.instanceid, code: d.code, decl: d, profile, year: d.year, declarationType: d.declarationtype, label: `${profileName(d.originaldeclarant)} (${lk('c_declaranttype', d.declaranttype)}, ${lk('c_wfstate', d.wfstateid)})`, check: checkFor(d) }));
-  }
   // Տարեկան հայտարարագրի տույժ, որի հայտարարագիրը EPD-ում չկա ոչ մի կարգավիճակով՝ «Հայտարարագիր չկա» տող
   const inEpd = new Set(allDecls.map((d) => declarationSsn(d) && penaltyKey(declarationSsn(d), d.year, d.declarationtype)).filter(Boolean));
   for (const [key, records] of indexPenalties(state.penalties?.records)) {
@@ -526,7 +541,8 @@ function evaluateDeclarations(state, rules) {
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
 function evaluateGifts(state, rules) {
-  const gifts = current('de_gift').filter((g) => g.wfstateid !== WF.gift.draft);
+  // EPD-ից ստացվում են միայն վերլուծվող կարգավիճակի ձևաթղթերը (NFR-10, ANALYZED_STATES)
+  const gifts = current('de_gift').filter((g) => ANALYZED_STATES.gift.includes(g.wfstateid));
   const key = (g) => `${g.originalprofile}|${g.receiptyear}`;
   const count = {};
   const value = {};
@@ -578,6 +594,7 @@ function evaluateGifts(state, rules) {
 // ───────────────────────────── կուսակցություններ
 
 function evaluateParties(state, rules) {
+  const partyFormulas = effectiveFormulas(state);
   const reports = current('de_report').filter(PARTY_POLICY.reportFilter);
   const partyOf = (r) => byInstance('de_party', r.originalparty);
   const persons = new Map();
@@ -593,9 +610,14 @@ function evaluateParties(state, rules) {
   const personUnits = [...persons.values()].map((p) => {
     p.total = p.payments.reduce((s, x) => s + x.amount, 0);
     p.sumBy = p.payments.reduce((acc, x) => ({ ...acc, [x.kind]: (acc[x.kind] || 0) + x.amount }), {});
-    // անձը EPD-ում հայտարարատու է (կանոն 2-ի համատեքստ, չիրականացված)
-    const live = p.identifier ? liveProfileBySsn(p.identifier) : null;
-    p.declarantProfile = live && declarationsOfPerson(live.instanceid).length ? live : null;
+    // վճարողի հայտարարագիր (կանոն 2, decl.*). կապը՝ ՀԾՀ-ով, հաշվետու տարվա տարեկան հայտարարագիրը, ԸՏԾ-ն՝ անհատական հաշվարկով
+    // (միայն անձի տողերը), նույն բանաձևերով և ճշգրտումներով, ինչ հայտարարագրերի ուղղությունում
+    const live = PARTY_POLICY.isSsn(p.identifier) ? liveProfileBySsn(p.identifier) : null;
+    const pDecls = live ? declarationsOfPerson(live.instanceid) : [];
+    p.declarantProfile = pDecls.length ? live : null;
+    p.declaration = pDecls.find((d) => d.year === p.year) || null;
+    let exp = null;
+    Object.defineProperty(p, 'declExpense', { enumerable: false, get: () => (p.declaration ? (exp ||= computeExpense([p.declaration], (r) => r.familymembertype === null, state.corrections || {}, partyFormulas)) : null) });
     const ext = new ExternalContext({ direction: 'parties', unit: p.id });
     p.results = runRules(rules, p, { direction: 'parties', level: 'person', state, refDate: `${p.year}-12-31`, ext });
     p.manual = manualFor(state, 'parties', p.id);
@@ -611,6 +633,11 @@ function evaluateParties(state, rules) {
       cashflow,
       totals: incomes,
       incomesTotal: detailRows(r, 'de_reportcashflowincomes').reduce((s, x) => s + (x.amount || 0), 0),
+      realEstateRows: detailRows(r, 'de_reportincomescheapordonatedrealestate'),
+      // կանոն 5. այս հաշվետվության վճարողները (ՀԾՀ-ով) և նրանց վճարումները այս կուսակցությանը, 1.2 և 1.3 տողերը
+      donors: personUnits.filter((p) => p.year === r.year && PARTY_POLICY.isSsn(p.identifier)).map((p) => ({ person: p, payments: p.payments.filter((x) => x.reportId === r.instanceid) })).filter((d) => d.payments.length),
+      prohibitedRows: detailRows(r, 'de_reportincomesprohibitedmonetarydonations'),
+      noncompliantRows: detailRows(r, 'de_reportincomesnoncompliantandnottransferredmonetarydonations'),
     };
     const ext = new ExternalContext({ direction: 'parties', unit: r.code });
     unit.results = runRules(rules, unit, { direction: 'parties', level: 'report', state, refDate: `${r.year}-12-31`, ext });

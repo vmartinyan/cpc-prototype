@@ -93,7 +93,16 @@ const mherK = { psn: '0000102311', first: 'Մհեր', last: 'Խաչատրյան'
 const alvardK = { psn: '0000102322', first: 'Ալվարդ', last: 'Խաչատրյան', patronymic: 'Վարդանի', birth: '08/05/1958', gender: 'F', marital: 'm' };
 const haykK = { psn: '0000102333', first: 'Հայկ', last: 'Խաչատրյան', patronymic: 'Մհերի', birth: '30/06/1983', gender: 'M' };
 
+// Կարինե Դավթյան (PAR-R3). ամուսին Արմեն (2010), երեխաներ՝ Դավիթ (2014) և Մարի (2019)
+const karineD = { psn: '0000100852', first: 'Կարինե', last: 'Գրիգորյան', newLast: 'Դավթյան', patronymic: 'Սերգեյի', birth: '12/03/1985', gender: 'F', marital: 'm' };
+const armenD = { psn: '0000102355', first: 'Արմեն', last: 'Դավթյան', patronymic: 'Վահանի', birth: '04/09/1982', gender: 'M', marital: 'm' };
+const davitD = { psn: '0000102366', first: 'Դավիթ', last: 'Դավթյան', patronymic: 'Արմենի', birth: '15/05/2014', gender: 'M' };
+const mariD = { psn: '0000102377', first: 'Մարի', last: 'Դավթյան', patronymic: 'Արմենի', birth: '20/08/2019', gender: 'F' };
+
 const birthActs = [
+  act({ ref: '2010', date: '18/06/2010', registered: '18/06/2010 13:00', person: armenD, person2: karineD }),
+  act({ ref: '1405', date: '15/05/2014', child: davitD, person: armenD, person2: karineD, presenter: armenD }),
+  act({ ref: '1908', date: '20/08/2019', child: mariD, person: armenD, person2: karineD, presenter: karineD }),
   act({ ref: '1217', date: '17/12/1985', child: aniK, person: mherK, person2: alvardK, presenter: mherK }),
   act({ ref: '0630', date: '30/06/1983', child: haykK, person: mherK, person2: alvardK, presenter: mherK }),
   act({ ref: '0751', date: '25/07/1975', child: asChild(armen), person: gagikH, person2: arusyak, presenter: gagikH }),

@@ -10,7 +10,7 @@ import { TAB } from '../data/epd/classifiers.js';
 import { DEFAULT_FORMULAS } from './annualExpense.js';
 import { civilKinshipOfScope, receivedLoans, civilDetail, penaltyDetail, loansDetail, savingsDetail } from '../rules/declarations.js';
 import { giftAmountDetail, peerDetail, peerMin, peerMedian, giverName, contractParties, contractsDetail, civilKinNames, civilKinDetail, aiValue, aiValueMin, aiValueMax, aiDetail } from '../rules/gifts.js';
-import { paymentsDetail, bprDetail, bprFound } from '../rules/parties.js';
+import { PARTY_POLICY, excessReturns, excessReturnsDetail, prohibitedReturns, prohibitedReturnsDetail, noncompliantDetail, familyPeriod, familyPeriodDetail, familyYear, familyYearDetail, declExpenseAnnual, declExpenseDetail, paymentsDetail, bprDetail, bprFound, bprFoundFlag, realEstateUse, realEstateUseDetail } from '../rules/parties.js';
 import { cashDetail, subcultureDetail, declRelatives, declPartyNames, declHasParty, declPositions, workPositionsInWindow, hasPartyMembership, declWindowDetail } from '../rules/integrity.js';
 import { samePersonName } from '../rules/common.js';
 
@@ -223,6 +223,10 @@ export const METRICS = {
   },
   parties: {
     levels: { person: 'Ֆիզիկական անձ (վճարող)', report: 'Կուսակցության հաշվետվություն' },
+    // վճարողի հաշվետու տարվա տարեկան հայտարարագիր (կապը՝ ՀԾՀ-ով)
+    decl: [
+      { key: 'expense_annual', level: 'person', detailKey: 'declexp', detail: declExpenseDetail, label: 'Վճարողի ընթացիկ տարեկան ծախս (ԸՏԾ)', note: 'Վճարողի հաշվետու տարվա տարեկան հայտարարագրի ԸՏԾ՝ անհատական հաշվարկով (միայն անձի տողերը), նույն բանաձևով և ճշգրտումներով, ինչ հայտարարագրերում (4.1). կապը՝ ՀԾՀ-ով. հայտարարագիր չկա՝ դատարկ (կանոնը չի աշխատում)', get: declExpenseAnnual },
+    ],
     doc: [
       { key: 'total_payments', level: 'person', detailKey: 'payments', detail: paymentsDetail, label: 'Անձի վճարումներ (ընդամենը)', note: 'Անձի վճարումների ընդհանուր գումար (բոլոր կուսակցություններ)', get: (p) => p.total },
       { key: 'monetary_donations', level: 'person', label: 'Դրամական նվիրատվություններ', get: (p) => p.sumBy.monetary || 0 },
@@ -230,20 +234,33 @@ export const METRICS = {
       { key: 'membership_fees', level: 'person', label: 'Անդամավճարներ', get: (p) => p.sumBy.membership || 0 },
       { key: 'entry_fees', level: 'person', label: 'Մուտքի վճարներ', get: (p) => p.sumBy.entry || 0 },
       { key: 'parties_count', level: 'person', label: 'Կուսակցությունների քանակ', note: 'Կուսակցությունների քանակ, որոնց վճարել է', get: (p) => new Set(p.payments.map((x) => x.partyId)).size },
+      { key: 'has_ssn', level: 'person', label: 'Անձը նույնականացված է ՀԾՀ-ով', note: 'identitydocumentnumber-ը ՀԾՀ է՝ 10 նիշանոց թիվ (1/0). անձնագրի, ՀԾՀ չստանալու տեղեկանքի կամ դատարկ համարի դեպքում՝ 0. նույն անձի վճարումները միավորվում են ըստ ՀԾՀ-ի (PAR-02)', get: (p) => (PARTY_POLICY.isSsn(p.identifier) ? 1 : 0) },
+      { key: 'is_declarant', level: 'person', label: 'Վճարողը հայտարարատու է', note: 'Վճարողի ՀԾՀ-ով EPD-ում կա տարեկան հայտարարագիր (1/0)', get: (p) => (p.declarantProfile ? 1 : 0) },
       { key: 'has_identifier', level: 'person', label: 'Նույնականացնող համարը լրացված է', note: 'identitydocumentnumber լրացված է (1/0)', get: (p) => (p.identifier ? 1 : 0) },
       { key: 'cash_begin', level: 'report', label: 'Մնացորդ տարվա սկզբին', note: 'Դրամական միջոցների մնացորդ տարվա սկզբին', get: (r) => r.cashflow?.amountatbeginningofyear || 0 },
       { key: 'incomes_total', level: 'report', label: 'Ընդամենը դրամական մուտքեր', get: (r) => r.incomesTotal },
       { key: 'expenditures_total', level: 'report', label: 'Ընդամենը դրամական ելքեր', note: 'Ընդամենը դրամական ելքեր (monetaryexpenditurestotal)', get: (r) => r.cashflow?.monetaryexpenditurestotal || 0 },
       { key: 'amount_correction', level: 'report', label: 'Փոխարժեքային տարբերություններ', note: 'amountcorrection (ենթադրաբար՝ փոխարժեքային տարբերություններ)', get: (r) => r.cashflow?.amountcorrection || 0 },
+      { key: 'realestate_donation_rows', level: 'report', detailKey: 'realestate', detail: (r, x, env) => realEstateUseDetail(r, env), label: 'Անշարժ գույքի օգտագործում. նվիրատվություն առաջացնող տողեր', note: '2.4 աղյուսակի այն տողերի քանակը, որոնցում անհատույց կամ շուկայականից ցածր գնով օգտագործումից առաջանում է ոչ դրամական նվիրատվություն (շուկայական արժեք = կադաստրային արժեք × var.party_realestate_pct × օրեր / տարվա օրեր, ցածր գին՝ շեղումը > var.party_rent_deviation)', get: (r, x, env) => realEstateUse(r, env).filter((y) => y.donation > 0).length },
+      { key: 'realestate_donation_total', level: 'report', detailKey: 'realestate', detail: (r, x, env) => realEstateUseDetail(r, env), label: 'Անշարժ գույքի օգտագործում. հաշվարկված նվիրատվություն', note: '2.4 աղյուսակի տողերից հաշվարկված ոչ դրամական նվիրատվությունների գումարը (ՀՀ դրամ)', get: (r, x, env) => realEstateUse(r, env).reduce((s, y) => s + y.donation, 0) },
+      { key: 'realestate_underreported_rows', level: 'report', detailKey: 'realestate', detail: (r, x, env) => realEstateUseDetail(r, env), label: 'Անշարժ գույքի օգտագործում. թերի նշված նվիրատվությամբ տողեր', note: '2.4 աղյուսակի այն տողերի քանակը, որոնցում հաշվարկված նվիրատվությունը մեծ է կուսակցության նշած ոչ դրամական մուտքից (nonmonetaryincome)', get: (r, x, env) => realEstateUse(r, env).filter((y) => Math.round(y.donation) > Math.round(y.reported)).length },
+      { key: 'excess_unreturned_donors', level: 'report', detailKey: 'excess', detail: (r, x, env) => excessReturnsDetail(r, env), label: 'Գերազանցող մասը ժամկետում չվերադարձած վճարողներ', note: 'Վճարողներ (ՀԾՀ-ով), որոնց տարեկան վճարումները այս կուսակցությանը գերազանցում են var.party_max_donation-ը, և գերազանցող մասը չի վերադարձվել var.party_return_days_excess օրում (ժամկետը՝ շեմը գերազանցած վճարման ամսաթվից, վերադարձը՝ 1.1-ի տողերից)', get: (r, x, env) => excessReturns(r, env).filter((y) => y.violation).length },
+      { key: 'prohibited_violations', level: 'report', detailKey: 'prohibited', detail: (r, x, env) => prohibitedReturnsDetail(r, env), label: 'Չթույլատրված աղբյուրներ (1.2). ժամկետում չվերադարձված', note: '1.2 աղյուսակի տողեր, որոնք չեն վերադարձվել (բյուջե չեն փոխանցվել) ամբողջությամբ կամ վերադարձվել են var.party_return_days_prohibited օրից ուշ', get: (r, x, env) => prohibitedReturns(r, env).filter((y) => y.violation).length },
+      { key: 'noncompliant_rows', level: 'report', detailKey: 'noncompliant', detail: noncompliantDetail, label: 'Ժամկետում չվերադարձված կամ բյուջե չփոխանցված նվիրատվություններ (1.3)', note: '1.3 աղյուսակի տողերի քանակը (կուսակցության նշած խախտումներ)', get: (r) => r.noncompliantRows.length },
       { key: 'nonmonetary_total', level: 'report', label: 'Ոչ դրամական մուտքեր', note: 'Ոչ դրամական մուտքերի ընդամենը (nonmonetaryincomestotal)', get: (r) => r.totals?.nonmonetaryincomestotal || 0 },
     ],
     ext: [
+      { key: 'bpr_found', level: 'person', service: 'bpr', detailKey: 'bpr', detail: bprDetail, label: 'ԲՊՌ. անձը գտնվել է', note: 'ԲՊՌ-ում identitydocumentnumber-ով անձ գտնվել է՝ ՀԾՀ-ով կամ փաստաթղթի համարով (1), չի գտնվել կամ համարը դատարկ է (0)', get: bprFoundFlag },
       { key: 'bpr_found_by_psn', level: 'person', service: 'bpr', detailKey: 'bpr', detail: bprDetail, label: 'ԲՊՌ. գտնվել է ՀԾՀ-ով', note: 'ԲՊՌ-ում անձը գտնվել է ՀԾՀ-ով (1), թե անձը հաստատող փաստաթղթի համարով (0). identitydocumentnumber-ի տեսակը որոշվում է որոնման արդյունքով (Q-44). դատարկ համարի կամ ոչ մի որոնմամբ չգտնվելու դեպքում՝ «չի գնահատվել»',
         get: (p, x) => (bprFound(p, x).foundBy === 'psn' ? 1 : 0) },
       { key: 'bpr_name_match', level: 'person', service: 'bpr', detailKey: 'bpr', detail: bprDetail, label: 'ԲՊՌ. անունը համընկնում է', note: 'ԲՊՌ. անուն-ազգանունը համընկնում է լրացվածի հետ (1/0). համեմատվում է անկախ հերթականությունից, մեծատառ/փոքրատառից և չակերտներից, հայրանունը չի համեմատվում (EPD-ում հայրանվան դաշտ չկա)',
         get: (p, x) => { const b = bprFound(p, x); return p.names.every((n) => samePersonName(n, `${b.firstName} ${b.lastName}`)) ? 1 : 0; } },
       { key: 'bpr_is_dead', level: 'person', service: 'bpr', detailKey: 'bpr', detail: bprDetail, label: 'ԲՊՌ. անձը մահացած է', note: 'ԲՊՌ. անձը մահացած է (1/0)',
         get: (p, x) => (bprFound(p, x).isDead ? 1 : 0) },
+      { key: 'family_net_income_period', level: 'person', service: 'pek', detailKey: 'familyperiod', detail: familyPeriodDetail, label: 'ՊԵԿ. ընտանիքի զուտ եկամուտներ (N տարի)', note: 'ՊԵԿ. վճարողի, ամուսնու և անչափահաս երեխաների (ՔԿԱԳ, ըստ տարիների) զուտ եկամուտները (աշխատավարձ և քաղաքացիաիրավական վարձատրություն − եկամտային հարկ − սոցիալական վճար) հաշվետու տարին ներառող վերջին var.party_income_years տարիների համար. գույքը չի ներառվում (Q-48, Q-52)', get: (p, x, env) => familyPeriod(p, x, env).income },
+      { key: 'family_basket_period', level: 'person', service: 'civil', detailKey: 'familyperiod', detail: familyPeriodDetail, label: 'ՔԿԱԳ. ընտանիքի նվազագույն սպառողական զամբյուղ (N տարի)', note: 'Σ 12 × var.consumer_basket (տվյալ տարվա) × ընտանիքի անդամների թիվ (վճարող, ամուսին/կին, անչափահաս երեխաներ՝ ՔԿԱԳ, տարվա վերջի դրությամբ) հաշվետու տարին ներառող վերջին var.party_income_years տարիների համար. որևէ տարվա զամբյուղ սահմանված չէ՝ դատարկ (կանոնը չի աշխատում)', get: (p, x, env) => familyPeriod(p, x, env).need },
+      { key: 'family_net_income_year', level: 'person', service: 'pek', detailKey: 'familyyear', detail: familyYearDetail, label: 'ՊԵԿ. ընտանիքի զուտ եկամուտներ (հաշվետու տարի)', note: 'ՊԵԿ. վճարողի, ամուսնու և անչափահաս երեխաների (ՔԿԱԳ) զուտ եկամուտները հաշվետու տարում (աշխատավարձ և քաղաքացիաիրավական վարձատրություն − եկամտային հարկ − սոցիալական վճար)', get: (p, x, env) => familyYear(p, x, env).income },
+      { key: 'family_basket_year', level: 'person', service: 'civil', detailKey: 'familyyear', detail: familyYearDetail, label: 'ՔԿԱԳ. ընտանիքի նվազագույն սպառողական զամբյուղ (հաշվետու տարի)', note: '12 × var.consumer_basket (հաշվետու տարվա) × ընտանիքի անդամների թիվ (վճարող, ամուսին/կին, անչափահաս երեխաներ՝ ՔԿԱԳ, տարվա վերջի դրությամբ)', get: (p, x, env) => familyYear(p, x, env).need },
       { key: 'pek_income_year', level: 'person', service: 'pek', label: 'ՊԵԿ. եկամուտ հաշվետու տարում', note: 'ՊԵԿ. աշխատավարձ և քաղաքացիաիրավական եկամուտ հաշվետու տարում',
         get: (p, x) => {
           if (!p.identifier) throw new NotEvaluated('identitydocumentnumber դատարկ է');

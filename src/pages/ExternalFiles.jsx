@@ -156,7 +156,7 @@ export default function ExternalFilesPage() {
               Ըստ տեսակի. {TABS.map((t) => `${t.label}՝ ${importing.parsed.filter((r) => r.declarationType === t.type).length}`).join(', ')}, առանց տեսակի՝ {importing.parsed.filter((r) => !r.declarationType).length}։
             </Typography>
             <Typography variant="body2" sx={{ mb: 1 }}>Կապակցվող (ՀԾՀ, տարի, տեսակ, ամսաթիվ)՝ {importing.parsed.filter(isLinkable).length}։</Typography>
-            {importing.notFound.length > 0 && <Alert severity="warning" sx={{ mb: 1 }}>EPD-ում հայտարարագիր չի գտնվել՝ {importing.notFound.length} գրառում ({importing.notFound.slice(0, 5).map(rowRef).join('; ')}{importing.notFound.length > 5 ? '; …' : ''})։ Ստուգեք ՀԾՀ-ն, տարին և տեսակը. այդ տույժերը կհամարվեն չներկայացում (DEC-R4)։</Alert>}
+            {importing.notFound.length > 0 && <Alert severity="warning" sx={{ mb: 1 }}>EPD-ում հրապարակված հայտարարագիր չի գտնվել՝ {importing.notFound.length} գրառում ({importing.notFound.slice(0, 5).map(rowRef).join('; ')}{importing.notFound.length > 5 ? '; …' : ''})։ Ստուգեք ՀԾՀ-ն, տարին և տեսակը. այդ տույժերը կհամարվեն չներկայացում (DEC-R4)։</Alert>}
             {importing.before.length > 0 && <Alert severity="info" sx={{ mb: 1 }}>Հայտարարագիրը հրապարակվել է մինչև տույժը՝ {importing.before.length} գրառում ({importing.before.slice(0, 5).map(rowRef).join('; ')}{importing.before.length > 5 ? '; …' : ''})։ Դրանք ուշացում չեն համարվի (DEC-R3 չի աշխատի)։</Alert>}
             {records.length > 0 && <Typography variant="body2" sx={{ mb: 1 }}>Արդեն առկա (նույն ՎԻՎ Ա, ամսաթիվ, ՀԾՀ)՝ {importing.parsed.length - importing.fresh.length}. «Ավելացնել» ռեժիմում դրանք կանտեսվեն։</Typography>}
             {importing.missingColumns.length > 0 && <Alert severity="warning">Ֆայլում չեն գտնվել սյունակներ՝ {importing.missingColumns.join(', ')}։</Alert>}
@@ -273,7 +273,7 @@ function RecordDialog({ edit, onClose, onSave }) {
           <Grid size={{ xs: 12, sm: 4 }}>{T({ label: 'Որոշման հղում', value: f.decisionUrl, onChange: set('decisionUrl') })}</Grid>
         </Grid>
         <Box sx={{ mt: 1 }}><Typography variant="caption" color="text.secondary">Կանոններում տույժը հայտարարագրին կապվում է ՀԾՀ-ով, հայտարարագրի տարով և տեսակով, ամսաթիվը՝ «ՎԻՎ Ա ամսաթիվ»։</Typography></Box>
-        {warn && check.warning === 'not_found' && <Alert severity="warning" sx={{ mt: 1.5 }}>EPD-ում այս ՀԾՀ-ի, {rec.year} թ. և «{KIND_LABEL[rec.declarationType]}» տեսակի հայտարարագիր չկա։ Ստուգեք ՀԾՀ-ն, տարին և տեսակը. տույժը կհամարվի չներկայացում (DEC-R4)։ Եթե տվյալները ճիշտ են, սեղմեք «Պահպանել, միևնույն է»։</Alert>}
+        {warn && check.warning === 'not_found' && <Alert severity="warning" sx={{ mt: 1.5 }}>EPD-ում այս ՀԾՀ-ի, {rec.year} թ. և «{KIND_LABEL[rec.declarationType]}» տեսակի հրապարակված հայտարարագիր չկա (սևագիրը EPD-ից չի ստացվում)։ Ստուգեք ՀԾՀ-ն, տարին և տեսակը. տույժը կհամարվի չներկայացում (DEC-R4)։ Եթե տվյալները ճիշտ են, սեղմեք «Պահպանել, միևնույն է»։</Alert>}
         {warn && check.warning === 'before' && <Alert severity="info" sx={{ mt: 1.5 }}>Հայտարարագիրը ({check.decl.code}) հրապարակվել է {fmtDate(check.publishedOn)}՝ մինչև տույժը ({fmtDate(rec.vivDate)}). ուշացում չի համարվի (DEC-R3 չի աշխատի)։ Եթե տվյալները ճիշտ են, սեղմեք «Պահպանել, միևնույն է»։</Alert>}
       </DialogContent>
       <DialogActions><Button onClick={onClose}>Չեղարկել</Button><Button variant="contained" disabled={!valid} onClick={save}>{warn ? 'Պահպանել, միևնույն է' : 'Պահպանել'}</Button></DialogActions>

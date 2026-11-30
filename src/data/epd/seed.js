@@ -423,7 +423,7 @@ const REPORTS = [
   {
     code: 'RP-1-2025', party: 'PA-1', year: 2025, submittedon: '2026-03-25', wf: WF.report.published,
     previousVersion: { submittedon: '2026-03-10', monetary: [don('Արսեն Մարտիրոսյան', '0000102295', 16000000, '2025-03-10')] },
-    monetary: [don('Արսեն Մարտիրոսյան', '0000102295', 6000000, '2025-03-10'), don('Կարինե Դավթյան', '0000100852', 9500000, '2025-05-05'), don('Անի Խաչատրյան', '0000101333', 800000, '2025-11-11'), don('Գոռ Եղիազարյան', '0000101000', 10000, '2025-08-15', 'USD'), don('Վարդան Պետրոսյան', '0000102036', 4000000, '2025-03-30')],
+    monetary: [don('Արսեն Մարտիրոսյան', '0000102295', 6000000, '2025-03-10'), don('Կարինե Դավթյան', '0000100852', 9500000, '2025-05-05'), don('Անի Խաչատրյան', '0000101333', 800000, '2025-11-11'), don('Գոռ Եղիազարյան', '0000101000', 10000, '2025-08-15', 'USD', { returnamount_amd: 394000, returndate: '2025-10-20' }), don('Վարդան Պետրոսյան', '0000102036', 4000000, '2025-03-30')],
     membership: [don('Կարինե Դավթյան', '0000100852', 600000, '2025-12-15'), don('Անի Խաչատրյան', '0000101333', 240000, '2025-12-10'), don('Սուրեն Վարդանյան', '0000101777', 120000, '2025-12-10')],
     nonmonetary: [{ fullname: 'Գոռ Եղիազարյան', identitydocumentnumber: '0000101000', donationtype: 4, donationobject: 'Ավտոմեքենա Toyota Land Cruiser Prado, 2021', amount: 6500000, date: '2025-09-02' }],
     cheap: [{ cadastralnumber: '01-005-0111-0002', realestatetype: 10, cadastralvalue: 48000000, marketvalue: 60000000, amount: 0, nonmonetaryincome: 1200000, rentorusagedurationindays: 365, realestatearea: 120, renterfullname: 'Վարդան Պետրոսյան', fulllocation: 'Երևան, Մաշտոցի 33' }],
@@ -442,12 +442,12 @@ const REPORTS = [
   },
   {
     code: 'RP-3-2025', party: 'PA-3', year: 2025, submittedon: '2026-03-20', wf: WF.report.published,
-    monetary: [don('Հրանտ Սիմոնյան', '0000100297', 10000000, '2025-04-18'), don('Արտակ Բադալյան', '', 2000000, '2025-02-12'), don('Մհեր Զաքարյան', '0000101518', 1200000, '2025-12-02')],
+    monetary: [don('Հրանտ Սիմոնյան', '0000100297', 10000000, '2025-04-18'), don('Արտակ Բադալյան', '', 2000000, '2025-02-12'), don('Մհեր Զաքարյան', '0000101518', 1200000, '2025-12-02'), don('Արմեն Հովհաննիսյան', '0000101925', 500000, '2025-06-20')], // PAR-R2. ԸՏԾ 360 000 ≤ 500 000
     membership: [don('Մհեր Զաքարյան', '0000101518', 120000, '2025-11-28'), don('Շուշան Գալստյան', '0000100149', 120000, '2025-11-28')],
     entry: [don('Շուշան Գալստյան', '0000100149', 10000, '2025-01-15')],
     nonmonetary: [{ fullname: 'Արտակ Բադալյան', identitydocumentnumber: '', donationtype: 4, donationobject: 'Գրասենյակային կահույք', amount: 500000, date: '2025-03-20' }],
     freeofcharge: [{ fullname: 'Արտակ Բադալյան', natureofworkservice: 'Գրասենյակի վերանորոգում', amount: 900000, date: '2025-03-15' }],
-    cheap: [{ cadastralnumber: '07-012-0045-0001', realestatetype: 10, cadastralvalue: 15000000, marketvalue: 18000000, amount: 200000, nonmonetaryincome: 175000, rentorusagedurationindays: 180, realestatearea: 70, renterfullname: 'Մհեր Զաքարյան', fulllocation: 'Գյումրի, Ռիժկովի 8' }],
+    cheap: [{ cadastralnumber: '07-012-0045-0001', realestatetype: 10, cadastralvalue: 15000000, marketvalue: 18000000, amount: 100000, nonmonetaryincome: 60000, rentorusagedurationindays: 180, realestatearea: 70, renterfullname: 'Մհեր Զաքարյան', fulllocation: 'Գյումրի, Ռիժկովի 8' }],
     cashflow: { begin: 800000, expTotal: 12100000, correction: 4000, incomes: [[2, 13200000], [3, 250000]], exp: [[1, 4800000, 0], [10, 7300000, 1575000]] },
   },
   {
@@ -456,12 +456,18 @@ const REPORTS = [
     membership: [don('Նաիրա Մովսիսյան', '0000101851', 36000, '2025-12-20'), don('Սոնա Հակոբյան', 'AT0456789', 36000, '2025-12-20')],
     entry: [don('Նաիրա Մովսիսյան', '0000101851', 5000, '2025-03-01')],
     noncompliant: [{ fullname: 'Անհայտ նվիրատու', identitydocumentnumber: '', amount: 400000, date: '2025-08-08', otherdata: 'Անանուն փոխանցում' }],
-    cashflow: { begin: 250000, expTotal: 2900000, correction: 0, incomes: [[2, 2600000], [3, 77000]], exp: [[7, 2900000, 0]] },
+    cashflow: { begin: 250000, expTotal: 3100000, correction: 0, incomes: [[2, 2600000], [3, 77000]], exp: [[7, 3100000, 0]] }, // PAR-R8. 250 000 + 2 677 000 − 3 100 000 < 0
   },
   {
     code: 'RP-1-2024', party: 'PA-1', year: 2024, submittedon: '2025-03-24', wf: WF.report.published,
     monetary: [don('Արսեն Մարտիրոսյան', '0000102295', 4000000, '2024-06-10'), don('Կարինե Դավթյան', '0000100852', 2000000, '2024-09-01')],
     cashflow: { begin: 1800000, expTotal: 4800000, correction: 0, incomes: [[2, 6000000]], exp: [[7, 4800000, 0]] },
+  },
+  // սևագիր. EPD-ն ստեղծում է յուրաքանչյուր կուսակցության և տարվա համար, կուսակցությունը չի ներկայացրել (չի վերլուծվում, PAR-01)
+  {
+    code: 'RP-2-2024', party: 'PA-2', year: 2024, submittedon: null, wf: WF.report.draft,
+    monetary: [don('Արսեն Մարտիրոսյան', '0000102295', 9000000, '2024-05-10')],
+    cashflow: { begin: 0, expTotal: 5000000, correction: 0, incomes: [[2, 1000000]], exp: [[7, 5000000, 0]] },
   },
 ];
 

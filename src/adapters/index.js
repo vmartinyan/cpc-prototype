@@ -68,6 +68,24 @@ export const adapters = {
     return { value: total, snapshot: [snap('pek', 'ssn', req, res)] };
   },
 
+  /**
+   * ՊԵԿ. զուտ եկամուտ ըստ տարիների (աշխատավարձ և քաղաքացիաիրավական վարձատրություն − եկամտային հարկ − սոցիալական վճար)
+   * մեկ հարցումով ամբողջ ժամանակահատվածի համար (PAR-R3). մեկ հարցումով թույլատրելի ժամանակահատվածը ճշտված չէ (Q-50)
+   */
+  pekNetIncomeByYear(ssn, fromYear, toYear, meta) {
+    const req = { tax_ssn_request: { ssn, start_date: `${fromYear}-01`, end_date: `${toYear}-12` } };
+    const res = call('pek', 'ssn', req, meta);
+    const byYear = {};
+    for (const t of items(res.tax_ssn_response?.taxPayerInfo, 'taxPayerInfoItem'))
+      for (const p of items(t.personInfoPeriods?.personInfoPeriod, 'personInfoPeriodItem')) {
+        const y = Number(String(p.date || '').slice(0, 4));
+        if (!y || y < fromYear || y > toYear) continue;
+        const i = p.personInfo || {};
+        byYear[y] = (byYear[y] || 0) + (i.salaryEquivPayments || 0) + (i.civilLowContractPayments || 0) - (i.incomeTax || 0) - (i.socialpayments || 0);
+      }
+    return { value: byYear, snapshot: [snap('pek', 'ssn', req, res)] };
+  },
+
   /** Կադաստր. տվյալ ամսաթվի դրությամբ սեփականության իրավունքով պատկանող (չդադարեցված) գույքերի քանակ */
   cadastreOwnedCount(ssn, asOf, meta) {
     const [y, m, d] = asOf.split('-');

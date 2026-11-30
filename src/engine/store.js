@@ -27,6 +27,11 @@ export const INITIAL_STATE = {
   declRulesSeeded: true, // հայտարարագրերի կանոններն արդեն կառուցիչով են (նախորդ տարբերակում՝ կոդով, կարգավորումը՝ ruleConfig)
   rulesSeeded2: true, // նվերների, կուսակցությունների և բարեվարքության կանոնների մի մասն արդեն կառուցիչով է (SEED_BATCHES)
   rulesSeeded3: true, // բանալի բառերի կանոններն արդեն կառուցիչով են (keywords())
+  rulesSeeded10: true, // PAR-R5 կառուցիչով է
+  rulesSeeded9: true, // PAR-R4 կառուցիչով է
+  rulesSeeded8: true, // PAR-R3 կառուցիչով է
+  rulesSeeded7: true, // PAR-R2 կառուցիչով է
+  rulesSeeded6: true, // PAR-R7, PAR-R8 կառուցիչով են
   rulesSeeded5: true, // GIF-R5 (AI գնահատականի համեմատում) կառուցիչով է
   rulesSeeded4: true, // ցուցակների համադրման կանոններն արդեն կառուցիչով են (missing()/common(), decl.*)
   formulaOverrides: {}, // 4.1-ի բարդ փոփոխականների փոխված բանաձևեր. key → { expression, label }
@@ -111,6 +116,15 @@ export function migrateState(saved) {
   const r7 = RULE_SEEDS.find((x) => x.id === 'GIF-R7');
   st.customRules = st.customRules.map((c) => (c.id === 'GIF-R7' && c.description !== r7.description && /ՔԿԱԳ-ից/.test(c.description || '') ? { ...c, description: r7.description } : c));
   st.customRules = st.customRules.map((c) => (c.direction === 'gifts' && /decl.relatives/.test(c.expression || '') ? { ...c, expression: c.expression.replace(/decl.relatives/g, 'ext.civil_kin_names'), ...(c.id === 'GIF-R7' ? { description: r7.description } : {}) } : c));
+  // PAR-R7-ի նկարագրությունը համապատասխանեցվել է ԿԿՀ-ի մեթոդաբանությանը. չփոխված նախորդ նկարագրությունը թարմացվում է
+  const r7p = RULE_SEEDS.find((x) => x.id === 'PAR-R7');
+  st.customRules = st.customRules.map((c) => (c.id === 'PAR-R7' && /հաշվետվության տողից \(Q-46, Q-51\)|ժամանակավորապես հաշվետվության տողից \(Q-51\)/.test(c.description || '') ? { ...c, description: r7p.description } : c));
+  // PAR-R6. «ԲՊՌ-ում չի գտնվել» դեպքը ռիսկային է (ext.bpr_found). չփոխված նախորդ պայմանը և նկարագրությունը թարմացվում են
+  const r6 = RULE_SEEDS.find((x) => x.id === 'PAR-R6');
+  st.customRules = st.customRules.map((c) => (c.id === 'PAR-R6' && c.expression === 'doc.has_identifier == 0 or ext.bpr_found_by_psn == 0 or ext.bpr_name_match == 0' ? { ...c, expression: r6.expression, description: r6.description } : c));
+  // PAR-R1. ստուգվում են միայն ՀԾՀ-ով նույնականացված անձինք (doc.has_ssn). չփոխված նախորդ պայմանը և նկարագրությունը թարմացվում են
+  const r1p = RULE_SEEDS.find((x) => x.id === 'PAR-R1');
+  st.customRules = st.customRules.map((c) => (c.id === 'PAR-R1' && c.expression === 'doc.total_payments > var.party_max_donation' ? { ...c, expression: r1p.expression, description: r1p.description } : c));
   // նախորդ տարբերակում պահված վիճակ՝ առանց ցուցադրական տույժերի
   if (!saved.penaltiesSeeded && !saved.penalties) st.penalties = INITIAL_STATE.penalties;
   // տույժերի գրառումներ առանց id-ի (նախորդ տարբերակ)

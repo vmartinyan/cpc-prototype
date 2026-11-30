@@ -53,10 +53,9 @@ test('declarations with demo values', () => {
   assert.equal(scopeSt(by('D-104-2025'), ind('PR-104'), 'DEC-R1'), 'not_fired');
   assert.equal(scopeSt(by('D-107-2025'), ind('PR-107'), 'DEC-R1'), 'not_fired');
   assert.equal(scopeSt(by('D-108-2025'), ind('PR-108'), 'DEC-R1'), 'fired');
-  // EPD-ից վերցվում են բոլոր կարգավիճակները. չհրապարակվածը (սևագիր D-111-2025) գնահատվում է միայն տույժերի կանոններով
-  assert.equal(by('D-111-2025').statusOnly, true);
-  assert.deepEqual(Object.keys(by('D-111-2025').scopes[0].results).sort(), ['DEC-R3', 'DEC-R4']);
-  assert.ok(R.declarations.filter((u) => !u.statusOnly).every((u) => u.decl.wfstateid === 7));
+  // EPD-ից ստացվում են միայն հրապարակված (7) և ուղղման դիմում (36) կարգավիճակները (NFR-10). սևագիրը (D-111-2025) չի ստացվում
+  assert.equal(R.declarations.some((u) => u.code === 'D-111-2025'), false);
+  assert.ok(R.declarations.filter((u) => !u.statusOnly).every((u) => [7, 36].includes(u.decl.wfstateid)));
   const s = by('D-101-2025').scopes[0];
   assert.equal(s.exp.Dv, 8000000 + 2940000);
   assert.ok(R.declarations.every((u) => !u.risky));
@@ -132,7 +131,7 @@ test('parties', () => {
   assert.equal(st(p('Կարեն Մարտիրոսյան')[0], 'PAR-R6'), 'fired');
   assert.equal(st(p('Սոնա Հակոբյան')[0], 'PAR-R6'), 'fired');
   assert.equal(st(p('Արտակ Բադալյան')[0], 'PAR-R6'), 'fired');
-  assert.equal(st(p('Լիանա Գասպարյան')[0], 'PAR-R6'), 'not_evaluated');
+  assert.equal(st(p('Լիանա Գասպարյան')[0], 'PAR-R6'), 'fired'); // համարով ԲՊՌ-ում անձ չի գտնվել
   assert.equal(st(p('Արսեն Մարտիրոսյան')[0], 'PAR-R6'), 'not_fired');
   const R2 = evaluateAll({ ...demo, outages: { bpr: true } });
   const ars = R2.parties.persons.find((x) => x.names.includes('Արսեն Մարտիրոսյան') && x.year === 2025);
@@ -297,7 +296,7 @@ test('DEC-R3/DEC-R4: penalties file (all declaration statuses, missing declarati
   const R0 = evaluateAll(base);
   // առանց տույժերի ֆայլի՝ չի գնահատվել
   assert.equal(scopeSt(decl(R0, 'D-111-2024'), ind('PR-111'), 'DEC-R3'), 'not_evaluated');
-  assert.equal(decl(R0, 'D-111-2025').scopes[0].results['DEC-R4'].status, 'not_evaluated');
+  assert.equal(R0.declarations.some((u) => u.code === 'D-111-2025'), false); // սևագիրը չի ստացվում
 
   const R = evaluateAll({ ...base, penalties: { records: demoPenalties() } });
   // ներկայացվել (հրապարակվել) է տույժից հետո
@@ -306,11 +305,9 @@ test('DEC-R3/DEC-R4: penalties file (all declaration statuses, missing declarati
   assert.equal(scopeSt(decl(R, 'D-108-2025'), ind('PR-108'), 'DEC-R3'), 'not_fired');
   // տույժ չկա
   assert.equal(scopeSt(decl(R, 'D-101-2025'), ind('PR-101'), 'DEC-R3'), 'not_fired');
-  // սևագիր՝ տույժից հետո
-  assert.equal(decl(R, 'D-111-2025').scopes[0].results['DEC-R4'].status, 'fired');
-  // EPD-ում հայտարարագիր չկա, տույժերի ֆայլում կա
+  // EPD-ից հայտարարագիր չի ստացվել (չկա կամ սևագիր է՝ Վահե 2025), տույժերի ֆայլում կա
   const missing = R.declarations.filter((u) => u.missing);
-  assert.deepEqual(missing.map((u) => u.profile.ssn).sort(), ['0000100001', '0000101962']);
+  assert.deepEqual(missing.map((u) => u.profile.ssn).sort(), ['0000100001', '0000101962', '0000102184']);
   assert.ok(missing.every((u) => u.scopes[0].results['DEC-R4'].status === 'fired'));
   // կապակցման համար անբավարար գրառումներ (ՀԾՀ կամ տարի չկա)՝ միավոր չեն ստեղծում
   assert.equal(R.declarations.filter((u) => u.missing && u.profile.ssn === '0000101148').length, 0);
@@ -340,9 +337,10 @@ test('DEC-R3/DEC-R4: person history — any declaration type, this and later yea
   assert.equal(res('D-105-2024', 'PR-106', 'DEC-R3').status, 'fired');
   assert.equal(res('D-105-2024', 'PR-105', 'DEC-R3').status, 'not_fired');
   assert.equal(decl(R, 'D-105-2024').scopes.find((s) => s.kind === 'family').results['DEC-R3'].status, 'not_applicable');
-  // 2024-ի ուշացումը կիրառվում է նաև 2025-ի (սևագիր) վրա, իսկ 2025-ի չներկայացումը՝ ոչ 2024-ի վրա
-  assert.equal(decl(R, 'D-111-2025').scopes[0].results['DEC-R3'].status, 'fired');
-  assert.equal(decl(R, 'D-111-2025').scopes[0].results['DEC-R4'].status, 'fired');
+  // 2024-ի ուշացումը կիրառվում է նաև 2025-ի (EPD-ից չստացված սևագիր) վրա, իսկ 2025-ի չներկայացումը՝ ոչ 2024-ի վրա
+  const vahe2025 = R.declarations.find((u) => u.missing && u.profile.ssn === '0000102184' && u.year === 2025);
+  assert.equal(vahe2025.scopes[0].results['DEC-R3'].status, 'fired');
+  assert.equal(vahe2025.scopes[0].results['DEC-R4'].status, 'fired');
   assert.equal(res('D-111-2024', 'PR-111', 'DEC-R4').status, 'not_fired');
   // մեկ անգամ՝ մի քանի ուշացման դեպքում էլ քաշը մեկն է
   const extra = { ...demoPenalties()[0], id: 'PN-X', vivNumber: '99/26', vivDate: '2021-08-25', declarationKind: 'Ստանձնելու', declarationType: 2, ssn: '0000101148', year: 2021 };
@@ -364,7 +362,7 @@ test('penalty record check against EPD on entry/import: not found, published bef
   assert.equal(checkPenaltyRecord(byViv('61/26')).warning, 'not_found'); // Սամվել 2025, EPD-ում չկա
   assert.equal(checkPenaltyRecord(byViv('48/26')).warning, 'before'); // Դավիթ 2025, հրապարակվել է մինչև տույժը
   assert.equal(checkPenaltyRecord(byViv('41/25')).warning, null); // Վահե 2024, ուշացում
-  assert.equal(checkPenaltyRecord(byViv('57/26')).warning, null); // Վահե 2025, սևագիր՝ իրական չներկայացում
+  assert.equal(checkPenaltyRecord(byViv('57/26')).warning, 'not_found'); // Վահե 2025, սևագիր. EPD-ից չի ստացվում (NFR-10), չներկայացում
   assert.equal(checkPenaltyRecord(byViv('70/26')), null); // չի կապակցվում (ՀԾՀ չկա)
   // տարվա սխալ՝ հայտարարագիր չի գտնվում
   assert.equal(checkPenaltyRecord(finalizeRecord({ ...byViv('41/25'), year: 2019 })).warning, 'not_found');
@@ -799,7 +797,7 @@ test('stored state from the code-rule version is migrated to builder rules (sett
   assert.ok(r('C-1'));
   assert.equal(r('GIF-R1').expression, 'doc.amount_amd > 2000000');
   assert.equal(r('INT-R6').enabled, false);
-  assert.deepEqual([r('PAR-C01').kind, r('PAR-C01').level, r('PAR-C01').expression], ['expression', 'person', 'doc.total_payments > 5000000']);
+  assert.deepEqual([r('PAR-C01').kind, r('PAR-C01').level, r('PAR-C01').expression], ['expression', 'person', 'doc.has_ssn == 1 and doc.total_payments > 5000000']);
   assert.deepEqual([r('INT-C01').kind, r('INT-C01').expression], ['expression', SEEDS.find((x) => x.id === 'INT-R2').expression]);
   // կանոնների կարգավորումը հեռացվում է, INT-R2…R4-ի տարիների պարամետրը դառնում է համակարգային փոփոխական
   assert.deepEqual(Object.keys(st.ruleConfig), []);
@@ -824,7 +822,7 @@ test('gifts, parties and integrity: converted rules are builder rules with expla
   // INT-R10. ենթամշակույթի պատասխանները՝ doc.criminal_subculture_count-ի մանրամասներում
   assert.ok(fired(R.integrity, 'INT-R10').details.some((d) => /ենթամշակույթ/.test(d.title)));
   // INT-R6. երեք հարցերից որևէ մեկին «Այո» (ԿԱՄ)
-  assert.deepEqual(R.integrity.find((u) => u.id === 500280).results['INT-R6'].conditions.map((c) => c.result), [false, true, null]);
+  assert.deepEqual(R.integrity.find((u) => u.code === 'IQ-203').results['INT-R6'].conditions.map((c) => c.result), [false, true, null]);
   // PAR-R1. վճարումներն ըստ տեսակի և կուսակցության
   assert.ok(fired(R.parties.persons, 'PAR-R1').details[0].values.some((v) => v.label === 'Ըստ կուսակցությունների'));
   // PAR-R6. ԲՊՌ-ի տվյալները, ԲՊՌ-ն անհասանելի՝ «չի գնահատվել»
@@ -892,4 +890,153 @@ test('stored gift evaluations (NFR-10): results change only after re-evaluation;
   // ձեռքով նշումը վերագնահատում է հենց այդ ձևաթուղթը
   const flagged = { ...tablet(R1), manual: [{ id: 'M1', weight: null }] };
   assert.deepEqual(Object.keys(giftAutoEvaluations([flagged], stored, ctx)), [String(flagged.id)]);
+});
+
+test('parties: PAR-R7 (real estate use, table 2.4) and PAR-R8 (computed year-end balance < 0)', () => {
+  const R = evaluateAll(base);
+  const rep = (code) => R.parties.reports.find((r) => r.code === code);
+  const st7 = (code) => rep(code).results['PAR-R7'].status;
+  // անհատույց օգտագործում. 48 մլն × 2.5% × 365/365 = 1 200 000 → նվիրատվություն
+  assert.equal(st7('RP-1-2025'), 'fired');
+  // ցածր վարձավճար. 15 մլն × 2.5% × 180/365 ≈ 184 932, վճարված 100 000 (շեղումը ≈ 46% > 20%) → նվիրատվություն ≈ 84 932 > նշված 60 000
+  assert.equal(st7('RP-3-2025'), 'fired');
+  const v3 = rep('RP-3-2025').results['PAR-R7'];
+  assert.ok(v3);
+  // 2.4 աղյուսակում տողեր չկան
+  assert.equal(st7('RP-2-2025'), 'not_fired');
+  // թերի նշված նվիրատվություն՝ որպես փոփոխական (կառուցիչում)
+  const Ru = evaluateAll({ ...base, customRules: seedsWith({ 'PAR-R7': { expression: 'doc.realestate_underreported_rows > 0' } }) });
+  const st7u = (code) => Ru.parties.reports.find((r) => r.code === code).results['PAR-R7'].status;
+  assert.equal(st7u('RP-1-2025'), 'not_fired'); // նշված է ամբողջությամբ (1 200 000)
+  assert.equal(st7u('RP-3-2025'), 'fired');
+  // PAR-R8. 250 000 + 2 677 000 + 0 − 3 100 000 < 0
+  assert.equal(rep('RP-4-2025').results['PAR-R8'].status, 'fired');
+  assert.equal(rep('RP-1-2025').results['PAR-R8'].status, 'not_fired');
+});
+
+test('PAR-R7: formula matches the CPC source example (100 mln, 365 days, rent 1.5 mln → donation 1 mln); leap year uses 366 days', async () => {
+  const { realEstateUse } = await import('../src/rules/parties.js');
+  const vars = { party_realestate_pct: 2.5, party_rent_deviation: 20 };
+  const env = { variable: (k) => vars[k] };
+  const row = (amount, days) => ({ cadastralvalue: 100000000, rentorusagedurationindays: days, amount, nonmonetaryincome: 0 });
+  const [x] = realEstateUse({ year: 2025, realEstateRows: [row(1500000, 365)] }, env);
+  assert.equal(x.market, 2500000); // քայլ 1
+  assert.equal(Math.round(x.gap), 40); // քայլ 2. 40% > 20%
+  assert.equal(x.donation, 1000000); // քայլ 3
+  // անհատույց. ամբողջ շուկայական արժեքը
+  assert.equal(realEstateUse({ year: 2025, realEstateRows: [row(0, 365)] }, env)[0].donation, 2500000);
+  // շեղումը ≤ 20% → նվիրատվություն չկա (2 100 000 վարձավճար՝ 16%)
+  assert.equal(realEstateUse({ year: 2025, realEstateRows: [row(2100000, 365)] }, env)[0].donation, 0);
+  // նահանջ տարի. 366 օր
+  assert.equal(realEstateUse({ year: 2024, realEstateRows: [row(0, 366)] }, env)[0].donation, 2500000);
+  // վճարված գումարը դատարկ է → տողը չի հաշվարկվում (անհատույց օգտագործում չէ)
+  for (const empty of [null, undefined, '']) {
+    const [y] = realEstateUse({ year: 2025, realEstateRows: [row(empty, 365)] }, env);
+    assert.equal(y.computable, false);
+    assert.equal(y.donation, 0);
+  }
+});
+
+test('parties: only submitted, published and modification-requested yearly reports are analysed (draft and modification are not)', () => {
+  const R = evaluateAll(base);
+  assert.equal(R.parties.reports.some((r) => r.code === 'RP-2-2024'), false); // սևագիր
+  // սևագրի վճարումները չեն ավելանում անձի գումարին. Արսեն Մարտիրոսյան 2024՝ միայն RP-1-2024-ի 4 մլն
+  const arsen = R.parties.persons.find((p) => p.year === 2024 && p.identifier === '0000102295');
+  assert.equal(arsen.total, 4000000);
+});
+
+test('PAR-R1: only persons identified by SSN are checked (passport, certificate or empty identifier are not)', () => {
+  const R = evaluateAll({ ...base, variables: { party_max_donation: [{ value: 1000000, effectiveFrom: '2020-01-01' }] } });
+  const p = (name) => R.parties.persons.filter((x) => x.year === 2025 && x.names.includes(name));
+  // ՀԾՀ. 1 040 000 > 1 000 000
+  assert.equal(p('Անի Խաչատրյան')[0].results['PAR-R1'].status, 'fired');
+  // անձնագիր (AT0456789). 1 536 000, բայց ՀԾՀ չկա → չի ստուգվում
+  assert.equal(p('Սոնա Հակոբյան')[0].results['PAR-R1'].status, 'not_fired');
+  // առանց համարի. 2 500 000 → չի ստուգվում (երկուսն էլ ռիսկային են PAR-R6-ով)
+  assert.equal(p('Արտակ Բադալյան')[0].results['PAR-R1'].status, 'not_fired');
+  assert.equal(p('Արտակ Բադալյան')[0].results['PAR-R6'].status, 'fired');
+});
+
+test('PAR-R2: payer declaration annual expense (decl.expense_annual, individual) <= payments; no declaration → does not fire', () => {
+  const R = evaluateAll(base);
+  const p = (name, year = 2025) => R.parties.persons.find((x) => x.year === year && x.names.includes(name));
+  // Արմեն Հովհաննիսյան. ԸՏԾ (D-101-2025, անհատական) 360 000 ≤ 500 000
+  const armen = p('Արմեն Հովհաննիսյան');
+  assert.equal(armen.declaration.code, 'D-101-2025');
+  assert.equal(Math.round(armen.declExpense.annual), 360000);
+  assert.equal(armen.results['PAR-R2'].status, 'fired');
+  assert.ok(armen.results['PAR-R2'].details.some((d) => /Վճարողի հայտարարագիր D-101-2025/.test(d.title)));
+  // Անի Խաչատրյան. ԸՏԾ 8 800 000 > 1 040 000
+  assert.equal(p('Անի Խաչատրյան').results['PAR-R2'].status, 'not_fired');
+  // հայտարարատու չէ → չի աշխատում
+  assert.equal(p('Հրանտ Սիմոնյան').declaration, null);
+  assert.equal(p('Հրանտ Սիմոնյան').results['PAR-R2'].status, 'not_fired');
+  // ճշգրտումները (DEC-10) ազդում են նույն ձևով, ինչ հայտարարագրերում. ԸՏԾ-ն հաշվարկվում է հայտարարագրերի բանաձևով
+  const R2 = evaluateAll({ ...base, formulaOverrides: { expense_annual: 'doc.money_start + doc.income - doc.acquisitions - doc.money_end + doc.loans_deposits_end - doc.loans_deposits_start + 1000000' } });
+  assert.equal(R2.parties.persons.find((x) => x.year === 2025 && x.names.includes('Արմեն Հովհաննիսյան')).results['PAR-R2'].status, 'not_fired');
+});
+
+test('PAR-R3: non-declarant large donor — family net income (PEK) over N years incl. report year minus payments < consumer basket × family size', async () => {
+  const { VARIABLE_DEFS } = await import('../src/engine/variables.js');
+  const basket = VARIABLE_DEFS.find((v) => v.key === 'consumer_basket').history;
+  // 2016-ի զամբյուղը համակարգում սահմանված չէ → զամբյուղի գումարը դատարկ է, կանոնը չի աշխատում
+  const R0 = evaluateAll(base);
+  const p0 = R0.parties.persons.find((x) => x.year === 2025 && x.names.includes('Արսեն Մարտիրոսյան'));
+  assert.equal(p0.results['PAR-R3'].status, 'not_fired');
+  assert.deepEqual(p0._familyPeriod.missing, [2016]);
+  // թեստային արժեք 2016-ի համար
+  const R = evaluateAll({ ...base, variables: { consumer_basket: [{ value: 55000, effectiveFrom: '2016-01-01' }, ...basket] } });
+  const p = (name) => R.parties.persons.find((x) => x.year === 2025 && x.names.includes(name));
+  // Արսեն. աշխատում է 2021-ից, 10 տարվա զուտ եկամուտ 12.6 մլն − 11 մլն < 1 անձի զամբյուղ
+  assert.equal(p('Արսեն Մարտիրոսյան').results['PAR-R3'].status, 'fired');
+  // Կարինե. ընտանիքը ՔԿԱԳ-ից՝ 2016–2018՝ 3 անձ, 2019-ից՝ 4 անձ (երկրորդ երեխա)
+  const k = p('Կարինե Դավթյան');
+  assert.deepEqual(k._familyPeriod.years.map((y) => y.persons), [3, 3, 3, 4, 4, 4, 4, 4, 4, 4]);
+  assert.equal(k.results['PAR-R3'].status, 'not_fired');
+  // 5 մլն-ից պակաս նվիրատու կամ հայտարարատու՝ չի ստուգվում (արտաքին հարցում չի կատարվում)
+  assert.equal(p('Անի Խաչատրյան').results['PAR-R3'].status, 'not_fired');
+  assert.equal(p('Անի Խաչատրյան')._familyPeriod, undefined);
+});
+
+test('PAR-R4: same as PAR-R3 for the report year only', () => {
+  const R = evaluateAll(base);
+  const p = (name) => R.parties.persons.find((x) => x.year === 2025 && x.names.includes(name));
+  // Արսեն. 2025-ի զուտ եկամուտ 12 × (300 000 − 60 000 − 15 000) = 2 700 000 − 11 մլն < 12 × զամբյուղ
+  assert.equal(p('Արսեն Մարտիրոսյան').results['PAR-R4'].status, 'fired');
+  assert.equal(p('Արսեն Մարտիրոսյան')._familyYear.years.length, 1);
+  // Կարինե. 4 անձ, 12 × 750 000 = 9 մլն − 10.1 մլն < զամբյուղ
+  assert.equal(p('Կարինե Դավթյան')._familyYear.years[0].persons, 4);
+  assert.equal(p('Կարինե Դավթյան').results['PAR-R4'].status, 'fired');
+  // Գոռ. եկամուտը բավարար է
+  assert.equal(p('Գոռ Եղիազարյան').results['PAR-R4'].status, 'not_fired');
+  // շեմից ցածր կամ հայտարարատու՝ արտաքին հարցում չկա
+  assert.equal(p('Անի Խաչատրյան')._familyYear, undefined);
+});
+
+test('PAR-R5: per-party excess not returned in 90 days, prohibited (1.2) not returned in 14 days, any 1.3 row', () => {
+  const R = evaluateAll(base);
+  const rep = (code) => R.parties.reports.find((r) => r.code === code);
+  const det = (code, re) => rep(code).results['PAR-R5'].details.find((d) => re.test(d.title)).values.map((v) => `${v.label}: ${v.value}`).join(' / ');
+  // RP-1-2025. Կարինե՝ 9.5 մլն + 600 հազ. անդամավճար = 10.1 մլն այս կուսակցությանը, 100 000 չի վերադարձվել → խախտում.
+  // Գոռ՝ գերազանցող 394 000-ը վերադարձվել է ժամկետում (2025-10-20 ≤ 2025-12-01) → խախտում չէ
+  assert.equal(rep('RP-1-2025').results['PAR-R5'].status, 'fired');
+  assert.match(det('RP-1-2025', /Գերազանցում/), /Կարինե Դավթյան: .*— խախտում/);
+  assert.doesNotMatch(det('RP-1-2025', /Գերազանցում/), /Գոռ Եղիազարյան: .*— խախտում/);
+  // Արսեն՝ 6 + 5 մլն տարբեր կուսակցություններին → ըստ կուսակցության գերազանցում չկա
+  assert.doesNotMatch(det('RP-1-2025', /Գերազանցում/), /Արսեն/);
+  // RP-2-2025. 1.2՝ վերադարձվել է 49 օր հետո (> 14)
+  assert.equal(rep('RP-2-2025').results['PAR-R5'].status, 'fired');
+  // RP-4-2025. 1.3-ում տող կա
+  assert.equal(rep('RP-4-2025').results['PAR-R5'].status, 'fired');
+  // RP-3-2025. խախտումներ չկան
+  assert.equal(rep('RP-3-2025').results['PAR-R5'].status, 'not_fired');
+});
+
+test('rules are listed by direction and number regardless of stored order (R6 < R6-2 < R7 < R10, specialist rules after seeds)', async () => {
+  const { effectiveRules } = await import('../src/engine/evaluator.js');
+  const stored = [...SEEDS].reverse().concat([{ id: 'PAR-C01', kind: 'expression', direction: 'parties', expression: '1 > 0' }]);
+  const ids = effectiveRules({ customRules: stored }).map((r) => r.id);
+  assert.deepEqual(ids.filter((id) => id.startsWith('PAR')), ['PAR-R1', 'PAR-R2', 'PAR-R3', 'PAR-R4', 'PAR-R5', 'PAR-R6', 'PAR-R7', 'PAR-R8', 'PAR-C01']);
+  assert.ok(ids.indexOf('DEC-R6') < ids.indexOf('DEC-R6-2') && ids.indexOf('INT-R9c') < ids.indexOf('INT-R10'));
+  assert.ok(ids.indexOf('DEC-R6-2') < ids.indexOf('PAR-R1') && ids.indexOf('PAR-C01') < ids.indexOf('GIF-R1') && ids.indexOf('GIF-R7') < ids.indexOf('INT-R2'));
 });

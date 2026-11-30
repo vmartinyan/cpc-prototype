@@ -28,7 +28,7 @@ export function PartiesList() {
   return (
     <>
       <PageHeader title="Կուսակցությունների հաշվետվություններ" subtitle="Բաժին 5-ը նախնական է։ Վերլուծվում են ֆիզիկական անձինք (կանոններ 1, 6) և հաշվետվությունը. ռիսկային է կուսակցությունը, որի ցանկում կա ռիսկային ֆիզիկական անձ կամ որի հաշվետվության վրա աշխատել է կանոն (PAR-04)" />
-      <InfoNote>Հաշվետվության մակարդակի SRS կանոնները (5, 7, 8) չեն իրականացված (Q-45, Q-46, Q-51)։ Հաշվետվության մակարդակի կանոն կարելի է ավելացնել կառուցիչով (COM-01)։ Կանոններ 2, 3, 4-ը նույնպես չեն իրականացված (տես «Կանոններ → Կուսակցություններ → Չիրականացված կանոններ»)։</InfoNote>
+      <InfoNote>Հաշվետվության մակարդակում իրականացված են կանոններ 5, 7 և 8-ը։ Հաշվետվության մակարդակի կանոն կարելի է ավելացնել կառուցիչով (COM-01)։ Ֆիզիկական անձանց բոլոր կանոնները (1, 2, 3, 4, 6) իրականացված են, կանոն 3-ը՝ մասնակի (առանց գույքի)։ </InfoNote>
       <Stack direction="row" spacing={1.5} sx={{ mb: 2 }}>
         <TextField size="small" select label="Տեսք" value={view} onChange={(e) => setView(e.target.value)} sx={{ minWidth: 220 }}>
           <MenuItem value="parties">Կուսակցություններ</MenuItem>
@@ -95,22 +95,22 @@ export function PartyDetail({ id }) {
             {Object.keys(ru.results).length ? <RuleResults results={ru.results} rules={results.rules} /> : <Typography color="text.secondary">Հաշվետվության մակարդակի իրականացված կանոններ չկան (SRS կանոններ 5, 7, 8՝ չիրականացված)։ Կարելի է ստեղծել կառուցիչով։</Typography>}
           </Section>
           <Section title={`Բոլոր վճարողները (${p.persons.length})`}><PersonsTable rows={p.persons} party={ru} /></Section>
-          <Section title="Մուտքեր և ելքեր (de_reportcashflow). տեղեկատվական">
+          <Section title="Մուտքեր և ելքեր (de_reportcashflow, կանոն 8)">
             <KV items={[
               ['Մնացորդ տարվա սկզբին', fmtAmd(cf?.amountatbeginningofyear)],
               ['Դրամական մուտքեր (ըստ տեսակի)', t('de_reportcashflowincomes').map((x) => `${lk('c_partyincomesgroup', x.type)}՝ ${fmtAmd(x.amount)}`).join('; ')],
               ['Դրամական ելքեր (monetaryexpenditurestotal)', fmtAmd(cf?.monetaryexpenditurestotal)],
               ['Ելքեր ըստ տեսակի', t('de_reportcashflowexpenditures').map((x) => `${lk('c_partyexpenditurestype', x.type)}՝ ${fmtAmd(x.amount)}${x.nonmonetaryamount ? ` (ոչ դրամ.՝ ${fmtAmd(x.nonmonetaryamount)})` : ''}`).join('; ')],
               ['amountcorrection', fmtAmd(cf?.amountcorrection)],
-              ['Մնացորդ տարվա վերջին', 'EPD-ում առանձին դաշտ չկա (Q-46)'],
+              ['Մնացորդ տարվա վերջին (հաշվարկային)', fmtAmd((cf?.amountatbeginningofyear || 0) + t('de_reportcashflowincomes').reduce((a, x) => a + (x.amount || 0), 0) + (cf?.amountcorrection || 0) - (cf?.monetaryexpenditurestotal || 0))],
             ]} />
           </Section>
-          <Section title="Չիրականացված կանոնների տվյալներ (տեղեկատվական)">
-            <Typography variant="subtitle2">1.2 Չթույլատրված աղբյուրներից (կանոն 5, Q-45)</Typography>
+          <Section title="Հաշվետվության աղյուսակներ (կանոններ 5 և 7)">
+            <Typography variant="subtitle2">1.2 Չթույլատրված աղբյուրներից (կանոն 5)</Typography>
             <SimpleTable dense rows={t('de_reportincomesprohibitedmonetarydonations')} columns={[{ key: 'fullname', label: 'Նվիրատու' }, { key: 'a', label: 'Գումար', render: (r) => fmtAmd(r.amount_amd) }, { key: 'd', label: 'Ամսաթիվ', render: (r) => fmtDate(r.date) }, { key: 'ra', label: 'returnamount_amd', render: (r) => fmtAmd(r.returnamount_amd) }, { key: 'rd', label: 'returndate', render: (r) => fmtDate(r.returndate) }]} />
             <Typography variant="subtitle2" sx={{ mt: 2 }}>1.3 Չվերադարձված կամ պետական բյուջե չփոխանցված (կանոն 5). de_reportincomesnoncompliantandnottransferredmonetarydonations</Typography>
             <SimpleTable dense rows={t('de_reportincomesnoncompliantandnottransferredmonetarydonations')} columns={[{ key: 'fullname', label: 'Նվիրատու' }, { key: 'a', label: 'Գումար', render: (r) => fmtAmd(r.amount_amd) }, { key: 'd', label: 'Ամսաթիվ', render: (r) => fmtDate(r.date) }, { key: 'o', label: 'Այլ տվյալներ', render: (r) => r.otherdata }]} />
-            <Typography variant="subtitle2" sx={{ mt: 2 }}>2.4 Անշարժ գույքի օգտագործում (կանոն 7, Q-46, Q-51)</Typography>
+            <Typography variant="subtitle2" sx={{ mt: 2 }}>2.4 Անշարժ գույքի օգտագործում (կանոն 7)</Typography>
             <SimpleTable dense rows={t('de_reportincomescheapordonatedrealestate')} columns={[{ key: 'cadastralnumber', label: 'Կադաստրային ծածկագիր' }, { key: 'fulllocation', label: 'Հասցե' }, { key: 'renterfullname', label: 'renterfullname' }, { key: 'cv', label: 'cadastralvalue', render: (r) => fmtAmd(r.cadastralvalue) }, { key: 'a', label: 'Վճարված', render: (r) => fmtAmd(r.amount) }, { key: 'n', label: 'nonmonetaryincome', render: (r) => fmtAmd(r.nonmonetaryincome) }, { key: 'days', label: 'Օրեր', render: (r) => r.rentorusagedurationindays }]} />
             <Typography variant="subtitle2" sx={{ mt: 2 }}>2.3 Անհատույց աշխատանքներ (նույնականացնող տվյալ չկա)</Typography>
             <SimpleTable dense rows={t('de_reportincomesfreeofchargeworksservices')} columns={[{ key: 'fullname', label: 'Անձ' }, { key: 'natureofworkservice', label: 'Աշխատանք' }, { key: 'a', label: 'Գումար', render: (r) => fmtAmd(r.amount) }]} />
@@ -132,7 +132,7 @@ export function PartyPersonDetail({ id }) {
   return (
     <>
       <PageHeader back={{ to: '/parties', label: 'Կուսակցություններ' }} title={p.names.join(' / ')} subtitle={`Ֆիզիկական անձ · ${p.year} · ${p.identifier ? `identitydocumentnumber՝ ${p.identifier}` : 'նույնականացնող տվյալ չկա'}`} actions={<RiskChip risky={p.risky} />} />
-      {p.declarantProfile && <InfoNote>Անձը EPD-ում հայտարարատու է ({p.declarantProfile.firstname} {p.declarantProfile.lastname})։ Կանոն 2-ը (նվիրատվությունների համադրում հայտարարագրի հետ) չի իրականացված (Q-47)։</InfoNote>}
+      {p.declarantProfile && <InfoNote>Անձը EPD-ում հայտարարատու է ({p.declarantProfile.firstname} {p.declarantProfile.lastname})։ {p.declaration ? `Կանոն 2-ը համեմատում է վճարումները ${p.declaration.code} հայտարարագրի ընթացիկ տարեկան ծախսի հետ։` : `${p.year} թ. տարեկան հայտարարագիր չկա, կանոն 2-ը չի կիրառվում։`}</InfoNote>}
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, lg: 8 }}>
           <Section title="Ռիսկային նշումներ (PAR-05)"><RuleResults results={p.results} rules={results.rules} /></Section>

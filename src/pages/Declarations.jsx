@@ -344,7 +344,7 @@ function ExpenseTab({ u }) {
 function MultiYearTab({ u }) {
   const { state } = useStore();
   const pid = u.decl.originaldeclarant;
-  const roots = declarationsOfPerson(pid, { publishedOnly: true }).filter((d) => d.declaranttype !== 2).sort((a, b) => a.year - b.year);
+  const roots = declarationsOfPerson(pid).filter((d) => d.declaranttype !== 2).sort((a, b) => a.year - b.year);
   const calc = (family) => roots.map((d) => {
     const fc = family ? familyComposition(d) : null;
     const e = computeExpense(fc ? fc.decls : [d], fc ? fc.filter : (r) => r.familymembertype === null, state.corrections, effectiveFormulas(state));
