@@ -529,7 +529,7 @@ const QUESTIONNAIRES = [
     ],
     interests: { relatives: true, party: false },
     relatives: [
-      { relationwithnominee: 4, relativefullname: 'Արթուր Վարդանյան', employername: 'Կադաստրի կոմիտե', position: 'Բաժնի պետ', startdate: '2020-01-15' },
+      { relationwithnominee: 4, relativefullname: 'Արթուր Կարենի Վարդանյան', employername: 'Կադաստրի կոմիտե', position: 'Բաժնի պետ', startdate: '2020-01-15' },
       { relationwithnominee: 9, relativefullname: 'Կարինե Մելիքյան', employername: 'Քաղաքաշինության կոմիտե', position: 'Գլխավոր մասնագետ', startdate: '2022-04-01' },
     ],
     liability: { administrative: true },
@@ -539,8 +539,13 @@ const QUESTIONNAIRES = [
     ],
     administrativeInfo: [{ circumstancesdescription: 'Արագության գերազանցում, ոչ սթափ վիճակի ստուգում չի կատարվել', appealinformationandgrounds: 'Չի բողոքարկվել' }],
     cash: [{ amount: 1200000, origin: 4 }],
+    // INT-R11e. 2025-ին ձեռք բերված բնակարան 25 մլն > եկամուտներ 20 մլն
+    incomes: [{ type: 2, amount: 4000000, payer: 'Քաղաքաշինության կոմիտե' }, { type: 1, amount: 16000000, payer: 'Քաղաքաշինության կոմիտե' }],
+    realestate: [{ type: 1, dealdate: '2025-05-10', amount: 25000000, area: 95, code: '01-003-0456-0012' }],
   },
-  { code: 'IQ-202', person: 'PR-115', type: 1, wf: WF.integrity.screening, submissiondate: '2026-09-20', work: [{ institutionname: '«Լեքս» իրավաբանական ընկերություն', position: 'Փաստաբան', startmonth: 1, startyear: 2017 }], interests: {}, liability: {}, cash: [{ amount: 1200000, origin: 4 }], bank: [{ bankname: 'Ամերիաբանկ', amount: 2500000 }] },
+  { code: 'IQ-202', person: 'PR-115', type: 1, wf: WF.integrity.screening, submissiondate: '2026-09-20', work: [{ institutionname: '«Լեքս» իրավաբանական ընկերություն', position: 'Փաստաբան', startmonth: 1, startyear: 2017 }], interests: {}, liability: {}, cash: [{ amount: 1200000, origin: 4 }], bank: [{ bankname: 'Ամերիաբանկ', amount: 2500000 }], incomes: [{ type: 2, amount: 9000000, payer: '«Լեքս» իրավաբանական ընկերություն' }, { type: 1, amount: 30000000, payer: '«Լեքս» իրավաբանական ընկերություն' }],
+    // INT-R11f. վարձով բնակարան (փաստացի տիրապետվող, առանց գնի) → չի հաշվվում
+    realestate: [{ type: 2, amount: 0, method: 1, area: 60, owner: 'Վարձատու' }] },
   {
     code: 'IQ-203', person: 'PR-116', type: 1, wf: WF.integrity.screening, submissiondate: '2026-10-02',
     work: [{ institutionname: 'Գլխավոր դատախազություն', position: 'Դատախազի օգնական', startmonth: 5, startyear: 2014 }], interests: {},
@@ -563,12 +568,19 @@ const QUESTIONNAIRES = [
     liability: { prosecutions: true },
     prosecutions: [{ basisarticle: '309 հոդվածի 1-ին մաս', startdate: '2018-03-12', enddate: '2018-11-30', prosecutingauthority: 'Հատուկ քննչական ծառայություն', prosecutiondecision: 'Քրեական հետապնդումը դադարեցվել է ոչ արդարացնող հիմքով՝ վաղեմության ժամկետն անցնելու պատճառով', prosecutiondecisiondocument: 'FILE-77812' }],
     subculture: { 3: 'Հարևանների հետ վեճի ժամանակ դիմել է ծանոթի միջնորդությանը' },
-    cash: [{ amount: 4000000, origin: 8 }, { amount: 1500000, origin: 5, member: 'PR-119' }],
+    // INT-R11c. թեկնածուի 5.2 մլն կանխիկի ծագումը՝ «փոքր է 5 մլն-ից» (կնոջ 1.5 մլն-ը՝ ոչ). INT-R11f. երրորդ անձի անունով գնված ավտոմեքենա
+    cash: [{ amount: 5200000, origin: 7 }, { amount: 1500000, origin: 5, member: 'PR-119' }],
+    incomes: [{ type: 2, amount: 4500000, payer: 'Քաղաքապետարան' }, { type: 1, amount: 15000000, payer: 'Քաղաքապետարան' }],
+    vehicles: [{ type: 2, dealdate: '2024-06-01', amount: 18000000, model: 'Toyota Land Cruiser', release: 2023, owner: 'Վահե Սիմոնյան (եղբայր)' }],
     bank: [{ bankname: 'Ակբա բանկ', amount: 300000 }],
   },
-  { code: 'IQ-205', person: 'PR-107', type: 2, wf: WF.integrity.screening, submissiondate: '2026-10-20', work: [{ institutionname: 'Ֆինանսների նախարարություն', position: 'Վարչության պետի տեղակալ', startmonth: 6, startyear: 2021 }], interests: {},
+  // INT-R4. անդամակցությունը (2012–2018) համեմատվող տարիներից (2024–2025) առաջ է → չի համեմատվում
+  { code: 'IQ-205', person: 'PR-107', type: 2, wf: WF.integrity.screening, submissiondate: '2026-10-20', work: [{ institutionname: 'Ֆինանսների նախարարություն', position: 'Վարչության պետի տեղակալ', startmonth: 6, startyear: 2021 }], interests: { party: true }, partyMembership: [{ partyname: 'Քաղաքացիական ձայն', memberfullname: 'Նարինե Ավետիսյան', statusinparty: 'Անդամ', startdate: '2012-05-10', enddate: '2018-03-01', terminationreason: 'Անդամակցության դադարեցում' }],
     liability: {}, administrative: [{ liabilitytype: 'Նախազգուշացում', basis: '—', date: '2019-01-10', applyingbody: 'Ճանապարհային ոստիկանություն' }],
-    administrativeInfo: [{ circumstancesdescription: 'Կայանման խախտում (ոչ սթափ վիճակի հետ կապ չունի)' }], cash: [{ amount: 700000, origin: 4 }] },
+    administrativeInfo: [{ circumstancesdescription: 'Կայանման խախտում (ոչ սթափ վիճակի հետ կապ չունի)' }], cash: [{ amount: 700000, origin: 4 }],
+    incomes: [{ type: 2, amount: 4050000, payer: 'Ֆինանսների նախարարություն' }, { type: 1, amount: 15000000, payer: 'Ֆինանսների նախարարություն' }], vehicles: [{ type: 1, dealdate: '2024-03-15', amount: 6000000, model: 'Kia Sportage', release: 2021 }],
+    // INT-R11e. ժառանգված բնակարան (30 մլն) → չի հաշվվում
+    realestate: [{ type: 1, dealdate: '2025-02-20', amount: 30000000, method: 5, area: 80 }] },
   // «Ուսումնասիրության փուլ» կարգավիճակ չունի → մոդուլը չի վերցնում (INT-01)
   { code: 'IQ-206', person: 'PR-118', type: 1, wf: WF.integrity.submitted, submissiondate: '2026-11-05', work: [], interests: {}, liability: {}, cash: [] },
 ];
@@ -602,6 +614,16 @@ for (const q of QUESTIONNAIRES) {
     const ownerClone = c.member ? members[c.member] : clone;
     db.detail('de_integrityfinancialmeanscash', fin, { ...meta, type: 1, profile: ownerClone.instanceid, familymembertype: c.member ? FM.spouse : null, sourceoforigin: c.origin, ...money('amount', c.amount, c.cur, q.submissiondate), datafillingoption: 1, status: null, ownerfullname: null });
   }
+  // գույքային դրություն (INT-R11d–R11f). եկամուտներ (type 1՝ վերջին 3 տարի, 2՝ ընթացիկ), անշարժ գույք և տրանսպորտ (type 2՝ փաստացի տնօրինվող)
+  const inc = q.incomes || [];
+  const rev = db.section('de_integrityrevenues', root, { ...meta, hasincomes: yn(inc.some((x) => x.type === 2)), hasincomesforlatestthreeyears: yn(inc.some((x) => x.type === 1)) });
+  for (const x of inc) db.detail('de_integrityrevenuesincomes', rev, { ...meta, type: x.type, profile: clone.instanceid, familymembertype: null, incometype: 1, incomepayerfullname: x.payer || null, ...money('amount', x.amount, 'AMD', q.submissiondate), datafillingoption: 1, status: null });
+  const re = q.realestate || [];
+  const reSec = db.section('de_integrityrealestate', root, { ...meta, hasrealestate: yn(re.some((x) => x.type === 1)), hasactuallypossessedrealestate: yn(re.some((x) => x.type === 2)) });
+  for (const x of re) db.detail('de_integrityrealestatedetails', reSec, { ...meta, type: x.type, profile: clone.instanceid, familymembertype: null, realestatetype: 7, area: x.area || null, code: x.code || null, dealdate: x.dealdate || null, dealmethod: x.method ?? 3, ...money('dealamount', x.amount, 'AMD', x.dealdate || q.submissiondate), ownerfullname: x.owner || null, datafillingoption: 1, status: null });
+  const veh = q.vehicles || [];
+  const vSec = db.section('de_integrityvehicle', root, { ...meta, hasvehicle: yn(veh.some((x) => x.type === 1)), hasactuallypossessedvehicle: yn(veh.some((x) => x.type === 2)) });
+  for (const x of veh) db.detail('de_integrityvehicledetails', vSec, { ...meta, type: x.type, profile: clone.instanceid, familymembertype: null, vehicletype: 1, vehiclemakeandmodel: x.model || null, releaseyear: x.release || null, dealdate: x.dealdate, dealmethod: x.method ?? 3, ...money('dealamount', x.amount, 'AMD', x.dealdate), ownerfullname: x.owner || null, datafillingoption: 1, status: null });
   for (const b of q.bank || []) db.detail('de_integrityfinancialmeansbankaccountbalances', fin, { ...meta, type: 1, profile: clone.instanceid, familymembertype: null, bankname: b.bankname, ...money('amount', b.amount, 'AMD', q.submissiondate), datafillingoption: 1, status: null });
 }
 

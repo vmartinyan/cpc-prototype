@@ -86,6 +86,16 @@ export const adapters = {
     return { value: byYear, snapshot: [snap('pek', 'ssn', req, res)] };
   },
 
+  /**
+   * AI ծառայություն. համացանցում թեկնածուի մասին նյութերի որոնում (INT-07)։ Փոխանցվում են միայն անունը, ազգանունը,
+   * հայրանունը, պաշտոնը և աշխատավայրը (ՀԾՀ և ընտանիքի տվյալներ՝ ոչ)
+   */
+  aiWebSearch({ firstName, lastName, patronymic, position, workplace }, meta) {
+    const req = { ai_web_search_request: { first_name: firstName, last_name: lastName, patronymic: patronymic || '', position: position || '', workplace: workplace || '' } };
+    const res = call('ai', 'web_search', req, meta);
+    return { value: res.ai_web_search_response?.results || [], snapshot: [snap('ai', 'web_search', req, res)], request: req };
+  },
+
   /** Կադաստր. տվյալ ամսաթվի դրությամբ սեփականության իրավունքով պատկանող (չդադարեցված) գույքերի քանակ */
   cadastreOwnedCount(ssn, asOf, meta) {
     const [y, m, d] = asOf.split('-');

@@ -1,6 +1,9 @@
 import { useState } from 'react';
-import { Chip, Grid, Stack, Typography } from '@mui/material';
-import { useStore } from '../engine/store.js';
+import { Alert, Button, Chip, Grid, Link, Stack, Typography } from '@mui/material';
+import TravelExploreIcon from '@mui/icons-material/TravelExplore';
+import { useStore, can, ROLES } from '../engine/store.js';
+import { adapters } from '../adapters/index.js';
+import { ReevaluateButton, StaleBanner, StaleChip, EvaluationNote } from '../components/Reevaluation.jsx';
 import { current, isYes, amd } from '../data/epd/repository.js';
 import { lk, INTEGRITY_STUDY_STATE } from '../data/epd/classifiers.js';
 import { PageHeader, Section, RuleResults, RiskChip, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, navigate, InfoNote } from '../components/common.jsx';
@@ -10,6 +13,7 @@ import { applyFilters, firedIds } from './filters.js';
 export function IntegrityList() {
   const { results, state } = useStore();
   const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [notice, setNotice] = useState(null);
   const units = results.integrity;
   const rules = results.rules.filter((r) => r.direction === 'integrity');
   const skipped = current('de_integrity').filter((q) => q.wfstateid !== INTEGRITY_STUDY_STATE).length;
@@ -25,11 +29,13 @@ export function IntegrityList() {
       <PageHeader title="Բարեվարքության հարցաթերթիկներ" subtitle={`Միայն «${lk('c_wfstate', INTEGRITY_STUDY_STATE)}» (wfstateid ${INTEGRITY_STUDY_STATE}) կարգավիճակ ստացածները (INT-01). ${skipped} հարցաթերթիկ այլ կարգավիճակով ցանկում չի ներառվում։ Կանոնները քաշ չունեն (INT-03)`} />
       <InfoNote>«Ուսումնասիրության ենթակա» կարգավիճակը (Q-36) նախատիպում համարվում է EPD-ի c_wfstate 60՝ «Ուսումնասիրության փուլ» (Integrity պրոցես)։ Պահանջում է ԿԿՀ-ի հաստատում։</InfoNote>
       <UndefinedVarsBanner units={units} getResults={(u) => Object.values(u.results)} />
-      <FilterBar filters={filters} setFilters={setFilters} years={[...new Set(units.map((u) => u.year))]} rules={rules} />
+      <FilterBar filters={filters} setFilters={setFilters} years={[...new Set(units.map((u) => u.year))]} rules={rules} extra={<Stack direction="row" sx={{ ml: { md: 'auto !important' }, flexShrink: 0 }}><ReevaluateButton direction="integrity" keys={rows.map((u) => u.id)} staleCount={rows.filter((u) => u.stale).length} noun="հարցաթերթիկ" onDone={setNotice} /></Stack>} />
+      {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
+      <StaleBanner count={rows.filter((u) => u.stale).length} noun="հարցաթերթիկի" />
       <Section>
         <SimpleTable onRowClick={(u) => navigate(`/integrity/${u.id}`)} rows={rows} columns={[
           { key: 'n', label: 'Թեկնածու', render: (u) => <><Typography variant="body2" sx={{ fontWeight: 600 }}>{u.profile.firstname} {u.profile.lastname}</Typography><Typography variant="caption" color="text.secondary">ՀԾՀ {u.profile.ssn}</Typography></> },
-          { key: 'p', label: 'Տարի', render: (u) => u.integrity.year },
+          { key: 'p', label: 'Տարի', render: (u) => <>{u.integrity.year}<StaleChip stale={u.stale} /></> },
           { key: 't', label: 'Տեսակ', render: (u) => lk('c_integritytype', u.integrity.integritytype) },
           { key: 'dc', label: 'Հայտարարատու', render: (u) => (u.declarations.length ? `Այո (${u.declarations.length})` : 'Ոչ') },
           { key: 'd', label: 'Ներկայացվել է', render: (u) => fmtDate(u.integrity.submissiondate) },
@@ -53,7 +59,7 @@ export function IntegrityDetail({ id }) {
       <PageHeader back={{ to: '/integrity', label: 'Բարեվարքություն' }} title={`${u.profile.firstname} ${u.profile.lastname}`} subtitle={`${u.code} · ${lk('c_integritytype', u.integrity.integritytype)} · ${lk('c_wfstate', u.integrity.wfstateid)} · ${fmtDate(u.integrity.submissiondate)}`} actions={<RiskChip risky={u.risky} />} />
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, lg: 8 }}>
-          <Section title="Ռիսկային նշումներ (INT-04)"><RuleResults results={u.results} rules={results.rules} /></Section>
+          <Section title="Ռիսկային նշումներ (INT-04)"><EvaluationNote evaluation={u.evaluation} stale={u.stale} direction="integrity" keys={[u.id]} /><RuleResults results={u.results} rules={results.rules} /></Section>
           <Section title="Անձ և կապ հայտարարագրերի հետ (INT-05)">
             <KV items={[
               ['ՀԾՀ', `${u.profile.ssn} (կենդանի պրոֆիլ՝ originalprofile. profile-ը կլոնն է, Guide 4.2)`],
@@ -85,7 +91,7 @@ export function IntegrityDetail({ id }) {
               { key: 'status', label: 'status (Q-40)', render: (r) => lk('c_integrationstatus', r.status) || '—' },
             ]} />
           </Section>
-          <InfoNote>Չափորոշիչ 12 (արտաքին տեղեկատվական աղբյուրների AI որոնում, INT-07) ռիսկի կանոն չէ և նախատիպում չի իրականացված (Q-35)։</InfoNote>
+          <WebSearchSection u={u} />
         </Grid>
         <Grid size={{ xs: 12, lg: 4 }}>
           <ManualFlagBox direction="integrity" unitId={u.id} refDate={u.integrity.submittedon} />
@@ -93,5 +99,55 @@ export function IntegrityDetail({ id }) {
         </Grid>
       </Grid>
     </>
+  );
+}
+
+/**
+ * Համացանցում թեկնածուի մասին նյութեր (INT-07, չափորոշիչ 12). որոնումը կատարվում է միայն մասնագետի պահանջով արտաքին AI
+ * ծառայությամբ (Q-35, ա). փոխանցվում են անունը, ազգանունը, հայրանունը, պաշտոնը և աշխատավայրը. արդյունքները պահվում են
+ * (ով, երբ, ինչ տվյալներով, COM-16) և ռիսկի վրա չեն ազդում
+ */
+function WebSearchSection({ u }) {
+  const { state, update } = useStore();
+  const history = state.webSearches?.[u.id] || [];
+  const last = history[history.length - 1];
+  const allowed = can(state.role, 'correct');
+  const work = u.rows('de_integrityworkpositions').find((w) => !w.endyear) || u.rows('de_integrityworkpositions')[0];
+  const run = () => {
+    const at = new Date().toISOString();
+    const by = ROLES[state.role];
+    const input = { firstName: u.profile.firstname, lastName: u.profile.lastname, patronymic: u.profile.middlename, position: work?.position || u.profile.positionatwork, workplace: work?.institutionname };
+    let entry;
+    try {
+      const r = adapters.aiWebSearch(input, { direction: 'integrity', unit: u.code });
+      entry = { at, by, request: r.request, results: r.value };
+    } catch (e) {
+      entry = { at, by, request: { ai_web_search_request: input }, results: [], error: e.message };
+    }
+    update((st) => ({ webSearches: { ...(st.webSearches || {}), [u.id]: [...((st.webSearches || {})[u.id] || []), entry] } }));
+  };
+  return (
+    <Section title="Համացանցում գտնված նյութեր (INT-07)" actions={allowed && <Button size="small" variant="outlined" startIcon={<TravelExploreIcon />} onClick={run}>{history.length ? 'Որոնել կրկին' : 'Որոնել համացանցում'}</Button>}>
+      <InfoNote>Ռիսկի կանոն չէ (չափորոշիչ 12)։ Որոնումը կատարվում է միայն մասնագետի պահանջով արտաքին AI ծառայությամբ (Q-35). փոխանցվում են անունը, ազգանունը, հայրանունը, պաշտոնը և աշխատավայրը։ Նախատիպում ծառայությունը mock է, հղումները՝ հորինված։</InfoNote>
+      {!last && <Typography color="text.secondary">Որոնում դեռ չի կատարվել։</Typography>}
+      {last?.error && <Alert severity="warning" sx={{ mb: 1 }}>{new Date(last.at).toLocaleString('hy-AM')}. {last.error}</Alert>}
+      {last && !last.error && (
+        <>
+          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>Վերջին որոնում՝ {new Date(last.at).toLocaleString('hy-AM')} · {last.by} · գտնվել է {last.results.length} նյութ</Typography>
+          {last.results.length ? (
+            <SimpleTable dense rows={last.results.map((r, i) => ({ ...r, id: i }))} columns={[
+              { key: 't', label: 'Նյութ', render: (r) => <><Link href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</Link><Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{r.snippet}</Typography></> },
+              { key: 's', label: 'Աղբյուր', render: (r) => r.source },
+              { key: 'd', label: 'Ամսաթիվ', render: (r) => fmtDate(r.published) },
+            ]} />
+          ) : <Typography color="text.secondary">Նյութեր չեն գտնվել։</Typography>}
+        </>
+      )}
+      {history.length > 1 && (
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
+          Նախորդ որոնումներ՝ {history.slice(0, -1).map((h) => `${new Date(h.at).toLocaleString('hy-AM')} (${h.by}, ${h.error ? 'ծառայությունն անհասանելի էր' : `${h.results.length} նյութ`})`).join('; ')}
+        </Typography>
+      )}
+    </Section>
   );
 }

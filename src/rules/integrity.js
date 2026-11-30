@@ -3,9 +3,10 @@
  * Այստեղ՝ կառուցիչի փոփոխականների հաշվարկներ և մանրամասներ, այդ թվում կապված հայտարարագրերի (decl.*, INT-05)։
  */
 import { v } from './common.js';
-import { NotApplicable, sameText } from '../engine/expression.js';
+import { NotApplicable, NotEvaluated, sameText } from '../engine/expression.js';
+import { civilKinshipOf } from './declarations.js';
 import { lk } from '../data/epd/classifiers.js';
-import { isYes, amd } from '../data/epd/repository.js';
+import { isYes, amd, byInstance, profileChildren } from '../data/epd/repository.js';
 
 const ym = (m, y) => (y ? `${String(m || 1).padStart(2, '0')}.${y}` : 'առ այսօր');
 const ymFromDate = (d) => (d ? `${d.slice(5, 7)}.${d.slice(0, 4)}` : 'առ այսօր');
@@ -49,22 +50,167 @@ export function declWindowOf(q, env) {
 const uniqText = (list) => list.filter((x, i) => x && list.findIndex((y) => sameText(x, y)) === i);
 const posKey = (inst, pos, start, end) => `${inst} — ${pos} (${start}–${end})`;
 
-/** Հայտարարագրերի մերձավոր ազգականներ (decl.relatives) */
-export const declRelatives = (q, env) => uniqText(declWindowOf(q, env).flatMap((d) => q.declProfileRows('de_profilerelatives', d).map((r) => `${r.firstname} ${r.lastname}`)));
+/**
+ * Հայտարարագրերի մերձավոր ազգականներ (decl.relatives). յուրաքանչյուրը երկու ձևով՝ «անուն ազգանուն» և «անուն հայրանուն ազգանուն»,
+ * որպեսզի հարցաթերթիկի անունը (մեկ տեքստային դաշտ) համընկնի՝ անկախ հայրանվան նշված լինելուց (ինչպես GIF-R7-ում)
+ */
+export const declRelatives = (q, env) => uniqText(declWindowOf(q, env).flatMap((d) => q.declProfileRows('de_profilerelatives', d).flatMap((r) => [`${r.firstname} ${r.lastname}`, [r.firstname, r.middlename, r.lastname].filter(Boolean).join(' ')])));
 /** Հայտարարագրերում նշված կուսակցություններ (decl.party_names) */
 export const declPartyNames = (q, env) => uniqText(declWindowOf(q, env).flatMap((d) => q.declRows('de_membershipinpartiesdetails', d).map((r) => r.partyname)));
 /** Հայտարարագրերում՝ կուսակցական անդամակցություն (decl.has_party_membership) */
 export const declHasParty = (q, env) => (declWindowOf(q, env).some((d) => isYes(q.declSection('de_membershipinparties', d)?.hasmembership) || q.declRows('de_membershipinpartiesdetails', d).length) ? 1 : 0);
-/** Հայտարարագրերի պաշտոններ՝ «հաստատություն — պաշտոն (սկիզբ–ավարտ)» (decl.positions) */
-export const declPositions = (q, env) => uniqText(declWindowOf(q, env).flatMap((d) => [...q.declProfileRows('de_profilepositionslist', d), ...q.declProfileRows('de_profileotherpositionslist', d)]
-  .map((x) => posKey(x.institutionname || lk('c_institution', x.institution) || '—', x.position, ymFromDate(x.assumptiondate), ymFromDate(x.terminationdate)))));
+/** Համեմատվող հայտարարագրերի տարիների միջակայքը (կանոն 2. երկու կողմի պաշտոնները ֆիլտրվում են նույն միջակայքով) */
+const windowYears = (q, env) => { const years = declWindowOf(q, env).map((d) => d.year); return [Math.min(...years), Math.max(...years)]; };
+const yearOf = (date) => (date ? Number(String(date).slice(0, 4)) : null);
+/**
+ * Հայտարարագրերի պաշտոններ՝ «հաստատություն — պաշտոն (սկիզբ–ավարտ)» (decl.positions), որոնք համընկնում են համեմատվող տարիների
+ * հետ (ինչպես հարցաթերթիկի պաշտոնները). ամսաթվերը՝ ամիս և տարի (հարցաթերթիկում օր չկա)
+ */
+export function declPositions(q, env) {
+  const [from, to] = windowYears(q, env);
+  return uniqText(declWindowOf(q, env).flatMap((d) => [...q.declProfileRows('de_profilepositionslist', d), ...q.declProfileRows('de_profileotherpositionslist', d)]
+    .filter((x) => (yearOf(x.assumptiondate) ?? from) <= to && (!x.terminationdate || yearOf(x.terminationdate) >= from))
+    .map((x) => posKey(x.institutionname || lk('c_institution', x.institution) || '—', x.position, ymFromDate(x.assumptiondate), ymFromDate(x.terminationdate)))));
+}
 /** Հարցաթերթիկի պաշտոններ, որոնք համընկնում են համեմատվող հայտարարագրերի տարիների հետ (doc.work_positions_in_window) */
 export function workPositionsInWindow(q, env) {
-  const years = declWindowOf(q, env).map((d) => d.year);
-  const [from, to] = [Math.min(...years), Math.max(...years)];
+  const [from, to] = windowYears(q, env);
   return q.rows('de_integrityworkpositions').filter((p) => p.startyear <= to && (!p.endyear || p.endyear >= from)).map((p) => posKey(p.institutionname, p.position, ym(p.startmonth, p.startyear), ym(p.endmonth, p.endyear)));
 }
 /** Հարցաթերթիկում՝ կուսակցական անդամակցություն (doc.has_party_membership) */
 export const hasPartyMembership = (q) => (isYes(q.interests?.havepartymembership) || q.rows('de_integrityinterestspartymembership').length > 0 ? 1 : 0);
+/**
+ * Հարցաթերթիկի կուսակցական անդամակցությունները, որոնք գործել են համեմատվող հայտարարագրերի տարիներին (կանոն 4).
+ * սկիզբը՝ միջակայքի ավարտից ոչ ուշ, ավարտը՝ դատարկ կամ միջակայքի սկզբից ոչ շուտ (ինչպես կանոն 2-ի պաշտոնները)
+ */
+export function partyMembershipsInWindow(q, env) {
+  const [from, to] = windowYears(q, env);
+  return q.rows('de_integrityinterestspartymembership').filter((m) => (yearOf(m.startdate) ?? from) <= to && (!m.enddate || yearOf(m.enddate) >= from));
+}
+/** Համեմատվող տարիներին գործող անդամակցություն (doc.party_membership_in_window). «Այո» պատասխան՝ առանց տողերի, նույնպես 1 */
+export const partyMembershipInWindow = (q, env) => (partyMembershipsInWindow(q, env).length > 0 || (isYes(q.interests?.havepartymembership) && !q.rows('de_integrityinterestspartymembership').length) ? 1 : 0);
+/** Համեմատվող տարիներին գործող անդամակցությունների կուսակցությունները (doc.party_names_in_window) */
+export const partyNamesInWindow = (q, env) => uniqText(partyMembershipsInWindow(q, env).map((m) => m.partyname));
 /** Համեմատված հայտարարագրերը (decl.* փոփոխականների մանրամասներ) */
 export const declWindowDetail = (q, env) => ({ title: 'Համեմատված հայտարարագրեր', values: [v.text('Տարիներ', declWindowOf(q, env).map((d) => `${d.year} (${d.code})`).sort().join(', '))] });
+
+// ───────────────────────────── ընտանիքի անդամներ ընդդեմ ՔԿԱԳ-ի (կանոն 1)
+/**
+ * Հարցաթերթիկում նշված ընտանիքի անդամները՝ համաձայնությունների աղյուսակից (de_integrityfamilymemberconsents) և հարցաթերթիկի
+ * պրոֆիլի պատճենի ընտանիքի անդամներից (de_profilefamilymembers). անդամը նշված է, եթե կա որևէ մեկում (Q-37)
+ */
+export function questionnaireFamily(q) {
+  const out = new Map();
+  const add = (profileId, type) => { const pr = byInstance('de_profile', profileId); if (pr && !out.has(pr.instanceid)) out.set(pr.instanceid, { ssn: pr.ssn || null, name: `${pr.firstname} ${pr.lastname}`, type }); };
+  for (const c of q.rows('de_integrityfamilymemberconsents')) add(c.profile, c.familymembertype);
+  for (const f of profileChildren('de_profilefamilymembers', q.integrity.profile)) add(f.profile, f.type);
+  return [...out.values()];
+}
+/** Հարցաթերթիկում նշված ընտանիքի անդամների ՀԾՀ-ներ (doc.family_ssns) */
+export const questionnaireFamilySsns = (q) => questionnaireFamily(q).map((m) => m.ssn).filter(Boolean);
+/**
+ * ՔԿԱԳ. թեկնածուի ընթացիկ ամուսին/կին և բոլոր երեխաները (կենդանի) ներկայացման օրվա դրությամբ՝ DEC-R2-ի հաշվարկով
+ * (ext.civil_family_ssns). ՀԾՀ չունեցող անձը ՀԾՀ-ով համեմատվել չի կարող և ցուցակում չէ (ցուցադրվում է մանրամասներում)
+ */
+export function civilFamily(q, x) {
+  if (q._civilFamily) return q._civilFamily;
+  const ssn = q.profile?.ssn;
+  if (!ssn) throw new NotEvaluated('Թեկնածուի ՀԾՀ-ն բացակայում է. ՔԿԱԳ-ի հարցումը հնարավոր չէ');
+  const date = String(q.integrity.submissiondate).slice(0, 10);
+  const k = civilKinshipOf(ssn, date, date, x);
+  q._civilFamily = [...k.spouses.map((s) => ({ ...s, relation: 'Ամուսին/կին' })), ...k.children.map((c) => ({ ...c, relation: 'Երեխա' }))];
+  return q._civilFamily;
+}
+export const civilFamilySsns = (q, x) => civilFamily(q, x).map((m) => m.psn).filter(Boolean);
+/** ՔԿԱԳ-ի և հարցաթերթիկի ընտանիքի անդամների համեմատություն (կանոն 1-ի բացատրություն) */
+export function familyCompareDetail(q, x) {
+  const listed = new Set(questionnaireFamilySsns(q));
+  const kin = civilFamily(q, x);
+  return {
+    title: `Ընտանիքի անդամներ. ՔԿԱԳ (${String(q.integrity.submissiondate).slice(0, 10)} դրությամբ) և հարցաթերթիկ`,
+    values: [
+      ...kin.map((m) => v.text(`${m.relation}՝ ${[m.firstName, m.middleName, m.lastName].filter(Boolean).join(' ')}`, !m.psn ? 'ՀԾՀ չկա ՔԿԱԳ-ում, չի համեմատվում' : listed.has(m.psn) ? `ՀԾՀ ${m.psn}. նշված է հարցաթերթիկում` : `ՀԾՀ ${m.psn}. նշված չէ հարցաթերթիկում`)),
+      ...(kin.length ? [] : [v.text('ՔԿԱԳ', 'Ամուսին/կին կամ երեխա չի գտնվել')]),
+      v.text('Հարցաթերթիկում նշված', questionnaireFamily(q).map((m) => `${m.name} (${m.ssn || 'ՀԾՀ չկա'})`).join('; ') || '—'),
+    ],
+  };
+}
+
+// ───────────────────────────── գույքային դրություն (կանոններ 11a–11f, հարցաթերթիկի դաշտերով՝ լրացման պահի դրությամբ)
+const sumAmd = (rows, prefix = 'amount') => rows.reduce((s, r) => s + (amd(r, prefix) || 0), 0);
+/** Անկանխիկ միջոցներ՝ բանկային մնացորդներ, էլեկտրոնային հաշիվներ, ավանդներ (doc.noncash_total) */
+export const noncashTotal = (q) => sumAmd(q.rows('de_integrityfinancialmeansbankaccountbalances')) + sumAmd(q.rows('de_integrityfinancialmeanselectronicaccounts')) + sumAmd(q.rows('de_integrityloansanddepositsdepositdetails'));
+/**
+ * Կանխիկի տողեր, որոնց ծագումը նշված չէ կամ նշված է «Դրամական միջոցի մնացորդը փոքր է 5 մլն դրամից» (c_sourceoforigin 7),
+ * եթե **տողի** կամ **անձի** (պրոֆիլի) կանխիկը գերազանցում է կանխիկի շեմը (var.cash_threshold). ընտանիքի ընդհանուր կանխիկը
+ * հաշվի չի առնվում, քանի որ «փոքր է 5 մլն-ից» նշումը կարող է ճիշտ լինել անձի համար
+ */
+export function cashOriginMissing(q, env) {
+  const limit = env.variable('cash_threshold');
+  const rows = q.rows('de_integrityfinancialmeanscash');
+  const byPerson = {};
+  for (const r of rows) byPerson[r.profile] = (byPerson[r.profile] || 0) + (amd(r, 'amount') || 0);
+  return rows.filter((r) => (!r.sourceoforigin || r.sourceoforigin === 7) && ((amd(r, 'amount') || 0) > limit || byPerson[r.profile] > limit));
+}
+/** Ընթացիկ ժամանակահատվածի եկամուտներ (c_integrityrevenuesincomestype 2) */
+export const incomeCurrent = (q) => sumAmd(q.rows('de_integrityrevenuesincomes').filter((r) => r.type === 2));
+/** Ամիսների թիվը հունվարի 1-ից մինչև լրացման ամսվան նախորդող ամսվա վերջը (doc.income_months) */
+export const incomeMonths = (q) => Math.max(0, Number(String(q.integrity.submissiondate).slice(5, 7)) - 1);
+/** Վերջին 3 տարվա և ընթացիկ ժամանակահատվածի եկամուտներ (c_integrityrevenuesincomestype 1 և 2) */
+export const incomeRecent = (q) => sumAmd(q.rows('de_integrityrevenuesincomes'));
+/**
+ * Լրացման օրվան նախորդող N տարում (var.int_acquisition_years) **գնված** (c_dealmethod 3) **սեփական** (տեսակ 1) անշարժ գույքի,
+ * տրանսպորտային միջոցների, թանկարժեք գույքի և արժեթղթերի գները (dealamount). նվիրատվությամբ, ժառանգությամբ կամ «այլ»
+ * եղանակով ստացված և երրորդ անձի անունով (փաստացի տնօրինվող) գույքը չի հաշվվում. ամսաթիվը՝ dealdate, թանկարժեք գույքի համար՝ acquisitionyear
+ */
+export function recentAcquisitions(q, env) {
+  const n = env.variable('int_acquisition_years');
+  const date = String(q.integrity.submissiondate).slice(0, 10);
+  const from = `${Number(date.slice(0, 4)) - n}${date.slice(4)}`;
+  const bought = (r) => r.dealmethod === 3 && r.type === 1;
+  const byDate = (t, label) => q.rows(t).filter((r) => bought(r) && r.dealdate && String(r.dealdate).slice(0, 10) >= from && String(r.dealdate).slice(0, 10) <= date).map((r) => ({ label, date: String(r.dealdate).slice(0, 10), amount: amd(r, 'dealamount') || 0, row: r }));
+  return [
+    ...byDate('de_integrityrealestatedetails', 'Անշարժ գույք'),
+    ...byDate('de_integrityvehicledetails', 'Տրանսպորտային միջոց'),
+    ...byDate('de_integritysecurityandinvestmentdetails', 'Արժեթղթեր և ներդրումներ'),
+    ...q.rows('de_integrityexpensivepropertydetails').filter((r) => bought(r) && r.acquisitionyear && r.acquisitionyear >= Number(from.slice(0, 4)) && r.acquisitionyear <= Number(date.slice(0, 4))).map((r) => ({ label: 'Թանկարժեք գույք', date: String(r.acquisitionyear), amount: amd(r, 'dealamount') || 0, row: r })),
+  ];
+}
+/**
+ * Երրորդ անձի անունով («փաստացի տիրապետվող/տնօրինվող») գույք.
+ *   • ֆինանսական միջոցներ (կանխիկ, բանկային և էլեկտրոնային հաշիվներ, ավանդներ, փոխառություններ, արժեթղթեր)՝ «Այո» պատասխան կամ այդ տեսակի տող
+ *   • անշարժ գույք, տրանսպորտ, թանկարժեք գույք՝ միայն ձեռքբերման գնով տող (գույքը ձեռք է բերվել թեկնածուի հաշվին). «90 օր և ավելի
+ *     փաստացի տիրապետվող» հարցը ներառում է նաև վարձով կամ ծնողների բնակարանը և ընտանիքի կամ ծառայողական մեքենան, ուստի պատասխանը չի հաշվվում
+ */
+export function thirdPartyAssets(q) {
+  const s = (t) => q.section(t) || {};
+  const items = [
+    ['Կանխիկ դրամ', isYes(s('de_integrityfinancialmeans').hasactuallypossessedcash), 'de_integrityfinancialmeanscash', [2]],
+    ['Բանկային հաշիվների մնացորդներ', isYes(s('de_integrityfinancialmeans').hasactuallypossessedbankaccountbalances), 'de_integrityfinancialmeansbankaccountbalances', [2]],
+    ['Էլեկտրոնային հաշիվներ', isYes(s('de_integrityfinancialmeans').hasactuallypossessedelectronicaccounts), 'de_integrityfinancialmeanselectronicaccounts', [2]],
+    ['Բանկային ավանդներ', isYes(s('de_integrityloansanddeposits').hasactuallypossesseddeposit), 'de_integrityloansanddepositsdepositdetails', [2]],
+    ['Փոխառություններ', isYes(s('de_integrityloansanddeposits').hasactuallypossessedloan), 'de_integrityloansanddepositsloandetails', [2]],
+    ['Անշարժ գույք', false, 'de_integrityrealestatedetails', [2], true],
+    ['Տրանսպորտային միջոց', false, 'de_integrityvehicledetails', [2], true],
+    ['Թանկարժեք գույք', false, 'de_integrityexpensivepropertydetails', [2], true],
+    ['Արժեթղթեր և ներդրումներ', isYes(s('de_integritysecurityandinvestment').hasactuallypossessedsecurityandinvestment) || isYes(s('de_integritysecurityandinvestment').hasdeptactuallypossessedsecurityandinvestment), 'de_integritysecurityandinvestmentdetails', [2, 4]],
+  ];
+  return items.map(([label, flag, table, types, pricedOnly]) => ({ label, flag, rows: q.rows(table).filter((r) => types.includes(r.type) && (!pricedOnly || (amd(r, 'dealamount') || 0) > 0)).length })).filter((x) => x.flag || x.rows > 0);
+}
+const fmtI = (x) => `${Math.round(x).toLocaleString('hy-AM')} ֏`;
+export const propertyDetail = (q, x, env) => {
+  const acq = recentAcquisitions(q, env);
+  const tp = thirdPartyAssets(q);
+  return {
+    title: 'Գույքային դրություն (հարցաթերթիկի լրացման պահի դրությամբ)',
+    values: [
+      v.amd('Կանխիկ', q.rows('de_integrityfinancialmeanscash').reduce((s, r) => s + (amd(r, 'amount') || 0), 0)),
+      v.amd('Անկանխիկ (բանկային մնացորդներ, էլեկտրոնային հաշիվներ, ավանդներ)', noncashTotal(q)),
+      v.text('Կանխիկ (տողը կամ անձը > շեմ)՝ ծագումը նշված չէ կամ «փոքր է 5 մլն-ից»', cashOriginMissing(q, env).map((r) => fmtI(amd(r, 'amount') || 0)).join('; ') || '—'),
+      v.amd(`Ընթացիկ ժամանակահատվածի եկամուտներ (${incomeMonths(q)} ամիս)`, incomeCurrent(q)),
+      v.amd('Եկամուտներ՝ վերջին 3 տարի և ընթացիկ ժամանակահատված', incomeRecent(q)),
+      v.text(`Գնումներ (սեփական) վերջին ${env.variable('int_acquisition_years')} տարում`, acq.map((a) => `${a.label} (${a.date})՝ ${fmtI(a.amount)}`).join('; ') || '—'),
+      v.text('Երրորդ անձի անունով գույք', tp.map((t) => `${t.label}${t.rows ? ` (${t.rows} տող)` : ' («Այո» պատասխան)'}`).join('; ') || '—'),
+    ],
+  };
+};

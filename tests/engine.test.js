@@ -148,7 +148,7 @@ test('integrity', () => {
   assert.equal(st(q('IQ-201'), 'INT-R4'), 'fired');
   assert.equal(st(q('IQ-201'), 'INT-R8a'), 'fired');
   assert.equal(st(q('IQ-201'), 'INT-R8c'), 'fired');
-  assert.equal(st(q('IQ-201'), 'INT-R8b'), 'not_fired');
+  assert.equal(st(q('IQ-201'), 'INT-R8b'), 'fired'); // շեմ 1. առնվազն մեկ վարչական պատասխանատվություն
   assert.equal(st(q('IQ-202'), 'INT-R2'), 'not_applicable');
   assert.equal(q('IQ-202').risky, false);
   assert.equal(st(q('IQ-203'), 'INT-R5a'), 'fired');
@@ -159,11 +159,14 @@ test('integrity', () => {
   assert.equal(st(q('IQ-204'), 'INT-R7a'), 'fired');
   assert.equal(st(q('IQ-204'), 'INT-R7b'), 'fired');
   assert.equal(st(q('IQ-204'), 'INT-R10'), 'fired');
-  assert.equal(st(q('IQ-204'), 'INT-R11'), 'fired');
+  assert.equal(st(q('IQ-204'), 'INT-R11a'), 'fired');
   assert.equal(st(q('IQ-205'), 'INT-R2'), 'not_fired');
   assert.equal(st(q('IQ-205'), 'INT-R4'), 'not_fired');
-  assert.equal(st(q('IQ-205'), 'INT-R8c'), 'not_fired');
-  assert.equal(q('IQ-205').risky, false);
+  assert.equal(st(q('IQ-205'), 'INT-R8c'), 'not_fired'); // «Ոչ» պատասխան → բանալի բառերը չեն որոնվում (INT-06)
+  // աղյուսակում մեկ վարչական պատասխանատվություն կա (պատասխանը՝ «Ոչ») → քանակը ≥ 1 (INT-R8b)
+  assert.equal(st(q('IQ-205'), 'INT-R8a'), 'not_fired');
+  assert.equal(st(q('IQ-205'), 'INT-R8b'), 'fired');
+  assert.equal(q('IQ-202').risky, false);
 });
 
 test('builder rules + chaining + cycles', () => {
@@ -653,7 +656,7 @@ test('multi-direction system variables: one value shared by rules of several dir
   // «Կանխիկի շեմ»՝ հայտարարագրեր + բարեվարքություն (DEC-R6, INT-R11)
   assert.deepEqual(varDirections(variableDefByKey.cash_threshold), ['declarations', 'integrity']);
   const imp = variableImpact(base, 'cash_threshold');
-  assert.deepEqual(imp.map((x) => `${x.id}:${x.direction}`).sort(), ['DEC-R6-2:declarations', 'DEC-R6:declarations', 'INT-R11:integrity']);
+  assert.deepEqual(imp.map((x) => `${x.id}:${x.direction}`).sort(), ['DEC-R6-2:declarations', 'DEC-R6:declarations', 'INT-R11a:integrity', 'INT-R11b:integrity']);
   // մասնագետի ստեղծած մի քանի ուղղության փոփոխական՝ կառուցիչի կանոններում
   const st = { ...base,
     customVariableDefs: [{ key: 'big_cash', direction: 'declarations', directions: ['declarations', 'integrity'], label: 'Խոշոր կանխիկ', type: 'number', unit: 'AMD', note: '' }],
@@ -1039,4 +1042,151 @@ test('rules are listed by direction and number regardless of stored order (R6 < 
   assert.deepEqual(ids.filter((id) => id.startsWith('PAR')), ['PAR-R1', 'PAR-R2', 'PAR-R3', 'PAR-R4', 'PAR-R5', 'PAR-R6', 'PAR-R7', 'PAR-R8', 'PAR-C01']);
   assert.ok(ids.indexOf('DEC-R6') < ids.indexOf('DEC-R6-2') && ids.indexOf('INT-R9c') < ids.indexOf('INT-R10'));
   assert.ok(ids.indexOf('DEC-R6-2') < ids.indexOf('PAR-R1') && ids.indexOf('PAR-C01') < ids.indexOf('GIF-R1') && ids.indexOf('GIF-R7') < ids.indexOf('INT-R2'));
+});
+
+test('INT-R1: spouse and all children from the civil registry (by SSN, as of submission) must be listed in the questionnaire', () => {
+  const R = evaluateAll(base);
+  const q = (code) => R.integrity.find((u) => u.code === code);
+  // Սուրեն. ՔԿԱԳ-ում կին և երեխա, հարցաթերթիկում նշված չեն
+  assert.equal(q('IQ-201').results['INT-R1'].status, 'fired');
+  // Գևորգ. ամուսնալուծված (կինը հաշվի չի առնվում), երեխան նշված չէ
+  assert.equal(q('IQ-203').results['INT-R1'].status, 'fired');
+  assert.deepEqual(q('IQ-203')._civilFamily.map((m) => m.relation), ['Երեխա']);
+  // Էդգար. կինը նշված է (համաձայնությունների աղյուսակում)
+  assert.equal(q('IQ-204').results['INT-R1'].status, 'not_fired');
+  // ՔԿԱԳ-ն անհասանելի է → «չի գնահատվել» (COM-17)
+  const Ro = evaluateAll({ ...base, outages: { civil: true } });
+  assert.equal(Ro.integrity.find((u) => u.code === 'IQ-201').results['INT-R1'].status, 'not_evaluated');
+});
+
+test('INT-R2: full-line position comparison ignores punctuation; both sides filtered by the compared years', async () => {
+  const { sameText } = await import('../src/engine/expression.js');
+  // նույն բառերը՝ տարբեր կետադրությամբ և հերթականությամբ
+  assert.equal(sameText('— — Դասախոս (Երևանի պետական համալսարան, համատեղությամբ) (09.2024–առ այսօր)', 'Երևանի պետական համալսարան — Դասախոս (համատեղությամբ) (09.2024–առ այսօր)'), true);
+  // տարբեր ամիս կամ բառ՝ չեն համընկնում
+  assert.equal(sameText('Քաղաքաշինության կոմիտե — Վարչության պետ (03.2024–առ այսօր)', 'Քաղաքաշինության կոմիտե — Վարչության պետ (04.2024–առ այսօր)'), false);
+  assert.equal(sameText('«ԱրմՏեխ» ՍՊԸ', '«ԱրմՏեխ» ՓԲԸ'), false);
+  const R = evaluateAll(base);
+  const r = R.integrity.find((u) => u.code === 'IQ-201').results['INT-R2'];
+  assert.equal(r.status, 'fired');
+  // միայն իրական անհամապատասխանությունը. տեղակալի պաշտոնը (04.2019–02.2024) հարցաթերթիկում բաց է թողնված
+  const missing = r.details.find((d) => /Ցուցակների համադրում/.test(d.title)).values[0].value;
+  assert.equal(missing, 'Քաղաքաշինության կոմիտե — Վարչության պետի տեղակալ (04.2019–02.2024)');
+  assert.equal(R.integrity.find((u) => u.code === 'IQ-205').results['INT-R2'].status, 'not_fired');
+});
+
+test('INT-R3: questionnaire relatives match declaration relatives by name+surname, patronymic optional', () => {
+  const R = evaluateAll(base);
+  const r = R.integrity.find((u) => u.code === 'IQ-201').results['INT-R3'];
+  assert.equal(r.status, 'fired');
+  // «Արթուր Կարենի Վարդանյան» (հայրանունով) համընկնում է հայտարարագրի «Արթուր Վարդանյան»-ի հետ. բացակայում է միայն «Կարինե Մելիքյան»-ը
+  const missing = r.details.find((d) => /Ցուցակների համադրում/.test(d.title)).values[0].value;
+  assert.equal(missing, 'Կարինե Մելիքյան');
+});
+
+test('INT-R4: only questionnaire party memberships active in the compared declaration years are compared', () => {
+  const R = evaluateAll(base);
+  const q = (code) => R.integrity.find((u) => u.code === code);
+  // Սուրեն. հայտարարագրերում՝ «Միասնական առաջընթաց», հարցաթերթիկում անդամակցություն չկա
+  assert.equal(q('IQ-201').results['INT-R4'].status, 'fired');
+  // Նարինե. անդամակցություն 2012–2018, համեմատվող տարիներ՝ 2024–2025 → չի համեմատվում, հայտարարագրերում էլ չկա
+  assert.equal(q('IQ-205').results['INT-R4'].status, 'not_fired');
+  // նույն անդամակցությունը, եթե այն գործեր համեմատվող տարիներին, կգործարկեր կանոնը
+  const shifted = evaluateAll({ ...base, customRules: seedsWith({ 'INT-R4': { expression: 'doc.has_party_membership != decl.has_party_membership' } }) });
+  assert.equal(shifted.integrity.find((u) => u.code === 'IQ-205').results['INT-R4'].status, 'fired');
+});
+
+test('INT-R8b, INT-R9b: threshold 1 with ≥ — at least one administrative liability / civil case', () => {
+  const R = evaluateAll(base);
+  for (const u of R.integrity) {
+    assert.equal(u.results['INT-R8b'].status === 'fired', u.rows('de_integrityliabilityadministrative').length >= 1);
+    assert.equal(u.results['INT-R9b'].status === 'fired', u.rows('de_integrityliabilitycivilcaseparticipation').length >= 1);
+  }
+});
+
+test('INT-R11a–R11f: property status rules on questionnaire fields (as of filling); INT-R11 renamed to INT-R11a in stored state', async () => {
+  const R = evaluateAll(base);
+  const st11 = (code, id) => R.integrity.find((u) => u.code === code).results[id].status;
+  // R11b. 5.5 մլն կանխիկ ≥ 3 × 0 անկանխիկ
+  assert.equal(st11('IQ-204', 'INT-R11b'), 'fired');
+  assert.equal(st11('IQ-202', 'INT-R11b'), 'not_fired'); // կանխիկ ≤ 5 մլն
+  // R11c. 4 մլն-ի ծագումը՝ «փոքր է 5 մլն-ից», ընդհանուրը՝ 5.5 մլն
+  assert.equal(st11('IQ-204', 'INT-R11c'), 'fired');
+  // R11d. եկամուտ չկա (IQ-203), բավարար եկամուտ (IQ-202)
+  assert.equal(st11('IQ-203', 'INT-R11d'), 'fired');
+  assert.equal(st11('IQ-202', 'INT-R11d'), 'not_fired');
+  // R11e. 2025-ի բնակարան 25 մլն > 20 մլն եկամուտ. IQ-205՝ 6 մլն ավտոմեքենա < 19 մլն
+  assert.equal(st11('IQ-201', 'INT-R11e'), 'fired');
+  assert.equal(st11('IQ-205', 'INT-R11e'), 'not_fired');
+  // R11f. երրորդ անձի անունով ավտոմեքենա
+  assert.equal(st11('IQ-204', 'INT-R11f'), 'fired');
+  assert.equal(st11('IQ-205', 'INT-R11f'), 'not_fired');
+  assert.equal(R.integrity.find((u) => u.code === 'IQ-202').risky, false);
+  // պահված վիճակ. INT-R11 → INT-R11a (կառուցիչով փոփոխված պայմանը պահպանվում է)
+  globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem() {} };
+  const { migrateState } = await import('../src/engine/store.js');
+  const saved = { declRulesSeeded: true, rulesSeeded2: true, rulesSeeded3: true, rulesSeeded4: true, rulesSeeded5: true, rulesSeeded6: true, rulesSeeded7: true, rulesSeeded8: true, rulesSeeded9: true, rulesSeeded10: true, rulesSeeded11: true,
+    customRules: SEEDS.filter((r) => !/^INT-R11/.test(r.id)).concat([{ ...SEEDS.find((r) => r.id === 'INT-R11a'), id: 'INT-R11', expression: 'doc.cash_total > 6000000' }]) };
+  const ids = migrateState(saved).customRules.filter((c) => /^INT-R11/.test(c.id));
+  assert.deepEqual(ids.map((c) => c.id).sort(), ['INT-R11a', 'INT-R11b', 'INT-R11c', 'INT-R11d', 'INT-R11e', 'INT-R11f']);
+  assert.equal(ids.find((c) => c.id === 'INT-R11a').expression, 'doc.cash_total > 6000000');
+});
+
+test('INT-R11c/e/f refinements: origin per row or person, only purchased own assets, third-party property only with a price', () => {
+  const R = evaluateAll(base);
+  const q = (code) => R.integrity.find((u) => u.code === code);
+  // R11c. թեկնածուի 5.2 մլն-ի ծագումը՝ «փոքր է 5 մլն-ից» → աշխատում է. կնոջ 1.5 մլն-ը (ծագում՝ նվիրատվություն) չի հաշվվում
+  assert.equal(q('IQ-204').results['INT-R11c'].status, 'fired');
+  // R11e. ժառանգված 30 մլն բնակարանը չի հաշվվում (IQ-205)
+  assert.equal(q('IQ-205').results['INT-R11e'].status, 'not_fired');
+  // R11f. վարձով բնակարան (փաստացի տիրապետվող, առանց գնի) → չի հաշվվում (IQ-202). երրորդ անձի անունով գնված մեքենա → հաշվվում է (IQ-204)
+  assert.equal(q('IQ-202').results['INT-R11f'].status, 'not_fired');
+  assert.equal(q('IQ-204').results['INT-R11f'].status, 'fired');
+});
+
+test('INT-07: AI web search (mock) only on request — passes name, patronymic, position, workplace (no SSN); outage → error', async () => {
+  const { adapters } = await import('../src/adapters/index.js');
+  const { setOutages } = await import('../src/adapters/transport.js');
+  setOutages({});
+  const r = adapters.aiWebSearch({ firstName: 'Սուրեն', lastName: 'Վարդանյան', patronymic: 'Կարենի', position: 'Վարչության պետ', workplace: 'Քաղաքաշինության կոմիտե' }, {});
+  assert.equal(r.value.length, 2);
+  assert.ok(r.value.every((x) => x.url && x.title && x.source));
+  assert.deepEqual(Object.keys(r.request.ai_web_search_request).sort(), ['first_name', 'last_name', 'patronymic', 'position', 'workplace']);
+  assert.equal(adapters.aiWebSearch({ firstName: 'Ռուզաննա', lastName: 'Պողոսյան' }, {}).value.length, 0);
+  setOutages({ ai: true });
+  assert.throws(() => adapters.aiWebSearch({ firstName: 'Սուրեն', lastName: 'Վարդանյան' }, {}));
+  setOutages({});
+  // ռիսկի գնահատման մեջ AI ծառայությանը դիմում չկա
+  const { getLog, clearLog } = await import('../src/adapters/transport.js');
+  clearLog();
+  evaluateAll(base);
+  assert.equal(getLog().filter((e) => e.service === 'ai').length, 0);
+});
+
+test('stored evaluations for integrity and parties (NFR-10): results change only after re-evaluation; party risk from stored units', async () => {
+  globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem() {} };
+  const { unitAutoEvaluations, unitWithStored, unitSnapshotOf } = await import('../src/engine/evaluations.js');
+  const { partyUnits, partiesWithStored, partyKey } = await import('../src/engine/store.js');
+  const ctx = { at: '2026-12-01T10:00:00Z', by: 'test' };
+  const R1 = evaluateAll(base);
+  // բարեվարքություն. շեմը 1 → 10, պահված արդյունքը չի փոխվում
+  const iStored = unitAutoEvaluations(R1.integrity, {}, ctx);
+  assert.equal(Object.keys(iStored).length, R1.integrity.length);
+  const R2 = evaluateAll({ ...base, variables: { int_admin_count: [{ value: 10, effectiveFrom: '2020-01-01' }] } });
+  const q2 = R2.integrity.find((u) => u.code === 'IQ-201');
+  const shown = unitWithStored(q2, iStored[q2.id]);
+  assert.equal(shown.results['INT-R8b'].status, 'fired');
+  assert.equal(shown.stale, true);
+  assert.equal(unitWithStored(q2, unitSnapshotOf(q2, ctx)).results['INT-R8b'].status, 'not_fired');
+  // կուսակցություններ. առավելագույն չափը 10 → 20 մլն
+  const pStored = unitAutoEvaluations(partyUnits(R1.parties), {}, ctx);
+  const R3 = evaluateAll({ ...base, variables: { party_max_donation: [{ value: 20000000, effectiveFrom: '2020-01-01' }] } });
+  const withOld = partiesWithStored(R3.parties, pStored);
+  const arsen = withOld.persons.find((x) => x.year === 2025 && x.names.includes('Արսեն Մարտիրոսյան'));
+  assert.equal(arsen.results['PAR-R1'].status, 'fired'); // պահված
+  assert.equal(arsen.stale, true);
+  assert.ok(withOld.parties.some((x) => x.stale));
+  // վերագնահատում. Արսենի պահված արդյունքը թարմանում է
+  const refreshed = partiesWithStored(R3.parties, { ...pStored, [partyKey('p', arsen.id)]: unitSnapshotOf(R3.parties.persons.find((x) => x.id === arsen.id), ctx) });
+  assert.equal(refreshed.persons.find((x) => x.id === arsen.id).results['PAR-R1'].status, 'not_fired');
 });

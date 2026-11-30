@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Chip, Grid, Stack, Typography, TextField, MenuItem } from '@mui/material';
-import { useStore } from '../engine/store.js';
+import { Alert, Chip, Grid, Stack, Typography, TextField, MenuItem } from '@mui/material';
+import { useStore, partyKey } from '../engine/store.js';
+import { ReevaluateButton, StaleBanner, StaleChip, EvaluationNote } from '../components/Reevaluation.jsx';
 import { detailRows } from '../data/epd/repository.js';
 import { lk } from '../data/epd/classifiers.js';
 import { PageHeader, Section, RuleResults, RiskChip, SimpleTable, KV, fmtAmd, fmtDate, navigate, InfoNote, EMPTY_FILTERS, FilterBar } from '../components/common.jsx';
@@ -8,12 +9,15 @@ import { ConclusionBox, ManualFlagBox, conclusionLabel } from '../components/cas
 import { applyFilters, firedIds } from './filters.js';
 
 const personPath = (p) => `/parties/person/${encodeURIComponent(p.id)}`;
+/** Կուսակցության հաշվետվության և նրա վճարողների պահված գնահատումների բանալիները */
+const partyKeys = (list) => [...new Set(list.flatMap((x) => [partyKey('r', x.reportUnit.id), ...x.persons.map((y) => partyKey('p', y.id))]))];
 
 export function PartiesList() {
   const { results, state } = useStore();
   const [year, setYear] = useState('');
   const [view, setView] = useState('parties');
   const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [notice, setNotice] = useState(null);
   const { parties, persons } = results.parties;
   const years = [...new Set(parties.map((p) => p.year))].sort();
   const rules = results.rules.filter((r) => r.direction === 'parties');
@@ -39,12 +43,19 @@ export function PartiesList() {
             <MenuItem value="">Բոլորը</MenuItem>{years.map((y) => <MenuItem key={y} value={y}>{y}</MenuItem>)}
           </TextField>
         )}
+        <Stack direction="row" sx={{ ml: 'auto !important' }}>
+          {view === 'parties'
+            ? <ReevaluateButton direction="parties" keys={partyKeys(list)} staleCount={list.filter((x) => x.stale).length} noun="կուսակցության հաշվետվություն (վճարողներով)" onDone={setNotice} />
+            : <ReevaluateButton direction="parties" keys={personRows.map((x) => partyKey('p', x.id))} staleCount={personRows.filter((x) => x.stale).length} noun="վճարող" onDone={setNotice} />}
+        </Stack>
       </Stack>
+      {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
+      <StaleBanner count={view === 'parties' ? list.filter((x) => x.stale).length : personRows.filter((x) => x.stale).length} noun={view === 'parties' ? 'կուսակցության' : 'վճարողի'} />
       {view === 'parties' ? (
         <Section>
           <SimpleTable onRowClick={(p) => navigate(`/parties/${p.id}`)} rows={list} columns={[
             { key: 'name', label: 'Կուսակցություն', render: (p) => <Typography sx={{ fontWeight: 600 }}>{p.name}</Typography> },
-            { key: 'year', label: 'Տարի' },
+            { key: 'year', label: 'Տարի', render: (x) => <>{x.year}<StaleChip stale={x.stale} /></> },
             { key: 'rep', label: 'Հաշվետվություն', render: (p) => `${lk('c_reporttype', p.reportUnit.report.reporttype)}, ${lk('c_wfstate', p.reportUnit.report.wfstateid)}` },
             { key: 'pp', label: 'Ռիսկային ֆիզ. անձինք', align: 'center', render: (p) => `${p.riskyPersons.length} / ${p.persons.length}` },
             { key: 'rf', label: 'Հաշվետվության կանոններ', align: 'center', render: (p) => p.reportUnit.firedCount + p.reportUnit.manual.length || '—' },
@@ -66,7 +77,7 @@ function PersonsTable({ rows, party }) {
   return (
     <SimpleTable onRowClick={(p) => navigate(personPath(p))} rows={rows} columns={[
       { key: 'n', label: 'Անձ', render: (p) => <><Typography variant="body2" sx={{ fontWeight: 600 }}>{p.names.join(' / ')}</Typography><Typography variant="caption" color="text.secondary">{p.identifier ? `identitydocumentnumber՝ ${p.identifier}` : 'Նույնականացնող տվյալ չկա (միավորված է անունով)'}</Typography></> },
-      { key: 'y', label: 'Տարի', render: (p) => p.year },
+      { key: 'y', label: 'Տարի', render: (p) => <>{p.year}<StaleChip stale={p.stale} /></> },
       ...(party ? [{ key: 'tp', label: 'Այս կուսակցությանը', align: 'right', render: (p) => fmtAmd(p.payments.filter((x) => x.reportId === party.id).reduce((s, x) => s + x.amount, 0)) }] : []),
       { key: 't', label: 'Ընդհանուր (բոլոր կուսակցություններ)', align: 'right', render: (p) => fmtAmd(p.total) },
       { key: 'f', label: 'Աշխատած կանոններ', render: (p) => <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 0.5 }}>{firedIds(p.results).map((id) => <Chip key={id} size="small" color="error" variant="outlined" label={id} />)}{Object.values(p.results).filter((r) => r.status === 'not_evaluated').map((r) => <Chip key={r.ruleId} size="small" color="warning" variant="outlined" label={`${r.ruleId}?`} />)}{p.manual.length > 0 && <Chip size="small" color="secondary" variant="outlined" label="ձեռքով" />}</Stack> },
@@ -88,11 +99,12 @@ export function PartyDetail({ id }) {
       <PageHeader back={{ to: '/parties', label: 'Կուսակցություններ' }} title={`${p.name} — ${rep.year} տարեկան հաշվետվություն`} subtitle={`${rep.code} · ${lk('c_reportkind', rep.reportkind)} · ${lk('c_wfstate', rep.wfstateid)} · ներկայացվել է ${fmtDate(rep.submittedon?.slice(0, 10))}`} actions={<RiskChip risky={p.risky} />} />
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, lg: 8 }}>
+          <EvaluationNote evaluation={ru.evaluation} stale={p.stale} direction="parties" keys={partyKeys([p])} />
           <Section title={`Ռիսկային ֆիզիկական անձինք (${p.riskyPersons.length})`}>
             <PersonsTable rows={p.riskyPersons} party={ru} />
           </Section>
           <Section title="Հաշվետվության մակարդակի կանոններ">
-            {Object.keys(ru.results).length ? <RuleResults results={ru.results} rules={results.rules} /> : <Typography color="text.secondary">Հաշվետվության մակարդակի իրականացված կանոններ չկան (SRS կանոններ 5, 7, 8՝ չիրականացված)։ Կարելի է ստեղծել կառուցիչով։</Typography>}
+            {Object.keys(ru.results).length ? <RuleResults results={ru.results} rules={results.rules} /> : <Typography color="text.secondary">Հաշվետվության մակարդակի միացված կանոններ չկան։ Կարելի է ստեղծել կառուցիչով։</Typography>}
           </Section>
           <Section title={`Բոլոր վճարողները (${p.persons.length})`}><PersonsTable rows={p.persons} party={ru} /></Section>
           <Section title="Մուտքեր և ելքեր (de_reportcashflow, կանոն 8)">
@@ -135,7 +147,7 @@ export function PartyPersonDetail({ id }) {
       {p.declarantProfile && <InfoNote>Անձը EPD-ում հայտարարատու է ({p.declarantProfile.firstname} {p.declarantProfile.lastname})։ {p.declaration ? `Կանոն 2-ը համեմատում է վճարումները ${p.declaration.code} հայտարարագրի ընթացիկ տարեկան ծախսի հետ։` : `${p.year} թ. տարեկան հայտարարագիր չկա, կանոն 2-ը չի կիրառվում։`}</InfoNote>}
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, lg: 8 }}>
-          <Section title="Ռիսկային նշումներ (PAR-05)"><RuleResults results={p.results} rules={results.rules} /></Section>
+          <Section title="Ռիսկային նշումներ (PAR-05)"><EvaluationNote evaluation={p.evaluation} stale={p.stale} direction="parties" keys={[partyKey('p', p.id)]} /><RuleResults results={p.results} rules={results.rules} /></Section>
           <Section title={`Վճարումներ (${p.payments.length}) — ${fmtAmd(p.total)}`}>
             <SimpleTable dense rows={p.payments.map((x, i) => ({ ...x, id: i }))} columns={[
               { key: 'partyName', label: 'Կուսակցություն' },

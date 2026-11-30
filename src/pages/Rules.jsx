@@ -1,15 +1,13 @@
 import { useMemo, useRef, useState } from 'react';
 import {
-  Box, Button, Chip, Stack, Switch, Tab, Tabs, TextField, MenuItem, Typography, Alert, IconButton, Tooltip, Dialog, DialogTitle, DialogContent, Paper, FormControlLabel, ToggleButton, ToggleButtonGroup,
+  Box, Button, Chip, Stack, Switch, Tab, Tabs, TextField, MenuItem, Typography, Alert, IconButton, Tooltip, Paper, FormControlLabel, ToggleButton, ToggleButtonGroup,
 } from '@mui/material';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import AddIcon from '@mui/icons-material/Add';
-import CloseIcon from '@mui/icons-material/Close';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { useStore, can } from '../engine/store.js';
 import { DIRECTIONS } from '../rules/common.js';
-import { MANUAL_RULES, notImplementedRules } from '../rules/catalog.js';
+import { MANUAL_RULES } from '../rules/catalog.js';
 import { METRICS } from '../engine/metrics.js';
 import { parse, dependencies } from '../engine/expression.js';
 import { declarationWeightTotal, manualMaxWeight, WEIGHT_TOTAL } from '../engine/evaluator.js';
@@ -22,7 +20,7 @@ import { treeFromExpression, treeToExpression, emptyTree } from '../engine/condi
 
 /**
  * «Կանոններ» էջ. ներդիրներ՝ ըստ ուղղությունների (COM-02)։ Կանոնի խմբագրման միասնական էջը (կառուցիչով, COM-01) բացվում է «Նոր կանոն» կամ «Խմբագրել»
- * գործողություններով (#/rules/new/<ուղղություն>, #/rules/edit/<ID>), չիրականացված կանոնները՝ պատուհանով։
+ * գործողություններով (#/rules/new/<ուղղություն>, #/rules/edit/<ID>)։
  * Պատրաստի կանոնների կրկնօրինակումը (COM-06)՝ ցանկում
  */
 const DIRS = Object.keys(DIRECTIONS);
@@ -41,7 +39,6 @@ export function ruleStats(results) {
 
 export default function RulesPage({ tab, editId }) {
   const { results } = useStore();
-  const [notImpl, setNotImpl] = useState(false);
   // կանոնի խմբագրում (#/rules/edit/<ID>; հին հասցե՝ #/rules/builder/<ID>) և նոր կանոն (#/rules/new/<ուղղություն>)
   if (tab === 'edit' || tab === 'builder' || tab === 'new') {
     const isNew = tab === 'new' || !editId;
@@ -55,7 +52,6 @@ export default function RulesPage({ tab, editId }) {
     );
   }
   const dir = DIRS.includes(tab) ? tab : 'declarations';
-  const notImplHere = notImplementedRules.filter((r) => r.direction === dir);
   return (
     <>
       <PageHeader title="Կանոններ" subtitle="Ռիսկի չափորոշիչների իրականացումը (կանոններ). յուրաքանչյուր կանոն պատկանում է մեկ ուղղության (COM-02)" />
@@ -63,18 +59,8 @@ export default function RulesPage({ tab, editId }) {
         <Tabs value={dir} onChange={(e, v) => navigate(`/rules/${v}`)} variant="scrollable">
           {DIRS.map((d) => <Tab key={d} value={d} label={DIRECTIONS[d]} />)}
         </Tabs>
-        <Button size="small" color="warning" startIcon={<InfoOutlinedIcon />} disabled={!notImplHere.length} onClick={() => setNotImpl(true)} sx={{ mb: 0.5, alignSelf: { xs: 'flex-start', md: 'auto' } }}>
-          Չիրականացված կանոններ ({notImplHere.length})
-        </Button>
       </Stack>
       <RuleList key={dir} dir={dir} />
-      <Dialog open={notImpl} onClose={() => setNotImpl(false)} maxWidth="lg" fullWidth>
-        <DialogTitle sx={{ pr: 6 }}>
-          Չիրականացված կանոններ՝ {DIRECTIONS[dir]}
-          <IconButton aria-label="Փակել" onClick={() => setNotImpl(false)} sx={{ position: 'absolute', right: 8, top: 8 }}><CloseIcon /></IconButton>
-        </DialogTitle>
-        <DialogContent><NotImplementedList direction={dir} /></DialogContent>
-      </Dialog>
     </>
   );
 }
@@ -354,21 +340,3 @@ function RuleEditor({ ruleId: editId, newDirection = 'declarations' }) {
   );
 }
 
-export function NotImplementedList({ direction } = {}) {
-  const rows = direction ? notImplementedRules.filter((r) => r.direction === direction) : notImplementedRules;
-  return (
-    <>
-      <InfoNote severity="warning">Այս կանոնները չեն իրականացված, քանի որ անհրաժեշտ տվյալը բացակայում է կամ բանաձևը ճշտված չէ։ Բացակայող տվյալը կամ բանաձևը չի հորինվել։</InfoNote>
-      <Section>
-        <SimpleTable rows={rows} columns={[
-          { key: 'id', label: 'ID' },
-          { key: 't', label: 'Կանոն', render: (r) => <><Typography variant="body2" sx={{ fontWeight: 600 }}>{r.title}</Typography><Typography variant="caption" color="text.secondary">{r.srsRef}</Typography></> },
-          ...(direction ? [] : [{ key: 'd', label: 'Ուղղություն', render: (r) => DIRECTIONS[r.direction] }]),
-          { key: 'rt', label: 'Պատճառի տեսակ', render: (r) => <Chip size="small" variant="outlined" label={{ data: 'Բացակայող տվյալ', formula: 'Բանաձևը ճշտված չէ', scope: 'Կանոն չէ / AI' }[r.reasonType]} /> },
-          { key: 'r', label: 'Պատճառ', render: (r) => <Typography variant="body2">{r.reason}</Typography> },
-          { key: 'q', label: 'Բաց հարց', render: (r) => r.questions.join(', ') || '—' },
-        ]} />
-      </Section>
-    </>
-  );
-}

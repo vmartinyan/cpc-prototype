@@ -8,7 +8,8 @@ import { createContext, useContext, useEffect, useMemo, useState, useCallback } 
 import { createElement } from 'react';
 import { evaluateAll } from './evaluator.js';
 import { finalizeRecord, demoPenalties } from '../data/penalties.js';
-import { autoEvaluations, snapshotOf, withStored, giftAutoEvaluations, giftSnapshotOf, giftWithStored } from './evaluations.js';
+import { autoEvaluations, snapshotOf, withStored, giftAutoEvaluations, giftSnapshotOf, giftWithStored, unitAutoEvaluations, unitSnapshotOf, unitWithStored } from './evaluations.js';
+import { PARTY_POLICY } from '../rules/parties.js';
 import { DEFAULT_USERS } from './auth.js';
 import { RULE_SEEDS, SEED_BATCHES } from '../rules/catalog.js';
 
@@ -27,6 +28,8 @@ export const INITIAL_STATE = {
   declRulesSeeded: true, // հայտարարագրերի կանոններն արդեն կառուցիչով են (նախորդ տարբերակում՝ կոդով, կարգավորումը՝ ruleConfig)
   rulesSeeded2: true, // նվերների, կուսակցությունների և բարեվարքության կանոնների մի մասն արդեն կառուցիչով է (SEED_BATCHES)
   rulesSeeded3: true, // բանալի բառերի կանոններն արդեն կառուցիչով են (keywords())
+  rulesSeeded12: true, // INT-R11b…R11f կառուցիչով են
+  rulesSeeded11: true, // INT-R1 կառուցիչով է
   rulesSeeded10: true, // PAR-R5 կառուցիչով է
   rulesSeeded9: true, // PAR-R4 կառուցիչով է
   rulesSeeded8: true, // PAR-R3 կառուցիչով է
@@ -44,6 +47,9 @@ export const INITIAL_STATE = {
   // լռելյայն՝ ցուցադրական տվյալներ (mock EPD-ի անձանց համար), որպեսզի DEC-R3/DEC-R4-ի օրինակները երևան
   penalties: { records: demoPenalties(), imports: [{ fileName: 'Ցուցադրական տվյալներ', at: null, by: null, added: demoPenalties().length, replaced: true }] },
   penaltiesSeeded: true, // ցուցադրական տույժերն արդեն ավելացվել են (օգտատիրոջ ջնջումից հետո կրկին չեն ավելացվում)
+  integrityEvaluations: {}, // հարցաթերթիկների պահված գնահատումներ. unitId → { at, by, auto, sig, localSig, results, firedCount, risky }
+  partyEvaluations: {}, // կուսակցությունների պահված գնահատումներ. «p:<անձ>» կամ «r:<հաշվետվություն>» → նույն կառուցվածքը
+  webSearches: {}, // հարցաթերթիկների համացանցային որոնումներ (INT-07, մասնագետի պահանջով). unitId → [{ at, by, request, results, error }]
   giftEvaluations: {}, // նվերների պահված գնահատումներ (վերագնահատում). unitId → { at, by, auto, sig, localSig, results, firedCount, risky }
   declEvaluations: {}, // հայտարարագրերի պահված գնահատումներ (վերագնահատում). unitId → { at, by, auto, sig, localSig, score, risky, scopes }
 };
@@ -52,8 +58,10 @@ export const INITIAL_STATE = {
 const OLD_PARAMS = {
   'DEC-R1': { budget: 'min_living_budget' }, 'DEC-R6': { threshold: 'cash_threshold', ratio: 'cash_ratio' }, 'DEC-R6-2': { threshold: 'cash_threshold', ratio: 'cash_ratio' },
   'GIF-R1': { threshold: 'gift_large_threshold' }, 'GIF-R2': { ratio: 'gift_count_growth' }, 'GIF-R3': { ratio: 'gift_value_growth' }, 'GIF-R4': { mult: 'gift_unusual_mult' },
-  'PAR-R1': { max: 'party_max_donation' }, 'INT-R5b': { keywords: 'kw_disciplinary' }, 'INT-R7b': { keywords: 'kw_prosecution' }, 'INT-R8c': { keywords: 'kw_administrative' }, 'INT-R9c': { keywords: 'kw_civil' }, 'INT-R8b': { threshold: 'int_admin_count' }, 'INT-R9b': { threshold: 'int_civil_count' }, 'INT-R11': { threshold: 'cash_threshold' },
+  'PAR-R1': { max: 'party_max_donation' }, 'INT-R5b': { keywords: 'kw_disciplinary' }, 'INT-R7b': { keywords: 'kw_prosecution' }, 'INT-R8c': { keywords: 'kw_administrative' }, 'INT-R9c': { keywords: 'kw_civil' }, 'INT-R8b': { threshold: 'int_admin_count' }, 'INT-R9b': { threshold: 'int_civil_count' }, 'INT-R11a': { threshold: 'cash_threshold' },
 };
+/** Վերանվանված սկզբնական կանոններ. նոր նույնացուցիչ → նախկին */
+const LEGACY_IDS = { 'INT-R11a': 'INT-R11' };
 /** Սկզբնական կանոնի պայմանը՝ նախկին պարամետրերի արժեքներով (այլ փոփոխական՝ var.<այլ>, ֆիքսված արժեք՝ թվով) */
 function seedExpression(seed, params) {
   let expression = seed.expression;
@@ -77,6 +85,8 @@ function load() {
 /** Պահված (նախորդ տարբերակների) վիճակի համապատասխանեցում ընթացիկին */
 export function migrateState(saved) {
   const st = { ...INITIAL_STATE, ...saved };
+  // INT-R11-ը վերանվանվել է INT-R11a (գույքային դրության կանոններ 11a–11f)
+  if (st.customRules) st.customRules = st.customRules.map((c) => (c.id === 'INT-R11' ? { ...c, id: 'INT-R11a' } : c.kind === 'copy' && c.base === 'INT-R11' ? { ...c, base: 'INT-R11a' } : c));
   // նախորդ տարբերակներ. կանոնները կոդով էին (կարգավորումը՝ ruleConfig). դրանք դառնում են կառուցիչով կանոններ՝
   // պահպանելով անվանումը, նկարագրությունը, քաշը, միացված լինելը, կառուցիչով փոխված պայմանը և պարամետրերի արժեքները.
   // այդ կանոնների կրկնօրինակները (COM-06) նույնպես դառնում են կառուցիչով կանոններ
@@ -85,8 +95,9 @@ export function migrateState(saved) {
     const cfg = { ...(st.ruleConfig || {}) };
     const have = new Set((st.customRules || []).map((c) => c.id));
     const seeds = RULE_SEEDS.filter((r) => batch.ids.includes(r.id) && !have.has(r.id)).map((r) => {
-      const c = cfg[r.id] || {};
-      delete cfg[r.id];
+      const old = LEGACY_IDS[r.id] || r.id;
+      const c = cfg[old] || {};
+      delete cfg[old];
       return { ...r, title: c.title || r.title, description: c.criterion || r.description, expression: c.expression || seedExpression(r, c.params), weight: c.weight ?? r.weight, enabled: c.enabled ?? r.enabled };
     });
     const custom = (st.customRules || []).map((c) => {
@@ -125,6 +136,14 @@ export function migrateState(saved) {
   // PAR-R1. ստուգվում են միայն ՀԾՀ-ով նույնականացված անձինք (doc.has_ssn). չփոխված նախորդ պայմանը և նկարագրությունը թարմացվում են
   const r1p = RULE_SEEDS.find((x) => x.id === 'PAR-R1');
   st.customRules = st.customRules.map((c) => (c.id === 'PAR-R1' && c.expression === 'doc.total_payments > var.party_max_donation' ? { ...c, expression: r1p.expression, description: r1p.description } : c));
+  // INT-R4. հարցաթերթիկից՝ միայն համեմատվող տարիներին գործած անդամակցությունները. չփոխված նախորդ պայմանը և նկարագրությունը թարմացվում են
+  const r4i = RULE_SEEDS.find((x) => x.id === 'INT-R4');
+  st.customRules = st.customRules.map((c) => (c.id === 'INT-R4' && c.expression === 'doc.has_party_membership != decl.has_party_membership or missing(decl.party_names, party_membership.partyname) > 0 or missing(party_membership.partyname, decl.party_names) > 0' ? { ...c, expression: r4i.expression, description: r4i.description } : c));
+  // INT-R8b, INT-R9b. շեմը՝ 1, օպերատորը՝ ≥ (ԿԿՀ). չփոխված նախորդ նկարագրությունը թարմացվում է
+  for (const id of ['INT-R8b', 'INT-R9b']) {
+    const seed = RULE_SEEDS.find((x) => x.id === id);
+    st.customRules = st.customRules.map((c) => (c.id === id && /համեմատման օպերատորը SRS-ում նշված չէ/.test(c.description || '') ? { ...c, description: seed.description } : c));
+  }
   // նախորդ տարբերակում պահված վիճակ՝ առանց ցուցադրական տույժերի
   if (!saved.penaltiesSeeded && !saved.penalties) st.penalties = INITIAL_STATE.penalties;
   // տույժերի գրառումներ առանց id-ի (նախորդ տարբերակ)
@@ -134,6 +153,26 @@ export function migrateState(saved) {
   if ((st.users || []).some((u) => oldSsn(u.ssn))) Object.assign(st, { users: INITIAL_STATE.users, session: null, authLog: [] });
   if (st.penalties?.records?.some((r) => r.id?.startsWith('PN-DEMO-') && oldSsn(r.ssn))) st.penalties = { ...st.penalties, records: [...demoPenalties(), ...st.penalties.records.filter((r) => !r.id?.startsWith('PN-DEMO-'))] };
   return st;
+}
+
+/** Կուսակցությունների գնահատման միավորները պահված արդյունքների բանալիներով (վճարող՝ «p:», հաշվետվություն՝ «r:») */
+export const partyKey = (kind, id) => `${kind}:${id}`;
+export function partyUnits(p) {
+  return [...p.persons.map((u) => ({ ...u, id: partyKey('p', u.id) })), ...p.reports.map((u) => ({ ...u, id: partyKey('r', u.id) }))];
+}
+/** Կուսակցություններ՝ պահված արդյունքներով. կուսակցության ռիսկը հաշվվում է պահված վճարողներից և հաշվետվությունից (PAR-04) */
+export function partiesWithStored(p, stored) {
+  const persons = p.persons.map((u) => unitWithStored(u, stored[partyKey('p', u.id)]));
+  const reports = p.reports.map((u) => unitWithStored(u, stored[partyKey('r', u.id)]));
+  const pById = new Map(persons.map((u) => [u.id, u]));
+  const rById = new Map(reports.map((u) => [u.id, u]));
+  const parties = p.parties.map((pp) => {
+    const reportUnit = rById.get(pp.reportUnit.id);
+    const ps = pp.persons.map((x) => pById.get(x.id));
+    const riskyPersons = ps.filter((x) => x.risky);
+    return { ...pp, reportUnit, persons: ps, riskyPersons, stale: reportUnit.stale || ps.some((x) => x.stale), risky: PARTY_POLICY.isPartyRisky({ riskyPersons: riskyPersons.length, reportFired: reportUnit.firedCount, manual: reportUnit.manual.length }) };
+  });
+  return { persons, reports, parties };
 }
 
 const Ctx = createContext(null);
@@ -159,16 +198,29 @@ export function StoreProvider({ children }) {
     const patch = giftAutoEvaluations(live.gifts, state.giftEvaluations, { at: new Date().toISOString(), by: ROLES[state.role] });
     if (Object.keys(patch).length) setState((s) => ({ ...s, giftEvaluations: { ...(s.giftEvaluations || {}), ...patch } }));
   }, [live, state.giftEvaluations, state.role]);
+  // Բարեվարքություն և կուսակցություններ. նույն սկզբունքով (NFR-10)
+  useEffect(() => {
+    const ctx = { at: new Date().toISOString(), by: ROLES[state.role] };
+    const ip = unitAutoEvaluations(live.integrity, state.integrityEvaluations, ctx);
+    const pp = unitAutoEvaluations(partyUnits(live.parties), state.partyEvaluations, ctx);
+    if (Object.keys(ip).length || Object.keys(pp).length) setState((s) => ({ ...s, integrityEvaluations: { ...(s.integrityEvaluations || {}), ...ip }, partyEvaluations: { ...(s.partyEvaluations || {}), ...pp } }));
+  }, [live, state.integrityEvaluations, state.partyEvaluations, state.role]);
   const results = useMemo(() => ({
     ...live,
     declarations: live.declarations.map((u) => withStored(u, state.declEvaluations?.[u.id])),
     gifts: live.gifts.map((u) => giftWithStored(u, state.giftEvaluations?.[u.id])),
-  }), [live, state.declEvaluations, state.giftEvaluations]);
+    integrity: live.integrity.map((u) => unitWithStored(u, state.integrityEvaluations?.[u.id])),
+    parties: partiesWithStored(live.parties, state.partyEvaluations || {}),
+  }), [live, state.declEvaluations, state.giftEvaluations, state.integrityEvaluations, state.partyEvaluations]);
   /** Վերագնահատում. նշված փաստաթղթերի (հայտարարագրեր կամ նվերներ) պահված արդյունքը փոխարինվում է ընթացիկ գնահատմամբ */
   const reevaluate = useCallback((ids, direction = 'declarations') => {
     const at = new Date().toISOString();
     const by = ROLES[state.role];
-    const [key, units, snap] = direction === 'gifts' ? ['giftEvaluations', live.gifts, giftSnapshotOf] : ['declEvaluations', live.declarations, snapshotOf];
+    const [key, units, snap] = {
+      gifts: ['giftEvaluations', live.gifts, giftSnapshotOf],
+      integrity: ['integrityEvaluations', live.integrity, unitSnapshotOf],
+      parties: ['partyEvaluations', partyUnits(live.parties), unitSnapshotOf],
+    }[direction] || ['declEvaluations', live.declarations, snapshotOf];
     const byId = new Map(units.map((u) => [u.id, u]));
     setState((s) => ({ ...s, [key]: { ...(s[key] || {}), ...Object.fromEntries(ids.filter((id) => byId.has(id)).map((id) => [id, snap(byId.get(id), { at, by })])) } }));
   }, [live, state.role]);

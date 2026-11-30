@@ -6,11 +6,12 @@ import { PageHeader, Section, SimpleTable, JsonView, InfoNote } from '../compone
 
 const USES = {
   bpr: 'PAR-R6 (կանոն 6), կառուցիչ՝ ext.bpr_name_match, ext.bpr_is_dead',
-  pek: 'Կառուցիչ՝ ext.pek_income_year, ext.pek_income_prev_year (SRS-ի կատալոգի կանոններ 3, 4՝ չիրականացված)',
+  pek: 'Կառուցիչ՝ ext.pek_income_year, ext.pek_income_prev_year (կուսակցությունների կանոններ 3, 4-ում՝ ext.family_net_income_period, ext.family_net_income_year)',
   cadastre: 'Կառուցիչ՝ ext.cadastre_owned_count',
   police: 'Կառուցիչ՝ ext.vehicles_count',
   civil: 'DEC-R2 (ընտանիքի անդամներ, մերձավոր ազգականներ, խնամիներ, մահվան ակտեր), կառուցիչ՝ ext.civil_*',
   business: 'Չի օգտագործվում (անձով որոնում չկա, Q-53)',
+  ai: 'INT-07. համացանցում թեկնածուի մասին նյութերի որոնում՝ միայն մասնագետի պահանջով (բարեվարքության հարցաթերթիկի էջ). ռիսկի կանոններում չի օգտագործվում',
 };
 
 export default function ExternalPage() {

@@ -26,7 +26,6 @@ export const statusColors = {
   fired: colors.error.main, // կանոնը աշխատել է
   notFired: colors.success.main, // կանոնը չի աշխատել
   notEvaluated: colors.warning.main, // չի գնահատվել (COM-17)
-  notImplemented: '#7B8794', // չիրականացված կանոն
   manual: colors.secondary.main, // ձեռքով ռիսկային նշում (COM-20)
 };
 

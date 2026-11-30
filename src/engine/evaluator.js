@@ -200,7 +200,7 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
       // keywords(). գտնված բառերը, դաշտը և տեքստը
       if ([...trace.keys()].some((k) => k.startsWith('keywords('))) details.push({ title: 'Բանալի բառեր', values: found.length ? found.map((h) => ({ label: `Գտնվել է «${h.keyword}»՝ ${tableLabel(direction, h.table)}.${h.field}`, value: h.text, kind: 'text' })) : [{ label: 'Արդյունք', value: 'Բանալի բառեր չեն գտնվել', kind: 'text' }] });
       // missing()/common(). որ տարրերն են բացակայում մյուս ցուցակում կամ համընկնում
-      if (lists.length) details.push({ title: 'Ցուցակների համադրում (անկախ բառերի հերթականությունից, մեծատառից և չակերտներից)', values: lists.map((l) => {
+      if (lists.length) details.push({ title: 'Ցուցակների համադրում (անկախ բառերի հերթականությունից, մեծատառից, չակերտներից և կետադրությունից)', values: lists.map((l) => {
         const [a, b] = l.args.map((n) => `«${refName(direction, n, derived, state)}»`);
         return { label: l.fn === 'missing' ? `${a}-ից չկան ${b}-ում` : `${a}-ից կան ${b}-ում`, value: l.items.join('; ') || '—', kind: 'text' };
       }) });
@@ -670,6 +670,7 @@ function evaluateIntegrity(state, rules) {
       liability: sectionOf('de_integrityliability', iq),
       interests: sectionOf('de_integrityinterests', iq),
       rows: (t) => detailRows(iq, t),
+      section: (t) => sectionOf(t, iq),
       table: (t) => detailRows(iq, t),
       // Համեմատություն հայտարարագրերի հետ (INT-05). անձը կապվում է կենդանի պրոֆիլով (originalprofile = originaldeclarant)
       declarations: declarationsOfPerson(iq.originalprofile).filter((d) => d.declaranttype !== DECLARANT_TYPE.family),

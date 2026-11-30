@@ -14,13 +14,13 @@ const MIN_LIVING_BUDGET = [[2023, 75326], [2024, 75529], [2025, 78836], [2026, 8
 
 export const VARIABLE_DEFS = [
   // ── Հայտարարագրեր
-  { key: 'min_living_budget', direction: 'declarations', label: 'Նվազագույն բյուջե (1 անձ, ամսական)', unit: 'AMD', type: 'number',
+  { key: 'min_living_budget', direction: 'declarations', directions: ['declarations', 'integrity'], label: 'Նվազագույն բյուջե (1 անձ, ամսական)', unit: 'AMD', type: 'number',
     history: MIN_LIVING_BUDGET, srsValue: 'ԿԿՀ-ից (արժեքը SRS-ում տրված չէ)', note: 'Կենսաապահովման նվազագույն բյուջե (1 անձի հաշվով, ամսական). Նախասահմանված արժեքները (2023–2026՝ 75 326, 75 529, 78 836, 85 091 ֏) վերցված են «Նվազագույն սպառողական զամբյուղ» փոփոխականից՝ Q-47(բ) վարկածով, որ դրանք նույն մեծությունն են։ Տարեկան է, ունի գործողության սկզբի ամսաթիվ, հաշվարկն օգտագործում է հաշվետու տարվա արժեքը։ Ընտանիքի կազմով հաշվարկում բազմապատկվում է անձանց թվով (DEC-02)։ Ամսական/տարեկան լինելը SRS-ում ճշտված չէ. նախատիպում DEC-R1-ը ստուգում է՝ ԸՏԾ − բյուջե × 12 × անձանց թիվ ≤ 0։' },
   { key: 'dec_threshold', direction: 'declarations', label: 'Վերլուծության շեմ', unit: 'միավոր', type: 'number',
     history: [{ value: 60, effectiveFrom: '2020-01-01' }], srsValue: '60 միավոր', note: 'Հայտարարագրի վերլուծության շեմ (համախառն միավոր). Կիրառվում է առանձին և ընդհանուր ընտանիքի կազմով հաշվարկի վրա (DEC-04)' },
   { key: 'cash_threshold', direction: 'declarations', directions: ['declarations', 'integrity'], label: 'Կանխիկի շեմ', unit: 'AMD', type: 'number',
     history: [{ value: 5000000, effectiveFrom: '2020-01-01' }], srsValue: '5 մլն ՀՀ դրամ', note: 'Կանխիկի չափորոշիչ (DEC-R6) և բարեվարքության չափորոշիչ 11' },
-  { key: 'cash_ratio', direction: 'declarations', label: 'Կանխիկ/անկանխիկ հարաբերակցություն', unit: 'անգամ', type: 'number',
+  { key: 'cash_ratio', direction: 'declarations', directions: ['declarations', 'integrity'], label: 'Կանխիկ/անկանխիկ հարաբերակցություն', unit: 'անգամ', type: 'number',
     history: [{ value: 3, effectiveFrom: '2020-01-01' }], srsValue: '3 անգամ', note: 'Կանխիկի և անկանխիկ միջոցների հարաբերակցություն. Կանխիկի չափորոշիչ (DEC-R6)' },
   { key: 'mortgage_keywords', direction: 'declarations', label: 'Հիփոթեքի բանալի բառեր', type: 'list',
     history: [{ value: ['հիփոթ', 'հիպոթ', 'հիպոտ', 'hipot', 'ипот', 'mortg'], effectiveFrom: '2020-01-01' }], srsValue: '«հիփոթ», «հիպոթ», «հիպոտ», «hipot», «ипот», «mortg»',
@@ -48,9 +48,11 @@ export const VARIABLE_DEFS = [
   { key: 'kw_civil', direction: 'integrity', label: 'Բանալի բառեր՝ քաղաքացիական', note: 'Բանալի բառեր՝ քաղաքացիական գործեր (չափորոշիչ 9)', type: 'list',
     history: [{ value: ['սնանկություն', 'ալիմենտ'], effectiveFrom: '2020-01-01' }], srsValue: '«սնանկություն», «ալիմենտ»' },
   { key: 'int_admin_count', direction: 'integrity', label: 'Վարչական պատասխանատվությունների քանակի շեմ', unit: 'հատ', type: 'number',
-    history: [{ value: 10, effectiveFrom: '2020-01-01' }], srsValue: '10 (օրինակ)' },
+    history: [{ value: 1, effectiveFrom: '2020-01-01' }], srsValue: '1 (ԿԿՀ, 30.11.2026)', note: 'Կանոն 8(բ). ռիսկային է, եթե վարչական պատասխանատվությունների քանակը ≥ շեմ (առնվազն մեկ)' },
   { key: 'int_civil_count', direction: 'integrity', label: 'Քաղաքացիական գործերի քանակի շեմ', unit: 'հատ', type: 'number',
-    history: [{ value: 3, effectiveFrom: '2020-01-01' }], srsValue: '3 (օրինակ)' },
+    history: [{ value: 1, effectiveFrom: '2020-01-01' }], srsValue: '1 (ԿԿՀ, 30.11.2026)', note: 'Կանոն 9(բ). ռիսկային է, եթե քաղաքացիական գործերի քանակը ≥ շեմ (առնվազն մեկ)' },
+  { key: 'int_acquisition_years', direction: 'integrity', label: 'Ձեռքբերումների դիտարկվող տարիներ', unit: 'տարի', type: 'number', note: 'Կանոն 11e. ձեռքբերումները համեմատվում են եկամուտների հետ լրացման օրվան նախորդող այսքան տարում',
+    history: [{ value: 3, effectiveFrom: '2020-01-01' }], srsValue: '3 (ԿԿՀ, 30.11.2026)' },
   { key: 'int_decl_years', direction: 'integrity', label: 'Համեմատվող հայտարարագրերի տարիներ', unit: 'տարի', type: 'number', note: 'Բարեվարքության հարցաթերթիկը համեմատվում է թեկնածուի նախորդ այսքան տարվա տարեկան հայտարարագրերի հետ (decl.* փոփոխականներ, INT-05). արժեքը SRS-ում սահմանված չէ (Q-32), նախատիպում՝ 3',
     history: [{ value: 3, effectiveFrom: '2020-01-01' }], srsValue: 'Արժեքը սահմանված չէ (Q-32)' },
 

@@ -11,6 +11,7 @@ import { getRealtyOwned } from '../data/external/cadastre.js';
 import { getVehicleInfo } from '../data/external/policeRoad.js';
 import { getActs } from '../data/external/civil.js';
 import { companyInfo } from '../data/external/business.js';
+import { webSearch } from '../data/external/ai.js';
 
 export const SERVICES = {
   bpr: {
@@ -57,6 +58,13 @@ export const SERVICES = {
     srs: '11.5.6',
     docs: 'moj-business.company_info.v1',
     endpoints: { company_info: { url: 'https://moj-business.gip.ekeng.am/company_info/v1', handler: companyInfo, sample: { br_company_info_request: { by_tax_id: { tax_id: '02598765' } } } } },
+  },
+  ai: {
+    name: 'AI ծառայություն (համացանցային որոնում)',
+    short: 'AI',
+    srs: 'INT-07',
+    docs: 'Արտաքին AI ծառայություն (Q-35, տարբերակ ա). նախատիպում՝ mock',
+    endpoints: { web_search: { url: 'https://ai.example.am/web_search', handler: webSearch, sample: { ai_web_search_request: { first_name: 'Սուրեն', last_name: 'Վարդանյան', patronymic: 'Կարենի', position: 'Վարչության պետ', workplace: 'Քաղաքաշինության կոմիտե' } } } },
   },
 };
 

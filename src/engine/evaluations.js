@@ -60,7 +60,8 @@ export function autoEvaluations(units, stored, { at, by }) {
   return patch;
 }
 
-// ───────────────────────────── նվերներ (նույն սկզբունքով, NFR-10)
+// ───────────────────────────── նվերներ, բարեվարքություն, կուսակցություններ (նույն սկզբունքով, NFR-10)
+// միավորը՝ { id, results, firedCount, risky, manual }. կուսակցություններում բանալին՝ «p:»/«r:» նախածանցով
 /** Նվերի կանոնների արդյունքների համառոտ նկարագիր */
 export const giftResultSignature = (unit) => JSON.stringify(Object.values(unit.results || {}).map((r) => `${r.ruleId}:${r.status}`).sort());
 
@@ -81,6 +82,18 @@ export function giftAutoEvaluations(units, stored, { at, by }) {
   for (const u of units) {
     const ev = stored?.[u.id];
     if (!ev) patch[u.id] = giftSnapshotOf(u, { at, by: 'Ավտոմատ (նոր ձևաթուղթ)', auto: true });
+    else if (ev.localSig !== localSignature(u)) patch[u.id] = giftSnapshotOf(u, { at, by, auto: true });
+  }
+  return patch;
+}
+
+export const unitSnapshotOf = giftSnapshotOf;
+export const unitWithStored = giftWithStored;
+export function unitAutoEvaluations(units, stored, { at, by }) {
+  const patch = {};
+  for (const u of units) {
+    const ev = stored?.[u.id];
+    if (!ev) patch[u.id] = giftSnapshotOf(u, { at, by: 'Ավտոմատ (նոր փաստաթուղթ)', auto: true });
     else if (ev.localSig !== localSignature(u)) patch[u.id] = giftSnapshotOf(u, { at, by, auto: true });
   }
   return patch;
