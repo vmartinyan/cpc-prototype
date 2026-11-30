@@ -95,7 +95,7 @@ export const adapters = {
     const party = (a, side) => {
       const p = a[side] || {};
       const info = a[`${side}_base_info`] || {};
-      return { psn: p.csr_get_acts_psn || '', firstName: info.name || '', lastName: p.new_last_name || info.csr_get_acts_last_name || '', birthDate: toIso(info.csr_get_acts_birth_date), marital: p.marital_status || '' };
+      return { psn: p.csr_get_acts_psn || '', firstName: info.name || '', middleName: info.fathers_name || '', lastName: p.new_last_name || info.csr_get_acts_last_name || '', birthDate: toIso(info.csr_get_acts_birth_date), marital: p.marital_status || '' };
     };
     const acts = [];
     for (const a of items(res.csr_get_acts_response?.csr_acts, 'csr_act')) {
@@ -109,7 +109,7 @@ export const adapters = {
       }
       if (a.child?.psn) {
         const c = a.child;
-        acts.push({ ...base, actType: 'birth', child: { psn: c.psn, firstName: c.base_info?.name || '', lastName: c.base_info?.last_name || '', birthDate: toIso(c.base_info?.birth_date) } });
+        acts.push({ ...base, actType: 'birth', child: { psn: c.psn, firstName: c.base_info?.name || '', middleName: c.base_info?.fathers_name || '', lastName: c.base_info?.last_name || '', birthDate: toIso(c.base_info?.birth_date) } });
         continue;
       }
       const spouse = party(a, role === 'person' ? 'person2' : 'person');
@@ -132,11 +132,14 @@ export const adapters = {
   },
 };
 
-/** Մեկ փաստաթղթի գնահատման քեշ (COM-14). նույն արժեքը կրկին չի հարցվում */
+/**
+ * Արտաքին հարցումների քեշ (COM-14). նույն արժեքը կրկին չի հարցվում։ Լռելյայն՝ մեկ փաստաթղթի գնահատման համար. shared-ով՝
+ * ընդհանուր մի քանի փաստաթղթերի համար մեկ հաշվարկի ընթացքում (օր.՝ նույն ստացողի բոլոր նվերները՝ մեկ ՔԿԱԳ հարցում անձի համար)
+ */
 export class ExternalContext {
-  constructor(meta) {
+  constructor(meta, shared = null) {
     this.meta = meta;
-    this.cache = new Map();
+    this.cache = shared || new Map();
   }
   get(fn, ...args) {
     const key = `${fn}|${JSON.stringify(args)}`;

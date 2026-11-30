@@ -32,42 +32,7 @@ export function civilKinship(d, ext) {
   const asOf = `${d.year}-12-31`;
   // մահը ստուգվում է ներկայացման (հրապարակման) օրվա դրությամբ. չհրապարակված հայտարարագրի դեպքում՝ տարվա վերջի
   const submitted = (d.publishedon || '').slice(0, 10) || asOf;
-  const allActsOf = (ssn) => {
-    const res = ext.get('civilFamily', ssn);
-    ext.snap(res.snapshot);
-    return [...res.value].sort((x, y) => (x.actDate || '').localeCompare(y.actDate || ''));
-  };
-  const actsOf = (ssn) => allActsOf(ssn).filter((x) => !x.actDate || x.actDate <= asOf);
-  const keyOf = (x) => x.psn || `${normName(x.firstName)}|${x.birthDate}`;
-  const uniq = (list) => [...new Map(list.map((x) => [keyOf(x), x])).values()];
-  /** Մահվան ստուգում՝ ՔԿԱԳ-ի մահվան ակտով (ամսաթիվը համեմատվում է ներկայացման ամսաթվի հետ) */
-  const deathOf = (x) => {
-    if (!x.psn) return { status: 'unknown' };
-    const act = allActsOf(x.psn).find((y) => y.actType === 'death' && y.actDate && y.actDate <= submitted);
-    return act ? { status: 'dead', date: act.actDate, actRef: act.actRef } : { status: 'alive' };
-  };
-  const withDeath = (list) => list.map((x) => ({ ...x, death: deathOf(x) }));
-  const alive = (list) => list.filter((x) => x.death.status !== 'dead');
-  const dead = (list) => list.filter((x) => x.death.status === 'dead');
-
-  const acts = actsOf(d.ssn);
-  const lastBySpouse = new Map();
-  for (const x of acts) if (x.spouse) lastBySpouse.set(keyOf(x.spouse), x);
-  const allSpouses = withDeath([...lastBySpouse.values()].filter((x) => x.actType === 'marriage').map((x) => ({ ...x.spouse, act: x })));
-  const formerSpouses = [...lastBySpouse.values()].filter((x) => x.actType === 'divorce').map((x) => ({ ...x.spouse, act: x }));
-  const allChildren = withDeath(uniq(acts.filter((x) => x.child).map((x) => ({ ...x.child, act: x }))));
-  const allParents = withDeath(uniq(acts.filter((x) => x.actType === 'own_birth').flatMap((x) => x.parents)));
-  // եղբայրներ/քույրեր՝ բոլոր ծնողների (նաև մահացածների) ակտերով
-  const allSiblings = withDeath(uniq(allParents.filter((p) => p.psn).flatMap((p) => actsOf(p.psn).filter((x) => x.child && x.child.psn !== d.ssn).map((x) => ({ ...x.child, act: x })))));
-  const spouses = alive(allSpouses);
-  // խնամիներ՝ կենդանի ամուսնու ծնողները
-  const allInlaws = withDeath(uniq(spouses.filter((sp) => sp.psn).flatMap((sp) => actsOf(sp.psn).filter((x) => x.actType === 'own_birth').flatMap((x) => x.parents))));
-  const children = alive(allChildren);
-  const parents = alive(allParents);
-  const siblings = alive(allSiblings);
-  const inlaws = alive(allInlaws);
-  const deceased = { spouses: dead(allSpouses), children: dead(allChildren), parents: dead(allParents), siblings: dead(allSiblings), inlaws: dead(allInlaws) };
-  const unchecked = [...allSpouses, ...allChildren, ...allParents, ...allSiblings, ...allInlaws].filter((x) => x.death.status === 'unknown');
+  const { spouses, formerSpouses, children, parents, siblings, inlaws, deceased, unchecked } = civilKinshipOf(d.ssn, asOf, submitted, ext);
 
   const relatives = profileChildren('de_profilerelatives', d.declarant);
   const relOf = (types) => relatives.filter((r) => types.includes(r.relativetype));
@@ -82,6 +47,60 @@ export function civilKinship(d, ext) {
   const decl = { family: declared.familyMembers.length + declared.adultChildren.length, parents: declared.parents.length, siblings: declared.siblings.length, relatives: declared.parents.length + declared.siblings.length, inlaws: declared.inlaws.length };
   return { spouses, formerSpouses, children, parents, siblings, inlaws, deceased, unchecked, declared, civil, decl, asOf, submitted };
 }
+
+/**
+ * ՔԿԱԳ-ի տվյալով անձի ընտանիքի անդամներ, մերձավոր ազգականներ և խնամիներ (սահմանումները՝ civilKinship-ում)
+ * @param ssn        անձի ՀԾՀ
+ * @param asOf       հաշվի են առնվում մինչև այս օրը կատարված ակտերը
+ * @param deathAsOf  մահը ստուգվում է այս օրվա դրությամբ
+ */
+export function civilKinshipOf(ssn, asOf, deathAsOf, ext) {
+  const submitted = deathAsOf;
+  const allActsOf = (psn) => {
+    const res = ext.get('civilFamily', psn);
+    ext.snap(res.snapshot);
+    return [...res.value].sort((x, y) => (x.actDate || '').localeCompare(y.actDate || ''));
+  };
+  const actsOf = (psn) => allActsOf(psn).filter((x) => !x.actDate || x.actDate <= asOf);
+  const keyOf = (x) => x.psn || `${normName(x.firstName)}|${x.birthDate}`;
+  const uniq = (list) => [...new Map(list.map((x) => [keyOf(x), x])).values()];
+  /** Մահվան ստուգում՝ ՔԿԱԳ-ի մահվան ակտով (ամսաթիվը համեմատվում է ներկայացման ամսաթվի հետ) */
+  const deathOf = (x) => {
+    if (!x.psn) return { status: 'unknown' };
+    const act = allActsOf(x.psn).find((y) => y.actType === 'death' && y.actDate && y.actDate <= submitted);
+    return act ? { status: 'dead', date: act.actDate, actRef: act.actRef } : { status: 'alive' };
+  };
+  const withDeath = (list) => list.map((x) => ({ ...x, death: deathOf(x) }));
+  const alive = (list) => list.filter((x) => x.death.status !== 'dead');
+  const dead = (list) => list.filter((x) => x.death.status === 'dead');
+
+  const acts = actsOf(ssn);
+  const lastBySpouse = new Map();
+  for (const x of acts) if (x.spouse) lastBySpouse.set(keyOf(x.spouse), x);
+  const allSpouses = withDeath([...lastBySpouse.values()].filter((x) => x.actType === 'marriage').map((x) => ({ ...x.spouse, act: x })));
+  const formerSpouses = [...lastBySpouse.values()].filter((x) => x.actType === 'divorce').map((x) => ({ ...x.spouse, act: x }));
+  const allChildren = withDeath(uniq(acts.filter((x) => x.child).map((x) => ({ ...x.child, act: x }))));
+  const allParents = withDeath(uniq(acts.filter((x) => x.actType === 'own_birth').flatMap((x) => x.parents)));
+  // եղբայրներ/քույրեր՝ բոլոր ծնողների (նաև մահացածների) ակտերով
+  const allSiblings = withDeath(uniq(allParents.filter((p) => p.psn).flatMap((p) => actsOf(p.psn).filter((x) => x.child && x.child.psn !== ssn).map((x) => ({ ...x.child, act: x })))));
+  const spouses = alive(allSpouses);
+  // խնամիներ՝ կենդանի ամուսնու ծնողները
+  const allInlaws = withDeath(uniq(spouses.filter((sp) => sp.psn).flatMap((sp) => actsOf(sp.psn).filter((x) => x.actType === 'own_birth').flatMap((x) => x.parents))));
+  const children = alive(allChildren);
+  const parents = alive(allParents);
+  const siblings = alive(allSiblings);
+  const inlaws = alive(allInlaws);
+  const deceased = { spouses: dead(allSpouses), children: dead(allChildren), parents: dead(allParents), siblings: dead(allSiblings), inlaws: dead(allInlaws) };
+  const unchecked = [...allSpouses, ...allChildren, ...allParents, ...allSiblings, ...allInlaws].filter((x) => x.death.status === 'unknown');
+  return { spouses, formerSpouses, children, parents, siblings, inlaws, deceased, unchecked };
+}
+
+/** Կենդանի ամուսին/կին, երեխաներ, ծնողներ, եղբայրներ/քույրեր և խնամիներ՝ մեկ ցուցակով (GIF-R7) */
+export const civilKinList = (k) => [
+  ...k.spouses.map((x) => ({ ...x, relation: 'Ամուսին/կին' })), ...k.children.map((x) => ({ ...x, relation: 'Երեխա' })),
+  ...k.parents.map((x) => ({ ...x, relation: 'Ծնող' })), ...k.siblings.map((x) => ({ ...x, relation: 'Եղբայր/քույր' })),
+  ...k.inlaws.map((x) => ({ ...x, relation: 'Ամուսնու/կնոջ ծնող' })),
+];
 
 /**
  * DEC-R2-ի հաշվարկ գնահատման շրջանակի համար. կիրառվում է միայն պաշտոնատար անձի առանձին հաշվարկում։

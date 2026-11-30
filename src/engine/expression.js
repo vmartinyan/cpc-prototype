@@ -16,6 +16,7 @@
  *   առանց մեծատառ/փոքրատառ տարբերության). գտնված բառերը վերադարձվում են found-ում (բացատրության համար)
  *   «_amd» վերջավորությամբ դաշտը փոխարկվում է դրամի՝ տողի հետ պահված փոխարժեքով (DEC-11)։
  * Գործողություններ. + - * /  < <= > >= == !=  and/or/not (կամ ԵՎ/ԿԱՄ/ՈՉ), փակագծեր։
+ * Դատարկ արժեք (null). մեծ/փոքր համեմատությունը (< <= > >=) կեղծ է՝ անկախ կողմից (COM-04)։
  * Օրինակ (COM-04). doc.cash_end + 12 * ext.pek_income_year < var.cash_threshold
  */
 
@@ -238,7 +239,9 @@ export function evaluate(ast, { resolve, table }) {
           case '*': return a * b;
           case '/': if (b === 0) throw new NotEvaluated('Բաժանում զրոյի վրա'); return a / b;
           default: {
-            const result = { '<': a < b, '<=': a <= b, '>': a > b, '>=': a >= b, '==': a === b, '!=': a !== b }[n.op];
+            // դատարկ արժեքի (null) հետ մեծ/փոքր համեմատությունը կեղծ է՝ անկախ կողմից (JS-ում 5 > null ճշմարիտ է)
+            const empty = a === null || a === undefined || b === null || b === undefined;
+            const result = empty && ['<', '<=', '>', '>='].includes(n.op) ? false : { '<': a < b, '<=': a <= b, '>': a > b, '>=': a >= b, '==': a === b, '!=': a !== b }[n.op];
             if (result === undefined) throw new SyntaxError(n.op);
             checks.set(n, { l: a, r: b, result });
             return result;

@@ -77,15 +77,44 @@ test('gifts', () => {
   const g = (desc) => R.gifts.find((x) => x.gift.description === desc);
   assert.equal(st(g('Ձեռքի ժամացույց (շվեյցարական արտադրության)'), 'GIF-R1'), 'fired');
   assert.equal(st(g('Պլանշետ'), 'GIF-R1'), 'not_fired');
+  // GIF-R1. ձևաթղթում արժեքը դատարկ է → կանոնը չի աշխատում (պայմանը կեղծ է)
+  for (const empty of [null, undefined]) assert.equal(evaluate(parse('doc.amount_amd > var.gift_large_threshold'), { resolve: (ns) => (ns === 'doc' ? empty : 1000000), table: () => [] }).value, false);
   assert.equal(st(g('Միջազգային համաժողովի ճանապարհածախս և կացություն'), 'GIF-R1'), 'fired');
   assert.equal(st(g('Նոութբուք'), 'GIF-R2'), 'fired');
   assert.equal(st(g('Հեռուստացույց'), 'GIF-R3'), 'fired');
   assert.equal(st(g('Հեռուստացույց'), 'GIF-R2'), 'not_fired');
+  // նախորդ տարում (2023) նվեր չկա → ստուգում չի կատարվում
+  assert.equal(st(g('Գիրք-ալբոմ'), 'GIF-R2'), 'not_fired');
+  assert.equal(st(g('Գիրք-ալբոմ'), 'GIF-R3'), 'not_fired');
   assert.equal(st(g('Կրթաթոշակ մագիստրոսական ծրագրի համար'), 'GIF-R4'), 'fired');
   assert.equal(st(g('Կրթաթոշակ վերապատրաստման դասընթացի համար'), 'GIF-R4'), 'not_fired');
   assert.equal(st(g('Ձեռքի ժամացույց (շվեյցարական արտադրության)'), 'GIF-R4'), 'not_applicable');
+  // GIF-R5. արժեքը EPD-ի AI գնահատականի [նվազագույն, առավելագույն] միջակայքից դուրս է (900 000 > 520 000)
+  assert.equal(st(g('Հեռուստացույց'), 'GIF-R5'), 'fired');
+  assert.equal(st(g('Նոութբուք'), 'GIF-R5'), 'not_fired'); // 700 000 ∈ [520 000, 780 000]
+  assert.equal(st(g('Հուշանվեր՝ ձեռագործ գորգ (փոքր)'), 'GIF-R5'), 'not_fired'); // արժեքը որոշել չի հաջողվել → չի աշխատում
+  assert.equal(st(g('Պլանշետ'), 'GIF-R5'), 'not_fired'); // EPD-ում AI գնահատական չկա → չի աշխատում
+  // doc.peer_median. նույն խումբը, ինչ doc.peer_min-ը (կրթաթոշակներ՝ 600 000, 100 000, 120 000, 0-ն բացառված) → 120 000.
+  // մեդիանով կանոնը. 600 000 > 5 × 120 000 չէ
+  const Rm = evaluateAll({ ...demo, customRules: seedsWith({ 'GIF-R4': { expression: 'doc.amount_amd > var.gift_unusual_mult * doc.peer_median and doc.peer_median > 0' } }) });
+  const gm = Rm.gifts.find((x) => x.gift.description === 'Կրթաթոշակ մագիստրոսական ծրագրի համար');
+  assert.equal(gm.agg.peerMedian, 120000);
+  assert.equal(st(gm, 'GIF-R4'), 'not_fired');
+  assert.equal(st(Rm.gifts.find((x) => x.gift.description === 'Ձեռքի ժամացույց (շվեյցարական արտադրության)'), 'GIF-R4'), 'not_applicable');
   assert.equal(st(g('Հուշանվեր՝ ձեռագործ գորգ (փոքր)'), 'GIF-R6'), 'fired');
   assert.equal(st(g('Նոութբուք'), 'GIF-R6'), 'not_fired');
+  // GIF-R7. ազգականները՝ ՔԿԱԳ-ից. նվիրատուն հայրանունով (եղբայր «Հայկ Մհերի Խաչատրյան») և առանց հայրանվան (մայր «Արուսյակ Հովհաննիսյան»).
+  // ՔԿԱԳ-ն անհասանելի է → «չի գնահատվել» (COM-17)
+  assert.equal(st(g('Ծաղկեփունջ և հուշանվեր'), 'GIF-R7'), 'not_fired');
+  const Rc = evaluateAll({ ...demo, outages: { civil: true } });
+  assert.equal(st(Rc.gifts.find((x) => x.gift.description === 'Բջջային հեռախոս'), 'GIF-R7'), 'not_evaluated');
+  // GIF-R6. տվյալ և նախորդ N տարիների հայտարարագրեր. գորգը (2025) Երևանի քաղաքապետարանից է, որը 2024 թ. հայտարարագրի
+  // պայմանագրի կողմն է. N = 0-ի դեպքում ստուգվում է միայն 2025 թ. հայտարարագիրը → չի աշխատում
+  const R0y = evaluateAll({ ...demo, variables: { gift_contract_years: [{ value: 0, effectiveFrom: '2020-01-01' }] } });
+  assert.equal(st(R0y.gifts.find((x) => x.gift.description === 'Հուշանվեր՝ ձեռագործ գորգ (փոքր)'), 'GIF-R6'), 'not_fired');
+  // ստացողը միջակայքում հայտարարագիր չունի → կանոնը չի աշխատում
+  const noDecl = R.gifts.find((x) => x.recipientContracts.length === 0);
+  assert.equal(st(noDecl, 'GIF-R6'), 'not_fired');
   assert.equal(st(g('Բջջային հեռախոս'), 'GIF-R7'), 'fired');
   assert.equal(st(g('Հանգստյան գոտու ուղեգիր'), 'GIF-R7'), 'fired');
   assert.equal(st(g('Գիրք'), 'GIF-R7'), 'not_fired');
@@ -840,4 +869,27 @@ test('builder: missing()/common() compare lists (names in any word order) and de
   assert.ok(st0.has('not_evaluated') && st0.has('not_applicable') && !st0.has('fired'));
   // GIF-R7. ֆիզիկական անձ նվիրատուն՝ ստացողի ազգական
   assert.ok(R.gifts.some((g) => g.results['GIF-R7']?.status === 'fired'));
+});
+
+test('stored gift evaluations (NFR-10): results change only after re-evaluation; new forms and manual flags evaluate automatically', async () => {
+  const { giftAutoEvaluations, giftSnapshotOf, giftWithStored } = await import('../src/engine/evaluations.js');
+  const ctx = { at: '2026-11-30T10:00:00Z', by: 'test' };
+  const R1 = evaluateAll(base);
+  const stored = giftAutoEvaluations(R1.gifts, {}, ctx);
+  assert.equal(Object.keys(stored).length, R1.gifts.length); // նոր ձևաթղթերը՝ ավտոմատ
+  assert.equal(Object.keys(giftAutoEvaluations(R1.gifts, stored, ctx)).length, 0);
+  const tablet = (R) => R.gifts.find((u) => u.gift.description === 'Պլանշետ');
+  // շեմի փոփոխություն. պահված արդյունքը չի փոխվում, ձևաթուղթը նշվում է «պահանջվում է վերագնահատում»
+  const R2 = evaluateAll({ ...base, variables: { gift_large_threshold: [{ value: 100000, effectiveFrom: '2020-01-01' }] } });
+  assert.equal(tablet(R2).results['GIF-R1'].status, 'fired');
+  const shown = giftWithStored(tablet(R2), stored[tablet(R2).id]);
+  assert.equal(shown.results['GIF-R1'].status, 'not_fired');
+  assert.equal(shown.stale, true);
+  // վերագնահատում
+  const re = giftWithStored(tablet(R2), giftSnapshotOf(tablet(R2), ctx));
+  assert.equal(re.results['GIF-R1'].status, 'fired');
+  assert.equal(re.stale, false);
+  // ձեռքով նշումը վերագնահատում է հենց այդ ձևաթուղթը
+  const flagged = { ...tablet(R1), manual: [{ id: 'M1', weight: null }] };
+  assert.deepEqual(Object.keys(giftAutoEvaluations([flagged], stored, ctx)), [String(flagged.id)]);
 });

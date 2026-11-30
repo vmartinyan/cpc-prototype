@@ -522,6 +522,9 @@ function evaluateDeclarations(state, rules) {
 
 // ───────────────────────────── նվերներ
 
+/** Մեդիան. զույգ քանակի դեպքում՝ երկու միջին արժեքների միջինը */
+const median = (xs) => { const s = [...xs].sort((a, b) => a - b); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+
 function evaluateGifts(state, rules) {
   const gifts = current('de_gift').filter((g) => g.wfstateid !== WF.gift.draft);
   const key = (g) => `${g.originalprofile}|${g.receiptyear}`;
@@ -534,19 +537,13 @@ function evaluateGifts(state, rules) {
   const peers = {};
   for (const g of gifts) if (g.amount_amd > 0 && g.giftsubclassification) (peers[peerKey(g)] ||= []).push(g.amount_amd);
 
+  // արտաքին հարցումների ընդհանուր քեշ (COM-14). ՔԿԱԳ-ի պատասխանը կախված չէ նվերից (ակտերը զտվում են ստացման օրով մոդուլում),
+  // ուստի նույն անձի համար հարցումը կատարվում է մեկ անգամ՝ անկախ նրա նվերների քանակից
+  const extCache = new Map();
   return gifts.map((g) => {
     const recipient = byInstance('de_profile', g.originalprofile);
     const decls = declarationsOfPerson(g.originalprofile);
-    const recipientContracts = decls.flatMap((d) => detailRows(d, 'de_contractsupon5mlndetails'));
-    const related = [];
-    const addRel = (name, relation) => { if (!related.some((r) => r.name === name)) related.push({ name, relation }); };
-    for (const d of decls) {
-      for (const f of profileChildren('de_profilefamilymembers', d.declarant)) {
-        const p = byInstance('de_profile', f.profile);
-        if (p) addRel(`${p.firstname} ${p.lastname}`, lk('c_familymembertype', f.type));
-      }
-      for (const r of profileChildren('de_profilerelatives', d.declarant)) addRel(`${r.firstname} ${r.lastname}`, lk('c_relativetype', r.relativetype));
-    }
+    const recipientContracts = decls.flatMap((d) => detailRows(d, 'de_contractsupon5mlndetails').map((c) => ({ ...c, declYear: d.year, declCode: d.code })));
     const pk = peerKey(g);
     const evaluation = current('de_giftpriceevaluation').find((e) => e.gift === g.instanceid) || null;
     const unit = {
@@ -557,19 +554,19 @@ function evaluateGifts(state, rules) {
       positiontype: positionOf(g),
       year: g.receiptyear,
       recipientContracts,
-      recipientRelated: related,
       agg: {
         countYear: count[key(g)] || 0,
         countPrevYear: count[`${g.originalprofile}|${g.receiptyear - 1}`] || 0,
         valueYear: value[key(g)] || 0,
         valuePrevYear: value[`${g.originalprofile}|${g.receiptyear - 1}`] || 0,
         peerMin: peers[pk] ? Math.min(...peers[pk]) : null,
+        peerMedian: peers[pk] ? median(peers[pk]) : null,
         peerCount: peers[pk]?.length || 0,
       },
       evaluation,
       evaluationSources: evaluation ? children('de_giftpriceevaluationsource', evaluation.entityid) : [],
     };
-    const ext = new ExternalContext({ direction: 'gifts', unit: g.code });
+    const ext = new ExternalContext({ direction: 'gifts', unit: g.code }, extCache);
     unit.results = runRules(rules, unit, { direction: 'gifts', level: 'gift', state, refDate: g.receiptdate, ext });
     unit.manual = manualFor(state, 'gifts', g.instanceid);
     unit.firedCount = Object.values(unit.results).filter((r) => r.status === STATUS.fired).length;

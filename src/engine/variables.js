@@ -29,16 +29,14 @@ export const VARIABLE_DEFS = [
   // ── Նվերներ
   { key: 'gift_large_threshold', direction: 'gifts', label: 'Խոշոր արժեքի նվերի շեմ', unit: 'AMD', type: 'number',
     history: [{ value: 1000000, effectiveFrom: '2020-01-01' }], srsValue: '1 մլն ՀՀ դրամ' },
-  { key: 'gift_count_growth', direction: 'gifts', label: 'Քանակի աճի շեմ', unit: 'անգամ', type: 'number',
-    history: [{ value: 3, effectiveFrom: '2020-01-01' }], srsValue: 'ԿԿՀ-ի օրինակ՝ 30/10 նվեր', note: 'Նվերների քանակի աճի շեմ (ընթացիկ/նախորդ տարի). SRS-ում շեմի ձևը (հարաբերակցություն, թե տարբերություն) սահմանված չէ. նախատիպում 30/10 օրինակը մեկնաբանված է որպես 3 անգամ հարաբերակցություն' },
-  { key: 'gift_value_growth', direction: 'gifts', label: 'Արժեքի աճի շեմ', unit: 'անգամ', type: 'number',
-    history: [{ value: 6, effectiveFrom: '2020-01-01' }], srsValue: 'ԿԿՀ-ի օրինակ՝ 3 մլն/500 հազար', note: 'Նվերների արժեքի աճի շեմ (ընթացիկ/նախորդ տարի). 3 մլն/500 հազար օրինակը մեկնաբանված է որպես 6 անգամ հարաբերակցություն' },
+  { key: 'gift_count_growth', direction: 'gifts', label: 'Քանակի աճի բազմապատկիչ', unit: 'անգամ', type: 'number',
+    history: [{ value: 1.5, effectiveFrom: '2020-01-01' }], srsValue: 'ԿԿՀ-ի օրինակ՝ 1.5', note: 'Նվերների քանակի բազմապատկիչ. կանոնը գործում է, եթե տվյալ տարվա քանակը > նախորդ տարվա քանակ × բազմապատկիչ' },
+  { key: 'gift_value_growth', direction: 'gifts', label: 'Արժեքի աճի բազմապատկիչ', unit: 'անգամ', type: 'number',
+    history: [{ value: 1.5, effectiveFrom: '2020-01-01' }], srsValue: 'ԿԿՀ-ի օրինակ՝ 1.5', note: 'Նվերների ընդհանուր արժեքի բազմապատկիչ. կանոնը գործում է, եթե տվյալ տարվա արժեքը > նախորդ տարվա արժեք × բազմապատկիչ' },
   { key: 'gift_unusual_mult', direction: 'gifts', label: 'Անսովոր արժեքի բազմապատկիչ', note: 'Նվերի անսովոր արժեքի բազմապատկիչ (նվազագույն արժեքի նկատմամբ). արժեքը SRS-ում սահմանված չէ, նախատիպում՝ 5՝ SRS 6-ի կանոնի տեքստի օրինակից («եթե բազմապատիկը 5 է»)', unit: 'անգամ', type: 'number',
     history: [{ value: 5, effectiveFrom: '2020-01-01' }], srsValue: 'Արժեքը սահմանված չէ (կանոնի տեքստում օրինակ՝ 5)' },
-  { key: 'gift_ai_upper_mult', direction: 'gifts', label: 'AI վերին բազմապատկիչ', unit: 'անգամ', type: 'number',
-    history: [], srsValue: 'Արժեքը սահմանված չէ', note: 'Նվերի արժեքի վերին բազմապատկիչ (AI գնահատականի նկատմամբ). Կանոնը չի իրականացված (Q-21)' },
-  { key: 'gift_ai_lower_mult', direction: 'gifts', label: 'AI ստորին բազմապատկիչ', unit: 'անգամ', type: 'number',
-    history: [], srsValue: 'Արժեքը սահմանված չէ', note: 'Նվերի արժեքի ստորին բազմապատկիչ (AI գնահատականի նկատմամբ). Կանոնը չի իրականացված (Q-21)' },
+  { key: 'gift_contract_years', direction: 'gifts', label: 'Պայմանագրերի հայտարարագրերի տարիներ', unit: 'տարի', type: 'number', note: 'Նվիրատուն համեմատվում է ստացողի տվյալ (ստացման) և նախորդ այսքան տարիների տարեկան հայտարարագրերում նշված 5 մլն դրամից ավել պայմանագրերի կողմերի հետ (GIF-R6)',
+    history: [{ value: 3, effectiveFrom: '2020-01-01' }], srsValue: '3 (ԿԿՀ-ի որոշում, 30.11.2026)' },
 
   // ── Բարեվարքություն
   { key: 'kw_disciplinary', direction: 'integrity', label: 'Բանալի բառեր՝ կարգապահական', note: 'Բանալի բառեր՝ կարգապահական պատասխանատվություն (չափորոշիչ 5)', type: 'list',

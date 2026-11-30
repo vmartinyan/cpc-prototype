@@ -8,7 +8,7 @@ import { createContext, useContext, useEffect, useMemo, useState, useCallback } 
 import { createElement } from 'react';
 import { evaluateAll } from './evaluator.js';
 import { finalizeRecord, demoPenalties } from '../data/penalties.js';
-import { autoEvaluations, snapshotOf, withStored } from './evaluations.js';
+import { autoEvaluations, snapshotOf, withStored, giftAutoEvaluations, giftSnapshotOf, giftWithStored } from './evaluations.js';
 import { DEFAULT_USERS } from './auth.js';
 import { RULE_SEEDS, SEED_BATCHES } from '../rules/catalog.js';
 
@@ -27,6 +27,7 @@ export const INITIAL_STATE = {
   declRulesSeeded: true, // հայտարարագրերի կանոններն արդեն կառուցիչով են (նախորդ տարբերակում՝ կոդով, կարգավորումը՝ ruleConfig)
   rulesSeeded2: true, // նվերների, կուսակցությունների և բարեվարքության կանոնների մի մասն արդեն կառուցիչով է (SEED_BATCHES)
   rulesSeeded3: true, // բանալի բառերի կանոններն արդեն կառուցիչով են (keywords())
+  rulesSeeded5: true, // GIF-R5 (AI գնահատականի համեմատում) կառուցիչով է
   rulesSeeded4: true, // ցուցակների համադրման կանոններն արդեն կառուցիչով են (missing()/common(), decl.*)
   formulaOverrides: {}, // 4.1-ի բարդ փոփոխականների փոխված բանաձևեր. key → { expression, label }
   derivedVars: [], // մասնագետի սահմանած բարդ փոփոխականներ. { key, direction, level?, label, expression }
@@ -38,6 +39,7 @@ export const INITIAL_STATE = {
   // լռելյայն՝ ցուցադրական տվյալներ (mock EPD-ի անձանց համար), որպեսզի DEC-R3/DEC-R4-ի օրինակները երևան
   penalties: { records: demoPenalties(), imports: [{ fileName: 'Ցուցադրական տվյալներ', at: null, by: null, added: demoPenalties().length, replaced: true }] },
   penaltiesSeeded: true, // ցուցադրական տույժերն արդեն ավելացվել են (օգտատիրոջ ջնջումից հետո կրկին չեն ավելացվում)
+  giftEvaluations: {}, // նվերների պահված գնահատումներ (վերագնահատում). unitId → { at, by, auto, sig, localSig, results, firedCount, risky }
   declEvaluations: {}, // հայտարարագրերի պահված գնահատումներ (վերագնահատում). unitId → { at, by, auto, sig, localSig, score, risky, scopes }
 };
 
@@ -97,6 +99,18 @@ export function migrateState(saved) {
   // DEC-R1-ի պայմանը վերաձևակերպվել է (նույն արդյունք). չփոխված նախորդ պայմանը թարմացվում է
   const r1 = RULE_SEEDS.find((r) => r.id === 'DEC-R1');
   st.customRules = (st.customRules || []).map((c) => (c.id === 'DEC-R1' && c.expression === 'doc.expense_annual - 12 * var.min_living_budget * doc.persons <= 0' ? { ...c, expression: r1.expression } : c));
+  // GIF-R2, GIF-R3-ի պայմանը փոխվել է (տվյալ տարի > նախորդ տարի × բազմապատկիչ). հարաբերակցությամբ (տվյալ / նախորդ)
+  // նախորդ պայմանը, ներառյալ կառուցիչով փոխված տարբերակները, և առանց «նախորդ տարում նվեր կա» պայմանի միջանկյալ
+  // տարբերակը (30.11.2026), ինչպես նաև նկարագրությունը թարմացվում են
+  const oldGrowth = {
+    'GIF-R2': /doc\.count_year\s*\/\s*doc\.count_prev_year|^doc\.count_year > doc\.count_prev_year \* var\.gift_count_growth$/,
+    'GIF-R3': /doc\.value_year\s*\/\s*doc\.value_prev_year|^doc\.value_year > doc\.value_prev_year \* var\.gift_value_growth$/,
+  };
+  st.customRules = st.customRules.map((c) => { const r = oldGrowth[c.id]?.test(c.expression || '') && RULE_SEEDS.find((x) => x.id === c.id); return r ? { ...c, expression: r.expression, description: r.description } : c; });
+  // GIF-R7. ազգականները՝ ՔԿԱԳ-ից (ext.civil_kin_names), decl.relatives փոփոխականը հանված է. նախորդ պայմանը և նկարագրությունը թարմացվում են
+  const r7 = RULE_SEEDS.find((x) => x.id === 'GIF-R7');
+  st.customRules = st.customRules.map((c) => (c.id === 'GIF-R7' && c.description !== r7.description && /ՔԿԱԳ-ից/.test(c.description || '') ? { ...c, description: r7.description } : c));
+  st.customRules = st.customRules.map((c) => (c.direction === 'gifts' && /decl.relatives/.test(c.expression || '') ? { ...c, expression: c.expression.replace(/decl.relatives/g, 'ext.civil_kin_names'), ...(c.id === 'GIF-R7' ? { description: r7.description } : {}) } : c));
   // նախորդ տարբերակում պահված վիճակ՝ առանց ցուցադրական տույժերի
   if (!saved.penaltiesSeeded && !saved.penalties) st.penalties = INITIAL_STATE.penalties;
   // տույժերի գրառումներ առանց id-ի (նախորդ տարբերակ)
@@ -126,13 +140,23 @@ export function StoreProvider({ children }) {
     const patch = autoEvaluations(live.declarations, state.declEvaluations, { at: new Date().toISOString(), by: ROLES[state.role] });
     if (Object.keys(patch).length) setState((s) => ({ ...s, declEvaluations: { ...(s.declEvaluations || {}), ...patch } }));
   }, [live, state.declEvaluations, state.role]);
-  const results = useMemo(() => ({ ...live, declarations: live.declarations.map((u) => withStored(u, state.declEvaluations?.[u.id])) }), [live, state.declEvaluations]);
-  /** Վերագնահատում. նշված հայտարարագրերի պահված արդյունքը փոխարինվում է ընթացիկ գնահատմամբ */
-  const reevaluate = useCallback((ids) => {
+  // Նվերներ. նույն սկզբունքով (NFR-10). նոր ձևաթղթերը և ձեռքով նշումները՝ ավտոմատ
+  useEffect(() => {
+    const patch = giftAutoEvaluations(live.gifts, state.giftEvaluations, { at: new Date().toISOString(), by: ROLES[state.role] });
+    if (Object.keys(patch).length) setState((s) => ({ ...s, giftEvaluations: { ...(s.giftEvaluations || {}), ...patch } }));
+  }, [live, state.giftEvaluations, state.role]);
+  const results = useMemo(() => ({
+    ...live,
+    declarations: live.declarations.map((u) => withStored(u, state.declEvaluations?.[u.id])),
+    gifts: live.gifts.map((u) => giftWithStored(u, state.giftEvaluations?.[u.id])),
+  }), [live, state.declEvaluations, state.giftEvaluations]);
+  /** Վերագնահատում. նշված փաստաթղթերի (հայտարարագրեր կամ նվերներ) պահված արդյունքը փոխարինվում է ընթացիկ գնահատմամբ */
+  const reevaluate = useCallback((ids, direction = 'declarations') => {
     const at = new Date().toISOString();
     const by = ROLES[state.role];
-    const byId = new Map(live.declarations.map((u) => [u.id, u]));
-    setState((s) => ({ ...s, declEvaluations: { ...(s.declEvaluations || {}), ...Object.fromEntries(ids.filter((id) => byId.has(id)).map((id) => [id, snapshotOf(byId.get(id), { at, by })])) } }));
+    const [key, units, snap] = direction === 'gifts' ? ['giftEvaluations', live.gifts, giftSnapshotOf] : ['declEvaluations', live.declarations, snapshotOf];
+    const byId = new Map(units.map((u) => [u.id, u]));
+    setState((s) => ({ ...s, [key]: { ...(s[key] || {}), ...Object.fromEntries(ids.filter((id) => byId.has(id)).map((id) => [id, snap(byId.get(id), { at, by })])) } }));
   }, [live, state.role]);
   const value = useMemo(() => ({ state, update, reset, results, reevaluate }), [state, update, reset, results, reevaluate]);
   return createElement(Ctx.Provider, { value }, children);

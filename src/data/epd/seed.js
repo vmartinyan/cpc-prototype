@@ -73,6 +73,7 @@ const REL_ARMEN = [
 const REL_ANI = [
   { firstname: 'Հայկ', lastname: 'Խաչատրյան', middlename: 'Մհերի', dateofbirth: '1983-06-30', relativetype: 3 },
   { firstname: 'Մհեր', lastname: 'Խաչատրյան', middlename: 'Սարգսի', dateofbirth: '1955-01-19', relativetype: 1 },
+  { firstname: 'Ալվարդ', lastname: 'Խաչատրյան', middlename: 'Վարդանի', dateofbirth: '1958-05-08', relativetype: 1 },
 ];
 const REL_SUREN = [{ firstname: 'Արթուր', lastname: 'Վարդանյան', middlename: 'Կարենի', dateofbirth: '1980-02-11', relativetype: 3 }];
 
@@ -83,7 +84,7 @@ const REL_SUREN = [{ firstname: 'Արթուր', lastname: 'Վարդանյան', 
  *   incomes. { type(c_incometype), payer, tin, amount }   remaining. { type(1 վարկ, 2 փոխառություն), lender, balance, mortgage, subject }
  *   realestate. { tab(1 սկզբում, 2 ձեռք բերված, 3 օտարված), type(c_realestatetype), area, code, dealdate, deal, method(c_dealmethod), counterpart }
  *   vehicles. { tab, make, model, year, vin, regno, dealdate, deal, method }
- *   expenses. { type(c_expensetype), amount, summary }   contracts. { counterpart, subject, type, cost, sign, due }
+ *   expenses. { type(c_expensetype), amount, summary }   contracts. { counterpart (պետական մարմին, համայնք), holder (պաշտոնյա, ընտանիքի անդամ, նրանց կազմակերպություն), subject, type, cost, sign, due }
  *   parties. { name, status }
  */
 const SPECS = [
@@ -218,13 +219,13 @@ const SPECS = [
     cash: [{ start: 700000, end: 900000, origin: 4 }], bank: [{ bank: 'Ամերիաբանկ', start: 500000, end: 8800000, origin: 4 }],
     incomes: [{ type: 1, payer: 'ԿԳՄՍ նախարարություն', tin: '02500077', amount: 6200000, filling: 2, status: 1 }, { type: 8, payer: 'Արամ Պետրոսյան', amount: 8000000 }],
     realestate: [{ tab: 3, type: 7, area: 48, code: '01-005-0311-0021', dealdate: '2024-09-12', deal: 8000000, method: 2, counterpart: 'Արամ Պետրոսյան' }],
-    contracts: [{ counterpart: '«Բիլդ Գրուպ» ՍՊԸ', subject: 'Բնակարանի վերանորոգման աշխատանքներ', type: 'Կապալ', cost: 12000000, sign: '2024-05-14', due: '2024-11-30' }] },
+    contracts: [{ counterpart: 'Երևանի քաղաքապետարան', holder: '«Բիլդ Գրուպ» ՍՊԸ', subject: 'Բակային տարածքների բարեկարգում', type: 'Կապալ', cost: 12000000, sign: '2024-05-14', due: '2024-11-30' }] },
   { code: 'D-110-2025', person: 'PR-110', year: 2025, status: 'published', submittedon: '2026-03-13', position: 'Վարչության պետ', institution: 32, positiontype: 9, assumptiondate: '2020-10-01',
     positions: [{ institution: 32, position: 'Վարչության պետ', assumptiondate: '2020-10-01' }], relatives: REL_ANI,
     // DEC-R6. տարեվերջին 7 մլն կանխիկ (> 5 մլն և ≥ 3 × անկանխիկ), բայց հիմնավորվում է նախորդ տարիների խնայողությամբ (2024-ի վաճառք). չի աշխատում
     cash: [{ start: 900000, end: 7000000, origin: 8 }], bank: [{ bank: 'Ամերիաբանկ', start: 8800000, end: 1100000, origin: 4 }],
     incomes: [{ type: 1, payer: 'ԿԳՄՍ նախարարություն', tin: '02500077', amount: 6600000, filling: 2, status: 1 }, { type: 7, payer: 'Կրթական զարգացման հիմնադրամ', amount: 600000 }],
-    contracts: [{ counterpart: '«ԱրմՏեխ» ՓԲԸ', subject: 'Համակարգչային տեխնիկայի ձեռքբերում', type: 'Առուվաճառք', cost: 6500000, sign: '2025-02-03', due: '2025-03-01' }] },
+    contracts: [{ counterpart: 'ՀՀ ֆինանսների նախարարություն', holder: 'Անի Խաչատրյան', subject: 'Խորհրդատվական ծառայություններ', type: 'Ծառայությունների մատուցում', cost: 6500000, sign: '2025-02-03', due: '2025-03-01' }] },
 
   // Վահե Ղազարյան (PR-111). 2025-ի տարեկան հայտարարագիրը չի ներկայացվել (սևագիր + overdue act)
   { code: 'D-111-2024', person: 'PR-111', year: 2024, status: 'published', submittedon: '2025-04-28', position: 'Համայնքի ղեկավար', institution: 67, positiontype: 4, assumptiondate: '2021-11-01',
@@ -283,7 +284,7 @@ function addSections(root, owner, spec, ctx, opts = {}) {
     for (const r of o.expenses || []) db.detail('de_expensesdetails', section('de_expenses', { hasexpensestobedeclared: 1 }), {
       ...base(r, null, ownerClone, fmType), expensetype: r.type, expensesummary: r.summary, ...money('amount', r.amount, r.cur, rd(r)) });
     for (const r of o.contracts || []) db.detail('de_contractsupon5mlndetails', section('de_contractsupon5mln', { hascontracts: 1 }), {
-      ...base(r, null, ownerClone, fmType), counterpartname: r.counterpart, contractsubject: r.subject, contracttype: r.type, cost: r.cost, actualcost: r.cost, contractsigndate: r.sign, contractduedate: r.due });
+      ...base(r, null, ownerClone, fmType), counterpartname: r.counterpart, contractholder: r.holder ?? null, contractsubject: r.subject, contracttype: r.type, cost: r.cost, actualcost: r.cost, contractsigndate: r.sign, contractduedate: r.due });
   };
   add(spec, owner.clone, null);
   if (spec.minorRows) add(spec.minorRows, owner.members[spec.minorRows.member], FM.minor);
@@ -358,8 +359,8 @@ const GIFTS = [
   { recipient: 'PR-110', receiptdate: '2024-06-15', sub: 4, description: 'Գիրք-ալբոմ', amount: 30000, giverlegal: 'Կրթական զարգացման հիմնադրամ', activity: 'Կրթություն' },
   { recipient: 'PR-110', receiptdate: '2024-12-20', sub: 4, description: 'Ամանորյա հուշանվեր', amount: 40000, giverlegal: '«Բիլդ Գրուպ» ՍՊԸ', activity: 'Շինարարություն', key: '#ani2024' },
   { recipient: 'PR-110', receiptdate: '2025-01-20', sub: 1, type: 2, description: 'Կրթաթոշակ մագիստրոսական ծրագրի համար', amount: 600000, giverlegal: 'Կրթական զարգացման հիմնադրամ', activity: 'Կրթություն', circumstance: 'Հրապարակային մրցույթ' },
-  { recipient: 'PR-110', receiptdate: '2025-02-14', sub: 4, description: 'Հուշանվեր՝ ձեռագործ գորգ (փոքր)', amount: 150000, giverlegal: '«Բիլդ Գրուպ» ՍՊԸ', activity: 'Շինարարություն' },
-  { recipient: 'PR-110', receiptdate: '2025-03-08', sub: 4, description: 'Բջջային հեռախոս', amount: 450000, giver: 'Հայկ Խաչատրյան', circumstance: 'Ծննդյան օր' },
+  { recipient: 'PR-110', receiptdate: '2025-02-14', sub: 4, description: 'Հուշանվեր՝ ձեռագործ գորգ (փոքր)', amount: 150000, giverlegal: 'Երևանի քաղաքապետարան', activity: 'Տեղական ինքնակառավարում' },
+  { recipient: 'PR-110', receiptdate: '2025-03-08', sub: 4, description: 'Բջջային հեռախոս', amount: 450000, giver: 'Հայկ Մհերի Խաչատրյան', circumstance: 'Ծննդյան օր' },
   { recipient: 'PR-110', receiptdate: '2025-04-02', sub: 4, description: 'Նոութբուք', amount: 700000, giverlegal: '«ԱրմՏեխ» ՍՊԸ', activity: 'Տեղեկատվական տեխնոլոգիաներ' },
   { recipient: 'PR-110', receiptdate: '2025-05-11', sub: 4, description: 'Գիրք', amount: 20000, giver: 'Լուսինե Մանուկյան', giverposition: 'Ուսուցչուհի', giverworkplace: 'Դպրոց N 3' },
   { recipient: 'PR-110', receiptdate: '2025-06-01', sub: 4, description: 'Հուշամեդալ', amount: 35000, giverlegal: 'Մանկավարժական համալսարան', activity: 'Կրթություն' },
@@ -383,7 +384,7 @@ const GIFTS = [
   // Արմեն Հովհաննիսյան (PR-101)
   { recipient: 'PR-101', receiptdate: '2024-10-10', sub: 4, description: 'Հուշանվեր՝ արծաթե գրիչ', amount: 90000, giverlegal: 'Գործարարների միություն' },
   { recipient: 'PR-101', receiptdate: '2025-03-21', cls: 3, description: 'Ձեռքի ժամացույց (շվեյցարական արտադրության)', amount: 1450000, giverlegal: '«Լյուքս Թայմ» ՍՊԸ', activity: 'Մանրածախ առևտուր' },
-  { recipient: 'PR-101', receiptdate: '2025-08-05', sub: 5, type: 2, description: 'Հանգստյան գոտու ուղեգիր', amount: 300000, giver: 'Գագիկ Մելքոնյան', circumstance: 'Ծննդյան օր' },
+  { recipient: 'PR-101', receiptdate: '2025-08-05', sub: 5, type: 2, description: 'Հանգստյան գոտու ուղեգիր', amount: 300000, giver: 'Արուսյակ Հովհաննիսյան', circumstance: 'Ծննդյան օր' },
   // Լևոն Բաբայան (PR-112)
   { recipient: 'PR-112', receiptdate: '2025-06-18', sub: 5, type: 2, description: 'Միջազգային համաժողովի ճանապարհածախս և կացություն', amount: 3000, currency: 'USD', giverlegal: 'Global Health Forum', country: 43, activity: 'Առողջապահություն' },
   { recipient: 'PR-112', receiptdate: '2025-11-02', sub: 4, description: 'Պլանշետ', amount: 1000000, giverlegal: '«ՄեդՏեխ» ՍՊԸ', activity: 'Բժշկական սարքավորումներ', wf: WF.gift.approved },

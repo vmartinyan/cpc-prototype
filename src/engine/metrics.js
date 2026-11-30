@@ -9,7 +9,7 @@ import { byInstance, amd, isYes, profileChildren } from '../data/epd/repository.
 import { TAB } from '../data/epd/classifiers.js';
 import { DEFAULT_FORMULAS } from './annualExpense.js';
 import { civilKinshipOfScope, receivedLoans, civilDetail, penaltyDetail, loansDetail, savingsDetail } from '../rules/declarations.js';
-import { giftAmountDetail, peerDetail, peerMin, giverName, contractParties, contractsDetail, recipientRelatives, relativesDetail } from '../rules/gifts.js';
+import { giftAmountDetail, peerDetail, peerMin, peerMedian, giverName, contractParties, contractsDetail, civilKinNames, civilKinDetail, aiValue, aiValueMin, aiValueMax, aiDetail } from '../rules/gifts.js';
 import { paymentsDetail, bprDetail, bprFound } from '../rules/parties.js';
 import { cashDetail, subcultureDetail, declRelatives, declPartyNames, declHasParty, declPositions, workPositionsInWindow, hasPartyMembership, declWindowDetail } from '../rules/integrity.js';
 import { samePersonName } from '../rules/common.js';
@@ -206,14 +206,19 @@ export const METRICS = {
       { key: 'value_prev_year', label: 'Նվերների արժեք (նախորդ տարի)', note: 'Ստացողի նվերների արժեք նախորդ տարում', get: (g) => g.agg.valuePrevYear },
       { key: 'giver_is_legal', label: 'Նվիրատուն իրավաբանական անձ է', note: 'Նվիրատուն իրավաբանական անձ է (1/0)', get: (g) => (g.gift.givertype === 2 ? 1 : 0) },
       { key: 'giver_name', type: 'list', label: 'Նվիրատուի անվանում', note: 'Իրավաբանական անձի անվանումը կամ ֆիզիկական անձի անուն-ազգանունը (մեկ տարրով ցուցակ՝ missing()/common()-ի համար)', get: giverName },
-      { key: 'peer_min', detailKey: 'peer', detail: peerDetail, label: 'Նույն մակարդակի նվազագույն արժեք', note: 'Նույն պաշտոնի տեսակի և ենթադասակարգման նվազագույն արժեք (տարում)', get: peerMin },
+      { key: 'peer_min', detailKey: 'peer', detail: peerDetail, label: 'Նույն մակարդակի նվազագույն արժեք', note: 'Նույն պաշտոնի տեսակի և ենթադասակարգման նվերների նվազագույն արժեք (տարում, 0 և դատարկ արժեքները բացառված)', get: peerMin },
+      { key: 'peer_median', detailKey: 'peer', detail: peerDetail, label: 'Նույն մակարդակի մեդիան արժեք', note: 'Նույն պաշտոնի տեսակի և ենթադասակարգման նվերների մեդիան արժեք (տարում, 0 և դատարկ արժեքները բացառված). զույգ քանակի դեպքում՝ երկու միջին արժեքների միջինը', get: peerMedian },
+      { key: 'ai_value_min', detailKey: 'ai', detail: aiDetail, label: 'AI գնահատված արժեք՝ նվազագույն', note: 'EPD-ի AI գնահատականի նվազագույն արժեքը ՀՀ դրամով (de_giftpriceevaluation.estimatedvaluemin_amd). գնահատական չլինելու կամ արժեքը որոշել չհաջողվելու դեպքում՝ «չի գնահատվել»', get: aiValueMin },
+      { key: 'ai_value', detailKey: 'ai', detail: aiDetail, label: 'AI գնահատված արժեք՝ առավել հավանական', note: 'EPD-ի AI գնահատականի առավել հավանական արժեքը ՀՀ դրամով (de_giftpriceevaluation.estimatedvalue_amd)', get: aiValue },
+      { key: 'ai_value_max', detailKey: 'ai', detail: aiDetail, label: 'AI գնահատված արժեք՝ առավելագույն', note: 'EPD-ի AI գնահատականի առավելագույն արժեքը ՀՀ դրամով (de_giftpriceevaluation.estimatedvaluemax_amd)', get: aiValueMax },
       { key: 'year', label: 'Ստացման տարի', get: (g) => g.gift.receiptyear },
     ],
-    ext: [],
-    // ստացողի հայտարարագրերը (բոլոր տարիները)
+    ext: [
+      { key: 'civil_kin_names', type: 'list', service: 'civil', detailKey: 'civilkin', detail: civilKinDetail, label: 'ՔԿԱԳ. ստացողի ազգականներ', note: 'ՔԿԱԳ. նվեր ստացողի ընտանիքի անդամների (ամուսին/կին, երեխաներ), մերձավոր ազգականների (ծնողներ, եղբայրներ/քույրեր) և խնամիների (ամուսնու/կնոջ ծնողներ) անուն-ազգանունները՝ նվերի ստացման օրվա դրությամբ. յուրաքանչյուր ազգական՝ երկու ձևով (առանց հայրանվան և հայրանունով), որպեսզի նվիրատուն համընկնի՝ անկախ հայրանվան նշված լինելուց (նույն սահմանումները, ինչ DEC-R2-ում)', get: civilKinNames },
+    ],
+    // ստացողի հայտարարագրերը
     decl: [
-      { key: 'contract_parties', type: 'list', detailKey: 'contracts', detail: contractsDetail, label: 'Ստացողի 5 մլն դրամից ավել պայմանագրերի կողմեր', note: 'Ստացողի բոլոր հայտարարագրերի «5 մլն դրամից ավել պայմանագրեր» բաժնի այն պայմանագրերի կողմերը, որոնց արժեքը գերազանցում է 5 մլն դրամը', get: contractParties },
-      { key: 'relatives', type: 'list', detailKey: 'relatives', detail: relativesDetail, label: 'Ստացողի ընտանիքի անդամներ և ազգականներ', note: 'Ստացողի բոլոր հայտարարագրերում նշված ընտանիքի անդամների և մերձավոր ազգականների անուն-ազգանունները (ՀԾՀ, հայրանուն և ծննդյան ամսաթիվ նվիրատուի համար չկան, Q-41)', get: recipientRelatives },
+      { key: 'contract_parties', type: 'list', detailKey: 'contracts', detail: (g, x, env) => contractsDetail(g, env), label: 'Ստացողի 5 մլն դրամից ավել պայմանագրերի կողմեր', note: 'Ստացողի տվյալ (ստացման) և նախորդ N տարիների (var.gift_contract_years) տարեկան հայտարարագրերի «5 մլն դրամից ավել պայմանագրեր» բաժնի պայմանագրերի մյուս կողմերը (պետական մարմին, համայնք, counterpartname)', get: (g, x, env) => contractParties(g, env) },
     ],
   },
   parties: {
@@ -290,7 +295,8 @@ export const METRICS = {
  */
 const SIMPLE_FIELDS = {
   declarations: { year: 'de_declaration.year', is_published: 'de_declaration.wfstateid (7՝ հրապարակված)' },
-  gifts: { amount_amd: 'de_gift.amount (ՀՀ դրամով՝ պահված փոխարժեքով)', giver_is_legal: 'de_gift.givertype (2՝ իրավաբանական անձ)', year: 'de_gift.receiptyear' },
+  gifts: { amount_amd: 'de_gift.amount_amd (ձևաթղթում ներկայացված արժեքը ՀՀ դրամով)', giver_is_legal: 'de_gift.givertype (2՝ իրավաբանական անձ)', year: 'de_gift.receiptyear',
+    ai_value_min: 'de_giftpriceevaluation.estimatedvaluemin_amd', ai_value: 'de_giftpriceevaluation.estimatedvalue_amd', ai_value_max: 'de_giftpriceevaluation.estimatedvaluemax_amd' },
   parties: { has_identifier: 'identitydocumentnumber', cash_begin: 'amountatbeginningofyear', expenditures_total: 'monetaryexpenditurestotal', amount_correction: 'amountcorrection', nonmonetary_total: 'nonmonetaryincomestotal' },
   integrity: { has_disciplinary: 'havedisciplinaryliabilities', has_conviction_revoked: 'isconvictionrevoked', has_terminated_prosecution: 'haveunfulfilledterminatedprosecutions', has_criminal: 'havecriminalliabilities', has_conviction: 'haveconviction', has_administrative: 'haveadministrativeliabilities', has_civil: 'havecivilcaseparticipation' },
 };

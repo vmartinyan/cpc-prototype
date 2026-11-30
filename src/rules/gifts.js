@@ -4,6 +4,7 @@
  * ըստ տարվա) հաշվարկվում են նույն ստացողի (originalprofile) բոլոր ձևաթղթերով (GIF-01)։
  */
 import { v } from './common.js';
+import { civilKinshipOf, civilKinList } from './declarations.js';
 import { NotEvaluated, NotApplicable } from '../engine/expression.js';
 import { lk } from '../data/epd/classifiers.js';
 import { CURRENCY_CODE } from '../data/epd/exchangeRates.js';
@@ -16,7 +17,7 @@ export function giftAmountDetail(g) {
   return { title: 'Նվերի արժեքը', values: [v.text('Սկզբնական արժույթ (amount_*)', `${g.gift.amount_amount} ${CURRENCY_CODE[g.gift.amount_currencyid]} × ${g.gift.amount_ratetodefault}`)] };
 }
 
-/** Նույն մակարդակի նվերներ (doc.peer_min). պաշտոնի տեսակ, ենթադասակարգում, համեմատվող նվերների քանակ */
+/** Նույն մակարդակի նվերներ (doc.peer_min, doc.peer_median). պաշտոնի տեսակ, ենթադասակարգում, համեմատվող նվերների քանակ */
 export function peerDetail(g) {
   return {
     title: 'Նույն մակարդակի պաշտոնյաների նվերներ',
@@ -24,6 +25,7 @@ export function peerDetail(g) {
       v.text('Պաշտոնի տեսակ (profile.positiontype)', lk('c_positiontype', g.positiontype)),
       v.text('Ենթադասակարգում', lk('c_giftsubclassification', g.gift.giftsubclassification)),
       v.num('Համեմատվող նվերների քանակ (0-ից տարբեր արժեքով)', g.agg.peerCount),
+      ...(g.agg.peerCount ? [v.amd('Նվազագույն արժեք', g.agg.peerMin), v.amd('Մեդիան արժեք', g.agg.peerMedian)] : []),
     ],
   };
 }
@@ -33,17 +35,83 @@ export function peerDetail(g) {
  * 1 և 2 դասակարգումների համար (այլ նվերի համար՝ կիրառելի չէ), պաշտոնի տեսակը պարտադիր է (Q-20)
  */
 export function peerMin(g) {
+  checkPeerGroup(g);
+  return g.agg.peerMin || 0;
+}
+
+/** Նույն պաշտոնի տեսակի և ենթադասակարգման մեդիան արժեք (doc.peer_median)՝ նույն խմբով, ինչ doc.peer_min-ը */
+export function peerMedian(g) {
+  checkPeerGroup(g);
+  return g.agg.peerMedian || 0;
+}
+
+function checkPeerGroup(g) {
   if (!g.gift.giftsubclassification) throw new NotApplicable('Նվերի ենթադասակարգումը նշված չէ (այն սահմանված է միայն 1 և 2 դասակարգումների համար)');
   if (!g.positiontype) throw new NotEvaluated('Ստացողի պաշտոնի տեսակը լրացված չէ (Q-20)');
-  return g.agg.peerMin || 0;
 }
 
 // ───────────────────────────── ցուցակներ (missing()/common())
 /** Նվիրատուի անվանումը՝ իրավաբանական անձի անվանում կամ անուն-ազգանուն (doc.giver_name, մեկ տարրով ցուցակ) */
 export const giverName = (g) => [g.gift.giverlegalentityname || g.gift.givername].filter(Boolean);
-/** Ստացողի հայտարարագրերի 5 մլն դրամից ավել պայմանագրերի կողմերը (decl.contract_parties) */
-export const contractParties = (g) => g.recipientContracts.filter((c) => Number(c.cost) > 5000000).map((c) => c.counterpartname).filter(Boolean);
-export const contractsDetail = (g) => ({ title: 'Ստացողի 5 մլն դրամից ավել պայմանագրեր', values: g.recipientContracts.filter((c) => Number(c.cost) > 5000000).map((c) => v.amd(`${c.counterpartname} (${c.contractsigndate})`, Number(c.cost))) });
-/** Ստացողի ընտանիքի անդամները և մերձավոր ազգականները՝ նրա հայտարարագրերից (decl.relatives) */
-export const recipientRelatives = (g) => g.recipientRelated.map((p) => p.name);
-export const relativesDetail = (g) => ({ title: 'Ստացողի ընտանիքի անդամներ և ազգականներ (հայտարարագրերից)', values: g.recipientRelated.map((p) => v.text(p.name, p.relation)) });
+/**
+ * Ստացողի տվյալ (ստացման) և նախորդ N տարիների (var.gift_contract_years) տարեկան հայտարարագրերի «5 մլն դրամից ավել
+ * պայմանագրեր» բաժնի պայմանագրերը։ Միջակայքում հայտարարագիր չկա՝ դատարկ ցուցակ (կանոնը չի աշխատում)
+ */
+const contractsInWindow = (g, env) => {
+  const years = env.variable('gift_contract_years');
+  return g.recipientContracts.filter((c) => c.declYear >= g.year - years && c.declYear <= g.year);
+};
+/** Պայմանագրերի մյուս կողմերը՝ պետական մարմին, համայնք (counterpartname) (decl.contract_parties) */
+export const contractParties = (g, env) => contractsInWindow(g, env).map((c) => c.counterpartname).filter(Boolean);
+export const contractsDetail = (g, env) => {
+  const years = env.variable('gift_contract_years');
+  const list = contractsInWindow(g, env);
+  return {
+    title: `Ստացողի 5 մլն դրամից ավել պայմանագրեր (${g.year - years}–${g.year} թթ. հայտարարագրեր)`,
+    values: list.length ? list.map((c) => v.amd(`${c.counterpartname} — ${c.contractholder || '—'} (${c.declYear} թ. հայտարարագիր, կնքված ${c.contractsigndate})`, Number(c.cost))) : [v.text('Պայմանագրեր', 'Միջակայքում հայտարարագրեր կամ պայմանագրեր չկան')],
+  };
+};
+/**
+ * Ստացողի ընտանիքի անդամները, մերձավոր ազգականները և խնամիները՝ ՔԿԱԳ-ից (ext.civil_kin_names), նույն սահմանումներով,
+ * ինչ հայտարարագրերի DEC-R2-ում. ակտերը՝ մինչև նվերի ստացման օրը, մահը՝ ստացման օրվա դրությամբ։
+ * Յուրաքանչյուր ազգական ցուցակում է երկու ձևով՝ «անուն ազգանուն» և «անուն հայրանուն ազգանուն» (ՔԿԱԳ-ի fathers_name), որպեսզի
+ * նվիրատուն համընկնի՝ անկախ հայրանվան նշված լինելուց. ստացողի ՀԾՀ չկա՝ «չի գնահատվել»
+ */
+export function civilKin(g, x) {
+  const ssn = g.recipient?.ssn;
+  if (!ssn) throw new NotEvaluated('Նվեր ստացողի ՀԾՀ-ն բացակայում է. ՔԿԱԳ-ի հարցումը հնարավոր չէ');
+  return civilKinList(civilKinshipOf(ssn, g.gift.receiptdate, g.gift.receiptdate, x));
+}
+const fullName = (p) => [p.firstName, p.middleName, p.lastName].filter(Boolean).join(' ');
+export const civilKinNames = (g, x) => civilKin(g, x).flatMap((p) => [...new Set([`${p.firstName} ${p.lastName}`, fullName(p)])]);
+export const civilKinDetail = (g, x) => {
+  const list = civilKin(g, x);
+  return { title: `Ստացողի ընտանիքի անդամներ, մերձավոր ազգականներ և խնամիներ (ՔԿԱԳ, ${g.gift.receiptdate} դրությամբ)`, values: list.length ? list.map((p) => v.text(fullName(p), p.relation)) : [v.text('ՔԿԱԳ', 'Ազգականներ չեն գտնվել')] };
+};
+
+// ───────────────────────────── AI գնահատական (EPD, de_giftpriceevaluation, GIF-04)
+/**
+ * EPD-ի ավարտված AI գնահատականի արժեքը։ Գնահատական չկա, այն ավարտված չէ կամ արժեքը որոշել չի հաջողվել՝ դատարկ արժեք
+ * (ինչպես փաստաթղթի դատարկ դաշտը), և դրա հետ համեմատությունը կեղծ է, այսինքն՝ կանոնը (GIF-R5) չի աշխատում
+ */
+function aiField(g, field) {
+  const e = g.evaluation;
+  if (!e || e.status !== 2 || e.unabletodeterminevalue) return null;
+  return e[field] ?? null;
+}
+export const aiValue = (g) => aiField(g, 'estimatedvalue_amd');
+export const aiValueMin = (g) => aiField(g, 'estimatedvaluemin_amd');
+export const aiValueMax = (g) => aiField(g, 'estimatedvaluemax_amd');
+/** AI գնահատականի մանրամասներ (doc.ai_value*). արժեքներ, վստահություն, գնահատված առարկա */
+export function aiDetail(g) {
+  const e = g.evaluation;
+  if (!e) return null;
+  return {
+    title: 'EPD-ի AI գնահատական',
+    values: [
+      v.text('Գնահատված առարկա', e.identifieditem || '—'),
+      ...(e.unabletodeterminevalue ? [v.text('Արդյունք', 'Արժեքը որոշել չի հաջողվել')] : [v.amd('Նվազագույն արժեք', e.estimatedvaluemin_amd), v.amd('Առավել հավանական արժեք', e.estimatedvalue_amd), v.amd('Առավելագույն արժեք', e.estimatedvaluemax_amd)]),
+      v.text('Գնահատման վստահություն', lk('c_aiconfidencelevel', e.estimationconfidence)),
+    ],
+  };
+}

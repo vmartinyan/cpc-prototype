@@ -87,7 +87,15 @@ const samvel = { psn: '0000101074', first: 'Սամվել', last: 'Մկրտչյա
 const vazgen = { psn: '0000102258', first: 'Վազգեն', last: 'Սահակյան', patronymic: 'Մհերի', birth: '30/11/1954', gender: 'M', marital: 'm' };
 const nune = { psn: '0000101481', first: 'Նունե', last: 'Սահակյան', patronymic: 'Արամի', birth: '19/05/1956', gender: 'F', marital: 'm' };
 
+// Անի Խաչատրյան (GIF-R7). հայր Մհեր, մայր Ալվարդ, եղբայր Հայկ
+const aniK = { psn: '0000101333', first: 'Անի', last: 'Խաչատրյան', patronymic: 'Մհերի', birth: '17/12/1985', gender: 'F' };
+const mherK = { psn: '0000102311', first: 'Մհեր', last: 'Խաչատրյան', patronymic: 'Սարգսի', birth: '19/01/1955', gender: 'M', marital: 'm' };
+const alvardK = { psn: '0000102322', first: 'Ալվարդ', last: 'Խաչատրյան', patronymic: 'Վարդանի', birth: '08/05/1958', gender: 'F', marital: 'm' };
+const haykK = { psn: '0000102333', first: 'Հայկ', last: 'Խաչատրյան', patronymic: 'Մհերի', birth: '30/06/1983', gender: 'M' };
+
 const birthActs = [
+  act({ ref: '1217', date: '17/12/1985', child: aniK, person: mherK, person2: alvardK, presenter: mherK }),
+  act({ ref: '0630', date: '30/06/1983', child: haykK, person: mherK, person2: alvardK, presenter: mherK }),
   act({ ref: '0751', date: '25/07/1975', child: asChild(armen), person: gagikH, person2: arusyak, presenter: gagikH }),
   act({ ref: '0244', date: '11/02/1980', child: artur, person: karenV, person2: gohar, presenter: karenV }),
   act({ ref: '0912', date: '22/09/1983', child: asChild(suren), person: karenV, person2: gohar, presenter: karenV }),
