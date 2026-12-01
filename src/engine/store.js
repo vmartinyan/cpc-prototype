@@ -12,6 +12,7 @@ import { autoEvaluations, snapshotOf, withStored, giftAutoEvaluations, giftSnaps
 import { PARTY_POLICY } from '../rules/parties.js';
 import { DEFAULT_USERS } from './auth.js';
 import { RULE_SEEDS, SEED_BATCHES } from '../rules/catalog.js';
+import { migrateFieldRefs } from './metrics.js';
 
 const KEY = 'cpc-risk-prototype-state-v1';
 
@@ -144,6 +145,11 @@ export function migrateState(saved) {
     const seed = RULE_SEEDS.find((x) => x.id === id);
     st.customRules = st.customRules.map((c) => (c.id === id && /համեմատման օպերատորը SRS-ում նշված չէ/.test(c.description || '') ? { ...c, description: seed.description } : c));
   }
+  // աղյուսակ.դաշտ-ի փոխարեն՝ EPD դաշտերի պարզ փոփոխականներ (doc.disciplinary_basis և այլն, COM-04). կանոններ և բարդ փոփոխականներ
+  const migrated = (x) => { if (!x.expression) return x; const expression = migrateFieldRefs(x.direction, x.expression); return expression === x.expression ? x : { ...x, expression }; };
+  st.customRules = st.customRules.map(migrated);
+  st.derivedVars = (st.derivedVars || []).map(migrated);
+  st.formulaOverrides = Object.fromEntries(Object.entries(st.formulaOverrides || {}).map(([k, o]) => [k, o?.expression ? { ...o, expression: migrateFieldRefs('declarations', o.expression) } : o]));
   // նախորդ տարբերակում պահված վիճակ՝ առանց ցուցադրական տույժերի
   if (!saved.penaltiesSeeded && !saved.penalties) st.penalties = INITIAL_STATE.penalties;
   // տույժերի գրառումներ առանց id-ի (նախորդ տարբերակ)

@@ -16,7 +16,6 @@ export function print(n, parent = 0, right = false) {
   switch (n.k) {
     case 'num': return String(n.v);
     case 'ref': return n.raw;
-    case 'col': return n.field ? `${n.table}.${n.field}` : n.table;
     case 'call': return `${n.fn}(${n.args.map((a) => print(a)).join(', ')})`;
     case 'neg': return `-${print(n.e, 6)}`;
     case 'not': { const s = `not ${print(n.e, 6)}`; return parent > 2 ? `(${s})` : s; }
@@ -34,13 +33,13 @@ const OP_HY = { or: 'ԿԱՄ', and: 'ԵՎ', '<': '<', '<=': '≤', '>': '>', '>='
 const FN_HY = { sum: 'գումար', count: 'քանակ', min: 'նվազագույն', max: 'առավելագույն', avg: 'միջին', abs: 'բացարձակ արժեք', keywords: 'բանալի բառեր', missing: 'բացակայողների քանակ', common: 'համընկնողների քանակ' };
 /**
  * AST → պայմանի տեքստ հայերեն (կանոնի բացատրության համար). փոփոխականները՝ անվանումներով «...»,
- * գործողությունները՝ ×, ÷, −, ≤, ≥, ≠, ԵՎ, ԿԱՄ, ՈՉ. nameOf(ref|col հանգույց) → անվանում
+ * գործողությունները՝ ×, ÷, −, ≤, ≥, ≠, ԵՎ, ԿԱՄ, ՈՉ. nameOf(ref հանգույց) → անվանում
  */
 export function printHuman(n, nameOf, parent = 0, right = false) {
   const rec = (x, p, r) => printHuman(x, nameOf, p, r);
   switch (n.k) {
     case 'num': return n.v.toLocaleString('hy-AM');
-    case 'ref': case 'col': return `«${nameOf(n)}»`;
+    case 'ref': return `«${nameOf(n)}»`;
     case 'call': return `${FN_HY[n.fn] || n.fn}(${n.args.map((a) => rec(a)).join(', ')})`;
     case 'neg': return `−${rec(n.e, 6)}`;
     case 'not': { const s = `ՈՉ ${rec(n.e, 6)}`; return parent > 2 ? `(${s})` : s; }

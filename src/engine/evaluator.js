@@ -22,7 +22,7 @@ import { computeExpense, effectiveFormulas } from './annualExpense.js';
 import { indexPenalties, penaltyKey, isLinkable } from '../data/penalties.js';
 import { variableValue, variableDefOf } from './variables.js';
 import { parse, evaluate as evalExpr, dependencies, NotEvaluated, NotApplicable, truthy, COMPARISON_OPS, isLogical, normalizeRuleRef } from './expression.js';
-import { METRICS, resolveTable, tableLabel } from './metrics.js';
+import { METRICS } from './metrics.js';
 import { print, printHuman, printSide } from './conditionTree.js';
 import { ExternalContext } from '../adapters/index.js';
 import { ServiceUnavailableError, setOutages, batch } from '../adapters/transport.js';
@@ -176,11 +176,6 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
           }
           throw new Error(ns);
         },
-        table(name) {
-          const t = resolveTable(direction, name);
-          if (!t) throw new Error(`Անծանոթ աղյուսակ «${name}»`);
-          return unit.table ? unit.table(t) : [];
-        },
       };
       const { value, trace, checks, found, lists } = evalExpr(rule.ast, ctx);
       const all = new Map([...inner, ...trace]);
@@ -198,7 +193,7 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
       const conditions = conditionSteps(rule.ast, checks, (n) => refName(direction, n, derived, state), trace);
       const details = [...detailFns.values()].map((f) => { try { return f(); } catch { return null; } }).filter(Boolean);
       // keywords(). գտնված բառերը, դաշտը և տեքստը
-      if ([...trace.keys()].some((k) => k.startsWith('keywords('))) details.push({ title: 'Բանալի բառեր', values: found.length ? found.map((h) => ({ label: `Գտնվել է «${h.keyword}»՝ ${tableLabel(direction, h.table)}.${h.field}`, value: h.text, kind: 'text' })) : [{ label: 'Արդյունք', value: 'Բանալի բառեր չեն գտնվել', kind: 'text' }] });
+      if ([...trace.keys()].some((k) => k.startsWith('keywords('))) details.push({ title: 'Բանալի բառեր', values: found.length ? found.map((h) => ({ label: `Գտնվել է «${h.keyword}»՝ «${refName(direction, h.arg, derived, state)}»`, value: h.text, kind: 'text' })) : [{ label: 'Արդյունք', value: 'Բանալի բառեր չեն գտնվել', kind: 'text' }] });
       // missing()/common(). որ տարրերն են բացակայում մյուս ցուցակում կամ համընկնում
       if (lists.length) details.push({ title: 'Ցուցակների համադրում (անկախ բառերի հերթականությունից, մեծատառից, չակերտներից և կետադրությունից)', values: lists.map((l) => {
         const [a, b] = l.args.map((n) => `«${refName(direction, n, derived, state)}»`);
@@ -262,7 +257,7 @@ export function conditionSummary(ok, conditions) {
 export function isPenaltyRule(r) {
   if (r.kind !== 'expression' || r.direction !== 'declarations' || !r.deps) return false;
   const ok = (ns) => [...r.deps[ns]].every((k) => METRICS.declarations[ns].find((m) => m.key === k)?.statusOnly);
-  return [...r.deps.ext].some((k) => k.startsWith('penalty_')) && ok('ext') && ok('doc') && !r.deps.rule.size && !r.deps.tables.size;
+  return [...r.deps.ext].some((k) => k.startsWith('penalty_')) && ok('ext') && ok('doc') && !r.deps.rule.size;
 }
 
 const defaultLevel = (direction) => ({ declarations: 'scope', gifts: 'gift', parties: 'person', integrity: 'questionnaire' }[direction]);
@@ -270,9 +265,8 @@ const defaultLevel = (direction) => ({ declarations: 'scope', gifts: 'gift', par
 /** Մասնագետի սահմանած բարդ փոփոխականներ (state.derivedVars)՝ ըստ ուղղության */
 export const derivedMap = (state, direction) => new Map((state.derivedVars || []).filter((d) => d.direction === direction).map((d) => [d.key, d]));
 
-/** Փոփոխականի կամ աղյուսակի անվանում պայմանի հայերեն տեքստի համար (printHuman). մասնագետի փոխած անվանումը՝ variableDefOf-ով */
+/** Փոփոխականի անվանում պայմանի հայերեն տեքստի համար (printHuman). մասնագետի փոխած անվանումը՝ variableDefOf-ով */
 function refName(direction, n, derived, state) {
-  if (n.k === 'col') return n.field ? `${tableLabel(direction, n.table)}.${n.field}` : tableLabel(direction, n.table);
   if (n.ns === 'rule') return `${normalizeRuleRef('rule', n.name)} կանոնն աշխատել է`;
   const m = METRICS[direction]?.[n.ns]?.find((d) => d.key === n.name);
   if (m) return m.label;
@@ -283,7 +277,6 @@ function refName(direction, n, derived, state) {
 
 function labelFor(direction, key, derived, state) {
   const [ns, name] = key.split(/\.(.+)/);
-  if (resolveTable(direction, ns)) return `${key} — ${tableLabel(direction, ns)}`;
   const m = METRICS[direction]?.[ns]?.find((d) => d.key === name);
   if (m) return `${key} — ${m.label}`;
   if (ns === 'doc' && derived?.get(name)) return `${key} — ${derived.get(name).label}`;

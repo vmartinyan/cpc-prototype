@@ -7,22 +7,32 @@
  *
  * Բանաձևը իրականացված է ճիշտ այնպես, ինչպես գրված է SRS-ում։ EPD-ում Փ-ն ակտիվներ են (տրամադրված
  * փոխառություններ և ավանդներ), ուստի նշանի հարցը բաց է (docs/QUESTIONS.md)։
- * Բաղադրիչների աղբյուրները (EPD աղյուսակներ, tabtype) հավաքված են FORMULA_SOURCES-ում։
+ * Բաղադրիչները բանաձևեր են աղյուսակային փոփոխականներից (tableVars.js, ենթաբաժիններով՝ tabtype)։
  *
  * DEC-06. մերժված տողերը (status = 2) չեն ներառվում (repository.detailRows)։
  * DEC-10. մասնագետի ճշգրտումները կիրառվում են տողի դաշտի մակարդակում (EPD-ն չի փոխվում)։
  * DEC-11. ՀՀ դրամ = x_amount × x_ratetodefault (տողի հետ պահված փոխարժեք)։
  */
 import { detailRows, amd } from '../data/epd/repository.js';
-import { TAB } from '../data/epd/classifiers.js';
 import { parse, evaluate } from './expression.js';
+import { tableVarDefs } from './tableVars.js';
 
 /**
  * 4.1-ի բարդ փոփոխականների բանաձևեր (նախասահմանված). մասնագետը կարող է փոխել դրանք (state.formulaOverrides),
  * և փոփոխությունը կիրառվում է ամենուր՝ DEC-R1, DEC-R6, 4.1-ի ներդիրներ, կառուցիչ։ Բանաձևերում թույլատրվում են
- * պարզ փոփոխականները (աղյուսակի մեկ դաշտի գումար) և այս ցանկի այլ փոփոխականները
+ * աղյուսակային փոփոխականները (ֆունկցիաների մեջ՝ sum() և այլն), FORMULA_INPUTS-ը և այս ցանկի այլ փոփոխականները
  */
 export const DEFAULT_FORMULAS = {
+  // աղյուսակային փոփոխականների գումարներ (ՀՀ դրամ)
+  ...Object.fromEntries([['cash', 'cash'], ['bank', 'bank_accounts'], ['eacc', 'e_accounts'], ['deposits', 'deposits'], ['loans_given', 'loans_given']]
+    .flatMap(([k, a]) => [[`${k}_start`, `sum(doc.${a}_amountatbeginningofyear)`], [`${k}_end`, `sum(doc.${a}_amountatendofyear)`]])),
+  realestate_acquired: 'sum(doc.realestate_acquired_dealamount)',
+  vehicles_acquired: 'sum(doc.vehicles_acquired_dealamount)',
+  realestate_alienated: 'sum(doc.realestate_alienated_dealamount)',
+  vehicles_alienated: 'sum(doc.vehicles_alienated_dealamount)',
+  income: 'sum(doc.incomes_amount) + doc.manual_alienations', // մասնագետի ավելացրած օտարումները՝ որպես եկամուտ
+  declared_expenses: 'sum(doc.expenses_amount)',
+  // 4.1-ի մեծություններ
   money_start: 'doc.cash_start + doc.bank_start + doc.eacc_start',
   money_end: 'doc.cash_end + doc.bank_end + doc.eacc_end',
   acquisitions: 'doc.realestate_acquired + doc.vehicles_acquired + doc.manual_acquisitions',
@@ -36,32 +46,12 @@ export const DEFAULT_FORMULAS = {
 };
 /** Գործող բանաձևեր (նախասահմանված + մասնագետի փոփոխածներ) */
 export const effectiveFormulas = (state) => ({ ...DEFAULT_FORMULAS, ...Object.fromEntries(Object.entries(state?.formulaOverrides || {}).map(([k, v]) => [k, v.expression])) });
-/** Պարզ փոփոխականներ (աղյուսակի մեկ դաշտի գումար)՝ 4.1-ի բանաձևերի բաղադրիչներ */
-export const FORMULA_INPUTS = ['cash_start', 'cash_end', 'bank_start', 'bank_end', 'eacc_start', 'eacc_end', 'deposits_start', 'deposits_end', 'loans_given_start', 'loans_given_end',
-  'income', 'realestate_acquired', 'vehicles_acquired', 'realestate_alienated', 'vehicles_alienated', 'loans_received', 'salary_income', 'declared_expenses', 'manual_acquisitions', 'manual_alienations'];
+/** Հայտարարագրի աղյուսակային փոփոխականներ (tableVars.js)՝ նշան → սահմանում */
+const TABLE_VARS = new Map(tableVarDefs('declarations').map((d) => [d.key, d]));
+/** 4.1-ի բանաձևերի բաղադրիչներ, որոնք բանաձև չունեն. աղյուսակային փոփոխականներ և կոդով հաշվարկվողներ (տողերի ընտրություն, մոդուլի ճշգրտումներ) */
+export const FORMULA_INPUTS = [...TABLE_VARS.keys(), 'loans_received', 'salary_income', 'manual_acquisitions', 'manual_alienations'];
 const astCache = new Map();
 const astOf = (expr) => { if (!astCache.has(expr)) astCache.set(expr, parse(expr)); return astCache.get(expr); };
-
-export const FORMULA_SOURCES = {
-  // «Դրամական միջոցներ»՝ կանխիկ, բանկային հաշիվներ, էլեկտրոնային հաշիվներ և կրիպտոարժույթ (tabtype 1՝ առկա, տարեկան)
-  money: [
-    { table: 'de_financialmeanscash', tabs: [TAB.cashAvailable] },
-    { table: 'de_financialmeansbankaccountbalances', tabs: [TAB.bankAvailable] },
-    { table: 'de_financialmeanselectronicaccountsandcryptocurrencies', tabs: [TAB.eaccAvailable] },
-  ],
-  // Փոխառություններ (տրամադրված) և ավանդներ
-  loansDeposits: [
-    { table: 'de_loansanddepositsloandetails', tabs: [TAB.loanGiven] },
-    { table: 'de_loansanddepositsdepositdetails', tabs: [TAB.depositAvailable] },
-  ],
-  // Եկամուտներ՝ բոլոր տեսակները (ներառյալ 8՝ գույքի օտարում և 13՝ ստացված փոխառություններ/վարկեր)
-  income: [{ table: 'de_revenuesincomes' }],
-  // Տարվա ընթացքում ձեռք բերված գույք (tabtype 2)
-  acquisitions: [
-    { table: 'de_realestatedetails', tabs: [TAB.realestateAcquired] },
-    { table: 'de_vehicledetails', tabs: [TAB.vehicleAcquired] },
-  ],
-};
 
 /**
  * Մասնագետի ավելացրած ձեռքբերումներ և օտարումներ (DEC-10, «Հայտարարագրի ճշգրտումներ»). պահվում են ճշգրտումների հետ՝
@@ -78,8 +68,6 @@ export function applyCorrections(row, corrections) {
   return { ...row, ...fields, _corrected: Object.keys(fields) };
 }
 
-const inTabs = (src) => (r) => !src.tabs || src.tabs.includes(r.tabtype);
-
 /**
  * Հաշվարկ տրված հայտարարագրերի (root տողեր) և անձանց համար։
  * @param decls  de_declaration-ի ընթացիկ տողեր
@@ -87,49 +75,38 @@ const inTabs = (src) => (r) => !src.tabs || src.tabs.includes(r.tabtype);
  */
 export function computeExpense(decls, personFilter, corrections, formulas = DEFAULT_FORMULAS) {
   const rows = (table) => decls.flatMap((d) => detailRows(d, table).map((r) => applyCorrections(r, corrections)).filter((r) => personFilter(r, d)));
-  const sum = (sources, field) => sources.reduce((s, src) => s + rows(src.table).filter(inTabs(src)).reduce((a, r) => a + (amd(r, field) || 0), 0), 0);
 
-  // ── պարզ փոփոխականներ. աղյուսակի մեկ դաշտի գումար (ՀՀ դրամով, «առկա» ցանկ)
+  // ── մասնագետի ավելացրած ձեռքբերումներ և օտարումներ (DEC-10)
   // մասնագետի ավելացրած տողեր՝ նույն անձի զտիչով, ինչ հայտարարագրի տողերը
   const items = decls.flatMap((d) => manualItems(corrections).filter((it) => it._declaration === d.instanceid && personFilter({ profile: it.profile, familymembertype: it.familymembertype ?? null }, d)));
   const itemSum = (kind) => items.filter((it) => it.kind === kind).reduce((a, it) => a + (Number(it.amount) || 0), 0);
-  const fieldSum = (table, tab, f) => rows(table).filter((r) => tab === null || r.tabtype === tab).reduce((a, r) => a + (amd(r, f) || 0), 0);
   const incomeOf = (type) => rows('de_revenuesincomes').filter((r) => r.incometype === type).reduce((a, r) => a + (amd(r, 'amount') || 0), 0);
-  const both = (k, table, tab) => ({ [`${k}_start`]: fieldSum(table, tab, 'amountatbeginningofyear'), [`${k}_end`]: fieldSum(table, tab, 'amountatendofyear') });
+  // կոդով հաշվարկվողներ. տողերի ընտրություն ըստ եկամտի տեսակի, մոդուլի ճշգրտումներ
   const inputs = {
-    ...both('cash', 'de_financialmeanscash', TAB.cashAvailable),
-    ...both('bank', 'de_financialmeansbankaccountbalances', TAB.bankAvailable),
-    ...both('eacc', 'de_financialmeanselectronicaccountsandcryptocurrencies', TAB.eaccAvailable),
-    ...both('deposits', 'de_loansanddepositsdepositdetails', TAB.depositAvailable),
-    ...both('loans_given', 'de_loansanddepositsloandetails', TAB.loanGiven),
-    income: sum(FORMULA_SOURCES.income, 'amount') + itemSum('alienation'), // օտարումները՝ որպես եկամուտ
     manual_acquisitions: itemSum('acquisition'),
     manual_alienations: itemSum('alienation'),
-    realestate_acquired: fieldSum('de_realestatedetails', TAB.realestateAcquired, 'dealamount'),
-    vehicles_acquired: fieldSum('de_vehicledetails', TAB.vehicleAcquired, 'dealamount'),
-    realestate_alienated: fieldSum('de_realestatedetails', TAB.realestateAlienated, 'dealamount'),
-    vehicles_alienated: fieldSum('de_vehicledetails', TAB.vehicleAlienated, 'dealamount'),
     loans_received: incomeOf(13),
     salary_income: incomeOf(1),
-    declared_expenses: rows('de_expensesdetails').reduce((a, r) => a + (amd(r, 'amount') || 0), 0),
   };
-  // ── բարդ փոփոխականներ՝ բանաձևերով (ցիկլի կամ սխալի դեպքում՝ NaN)
+  // ── բարդ փոփոխականներ՝ բանաձևերով աղյուսակային փոփոխականներից և այլ փոփոխականներից (ցիկլի կամ սխալի դեպքում՝ NaN)
   const values = {};
+  const lists = {};
   const stack = new Set();
   const value = (k) => {
     if (k in inputs) return inputs[k];
+    if (TABLE_VARS.has(k)) return (lists[k] ??= TABLE_VARS.get(k).values(rows));
     if (k in values) return values[k];
     if (!formulas[k] || stack.has(k)) return NaN;
     stack.add(k);
     let v;
-    try { v = evaluate(astOf(formulas[k]), { resolve: (ns, name) => (ns === 'doc' ? value(name) : NaN), table: () => [] }).value; } catch { v = NaN; }
+    try { v = evaluate(astOf(formulas[k]), { resolve: (ns, name) => (ns === 'doc' ? value(name) : NaN) }).value; } catch { v = NaN; }
     stack.delete(k);
     values[k] = typeof v === 'boolean' ? (v ? 1 : 0) : v;
     return values[k];
   };
   const Ds = value('money_start');
   const Dv = value('money_end');
-  const E = inputs.income;
+  const E = value('income');
   const G = value('acquisitions');
   const Ps = value('loans_deposits_start');
   const Pv = value('loans_deposits_end');
@@ -140,7 +117,7 @@ export function computeExpense(decls, personFilter, corrections, formulas = DEFA
     Ds, Dv, E, G, Ps, Pv,
     C: Ds + E - G - Dv, // միջանկյալ (տեղեկատվական). Ծ = Դս + Ե − Գ − Դվ
     annual, monthly: value('expense_monthly'),
-    alienations: value('alienations'), declaredExpenses: inputs.declared_expenses, cashStart: inputs.cash_start, cashEnd: inputs.cash_end,
+    alienations: value('alienations'), declaredExpenses: value('declared_expenses'), cashStart: value('cash_start'), cashEnd: value('cash_end'),
     noncashStart: value('noncash_start'), noncashEnd: value('noncash_end'),
     salary: inputs.salary_income, loansReceived: inputs.loans_received, saleIncome: incomeOf(8),
     realestateOwned: countOwned('de_realestatedetails'), vehiclesOwned: countOwned('de_vehicledetails'),

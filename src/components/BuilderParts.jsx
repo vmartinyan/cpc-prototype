@@ -37,20 +37,39 @@ export function builderGroups({ direction, level, state, rules = null, excludeRu
   const formulas = effectiveFormulas(state);
   const derived = (state.derivedVars || []).filter((d) => d.direction === direction && d.key !== excludeDerivedKey && lvl(d));
   const groups = [
-    { key: 'simple', short: 'Պարզ', title: '(1ա) Պարզ փոփոխականներ՝ փաստաթղթի դաշտ', items: M.doc.filter(lvl).filter((m) => m.kind === 'simple').map((m) => ({ tok: `doc.${m.key}`, label: m.label, sub: m.source, note: m.note })) },
-    { key: 'complex', short: 'Բարդ', title: '(1բ) Բարդ փոփոխականներ՝ հաշվարկվում են փաստաթղթի (փաստաթղթերի) տարբեր դաշտերից (COM-04)', items: [
-      ...M.doc.filter(lvl).filter((m) => m.kind !== 'simple').map((m) => ({ tok: `doc.${m.key}`, label: m.label, sub: m.editableFormula ? `= ${formulas[m.key]}` : null, note: m.note })),
+    { key: 'simple', short: 'Պարզ', title: '(1ա) Պարզ փոփոխականներ՝ փաստաթղթի մեկ դաշտ (մեկ արժեք)', items: M.doc.filter(lvl).filter((m) => m.kind === 'simple' && !m.listKind).map((m) => ({ tok: `doc.${m.key}`, label: m.label, sub: m.source, note: m.note })) },
+    { key: 'table', short: 'Աղյուսակային', title: '(1բ) Աղյուսակային փոփոխականներ՝ բազմատող բաժնի (աղյուսակի) դաշտ, բոլոր տողերի արժեքների ցուցակ. օգտագործվում են ֆունկցիաներում՝ count(), keywords(), missing(), common(), թվային ցուցակի համար՝ sum(), min(), max(), avg()', items: M.doc.filter(lvl).filter((m) => m.kind === 'simple' && m.listKind).map((m) => ({ tok: `doc.${m.key}`, label: m.label, sub: m.source, list: true, hint: `ցուցակ՝ ${LIST_KIND_HY[m.listKind]}` })) },
+    { key: 'complex', short: 'Բարդ', title: '(1գ) Բարդ փոփոխականներ՝ հաշվարկվում են փաստաթղթի (փաստաթղթերի) տարբեր դաշտերից (COM-04)', items: [
+      ...M.doc.filter(lvl).filter((m) => m.kind !== 'simple').map((m) => ({ tok: `doc.${m.key}`, label: m.label, sub: m.editableFormula ? `= ${formulas[m.key]}` : null, note: m.note, list: m.type === 'list', hint: m.type === 'list' ? 'ցուցակ' : undefined })),
       ...derived.map((d) => ({ tok: `doc.${d.key}`, label: d.label, sub: `= ${d.expression}`, derived: d })),
     ] },
-    ...(M.decl?.length ? [{ key: 'decl', short: 'Հայտարարագրեր', title: direction === 'integrity' ? '(2ա) Թեկնածուի նախորդ տարիների հայտարարագրեր (decl.*)' : '(2ա) Ստացողի հայտարարագրեր (decl.*)', items: M.decl.map((m) => ({ tok: `decl.${m.key}`, label: m.label, note: m.note, color: 'info', hint: m.type === 'list' ? 'ցուցակ' : undefined })) }] : []),
-    { key: 'ext', short: 'Արտաքին', title: '(2) Արտաքին տվյալներ (պետական շտեմարաններ, արտաքին ֆայլեր)', items: M.ext.filter(lvl).map((m) => ({ tok: `ext.${m.key}`, label: m.label, color: 'info', note: m.note })) },
+    ...(M.decl?.length ? [{ key: 'decl', short: 'Հայտարարագրեր', title: direction === 'integrity' ? '(2ա) Թեկնածուի նախորդ տարիների հայտարարագրեր (decl.*)' : '(2ա) Ստացողի հայտարարագրեր (decl.*)', items: M.decl.map((m) => ({ tok: `decl.${m.key}`, label: m.label, note: m.note, color: 'info', list: m.type === 'list', hint: m.type === 'list' ? 'ցուցակ' : undefined })) }] : []),
+    { key: 'ext', short: 'Արտաքին', title: '(2) Արտաքին տվյալներ (պետական շտեմարաններ, արտաքին ֆայլեր)', items: M.ext.filter(lvl).map((m) => ({ tok: `ext.${m.key}`, label: m.label, color: 'info', note: m.note, list: m.type === 'list', hint: m.type === 'list' ? 'ցուցակ' : undefined })) },
     { key: 'var', short: 'Համակարգային', title: '(3) Համակարգային փոփոխականներ (բաժին 9). արժեքը՝ այսօրվա դրությամբ', items: allVariableDefs(state).filter((v) => (v.type === 'number' || v.type === 'list') && variableAppliesTo(v, direction)).map((v) => {
       const val = variableValue(state.variables || {}, v.key, today);
-      return { tok: `var.${v.key}`, label: v.label, note: v.note, color: 'secondary', hint: val == null ? 'սահմանված չէ' : v.type === 'list' ? `ցուցակ՝ ${val.length} բառ (keywords()-ի համար)` : `${Number(val).toLocaleString('hy-AM')}${v.unit ? ` ${v.unit}` : ''}` };
+      return { tok: `var.${v.key}`, label: v.label, note: v.note, color: 'secondary', list: v.type === 'list', hint: val == null ? 'սահմանված չէ' : v.type === 'list' ? `ցուցակ՝ ${val.length} բառ (keywords()-ի համար)` : `${Number(val).toLocaleString('hy-AM')}${v.unit ? ` ${v.unit}` : ''}` };
     }) },
   ];
   if (rules) groups.push({ key: 'rule', short: 'Կանոններ', title: '(4) Այլ կանոնների արդյունքներ (COM-05). ճիշտ է, եթե կանոնն աշխատել է', items: rules.filter((r) => r.direction === direction && r.id !== excludeRuleId && (!level || (r.level || 'person') === level)).map((r) => ({ tok: `rule.${r.id}`, label: r.title, color: 'error' })) });
   return groups;
+}
+
+const LIST_KIND_HY = { text: 'տեքստ', money: 'ՀՀ դրամ', number: 'թիվ', classifier: 'դասակարգիչ' };
+
+/**
+ * Ցուցակ տեսակի փոփոխականներ (բազմատող բաժնի դաշտ, տեքստերի ցուցակ), որոնք օգտագործված են ֆունկցիայից դուրս.
+ * ցուցակը թվի է վերածվում sum(), count(), min(), max(), avg(), keywords(), missing(), common() ֆունկցիաներով
+ */
+export function listMisuse(ast, groups) {
+  const lists = new Set(groups.flatMap((g) => g.items.filter((it) => it.list).map((it) => it.tok)));
+  const bad = new Set();
+  (function walk(n, inFn) {
+    if (!n) return;
+    if (n.k === 'ref' && !inFn && lists.has(`${n.ns}.${n.name}`)) bad.add(n.raw);
+    for (const key of ['l', 'r', 'e']) walk(n[key], false);
+    (n.args || []).forEach((a) => walk(a, n.fn !== 'abs'));
+  })(ast);
+  return bad.size ? `Ցուցակը (${[...bad].join(', ')}) կարելի է օգտագործել միայն ֆունկցիայի մեջ՝ sum(), count(), min(), max(), avg(), keywords(), missing(), common()` : null;
 }
 
 /** Արտահայտության մեջ անծանոթ բաղադրիչներ (ըստ խմբերի) */
@@ -121,12 +140,14 @@ const OPERATORS = [
   [['<', '<', 'Փոքր է'], ['≤', '<=', 'Փոքր է կամ հավասար'], ['>', '>', 'Մեծ է'], ['≥', '>=', 'Մեծ է կամ հավասար'], ['=', '==', 'Հավասար է'], ['≠', '!=', 'Հավասար չէ']],
   [['ԵՎ', 'and', 'Երկու պայմաններն էլ ճիշտ են'], ['ԿԱՄ', 'or', 'Պայմաններից առնվազն մեկը ճիշտ է'], ['ՈՉ', 'not', 'Պայմանը ճիշտ չէ']],
   [['(', '(', 'Բացվող փակագիծ'], [')', ')', 'Փակվող փակագիծ']],
-  [['բանալի բառեր', 'keywords(', 'Բանալի բառերի որոնում՝ գտնված բառերի քանակը. keywords(var.ցուցակ, աղյուսակ.դաշտ, աղյուսակ.դաշտ, …)'],
-    ['բացակայողներ', 'missing(', 'A ցուցակի քանի տարր չկա B ցուցակում. missing(A, B), A-ն և B-ն՝ աղյուսակ.դաշտ կամ ցուցակ-փոփոխական'],
+  [['գումար', 'sum(', 'Ցուցակի (բազմատող բաժնի դաշտի) թվերի գումարը. sum(doc.…)'], ['քանակ', 'count(', 'Ցուցակի լրացված արժեքների քանակը. count(doc.…)'],
+    ['նվազ.', 'min(', 'Ցուցակի նվազագույն թիվը. min(doc.…)'], ['առավ.', 'max(', 'Ցուցակի առավելագույն թիվը. max(doc.…)'], ['միջին', 'avg(', 'Ցուցակի թվերի միջինը. avg(doc.…)']],
+  [['բանալի բառեր', 'keywords(', 'Բանալի բառերի որոնում՝ գտնված բառերի քանակը. keywords(var.բառերի_ցուցակ, doc.տեքստ, doc.տեքստ, …)՝ բառերը փնտրվում են տեքստային պարզ փոփոխականներում'],
+    ['բացակայողներ', 'missing(', 'A ցուցակի քանի տարր չկա B ցուցակում. missing(A, B), A-ն և B-ն՝ ցուցակ կամ տեքստային փոփոխականներ'],
     ['համընկնողներ', 'common(', 'A ցուցակի քանի տարր կա B ցուցակում. common(A, B)']],
 ];
 export function OperatorBar({ onPick, arithmeticOnly = false }) {
-  const groups = arithmeticOnly ? [OPERATORS[0], OPERATORS[3]] : OPERATORS;
+  const groups = arithmeticOnly ? [OPERATORS[0], OPERATORS[3], OPERATORS[4]] : OPERATORS;
   return (
     <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
       <Typography variant="caption" color="text.secondary" sx={{ mr: 0.5 }}>Գործողություններ՝</Typography>
@@ -146,7 +167,7 @@ export function OperatorBar({ onPick, arithmeticOnly = false }) {
 // ───────────────────────── տողերով կառուցիչ
 
 const CMP_LABEL = { '<': '<', '<=': '≤', '>': '>', '>=': '≥', '==': '=', '!=': '≠', true: 'ճիշտ է' };
-const CMP_HINT = { '<': 'փոքր է', '<=': 'փոքր է կամ հավասար', '>': 'մեծ է', '>=': 'մեծ է կամ հավասար', '==': 'հավասար է', '!=': 'հավասար չէ', true: 'ճիշտ է (կանոնն աշխատել է կամ արժեքը 0 չէ)' };
+const CMP_HINT = { '<': 'փոքր է', '<=': 'փոքր է կամ հավասար', '>': 'մեծ է', '>=': 'մեծ է կամ հավասար', '==': 'հավասար է', '!=': 'հավասար չէ', true: '(կանոնն աշխատել է կամ արժեքը 0 չէ)' };
 
 const flatOptions = (groups) => groups.flatMap((g) => g.items.map((it) => ({ ...it, group: g.short })));
 const operandText = (o, options) => {
@@ -220,7 +241,7 @@ function CondRow({ node, onChange, onRemove, options }) {
         onChange={(left) => set({ left, ...(isRuleRef(left) ? { cmp: 'true', right: null } : isRule && node.cmp === 'true' ? { cmp: '>' } : {}) })} />
       <TextField select size="small" value={node.cmp} onChange={(e) => set({ cmp: e.target.value, ...(e.target.value === 'true' ? { right: null } : {}) })} sx={{ width: { xs: '100%', md: 120 } }}
         slotProps={{ select: { renderValue: (v) => CMP_LABEL[v] } }}>
-        {Object.keys(CMP_LABEL).map((k) => <MenuItem key={k} value={k} disabled={isRule && k !== 'true'}><b style={{ width: 44, display: 'inline-block' }}>{CMP_LABEL[k]}</b> {CMP_HINT[k]}</MenuItem>)}
+        {Object.keys(CMP_LABEL).map((k) => <MenuItem key={k} value={k} disabled={isRule && k !== 'true'}><b style={{ minWidth: 44, display: 'inline-block', marginRight: 8, whiteSpace: 'nowrap' }}>{CMP_LABEL[k]}</b>{CMP_HINT[k]}</MenuItem>)}
       </TextField>
       {node.cmp !== 'true' && <OperandInput value={node.right} options={rightOptions} placeholder="Արժեք, փոփոխական կամ բանաձև" onChange={(right) => set({ right })} />}
       <Tooltip title="Հեռացնել պայմանը"><IconButton size="small" onClick={onRemove} sx={{ mt: { md: 0.5 } }}><DeleteOutlineIcon fontSize="small" /></IconButton></Tooltip>
@@ -282,7 +303,7 @@ export function DerivedVarDialog({ open, initial, direction: fixedDirection, lev
   const dir = f.direction;
   const allGroups = builderGroups({ direction: dir, level, state, excludeDerivedKey: initial?.key });
   const groups = core
-    ? allGroups.filter((g) => g.key === 'simple' || g.key === 'complex').map((g) => ({ ...g, items: g.items.filter((it) => { const k = it.tok.slice(4); return k !== initial.key && (FORMULA_INPUTS.includes(k) || (DEFAULT_FORMULAS[k] && !it.derived)); }) }))
+    ? allGroups.filter((g) => g.key === 'simple' || g.key === 'table' || g.key === 'complex').map((g) => ({ ...g, items: g.items.filter((it) => { const k = it.tok.slice(4); return k !== initial.key && (FORMULA_INPUTS.includes(k) || (DEFAULT_FORMULAS[k] && !it.derived)); }) }))
     : allGroups;
   const known = new Map(groups.flatMap((g) => g.items.map((it) => [it.tok, it])));
   let err = null;
@@ -293,8 +314,7 @@ export function DerivedVarDialog({ open, initial, direction: fixedDirection, lev
       deps = dependencies(ast);
       if (!isArithmetic(ast)) err = 'Բարդ փոփոխականը թվային բանաձև է. համեմատումները և ԵՎ/ԿԱՄ-ը գրվում են կանոնի պայմանում';
       else if (deps.rule.size) err = 'Բարդ փոփոխականում այլ կանոնների արդյունքները չեն օգտագործվում';
-      else if (deps.tables.size) err = 'Օգտագործեք փոփոխականներ (պարզ կամ բարդ)';
-      else { const u = unknownRefs(deps, groups); if (u.length) err = `Անծանոթ՝ ${u.join(', ')}`; }
+      else { const u = unknownRefs(deps, groups); if (u.length) err = `Անծանոթ՝ ${u.join(', ')}`; else err = listMisuse(ast, groups); }
       // ցիկլ. բանաձևը (անուղղակիորեն) կախված է հենց այս փոփոխականից
       if (!err && f.key) {
         const byKey = core

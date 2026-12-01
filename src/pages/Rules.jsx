@@ -15,7 +15,7 @@ import WeightsDialog, { weightRows, applyWeights } from '../components/WeightsDi
 import { SERVICES } from '../adapters/transport.js';
 import { PageHeader, Section, SimpleTable, InfoNote, navigate } from '../components/common.jsx';
 import ExpressionEditor from '../components/ExpressionEditor.jsx';
-import { builderGroups, unknownRefs, VariablePicker, OperatorBar, ConditionBuilder, DerivedVarDialog, derivedUsage } from '../components/BuilderParts.jsx';
+import { builderGroups, unknownRefs, listMisuse, VariablePicker, OperatorBar, ConditionBuilder, DerivedVarDialog, derivedUsage } from '../components/BuilderParts.jsx';
 import { treeFromExpression, treeToExpression, emptyTree } from '../engine/conditionTree.js';
 
 /**
@@ -199,7 +199,7 @@ function RuleEditor({ ruleId: editId, newDirection = 'declarations' }) {
   let parseError = null;
   let deps = null;
   if (form.expression.trim()) {
-    try { deps = dependencies(parse(form.expression)); } catch (e) { parseError = e.message; }
+    try { const ast = parse(form.expression); deps = dependencies(ast); parseError = listMisuse(ast, groups); } catch (e) { parseError = e.message; }
   }
   const unknown = deps ? unknownRefs(deps, groups) : [];
   const treeIncomplete = mode === 'tree' && incomplete;

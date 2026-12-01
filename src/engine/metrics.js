@@ -2,11 +2,14 @@
  * Կանոնների կառուցիչի համար հասանելի փոփոխականներ (COM-01, COM-04, COM-09)։
  *   doc.* — փաստաթղթի դաշտեր և ագրեգատներ
  *   ext.* — արտաքին համակարգերի տվյալներ (միայն այն, ինչը SRS 11.1-ում «Կա» է). ադապտերով, քեշով (COM-13, COM-14)
- * Բացի այդ, կառուցիչում հասանելի են sum/count/min/max/avg ագրեգատները EPD աղյուսակների վրա (directionTables)։
+ * EPD աղյուսակների դաշտերը պարզ փոփոխականներ են (fieldVars). ագրեգատները (sum/count/min/max/avg) կիրառվում են դրանց վրա։
  */
 import { NotEvaluated, NotApplicable } from './expression.js';
 import { byInstance, amd, isYes, profileChildren } from '../data/epd/repository.js';
-import { TAB } from '../data/epd/classifiers.js';
+import { EPD_FIELDS } from '../data/epd/fields.generated.js';
+import { TABLE_ALIASES, tableVarDefs } from './tableVars.js';
+
+export { TABLE_ALIASES };
 import { DEFAULT_FORMULAS } from './annualExpense.js';
 import { civilKinshipOfScope, receivedLoans, civilDetail, penaltyDetail, loansDetail, savingsDetail } from '../rules/declarations.js';
 import { giftAmountDetail, peerDetail, peerMin, peerMedian, giverName, contractParties, contractsDetail, civilKinNames, civilKinDetail, aiValue, aiValueMin, aiValueMax, aiDetail } from '../rules/gifts.js';
@@ -15,74 +18,6 @@ import { noncashTotal, cashOriginMissing, incomeCurrent, incomeMonths, incomeRec
 import { samePersonName } from '../rules/common.js';
 
 const ssnOf = (profileId) => byInstance('de_profile', profileId)?.ssn;
-
-/** EPD աղյուսակներ, որոնց վրա կառուցիչում թույլատրված են ագրեգատներ (COM-04) */
-export const directionTables = {
-  declarations: [
-    'de_financialmeanscash', 'de_financialmeansbankaccountbalances', 'de_financialmeanselectronicaccountsandcryptocurrencies',
-    'de_loansanddepositsloandetails', 'de_loansanddepositsdepositdetails', 'de_revenuesincomes', 'de_revenuesremainingprincipals',
-    'de_realestatedetails', 'de_vehicledetails', 'de_expensesdetails', 'de_contractsupon5mlndetails', 'de_membershipinpartiesdetails',
-  ],
-  gifts: [],
-  parties: [],
-  integrity: [
-    'de_integrityworkpositions', 'de_integrityinterestspublicofficerelatives', 'de_integrityinterestspartymembership',
-    'de_integrityliabilitydisciplinary', 'de_integrityliabilitydisciplinaryadditionalinformation', 'de_integrityliabilityadministrativeadditionalinformation', 'de_integrityliabilityconviction', 'de_integrityliabilityrevocatedconviction',
-    'de_integrityliabilityunfulfilledterminatedprosecutions', 'de_integrityliabilityadministrative',
-    'de_integrityliabilitycivilcaseparticipation', 'de_integrityfinancialmeanscash', 'de_integrityfinancialmeansbankaccountbalances',
-  ],
-};
-
-/**
- * Աղյուսակների կարճ տերմիններ կառուցիչի համար. count(bank_accounts)՝ count(de_financialmeansbankaccountbalances)-ի փոխարեն։
- * EPD անունները նույնպես շարունակում են աշխատել։
- */
-export const TABLE_ALIASES = {
-  declarations: [
-    { alias: 'cash', table: 'de_financialmeanscash', label: 'Կանխիկ դրամական միջոցներ' },
-    { alias: 'bank_accounts', table: 'de_financialmeansbankaccountbalances', label: 'Բանկային հաշիվների մնացորդներ' },
-    { alias: 'e_accounts', table: 'de_financialmeanselectronicaccountsandcryptocurrencies', label: 'Էլեկտրոնային հաշիվներ և կրիպտոարժույթ' },
-    { alias: 'loans_given', table: 'de_loansanddepositsloandetails', label: 'Տրամադրված փոխառություններ' },
-    { alias: 'deposits', table: 'de_loansanddepositsdepositdetails', label: 'Ավանդներ' },
-    { alias: 'incomes', table: 'de_revenuesincomes', label: 'Եկամուտներ' },
-    { alias: 'loan_balances', table: 'de_revenuesremainingprincipals', label: 'Վարկերի և փոխառությունների մնացորդներ' },
-    { alias: 'realestate', table: 'de_realestatedetails', label: 'Անշարժ գույք' },
-    { alias: 'vehicles', table: 'de_vehicledetails', label: 'Տրանսպորտային միջոցներ' },
-    { alias: 'expenses', table: 'de_expensesdetails', label: 'Ծախսեր' },
-    { alias: 'contracts', table: 'de_contractsupon5mlndetails', label: '5 մլն դրամից ավել պայմանագրեր' },
-    { alias: 'party_membership', table: 'de_membershipinpartiesdetails', label: 'Կուսակցական անդամակցություն' },
-  ],
-  gifts: [],
-  parties: [],
-  integrity: [
-    { alias: 'work_positions', table: 'de_integrityworkpositions', label: 'Աշխատանքային գործունեություն' },
-    { alias: 'official_relatives', table: 'de_integrityinterestspublicofficerelatives', label: 'Պետական պաշտոն զբաղեցնող հարազատներ' },
-    { alias: 'party_membership', table: 'de_integrityinterestspartymembership', label: 'Կուսակցական անդամակցություն' },
-    { alias: 'disciplinary', table: 'de_integrityliabilitydisciplinary', label: 'Կարգապահական պատասխանատվություն' },
-    { alias: 'disciplinary_info', table: 'de_integrityliabilitydisciplinaryadditionalinformation', label: 'Կարգապահական պատասխանատվություն. լրացուցիչ տեղեկություններ' },
-    { alias: 'convictions', table: 'de_integrityliabilityconviction', label: 'Դատվածություն' },
-    { alias: 'revoked_convictions', table: 'de_integrityliabilityrevocatedconviction', label: 'Հանված կամ մարված դատվածություն' },
-    { alias: 'prosecutions', table: 'de_integrityliabilityunfulfilledterminatedprosecutions', label: 'Քրեական հետապնդում չիրականացնելու/դադարեցնելու որոշումներ' },
-    { alias: 'administrative', table: 'de_integrityliabilityadministrative', label: 'Վարչական պատասխանատվություն' },
-    { alias: 'administrative_info', table: 'de_integrityliabilityadministrativeadditionalinformation', label: 'Վարչական պատասխանատվություն. լրացուցիչ տեղեկություններ' },
-    { alias: 'civil_cases', table: 'de_integrityliabilitycivilcaseparticipation', label: 'Քաղաքացիական գործերին մասնակցություն' },
-    { alias: 'cash', table: 'de_integrityfinancialmeanscash', label: 'Կանխիկ դրամական միջոցներ' },
-    { alias: 'bank_accounts', table: 'de_integrityfinancialmeansbankaccountbalances', label: 'Բանկային հաշիվների մնացորդներ' },
-  ],
-};
-
-/** Կարճ տերմին կամ EPD անուն → EPD աղյուսակ (null՝ եթե ուղղության համար թույլատրված չէ) */
-export function resolveTable(direction, name) {
-  const a = TABLE_ALIASES[direction]?.find((x) => x.alias === name);
-  if (a) return a.table;
-  return directionTables[direction]?.includes(name) ? name : null;
-}
-
-/** Աղյուսակի հայերեն անվանում (կարճ տերմինով կամ EPD անունով) */
-export function tableLabel(direction, name) {
-  const t = resolveTable(direction, name);
-  return TABLE_ALIASES[direction]?.find((x) => x.table === t)?.label || t;
-}
 
 /** Տույժերի ստուգման տվյալներ (DEC-R3, DEC-R4). ընտանիքի ընդհանուր կազմում կիրառելի չէ */
 function penaltyCheckOf(s) {
@@ -101,8 +36,6 @@ function familyTotal(s, f) {
   return f(s);
 }
 /** Հայտարարագրում նշված մերձավոր ազգականների քանակ ըստ տեսակի (c_relativetype) */
-/** Աղյուսակի մեկ դաշտի գումար ՀՀ դրամով (հաշվարկի շրջանակի տողեր, ճշգրտումներով, առանց մերժվածների) */
-const fieldSum = (s, table, tab, f) => s.exp.rows(table).filter((r) => r.tabtype === tab).reduce((a, r) => a + (amd(r, f) || 0), 0);
 const relativesOf = (s, types) => profileChildren('de_profilerelatives', s.decls[0].declarant).filter((r) => types.includes(r.relativetype)).length;
 
 function sumExt(ids, fn) {
@@ -113,35 +46,42 @@ function sumExt(ids, fn) {
 const CIVIL_NOTE = 'Հաշվի են առնվում միայն մինչև հաշվետու տարվա վերջը կատարված ակտերը։ Ամուսինը՝ ընթացիկ (նախկինը և նրա ծնողները հաշվի չեն առնվում), երեխաները՝ բոլորը՝ անկախ տարիքից, խորթ եղբայրները/քույրերը ներառվում են։ Ծնողները՝ հայտարարատուի ծննդյան ակտից, եղբայրները/քույրերը՝ ծնողների ՀԾՀ-ով լրացուցիչ հարցումներով, խնամիները՝ ամուսնու ՀԾՀ-ով. ծննդյան ակտը ՔԿԱԳ-ում չլինելու դեպքում համապատասխան քանակը 0 է։ Մահացածները հաշվի չեն առնվում. ստուգվում է ՔԿԱԳ-ի մահվան ակտով՝ հայտարարագրի ներկայացման (հրապարակման) օրվա դրությամբ, ՀԾՀ չունեցող անձի մահը չի ստուգվում։ ՔԿԱԳ-ի պատասխանում ակտի տեսակը և հարցվող անձի դերը նշված չեն (Q-49). ենթադրվում են լրացված դաշտերից։ Կիրառելի է միայն պաշտոնատար անձի առանձին հաշվարկում';
 const PENALTY_NOTE = 'Տույժերը վարվում են մոդուլում («Արտաքին ֆայլեր → Տույժեր», COM-11). առանց դրանց՝ «չի գնահատվել»։ Տույժը հայտարարագրի հետ կապվում է ՀԾՀ-ով (պրոֆիլից), տարով և հայտարարագրի տեսակով (և հայտարարատուի տեսակով, եթե նշված է)։ Հաշվվում են ցանկացած տեսակի հայտարարագրերը (տարեկան, ստանձնելու, դադարեցնելու). մեկ անգամ գրանցված դեպքը կիրառվում է այդ և հաջորդ բոլոր տարիների տարեկան հայտարարագրերի վրա։ Ներկայացված է համարվում միայն հրապարակված հայտարարագիրը։ Ընտանիքի անդամի տույժը կիրառվում է նրա առանձին հաշվարկում, ընտանիքի ընդհանուր կազմում կիրառելի չէ';
 
+/** Աղյուսակային փոփոխականներ (tableVars.js). արժեքը՝ հաշվարկի շրջանակի տողերից */
+const fieldVars = (direction) => tableVarDefs(direction).map(({ values, ...d }) => ({ ...d, get: (u) => values((t) => (u.table ? u.table(t) : [])) }));
+/** Նախկին պայմաններում՝ աղյուսակ.դաշտ (կամ միջանկյալ տարբերակի նշան) → պարզ փոփոխական (պահված վիճակի փոխանցման համար) */
+export const LEGACY_FIELD_REFS = {
+  'doc.official_relatives_names': 'doc.official_relatives_relativefullname', 'doc.disciplinary_type': 'doc.disciplinary_liabilitytype',
+  'doc.disciplinary_circumstances': 'doc.disciplinary_info_circumstancesdescription', 'doc.disciplinary_appeal_result': 'doc.disciplinary_info_appellationfinalresult',
+  'doc.disciplinary_appeal': 'doc.disciplinary_info_appealinformationandgrounds', 'doc.prosecution_decision': 'doc.prosecutions_prosecutiondecision',
+  'doc.administrative_type': 'doc.administrative_liabilitytype', 'doc.administrative_circumstances': 'doc.administrative_info_circumstancesdescription',
+  'doc.administrative_appeal_result': 'doc.administrative_info_appellationfinalresult', 'doc.administrative_appeal': 'doc.administrative_info_appealinformationandgrounds',
+  'doc.civil_requirement': 'doc.civil_cases_requirement', 'doc.civil_info': 'doc.civil_cases_additionalinformation',
+};
+
 export const METRICS = {
   declarations: {
     levels: { scope: 'Հայտարարագիր (առանձին և ընտանիքի կազմով հաշվարկ)' },
     doc: [
-      // ── պարզ փոփոխականներ (բարդերի բաղադրիչներ). աղյուսակի մեկ դաշտ՝ տողերի գումար ՀՀ դրամով, «առկա» ցանկ
-      ...[
-        ['bank', 'de_financialmeansbankaccountbalances', TAB.bankAvailable, 'Բանկային հաշիվներ'],
-        ['eacc', 'de_financialmeanselectronicaccountsandcryptocurrencies', TAB.eaccAvailable, 'Էլեկտրոնային հաշիվներ և կրիպտոարժույթ'],
-        ['deposits', 'de_loansanddepositsdepositdetails', TAB.depositAvailable, 'Ավանդներ'],
-        ['loans_given', 'de_loansanddepositsloandetails', TAB.loanGiven, 'Տրամադրված փոխառություններ'],
-      ].flatMap(([k, table, tab, label]) => [
-        { key: `${k}_start`, label: `${label} տարեսկզբին`, source: `${table}.amountatbeginningofyear`, get: (s) => fieldSum(s, table, tab, 'amountatbeginningofyear') },
-        { key: `${k}_end`, label: `${label} տարեվերջին`, source: `${table}.amountatendofyear`, get: (s) => fieldSum(s, table, tab, 'amountatendofyear') },
+      // ── աղյուսակային փոփոխականների գումար ՀՀ դրամով (բարդ, խմբագրելի բանաձև՝ annualExpense.DEFAULT_FORMULAS). ընթացիկ ծախսի բաղադրիչներ
+      ...[['bank', 'Բանկային հաշիվներ'], ['eacc', 'Էլեկտրոնային հաշիվներ և կրիպտոարժույթ'], ['deposits', 'Ավանդներ'], ['loans_given', 'Տրամադրված փոխառություններ']].flatMap(([k, label]) => [
+        { key: `${k}_start`, label: `${label} տարեսկզբին`, note: `${label}՝ «առկա» ենթաբաժին, տարեսկզբին`, get: (s) => s.exp.value(`${k}_start`) },
+        { key: `${k}_end`, label: `${label} տարեվերջին`, note: `${label}՝ «առկա» ենթաբաժին, տարեվերջին`, get: (s) => s.exp.value(`${k}_end`) },
       ]),
-      { key: 'realestate_acquired', label: 'Ձեռք բերված անշարժ գույք', note: 'Ձեռք բերված անշարժ գույքի գործարքի գումար', source: 'de_realestatedetails.dealamount (ձեռք բերված)', get: (s) => fieldSum(s, 'de_realestatedetails', TAB.realestateAcquired, 'dealamount') },
-      { key: 'vehicles_acquired', label: 'Ձեռք բերված տրանսպորտային միջոցներ', note: 'Ձեռք բերված տրանսպորտային միջոցների գործարքի գումար', source: 'de_vehicledetails.dealamount (ձեռք բերված)', get: (s) => fieldSum(s, 'de_vehicledetails', TAB.vehicleAcquired, 'dealamount') },
-      { key: 'realestate_alienated', label: 'Օտարված անշարժ գույք', note: 'Օտարված անշարժ գույքի գործարքի գումար', source: 'de_realestatedetails.dealamount (օտարված)', get: (s) => fieldSum(s, 'de_realestatedetails', TAB.realestateAlienated, 'dealamount') },
-      { key: 'vehicles_alienated', label: 'Օտարված տրանսպորտային միջոցներ', note: 'Օտարված տրանսպորտային միջոցների գործարքի գումար', source: 'de_vehicledetails.dealamount (օտարված)', get: (s) => fieldSum(s, 'de_vehicledetails', TAB.vehicleAlienated, 'dealamount') },
+      { key: 'realestate_acquired', label: 'Ձեռք բերված անշարժ գույք', note: 'Ձեռք բերված անշարժ գույքի գործարքի գումար', get: (s) => s.exp.value('realestate_acquired') },
+      { key: 'vehicles_acquired', label: 'Ձեռք բերված տրանսպորտային միջոցներ', note: 'Ձեռք բերված տրանսպորտային միջոցների գործարքի գումար', get: (s) => s.exp.value('vehicles_acquired') },
+      { key: 'realestate_alienated', label: 'Օտարված անշարժ գույք', note: 'Օտարված անշարժ գույքի գործարքի գումար', get: (s) => s.exp.value('realestate_alienated') },
+      { key: 'vehicles_alienated', label: 'Օտարված տրանսպորտային միջոցներ', note: 'Օտարված տրանսպորտային միջոցների գործարքի գումար', get: (s) => s.exp.value('vehicles_alienated') },
       // ── բարդ փոփոխականներ
       { key: 'money_start', label: 'Դրամական միջոցներ տարեսկզբին', note: 'Դս — դրամական միջոցներ տարեսկզբին', get: (s) => s.exp.Ds },
       { key: 'money_end', label: 'Դրամական միջոցներ տարեվերջին', note: 'Դվ — դրամական միջոցներ տարեվերջին', get: (s) => s.exp.Dv },
-      { key: 'income', label: 'Տարվա եկամուտներ', note: 'Ե — տարվա եկամուտներ', source: 'de_revenuesincomes.amount (բոլոր տեսակները) + մասնագետի ավելացրած օտարումներ', get: (s) => s.exp.E },
+      { key: 'income', label: 'Տարվա եկամուտներ', note: 'Ե — տարվա եկամուտներ', get: (s) => s.exp.E },
       { key: 'acquisitions', label: 'Ձեռք բերված գույք', note: 'Գ — ձեռք բերված գույք', get: (s) => s.exp.G },
       { key: 'loans_deposits_start', label: 'Փոխառություններ և ավանդներ տարեսկզբին', note: 'Փս — փոխառություններ և ավանդներ տարեսկզբին', get: (s) => s.exp.Ps },
       { key: 'loans_deposits_end', label: 'Փոխառություններ և ավանդներ տարեվերջին', note: 'Փվ — փոխառություններ և ավանդներ տարեվերջին', get: (s) => s.exp.Pv },
       { key: 'expense_annual', label: 'Ընթացիկ տարեկան ծախս', note: 'ԸՏԾ — ընթացիկ տարեկան ծախս', get: (s) => s.exp.annual },
       { key: 'expense_monthly', label: 'Միջին ամսական ծախս', note: 'ՄԱԾ — միջին ամսական ծախս', get: (s) => s.exp.monthly },
-      { key: 'cash_start', label: 'Կանխիկ տարեսկզբին', note: 'Կանխիկ դրամական միջոցներ («առկա» ցանկ)', source: 'de_financialmeanscash.amountatbeginningofyear', get: (s) => s.exp.cashStart },
-      { key: 'cash_end', label: 'Կանխիկ տարեվերջին', note: 'Կանխիկ դրամական միջոցներ («առկա» ցանկ)', source: 'de_financialmeanscash.amountatendofyear', get: (s) => s.exp.cashEnd },
+      { key: 'cash_start', label: 'Կանխիկ տարեսկզբին', note: 'Կանխիկ դրամական միջոցներ՝ «առկա» ենթաբաժին, տարեսկզբին', get: (s) => s.exp.cashStart },
+      { key: 'cash_end', label: 'Կանխիկ տարեվերջին', note: 'Կանխիկ դրամական միջոցներ՝ «առկա» ենթաբաժին, տարեվերջին', get: (s) => s.exp.cashEnd },
       { key: 'noncash_start', label: 'Անկանխիկ միջոցներ և ավանդներ տարեսկզբին', note: 'Բանկային հաշիվներ, էլեկտրոնային հաշիվներ և կրիպտոարժույթ, ավանդներ («առկա» ցանկեր)', get: (s) => s.exp.noncashStart },
       { key: 'noncash_end', label: 'Անկանխիկ միջոցներ և ավանդներ տարեվերջին', note: 'Բանկային հաշիվներ, էլեկտրոնային հաշիվներ և կրիպտոարժույթ, ավանդներ («առկա» ցանկեր)', get: (s) => s.exp.noncashEnd },
       { key: 'prev_savings', detailKey: 'savings', detail: savingsDetail, label: 'Նախորդ տարիների խնայողություն', note: 'Նախորդ բոլոր տարիների խնայողություն՝ Σ (եկամուտ − ընթացիկ տարեկան ծախս). Նախորդ բոլոր տարիների հրապարակված տարեկան հայտարարագրերով (Q-25). նախորդ հայտարարագիր չլինելու դեպքում՝ 0', get: (s) => s.prevSavings.total },
@@ -155,7 +95,7 @@ export const METRICS = {
         ['prev_savings', 'Նախորդ տարիների խնայողություն', (s) => s.prevSavings.total]]
         .map(([k, label, f]) => ({ key: `family_${k}`, ...(k === 'prev_savings' ? { detailKey: 'savings', detail: savingsDetail } : {}), label: `Ընտանիքի ${label.charAt(0).toLocaleLowerCase('hy')}${label.slice(1)}`, note: `${label}՝ ընտանիքի ընդհանուր կազմով (հայտարարատու և ընտանիքի անդամներ). գնահատվում է ընտանիքի ընդհանուր կազմով հաշվարկում (ընտանիքի անդամներ չլինելու դեպքում՝ հայտարարատուի հաշվարկում), անհատական հաշվարկներում կիրառելի չէ${k.startsWith('noncash') ? '։ Բանկային հաշիվներ, էլեկտրոնային հաշիվներ և կրիպտոարժույթ, ավանդներ («առկա» ցանկեր)' : k === 'prev_savings' ? '։ Նախորդ բոլոր տարիների հրապարակված տարեկան հայտարարագրերով՝ Σ (եկամուտ − ընթացիկ տարեկան ծախս) (Q-25)' : ''}`, get: (s) => familyTotal(s, f) })),
       { key: 'salary_income', label: 'Հայտարարագրված աշխատավարձ', source: 'de_revenuesincomes.amount (եկամտի տեսակ 1)', get: (s) => s.exp.salary },
-      { key: 'declared_expenses', label: 'Հայտարարագրված ծախսեր', source: 'de_expensesdetails.amount', get: (s) => s.exp.declaredExpenses },
+      { key: 'declared_expenses', label: 'Հայտարարագրված ծախսեր', note: 'Ծախսեր բաժնի բոլոր տողերի գումարը (ՀՀ դրամ)', get: (s) => s.exp.declaredExpenses },
       { key: 'alienations', label: 'Օտարված գույքի գումար', get: (s) => s.exp.alienations },
       { key: 'realestate_count', label: 'Անշարժ գույքերի քանակ (հայտարարագիր)', note: 'Հայտարարագրված անշարժ գույքերի քանակ (առկա և ձեռք բերված)', get: (s) => s.exp.realestateOwned },
       { key: 'vehicle_count', label: 'Տրանսպորտային միջոցների քանակ (հայտարարագիր)', note: 'Հայտարարագրված տրանսպորտային միջոցների քանակ (առկա և ձեռք բերված)', get: (s) => s.exp.vehiclesOwned },
@@ -329,9 +269,27 @@ const SIMPLE_FIELDS = {
   parties: { has_identifier: 'identitydocumentnumber', cash_begin: 'amountatbeginningofyear', expenditures_total: 'monetaryexpenditurestotal', amount_correction: 'amountcorrection', nonmonetary_total: 'nonmonetaryincomestotal' },
   integrity: { has_disciplinary: 'havedisciplinaryliabilities', has_conviction_revoked: 'isconvictionrevoked', has_terminated_prosecution: 'haveunfulfilledterminatedprosecutions', has_criminal: 'havecriminalliabilities', has_conviction: 'haveconviction', has_administrative: 'haveadministrativeliabilities', has_civil: 'havecivilcaseparticipation' },
 };
+// EPD դաշտերի պարզ փոփոխականները (նշանը չպետք է համընկնի այլ փաստաթղթի փոփոխականի հետ)
+for (const [dir, M] of Object.entries(METRICS)) {
+  const have = new Set(M.doc.map((m) => m.key));
+  for (const v of fieldVars(dir)) { if (have.has(v.key)) throw new Error(`doc.${v.key}. նշանը կրկնվում է`); M.doc.push(v); }
+}
+/**
+ * Նախկին գրելաձևը (աղյուսակ.դաշտ, de_աղյուսակ.դաշտ, …_amd) → պարզ փոփոխական. պահված պայմանների թարմացման համար
+ * (ագրեգատները՝ sum(cash.amountatendofyear_amd) → sum(doc.cash_amountatendofyear))
+ */
+export function migrateFieldRefs(direction, expression) {
+  let e = expression;
+  const ref = (x) => new RegExp(`(?<![\\w.])${x}(?![\\w])`, 'g');
+  for (const [from, to] of Object.entries(LEGACY_FIELD_REFS)) e = e.replace(ref(from.replace('.', '\\.')), to);
+  for (const { alias, table } of TABLE_ALIASES[direction] || []) for (const f of EPD_FIELDS[table] || []) {
+    e = e.replace(ref(`(?:${alias}|${table})\\.${f.field}(?:_amd)?`), `doc.${alias}_${f.field}`);
+  }
+  return e;
+}
 for (const [dir, M] of Object.entries(METRICS)) for (const m of M.doc) {
   if (dir === 'declarations' && DEFAULT_FORMULAS[m.key]) m.editableFormula = true; // 4.1-ի բանաձևով փոփոխական (խմբագրելի)
-  const src = SIMPLE_FIELDS[dir]?.[m.key] || m.source;
-  m.kind = src ? 'simple' : 'complex';
-  if (src) m.source = src;
+  // պարզ՝ միայն EPD-ի մեկ դաշտ (բազմատող բաժնի դեպքում՝ տողերի արժեքների ցուցակ). դաշտերի գումարներն ու ընտրությունները բարդ են
+  if (SIMPLE_FIELDS[dir]?.[m.key]) m.source = SIMPLE_FIELDS[dir][m.key];
+  m.kind = SIMPLE_FIELDS[dir]?.[m.key] || m.listKind ? 'simple' : 'complex';
 }

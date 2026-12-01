@@ -160,11 +160,19 @@ function EditDialog({ def, history, impact = [], onClose, onSave }) {
   if (def && def.key !== key) { setKey(def.key); setRows([...history]); setVal(''); }
   if (!def) return null;
   const isList = def.type === 'list';
+  // բառերի ցանկ. նոր բառերն ավելացվում են տվյալ ամսաթվին գործող ցանկին (ոչ թե փոխարինում են այն)
+  const listAt = (d) => {
+    let pick = null;
+    for (const r of [...rows].sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom))) if (r.effectiveFrom <= d) pick = r;
+    return Array.isArray(pick?.value) ? pick.value : [];
+  };
   const add = () => {
-    const value = isList ? val.split(',').map((s) => s.trim()).filter(Boolean) : Number(val);
+    const words = val.split(',').map((s) => s.trim()).filter(Boolean);
+    const value = isList ? [...new Set([...listAt(from), ...words])] : Number(val);
     setRows([...rows.filter((r) => r.effectiveFrom !== from), { value, effectiveFrom: from }].sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom)));
     setVal('');
   };
+  const removeWord = (i, w) => setRows(rows.map((r, j) => (j === i ? { ...r, value: r.value.filter((x) => x !== w) } : r)));
   return (
     <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>{def.label}</DialogTitle>
@@ -174,11 +182,13 @@ function EditDialog({ def, history, impact = [], onClose, onSave }) {
             Արժեքի փոփոխությունը կազդի՝ {impact.map((x) => `${x.id} (${SHORT_DIR[x.direction]})`).join(', ')}։ Հայտարարագրերը կնշվեն «պահանջվում է վերագնահատում»։
           </Alert>
         )}
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Կանոնը օգտագործում է փաստաթղթի հաշվետու ամսաթվին գործող արժեքը։ Նոր արժեքն ավելացվում է գործողության սկզբի ամսաթվով։</Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Կանոնը օգտագործում է փաստաթղթի հաշվետու ամսաթվին գործող արժեքը։ Նոր արժեքն ավելացվում է գործողության սկզբի ամսաթվով։{isList && ' Նոր բառերն ավելացվում են այդ ամսաթվին գործող ցանկին. բառը հանելու համար սեղմեք դրա «×»-ը։'}</Typography>
         {rows.map((r, i) => (
           <Stack key={i} direction="row" spacing={1} sx={{ alignItems: 'center', mb: 0.5 }}>
             <Typography variant="body2" sx={{ width: 120 }}>{fmtDate(r.effectiveFrom)}-ից</Typography>
-            <Typography variant="body2" sx={{ flex: 1 }}>{Array.isArray(r.value) ? r.value.join(', ') : fmtNum(r.value)}</Typography>
+            {Array.isArray(r.value)
+              ? <Stack direction="row" sx={{ flex: 1, gap: 0.5, flexWrap: 'wrap' }}>{r.value.map((w) => <Chip key={w} size="small" label={w} onDelete={() => removeWord(i, w)} />)}{!r.value.length && <Typography variant="body2" color="text.secondary">դատարկ ցանկ</Typography>}</Stack>
+              : <Typography variant="body2" sx={{ flex: 1 }}>{fmtNum(r.value)}</Typography>}
             <IconButton size="small" onClick={() => setRows(rows.filter((_, j) => j !== i))}><DeleteOutlineIcon fontSize="small" /></IconButton>
           </Stack>
         ))}
@@ -274,7 +284,7 @@ function DerivedVarsSection({ direction }) {
                   <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace' }}>doc.{m.key}</Typography>
                   {m.level && direction === 'parties' && <Chip size="small" label={METRICS.parties.levels[m.level]} sx={{ ml: 1, height: 18 }} />}
                 </TableCell>
-                <TableCell><Typography variant="caption">{m.note || 'հաշվարկվում է կոդով (մի քանի տողից կամ փաստաթղթից)'}</Typography></TableCell>
+                <TableCell><Typography variant="caption">{m.note || (m.source ? `Գումար՝ ${m.source}` : 'հաշվարկվում է կոդով (մի քանի տողից կամ փաստաթղթից)')}</Typography>{m.note && m.source && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontFamily: 'monospace' }}>{m.source}</Typography>}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -311,15 +321,22 @@ function InfoVarTable({ rows, ns, sourceLabel, direction }) {
   );
 }
 
-/** Պարզ փոփոխականներ՝ փաստաթղթի մեկ դաշտ (EPD). տեղեկատվական (COM-04) */
+/** Պարզ փոփոխականներ՝ փաստաթղթի մեկ դաշտ (EPD). երկու տեսակ՝ մեկ դաշտով և աղյուսակային (ցուցակ). տեղեկատվական (COM-04) */
 function SimpleVarsSection({ direction }) {
-  const rows = METRICS[direction].doc.filter((m) => m.kind === 'simple').map((m) => ({ ...m, sourceText: m.source }));
+  const all = METRICS[direction].doc.filter((m) => m.kind === 'simple').map((m) => ({ ...m, sourceText: m.source }));
+  const single = all.filter((m) => !m.listKind);
+  const table = all.filter((m) => m.listKind);
   return (
     <Section title="Պարզ փոփոխականներ (EPD)">
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-        Փաստաթղթի մեկ դաշտ EPD-ից (աղյուսակի տողերի դեպքում՝ գումար ՀՀ դրամով)։ Արժեքները վերցվում են փաստաթղթից, ուստի այստեղ չեն խմբագրվում։ Կանոնների կառուցիչում հասանելի են «Պարզ» խմբում (doc.&lt;նշան&gt;) և օգտագործվում են բարդ փոփոխականների բանաձևերում։
+        Փաստաթղթի մեկ դաշտ EPD-ից։ Արժեքները վերցվում են փաստաթղթից, ուստի այստեղ չեն խմբագրվում։ Կանոնը փաստաթղթի դաշտերին դիմում է միայն պարզ և բարդ փոփոխականներով (doc.&lt;նշան&gt;)։
       </Typography>
-      {rows.length ? <InfoVarTable rows={rows} ns="doc" sourceLabel="EPD դաշտ" direction={direction} /> : <Typography color="text.secondary">Չկան։</Typography>}
+      <Typography variant="subtitle2" sx={{ mb: 0.5 }}>Մեկ դաշտով ({single.length})</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Դաշտ, որը փաստաթղթում մեկ արժեք ունի (օր.՝ տարի, «Այո/Ոչ» պատասխան)։ Կառուցիչում՝ «Պարզ» խումբ։</Typography>
+      {single.length ? <InfoVarTable rows={single} ns="doc" sourceLabel="EPD դաշտ" direction={direction} /> : <Typography color="text.secondary">Չկան։</Typography>}
+      <Typography variant="subtitle2" sx={{ mt: 2, mb: 0.5 }}>Աղյուսակային ({table.length})</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Բազմատող բաժնի (աղյուսակի) դաշտ. արժեքը բոլոր տողերի արժեքների ցուցակն է, անվանումը՝ EPD սխեմայից։ Կանոնում օգտագործվում է ֆունկցիայի մեջ՝ count(), keywords(), missing(), common(), թվային ցուցակի համար՝ նաև sum(), min(), max(), avg()։ Կառուցիչում՝ «Աղյուսակային» խումբ։</Typography>
+      {table.length ? <InfoVarTable rows={table} ns="doc" sourceLabel="EPD դաշտ" direction={direction} /> : <Typography color="text.secondary">Այս ուղղությունում աղյուսակային փոփոխականներ դեռ չկան։</Typography>}
     </Section>
   );
 }
@@ -415,7 +432,7 @@ function CustomVarDialog({ initial, defaultDirections, state, onClose, onSave, o
               <TextField size="small" type={isList ? 'text' : 'number'} label={isList ? 'Առաջին արժեք (բառեր՝ ստորակետով)' : `Առաջին արժեք${f.unit ? ` (${f.unit})` : ''}`} value={val} onChange={(e) => setVal(e.target.value)} error={valErr} helperText="Կարելի է թողնել դատարկ և լրացնել հետո" sx={{ flex: '1 1 0' }} />
             </Stack>
           )}
-          {f.type === 'list' && <Alert severity="info">Բառերի ցանկը կարելի է կապել նախասահմանված կանոնների ցանկային պարամետրերի հետ։ Կառուցիչի պայմաններում օգտագործվում են միայն թվային փոփոխականները։</Alert>}
+          {f.type === 'list' && <Alert severity="info">Կառուցիչում բառերի ցանկն օգտագործվում է «բանալի բառեր» ֆունկցիայում՝ keywords(var.{f.key || '…'}, doc.…, …) &gt; 0, որտեղ doc.…-ը փաստաթղթի տեքստային պարզ փոփոխականներն են։ Համեմատություններում և թվաբանական գործողություններում օգտագործվում են միայն թվային փոփոխականները։</Alert>}
         </Stack>
       </DialogContent>
       <DialogActions>

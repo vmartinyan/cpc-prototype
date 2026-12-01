@@ -4,6 +4,7 @@ import { evaluateAll } from '../src/engine/evaluator.js';
 import { parse, evaluate } from '../src/engine/expression.js';
 import { KEYS } from '../src/data/epd/repository.js';
 import { RULE_SEEDS as SEEDS } from '../src/rules/catalog.js';
+import { migrateFieldRefs } from '../src/engine/metrics.js';
 
 const P = (k) => KEYS.person[k].instanceid;
 const decl = (R, code) => R.declarations.find((u) => u.code === code);
@@ -19,11 +20,16 @@ const scopeSt = (u, key, id) => u.scopes.find((s) => s.key === key)?.results[id]
 
 test('expression parser', () => {
   const ast = parse('doc.a + 12 * ext.b < var.c and not rule.GIF-R1');
-  const r = evaluate(ast, { resolve: (ns, n) => ({ 'doc.a': 1, 'ext.b': 2, 'var.c': 30, 'rule.GIF-R1': 0 })[`${ns}.${n}`], table: () => [] });
+  const r = evaluate(ast, { resolve: (ns, n) => ({ 'doc.a': 1, 'ext.b': 2, 'var.c': 30, 'rule.GIF-R1': 0 })[`${ns}.${n}`] });
   assert.equal(r.value, true);
   assert.throws(() => parse('doc.a +'));
-  const r2 = evaluate(parse('sum(de_x.amount_amd) > 100 ԵՎ count(de_x) == 2'), { resolve: () => 0, table: () => [{ amount_amount: 1, amount_ratetodefault: 100 }, { amount_amount: 2, amount_ratetodefault: 1 }] });
+  // ագրեգատները՝ ցուցակ տեսակի փոփոխականի վրա (բազմատող բաժնի դաշտ)
+  const r2 = evaluate(parse('sum(doc.x) > 100 ԵՎ count(doc.x) == 2 ԵՎ max(doc.x) == 100 ԵՎ count(doc.t) == 1'), { resolve: (ns, n) => (n === 'x' ? [100, 2] : ['ա']) });
   assert.equal(r2.value, true);
+  // աղյուսակի ուղղակի հղումը թույլատրված չէ, ցուցակը՝ միայն ֆունկցիայի մեջ, տեքստային ցուցակի գումարը՝ սխալ
+  assert.throws(() => parse('sum(cash.amount) > 0'), /doc\./);
+  assert.throws(() => evaluate(parse('doc.x > 0'), { resolve: () => [1] }), /sum\(\)/);
+  assert.throws(() => evaluate(parse('sum(doc.t) > 0'), { resolve: () => ['ա'] }), /թվային/);
 });
 
 test('default state: all variables used by rules have values; an undefined variable → not evaluated', () => {
@@ -77,7 +83,7 @@ test('gifts', () => {
   assert.equal(st(g('Ձեռքի ժամացույց (շվեյցարական արտադրության)'), 'GIF-R1'), 'fired');
   assert.equal(st(g('Պլանշետ'), 'GIF-R1'), 'not_fired');
   // GIF-R1. ձևաթղթում արժեքը դատարկ է → կանոնը չի աշխատում (պայմանը կեղծ է)
-  for (const empty of [null, undefined]) assert.equal(evaluate(parse('doc.amount_amd > var.gift_large_threshold'), { resolve: (ns) => (ns === 'doc' ? empty : 1000000), table: () => [] }).value, false);
+  for (const empty of [null, undefined]) assert.equal(evaluate(parse('doc.amount_amd > var.gift_large_threshold'), { resolve: (ns) => (ns === 'doc' ? empty : 1000000) }).value, false);
   assert.equal(st(g('Միջազգային համաժողովի ճանապարհածախս և կացություն'), 'GIF-R1'), 'fired');
   assert.equal(st(g('Նոութբուք'), 'GIF-R2'), 'fired');
   assert.equal(st(g('Հեռուստացույց'), 'GIF-R3'), 'fired');
@@ -208,14 +214,14 @@ test('declaration rules are builder rules: penalty rules (also on unpublished/mi
   assert.equal(isPenaltyRule(mk('doc.is_published == 0')), false);
 });
 
-test('builder: short table aliases resolve to EPD tables', () => {
-  const mk = (expression) => evaluateAll({ ...demo, customRules: [...SEEDS, { id: 'C-T', kind: 'expression', direction: 'declarations', title: 't', expression, weight: 1 }] });
-  const st = (R) => R.declarations.filter((u) => !u.statusOnly).flatMap((u) => (u.scopes || []).map((s) => s.results['C-T']?.status));
-  const viaAlias = st(mk('count(realestate) > 0 and sum(cash.amountatendofyear_amd) > 1000000'));
-  const viaTable = st(mk('count(de_realestatedetails) > 0 and sum(de_financialmeanscash.amountatendofyear_amd) > 1000000'));
-  assert.deepEqual(viaAlias, viaTable);
-  assert.ok(viaAlias.includes('fired'));
-  assert.ok(st(mk('count(no_such_table) > 0')).every((s) => s === 'not_evaluated'));
+test('builder: EPD table fields are simple variables (lists) with aggregates', () => {
+  const mk = (expression) => evaluateAll({ ...demo, customRules: [...SEEDS, { id: 'C-T', kind: 'expression', direction: 'integrity', title: 't', expression }] });
+  const st = (R) => R.integrity.map((u) => u.results['C-T']?.status);
+  assert.ok(st(mk('count(doc.disciplinary_basis) >= 1')).includes('fired'));
+  assert.ok(st(mk('count(doc.no_such_field) > 0')).every((x) => x === 'not_evaluated'));
+  // պահված նախկին գրելաձևը թարմացվում է
+  assert.equal(migrateFieldRefs('declarations', 'sum(cash.amountatendofyear_amd) > 0 and missing(de_membershipinpartiesdetails.partyname, decl.x) > 0'), 'sum(doc.cash_amountatendofyear) > 0 and missing(doc.party_membership_partyname, decl.x) > 0');
+  assert.equal(migrateFieldRefs('integrity', 'keywords(var.k, disciplinary.basis, doc.disciplinary_type) > 0'), 'keywords(var.k, doc.disciplinary_basis, doc.disciplinary_liabilitytype) > 0');
 });
 
 test('DEC-R2: undeclared person2 from civil registry (ՔԿԱԳ)', () => {
@@ -591,7 +597,28 @@ test('builder: complex document variables equal their formulas over simple varia
     n++;
   }
   assert.ok(n > 10);
-  assert.ok(METRICS.declarations.doc.filter((m) => m.kind === 'simple').length >= 14);
+  // աղյուսակային փոփոխականներից կազմված բանաձևերը (sum(doc.…)) տալիս են նույն արժեքը, ինչ նախկին ուղղակի հաշվարկը (տողերի գումար)
+  const { amd } = await import('../src/data/epd/repository.js');
+  const tabSum = (sc, table, tab, f) => sc.exp.rows(table).filter((r) => tab === null || r.tabtype === tab).reduce((a, r) => a + (amd(r, f) || 0), 0);
+  const direct = {
+    cash_start: ['de_financialmeanscash', 1, 'amountatbeginningofyear'], cash_end: ['de_financialmeanscash', 1, 'amountatendofyear'],
+    bank_end: ['de_financialmeansbankaccountbalances', 1, 'amountatendofyear'], deposits_start: ['de_loansanddepositsdepositdetails', 1, 'amountatbeginningofyear'],
+    loans_given_end: ['de_loansanddepositsloandetails', 1, 'amountatendofyear'], realestate_acquired: ['de_realestatedetails', 2, 'dealamount'],
+    vehicles_acquired: ['de_vehicledetails', 2, 'dealamount'], realestate_alienated: ['de_realestatedetails', 3, 'dealamount'],
+    vehicles_alienated: ['de_vehicledetails', 3, 'dealamount'], declared_expenses: ['de_expensesdetails', null, 'amount'],
+  };
+  let checked = 0;
+  for (const u of R.declarations.filter((x) => !x.statusOnly)) for (const sc of u.scopes) {
+    const g = (k) => M[k].get(sc);
+    for (const [k, [t, tab, f]] of Object.entries(direct)) { const v = tabSum(sc, t, tab, f); assert.ok(near(g(k), v), `${u.code} ${k}: ${g(k)} ≠ ${v}`); if (v) checked++; }
+    assert.ok(near(g('income'), tabSum(sc, 'de_revenuesincomes', null, 'amount') + g('manual_alienations')), u.code);
+  }
+  assert.ok(checked > 30);
+  assert.ok(['cash_start', 'vehicles_acquired', 'income', 'declared_expenses'].every((k) => M[k].editableFormula));
+  // պարզը՝ միայն EPD-ի մեկ դաշտ, դաշտերի գումարները՝ բարդ
+  assert.equal(M.year.kind, 'simple');
+  assert.ok(['cash_end', 'vehicles_acquired', 'income', 'manual_acquisitions'].every((k) => M[k].kind === 'complex'));
+  assert.equal(M.cash_amountatbeginningofyear.kind, 'simple');
 });
 
 test('condition tree: every builder expression round-trips through the row builder', async () => {
@@ -838,14 +865,14 @@ test('gifts, parties and integrity: converted rules are builder rules with expla
   assert.equal(fired(R.gifts, 'GIF-R4').conditions[0].numHy.replace(/\s/g, ' '), '600 000 > 5 × 100 000 = 500 000');
 });
 
-test('builder: keywords() finds list words in table fields (part of word, case-insensitive) and explains the hits', () => {
-  const ast = parse('keywords(var.kw, t.a, t.b) > 1');
-  const rows = [{ a: 'Հատել է ՀՀ սահմանը', b: null }, { a: 'ոչինչ', b: 'ՁԳՁԳԵԼ է գործը' }];
-  const r = evaluate(ast, { resolve: () => ['հհ սահման', 'ձգձգել', ''], table: () => rows });
+test('builder: keywords() finds list words in text variables (part of word, case-insensitive) and explains the hits', () => {
+  const ast = parse('keywords(var.kw, doc.a, doc.b) > 1');
+  const vals = { 'var.kw': ['հհ սահման', 'ձգձգել', ''], 'doc.a': ['Հատել է ՀՀ սահմանը', 'ոչինչ'], 'doc.b': ['ՁԳՁԳԵԼ է գործը'] };
+  const r = evaluate(ast, { resolve: (ns, n) => vals[`${ns}.${n}`] });
   assert.equal(r.value, true);
-  assert.deepEqual(r.found.map((h) => [h.keyword, h.field]), [['հհ սահման', 'a'], ['ձգձգել', 'b']]);
-  assert.throws(() => evaluate(parse('keywords(doc.x, t.a) > 0'), { resolve: () => 1, table: () => [] }), /ցուցակ/);
-  assert.throws(() => evaluate(parse('keywords(var.kw) > 0'), { resolve: () => [], table: () => [] }), /դաշտ/);
+  assert.deepEqual(r.found.map((h) => [h.keyword, h.arg.raw]), [['հհ սահման', 'doc.a'], ['ձգձգել', 'doc.b']]);
+  assert.throws(() => evaluate(parse('keywords(doc.x, doc.a) > 0'), { resolve: () => 1 }), /ցուցակ/);
+  assert.throws(() => evaluate(parse('keywords(var.kw) > 0'), { resolve: () => [] }), /տեքստային/);
   // կանոնում. «Այո» պատասխանի դեպքում՝ որոնում, գտնված բառը՝ բացատրության մեջ
   const R = evaluateAll(demo);
   const hit = R.integrity.map((u) => u.results['INT-R5b']).find((x) => x?.status === 'fired');
@@ -855,11 +882,11 @@ test('builder: keywords() finds list words in table fields (part of word, case-i
 });
 
 test('builder: missing()/common() compare lists (names in any word order) and decl.* gives the linked declarations', async () => {
-  const r = evaluate(parse('missing(t.n, decl.rel) == 1 and common(decl.rel, t.n) == 1'), { resolve: () => ['Աննա Պետրոսյան', 'Գագիկ Սարգսյան'], table: () => [{ n: '«պետրոսյան»  աննա' }, { n: 'Վահե Ղազարյան' }] });
+  const r = evaluate(parse('missing(doc.n, decl.rel) == 1 and common(decl.rel, doc.n) == 1'), { resolve: (ns) => (ns === 'decl' ? ['Աննա Պետրոսյան', 'Գագիկ Սարգսյան'] : ['«պետրոսյան»  աննա', 'Վահե Ղազարյան']) });
   assert.equal(r.value, true);
   assert.deepEqual(r.lists.map((l) => [l.fn, l.items]), [['missing', ['Վահե Ղազարյան']], ['common', ['Աննա Պետրոսյան']]]);
   // ցուցակը թվաբանության մեջ՝ սխալ
-  assert.throws(() => evaluate(parse('decl.rel > 0'), { resolve: () => ['a'], table: () => [] }), /missing\(\)\/common\(\)/);
+  assert.throws(() => evaluate(parse('decl.rel > 0'), { resolve: () => ['a'] }), /missing\(\)\/common\(\)/);
   // INT-R3. հարցաթերթիկի ազգականը չկա հայտարարագրերում. բացակայողները՝ բացատրության մեջ
   const R = evaluateAll(demo);
   const hit = R.integrity.map((u) => u.results['INT-R3']).find((x) => x?.status === 'fired');
