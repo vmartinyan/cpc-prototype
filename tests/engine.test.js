@@ -725,7 +725,8 @@ test('open questions are read from docs/SRS.md', async () => {
   assert.ok(qs.every((q) => /^Q-\d+$/.test(q.id) && q.text && q.status));
   assert.equal(qs.find((q) => q.id === 'Q-54').accepted, true);
   assert.equal(qs.find((q) => q.id === 'Q-25').accepted, false); // վերաբացված (25.11.2026)
-  assert.equal(qs.find((q) => q.id === 'Q-17').accepted, false); // «Մասամբ ընդունված»՝ բաց
+  assert.equal(qs.find((q) => q.id === 'Q-17').accepted, true); // փակված (01.12.2026)
+  assert.equal(qs.find((q) => q.id === 'Q-44').accepted, false); // «Մասամբ ընդունված»՝ բաց
   assert.equal(qs.find((q) => q.id === 'Q-48').status, 'Բաց');
 });
 

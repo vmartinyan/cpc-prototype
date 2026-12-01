@@ -18,7 +18,7 @@ export function cashDetail(q) {
   const rows = q.rows('de_integrityfinancialmeanscash');
   if (!rows.length) return null;
   return {
-    title: 'Կանխիկ դրամական միջոցներ (տողերի կարգավիճակով զտում չի կատարվում, Q-40)',
+    title: 'Կանխիկ դրամական միջոցներ (մերժված տողերը չեն հաշվվում, Q-40)',
     values: rows.map((r) => v.amd(`${q.profileName(r.profile)}${r.familymembertype ? ` (${lk('c_familymembertype', r.familymembertype)})` : ''}${r.amount_currencyid !== 2 ? ` [${r.amount_amount} × ${r.amount_ratetodefault}]` : ''}`, amd(r, 'amount'))),
   };
 }

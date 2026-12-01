@@ -88,7 +88,7 @@ export function IntegrityDetail({ id }) {
             <SimpleTable dense rows={u.rows('de_integrityfinancialmeanscash')} columns={[
               { key: 'p', label: 'Անձ', render: (r) => `${u.profileName(r.profile)}${r.familymembertype ? ` (${lk('c_familymembertype', r.familymembertype)})` : ''}` },
               { key: 'a', label: 'Գումար', align: 'right', render: (r) => (r.amount_currencyid === 2 ? fmtAmd(r.amount_amount) : `${r.amount_amount} × ${r.amount_ratetodefault} = ${fmtAmd(amd(r, 'amount'))}`) },
-              { key: 'status', label: 'status (Q-40)', render: (r) => lk('c_integrationstatus', r.status) || '—' },
+              { key: 'status', label: 'Կարգավիճակ (status)', render: (r) => lk('c_integrationstatus', r.status) || '—' },
             ]} />
           </Section>
           <WebSearchSection u={u} />

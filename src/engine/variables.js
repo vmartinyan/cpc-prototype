@@ -49,8 +49,8 @@ export const VARIABLE_DEFS = [
     history: [{ value: 1, effectiveFrom: '2020-01-01' }], srsValue: '1 (ԿԿՀ, 30.11.2026)', note: 'Կանոն 8(բ). ռիսկային է, եթե վարչական պատասխանատվությունների քանակը ≥ շեմ (առնվազն մեկ)' },
   { key: 'int_civil_count', direction: 'integrity', label: 'Քաղաքացիական գործերի քանակի շեմ', unit: 'հատ', type: 'number',
     history: [{ value: 1, effectiveFrom: '2020-01-01' }], srsValue: '1 (ԿԿՀ, 30.11.2026)', note: 'Կանոն 9(բ). ռիսկային է, եթե քաղաքացիական գործերի քանակը ≥ շեմ (առնվազն մեկ)' },
-  { key: 'int_decl_years', direction: 'integrity', label: 'Համեմատվող հայտարարագրերի տարիներ', unit: 'տարի', type: 'number', note: 'Բարեվարքության հարցաթերթիկը համեմատվում է թեկնածուի նախորդ այսքան տարվա տարեկան հայտարարագրերի հետ (decl.* փոփոխականներ, INT-05). արժեքը SRS-ում սահմանված չէ (Q-32), նախատիպում՝ 3',
-    history: [{ value: 3, effectiveFrom: '2020-01-01' }], srsValue: 'Արժեքը սահմանված չէ (Q-32)' },
+  { key: 'int_decl_years', direction: 'integrity', label: 'Համեմատվող հայտարարագրերի տարիներ', unit: 'տարի', type: 'number', note: 'Բարեվարքության հարցաթերթիկը համեմատվում է թեկնածուի նախորդ այսքան տարվա տարեկան հայտարարագրերի հետ (decl.* փոփոխականներ, INT-05). Սկզբնական արժեքը՝ 3, ԿԿՀ-ն փոխում է առանց ծրագրավորման (Q-32)',
+    history: [{ value: 3, effectiveFrom: '2020-01-01' }], srsValue: '3 (Q-32, ընդունված 01.12.2026)' },
 
   // ── Կուսակցություններ
   { key: 'party_max_donation', direction: 'parties', label: 'Նվիրատվության առավելագույն չափ', unit: 'AMD', type: 'number',

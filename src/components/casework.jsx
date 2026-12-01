@@ -75,7 +75,6 @@ export function ManualFlagBox({ direction, unitId }) {
         {isDecl
           ? `Նշման քաշը (մինչև ${maxW}) գումարվում է հայտարարագրի համախառն միավորին (չափորոշիչ 7, DEC-04)։ Մեկ նշում հայտարարագրի համար։`
           : 'Առանց քաշի. փաստաթուղթը դառնում է ռիսկային։'}
-        {direction === 'integrity' && ' Հարցաթերթիկի վրա ձեռքով նշման թույլատրելիությունը ճշտվում է (Q-38)։'}
       </Typography>
       {flags.map((f) => (
         <Alert key={f.id} severity="warning" sx={{ mb: 1 }} action={allowed && (
