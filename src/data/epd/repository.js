@@ -78,6 +78,7 @@ export const DETAIL_SECTION = {
   de_integrityfinancialmeanscash: 'de_integrityfinancialmeans',
   de_integrityfinancialmeansbankaccountbalances: 'de_integrityfinancialmeans',
   de_integrityfinancialmeanselectronicaccounts: 'de_integrityfinancialmeans',
+  de_integritycryptoassetsdetails: 'de_integritycryptoassets',
   de_integrityloansanddepositsdepositdetails: 'de_integrityloansanddeposits',
   de_integrityloansanddepositsloandetails: 'de_integrityloansanddeposits',
   de_integrityrevenuesincomes: 'de_integrityrevenues',

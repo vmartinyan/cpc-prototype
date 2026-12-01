@@ -138,8 +138,12 @@ export function familyCompareDetail(q, x) {
 
 // ───────────────────────────── գույքային դրություն (կանոններ 11a–11f, հարցաթերթիկի դաշտերով՝ լրացման պահի դրությամբ)
 const sumAmd = (rows, prefix = 'amount') => rows.reduce((s, r) => s + (amd(r, prefix) || 0), 0);
-/** Անկանխիկ միջոցներ՝ բանկային մնացորդներ, էլեկտրոնային հաշիվներ, ավանդներ (doc.noncash_total) */
-export const noncashTotal = (q) => sumAmd(q.rows('de_integrityfinancialmeansbankaccountbalances')) + sumAmd(q.rows('de_integrityfinancialmeanselectronicaccounts')) + sumAmd(q.rows('de_integrityloansanddepositsdepositdetails'));
+/**
+ * Անկանխիկ միջոցներ՝ բանկային մնացորդներ, էլեկտրոնային հաշիվներ, կրիպտոարժույթ, ավանդներ (doc.noncash_total, SRS 9).
+ * Հարցաթերթիկի կրիպտոակտիվների բաժնում մնացորդ չկա, ուստի կրիպտոարժույթը հաշվվում է ձեռքբերման գնով (dealamount)
+ */
+export const noncashTotal = (q) => sumAmd(q.rows('de_integrityfinancialmeansbankaccountbalances')) + sumAmd(q.rows('de_integrityfinancialmeanselectronicaccounts'))
+  + sumAmd(q.rows('de_integritycryptoassetsdetails'), 'dealamount') + sumAmd(q.rows('de_integrityloansanddepositsdepositdetails'));
 /**
  * Կանխիկի տողեր, որոնց ծագումը նշված չէ կամ նշված է «Դրամական միջոցի մնացորդը փոքր է 5 մլն դրամից» (c_sourceoforigin 7),
  * եթե **տողի** կամ **անձի** (պրոֆիլի) կանխիկը գերազանցում է կանխիկի շեմը (var.cash_threshold). ընտանիքի ընդհանուր կանխիկը
@@ -157,14 +161,19 @@ export const incomeCurrent = (q) => sumAmd(q.rows('de_integrityrevenuesincomes')
 /** Ամիսների թիվը հունվարի 1-ից մինչև լրացման ամսվան նախորդող ամսվա վերջը (doc.income_months) */
 export const incomeMonths = (q) => Math.max(0, Number(String(q.integrity.submissiondate).slice(5, 7)) - 1);
 /** Վերջին 3 տարվա և ընթացիկ ժամանակահատվածի եկամուտներ (c_integrityrevenuesincomestype 1 և 2) */
+/**
+ * Ձեռքբերումների ժամանակահատված (տարի). ֆիքսված է, քանի որ հարցաթերթիկի ձևում եկամուտները տրված են վերջին 3 տարվա և
+ * ընթացիկ ժամանակահատվածի համար, և ձեռքբերումները պետք է համեմատվեն նույն ժամանակահատվածի եկամուտների հետ (կանոն 11e)
+ */
+export const ACQUISITION_YEARS = 3;
 export const incomeRecent = (q) => sumAmd(q.rows('de_integrityrevenuesincomes'));
 /**
- * Լրացման օրվան նախորդող N տարում (var.int_acquisition_years) **գնված** (c_dealmethod 3) **սեփական** (տեսակ 1) անշարժ գույքի,
+ * Լրացման օրվան նախորդող ACQUISITION_YEARS (3) տարում **գնված** (c_dealmethod 3) **սեփական** (տեսակ 1) անշարժ գույքի,
  * տրանսպորտային միջոցների, թանկարժեք գույքի և արժեթղթերի գները (dealamount). նվիրատվությամբ, ժառանգությամբ կամ «այլ»
  * եղանակով ստացված և երրորդ անձի անունով (փաստացի տնօրինվող) գույքը չի հաշվվում. ամսաթիվը՝ dealdate, թանկարժեք գույքի համար՝ acquisitionyear
  */
-export function recentAcquisitions(q, env) {
-  const n = env.variable('int_acquisition_years');
+export function recentAcquisitions(q) {
+  const n = ACQUISITION_YEARS;
   const date = String(q.integrity.submissiondate).slice(0, 10);
   const from = `${Number(date.slice(0, 4)) - n}${date.slice(4)}`;
   const bought = (r) => r.dealmethod === 3 && r.type === 1;
@@ -205,11 +214,11 @@ export const propertyDetail = (q, x, env) => {
     title: 'Գույքային դրություն (հարցաթերթիկի լրացման պահի դրությամբ)',
     values: [
       v.amd('Կանխիկ', q.rows('de_integrityfinancialmeanscash').reduce((s, r) => s + (amd(r, 'amount') || 0), 0)),
-      v.amd('Անկանխիկ (բանկային մնացորդներ, էլեկտրոնային հաշիվներ, ավանդներ)', noncashTotal(q)),
+      v.amd('Անկանխիկ (բանկային մնացորդներ, էլեկտրոնային հաշիվներ, կրիպտոարժույթ, ավանդներ)', noncashTotal(q)),
       v.text('Կանխիկ (տողը կամ անձը > շեմ)՝ ծագումը նշված չէ կամ «փոքր է 5 մլն-ից»', cashOriginMissing(q, env).map((r) => fmtI(amd(r, 'amount') || 0)).join('; ') || '—'),
       v.amd(`Ընթացիկ ժամանակահատվածի եկամուտներ (${incomeMonths(q)} ամիս)`, incomeCurrent(q)),
       v.amd('Եկամուտներ՝ վերջին 3 տարի և ընթացիկ ժամանակահատված', incomeRecent(q)),
-      v.text(`Գնումներ (սեփական) վերջին ${env.variable('int_acquisition_years')} տարում`, acq.map((a) => `${a.label} (${a.date})՝ ${fmtI(a.amount)}`).join('; ') || '—'),
+      v.text(`Գնումներ (սեփական) վերջին ${ACQUISITION_YEARS} տարում`, acq.map((a) => `${a.label} (${a.date})՝ ${fmtI(a.amount)}`).join('; ') || '—'),
       v.text('Երրորդ անձի անունով գույք', tp.map((t) => `${t.label}${t.rows ? ` (${t.rows} տող)` : ' («Այո» պատասխան)'}`).join('; ') || '—'),
     ],
   };

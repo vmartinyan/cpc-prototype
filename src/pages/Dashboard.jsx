@@ -78,7 +78,7 @@ export default function Dashboard() {
   const years = [...new Set([...decl.map((u) => u.year), ...gifts.map((g) => g.year), ...parties.map((p) => p.year), ...integ.map((q) => q.year)])].sort();
   const byYear = years.map((y) => ({
     label: String(y),
-    value: decl.filter((u) => u.year === y && u.score > 0).length + gifts.filter((g) => g.year === y && g.risky).length + parties.filter((p) => p.year === y && p.risky).length + integ.filter((q) => q.year === y && q.risky).length,
+    value: decl.filter((u) => u.year === y && u.risky).length + gifts.filter((g) => g.year === y && g.risky).length + parties.filter((p) => p.year === y && p.risky).length + integ.filter((q) => q.year === y && q.risky).length,
   }));
   const topRules = Object.entries(stats).filter(([, s]) => s.fired).sort((a, b) => b[1].fired - a[1].fired).slice(0, 10)
     .map(([id, s]) => ({ label: `${id} ${results.rules.find((r) => r.id === id)?.title || ''}`, value: s.fired }));
@@ -99,8 +99,8 @@ export default function Dashboard() {
       </Grid>
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, md: 6 }}><BarChart title="Ռիսկային փաստաթղթեր՝ ըստ ուղղության" data={byDirection} /></Grid>
-        <Grid size={{ xs: 12, md: 6 }}><BarChart title="Հայտարարագրեր՝ ըստ համախառն միավորի (առավելագույնը երկու հաշվարկից)" data={buckets} /></Grid>
-        <Grid size={{ xs: 12, md: 6 }}><BarChart title="Ռիսկային նշումով փաստաթղթեր՝ ըստ տարվա" data={byYear} /></Grid>
+        <Grid size={{ xs: 12, md: 6 }}><BarChart title="Հայտարարագրեր՝ ըստ համախառն միավորի" data={buckets} /></Grid>
+        <Grid size={{ xs: 12, md: 6 }}><BarChart title="Ռիսկային փաստաթղթեր՝ ըստ տարվա" data={byYear} /></Grid>
         <Grid size={{ xs: 12, md: 6 }}><BarChart title="Ամենահաճախ աշխատած կանոններ" data={topRules} unitLabel="Աշխատել է" /></Grid>
       </Grid>
       <Typography variant="caption" color="text.secondary">Հայտարարագրերի բաշխումը ցույց է տրված համախառն միավորի միջակայքերով. ռիսկային է համարվում շեմին (60) հասնող կամ այն գերազանցող միավորը (DEC-04)։</Typography>
