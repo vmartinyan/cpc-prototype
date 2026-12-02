@@ -21,7 +21,7 @@ import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import LogoutIcon from '@mui/icons-material/Logout';
 import LoginPage from './pages/Login.jsx';
 import { layout } from './theme/tokens.js';
-import { useStore, ROLES, can } from './engine/store.js';
+import { useStore, roleLabels, can } from './engine/store.js';
 import Dashboard from './pages/Dashboard.jsx';
 import { DeclarationsList, DeclarationDetail } from './pages/Declarations.jsx';
 import { PartiesList, PartyDetail, PartyPersonDetail } from './pages/Parties.jsx';
@@ -101,7 +101,7 @@ export default function App() {
   const { state, update, reset } = useStore();
   const path = useHashPath();
   const { el, perm } = route(path);
-  const allowed = !perm || can(state.role, perm);
+  const allowed = !perm || can(state.roles, perm);
   const outages = Object.entries(state.outages).filter(([, v]) => v).length;
   // ենթամենյուներ. բացվում են մայր կետը սեղմելիս, իսկ ենթակետի էջը բաց լինելու դեպքում մնում են բաց
   const [openNav, setOpenNav] = useState({});
@@ -116,7 +116,7 @@ export default function App() {
       <List dense>
         {NAV.map((n, i) => n.group ? (
           <ListSubheader key={i} sx={{ bgcolor: 'transparent', lineHeight: '36px', mt: i ? 1 : 0 }}>{n.group}</ListSubheader>
-        ) : can(state.role, n.perm) && (
+        ) : can(state.roles, n.perm) && (
           <Box key={n.path}>
             {(() => {
               const active = n.children && navChildActive(n, path);
@@ -169,7 +169,7 @@ export default function App() {
           {outages > 0 && <Chip size="small" color="warning" label={`${outages} աղբյուր անհասանելի`} onClick={() => (window.location.hash = '/external')} />}
           <Box sx={{ textAlign: 'right', lineHeight: 1.2, display: { xs: 'none', sm: 'block' } }}>
             <Typography variant="body2" sx={{ fontWeight: 600 }}>{me.name}</Typography>
-            <Typography variant="caption" sx={{ opacity: 0.8 }}>{ROLES[me.role]}</Typography>
+            <Typography variant="caption" sx={{ opacity: 0.8 }}>{roleLabels(me.roles)}</Typography>
           </Box>
           <Tooltip title="Ելք"><IconButton color="inherit" onClick={() => update({ session: null })}><LogoutIcon /></IconButton></Tooltip>
           <Tooltip title="Վերականգնել նախնական վիճակը"><IconButton color="inherit" onClick={() => setConfirmReset(true)}><RestartAltIcon /></IconButton></Tooltip>
@@ -182,7 +182,7 @@ export default function App() {
       <Box component="main" sx={{ flex: 1, minWidth: 0, p: { xs: 2, md: layout.pagePadding } }}>
         <Toolbar />
         <Box sx={{ maxWidth: layout.contentMaxWidth, mx: 'auto' }}>
-          {allowed ? el : <Typography color="text.secondary">Ընտրված դերը («{ROLES[state.role]}») այս էջի հասանելիություն չունի (NFR-02)։</Typography>}
+          {allowed ? el : <Typography color="text.secondary">Ձեր դերերը («{roleLabels(state.roles)}») այս էջի հասանելիություն չեն տալիս (NFR-02)։</Typography>}
         </Box>
       </Box>
       <Dialog open={confirmReset} onClose={() => setConfirmReset(false)}>

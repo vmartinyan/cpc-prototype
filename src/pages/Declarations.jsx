@@ -11,7 +11,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import { useStore, can } from '../engine/store.js';
+import { useStore, can, actorName } from '../engine/store.js';
 import { detailRows, sectionOf, profileChildren, profileName, byInstance, versionsOf, liveProfileOf } from '../data/epd/repository.js';
 import { lk, WF } from '../data/epd/classifiers.js';
 import { CURRENCY_CODE } from '../data/epd/exchangeRates.js';
@@ -48,7 +48,7 @@ export function DeclarationsList() {
   const { results, state, reevaluate } = useStore();
   const [confirmReeval, setConfirmReeval] = useState(false);
   const [notice, setNotice] = useState(null);
-  const canReevaluate = can(state.role, 'correct') || can(state.role, 'edit_rules');
+  const canReevaluate = can(state.roles, 'correct') || can(state.roles, 'edit_rules');
   // Տարին պարտադիր է. լռելյայն՝ ամենամեծ տարին, որի համար EPD-ում հայտարարագրեր կան
   const latestYear = () => Math.max(...results.declarations.filter((u) => u.decl).map((u) => u.year));
   const [filters, setFilters] = useState(() => ({ ...EMPTY_FILTERS, year: String(latestYear()) }));
@@ -85,7 +85,7 @@ export function DeclarationsList() {
       <FilterBar filters={filters} setFilters={setFilters} years={years} rules={[...rules, ...MANUAL_RULES]} requireYear extra={(
         <Stack direction="row" spacing={1} sx={{ ml: { md: 'auto !important' }, flexShrink: 0 }}>
           {canReevaluate && <Button startIcon={<RefreshIcon />} variant="outlined" disabled={!rows.length} onClick={() => setConfirmReeval(true)}>Վերագնահատում</Button>}
-          {can(state.role, 'export') && <Button startIcon={<FileDownloadOutlinedIcon />} variant="outlined" disabled={!rows.length} onClick={() => exportList(rows, state, filters)}>Արտահանել ցանկը</Button>}
+          {can(state.roles, 'export') && <Button startIcon={<FileDownloadOutlinedIcon />} variant="outlined" disabled={!rows.length} onClick={() => exportList(rows, state, filters)}>Արտահանել ցանկը</Button>}
         </Stack>
       )} />
       {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
@@ -236,7 +236,7 @@ function StatusUnitDetail({ u, rules }) {
 
 function EvaluationNote({ u }) {
   const { state, reevaluate } = useStore();
-  const allowed = can(state.role, 'correct') || can(state.role, 'edit_rules');
+  const allowed = can(state.roles, 'correct') || can(state.roles, 'edit_rules');
   if (!u.evaluation) return null;
   const when = `Գնահատվել է ${new Date(u.evaluation.at).toLocaleString('hy-AM')}${u.evaluation.by ? ` · ${u.evaluation.by}` : ''}`;
   return u.stale
@@ -305,15 +305,15 @@ function ExpenseTab({ u }) {
   const { state } = useStore();
   const f = effectiveFormulas(state);
   const changed = Object.keys(DEFAULT_FORMULAS).filter((k) => f[k] !== DEFAULT_FORMULAS[k]);
-  const keys = ['Ds', 'E', 'G', 'Dv', 'Ps', 'Pv', ...(changed.length ? [] : ['C']), 'annual', 'monthly'];
+  const keys = ['Ds', 'E', 'G', 'Dv', 'Ps', 'Pv', 'declaredExpenses', ...(changed.length ? [] : ['C']), 'annual', 'monthly'];
   return (
     <>
       <InfoNote severity={changed.length ? 'warning' : 'info'}>
         {changed.length
           ? <>Բանաձևը փոխված է մասնագետի կողմից («Փոփոխականներ → Բարդ փոփոխականներ»)՝ ԸՏԾ = {readableFormula(f.expense_annual)}; ՄԱԾ = {readableFormula(f.expense_monthly)}։ </>
-          : 'Բանաձևը (SRS 4.1). Ծ = Դս + Ե − Գ − Դվ;  ԸՏԾ = Ծ + (Փվ − Փս);  ՄԱԾ = ԸՏԾ / 12։ '}
+          : 'Բանաձևը (SRS 4.1). Ծ = Դս + Ե − Գ − Դվ;  ԸՏԾ = Ծ + (Փս − Փվ) − Հծ;  ՄԱԾ = ԸՏԾ / 12։ '}
         Ներառվում են միայն հաստատված տողերը (DEC-06), արտարժույթը փոխարկվում է տողի հետ պահված փոխարժեքով (DEC-11)։
-        Փ-ի նշանի և «Ե»-ի կազմի վերաբերյալ տես հարցերի ցանկը (docs/QUESTIONS.md)։
+        «Ե»-ի կազմի վերաբերյալ տես հարցերի ցանկը (docs/QUESTIONS.md)։
       </InfoNote>
       <Section>
         <Box sx={{ overflowX: 'auto' }}>
@@ -331,7 +331,6 @@ function ExpenseTab({ u }) {
                 <TableRow><TableCell sx={{ color: 'info.main' }}>այդ թվում Ե-ում՝ մասնագետի ավելացրած օտարումներ (DEC-10)</TableCell>{u.scopes.map((s) => <TableCell key={s.key} align="right" sx={{ color: 'info.main' }}>{fmtAmd(s.exp.manualAlienations)}</TableCell>)}</TableRow>
                 <TableRow><TableCell sx={{ color: 'info.main' }}>այդ թվում Գ-ում՝ մասնագետի ավելացրած ձեռքբերումներ (DEC-10)</TableCell>{u.scopes.map((s) => <TableCell key={s.key} align="right" sx={{ color: 'info.main' }}>{fmtAmd(s.exp.manualAcquisitions)}</TableCell>)}</TableRow>
               </>}
-              <TableRow><TableCell sx={{ color: 'text.secondary' }}>Տեղեկատվական. հայտարարագրված ծախսեր (բանաձևում չեն մասնակցում)</TableCell>{u.scopes.map((s) => <TableCell key={s.key} align="right" sx={{ color: 'text.secondary' }}>{fmtAmd(s.exp.declaredExpenses)}</TableCell>)}</TableRow>
               <TableRow><TableCell sx={{ color: 'text.secondary' }}>Տեղեկատվական. օտարված գույքի գումար (եկամուտների մեջ պետք է լինի հայտարարագրված)</TableCell>{u.scopes.map((s) => <TableCell key={s.key} align="right" sx={{ color: 'text.secondary' }}>{fmtAmd(s.exp.alienations)}</TableCell>)}</TableRow>
             </TableBody>
           </Table>
@@ -389,16 +388,16 @@ const SECTIONS = [
   { table: 'de_revenuesremainingprincipals', title: 'Ստացված վարկերի և փոխառությունների մայր գումարի մնացորդ (բանաձևում չի մասնակցում)', cols: [L('type', 'Տեսակ', 'c_revenuesremainingprincipalstype'), { f: 'lenderfullname', label: 'Վարկատու' }, money('creditprincipalbalance', 'Վարկի մնացորդ', false), money('loanbalance', 'Փոխառության մնացորդ', false), L('hasmortgage', 'Հիփոթեք', 'c_yesno'), { f: 'mortgageaddress', label: 'Հիփոթեքի առարկա' }] },
   { table: 'de_realestatedetails', title: 'Անշարժ գույք', cols: [L('tabtype', 'Ցանկ', 'c_realestatedetailstype'), L('realestatetype', 'Տեսակ', 'c_realestatetype'), { f: 'area', label: 'Մակերես' }, { f: 'code', label: 'Ծածկագիր' }, { f: 'dealdate', label: 'Գործարքի օր', date: true }, money('dealamount', 'Գործարքի գումար')] },
   { table: 'de_vehicledetails', title: 'Տրանսպորտային միջոցներ', cols: [L('tabtype', 'Ցանկ', 'c_vehicledetailstype'), { f: 'vehiclemakestring', label: 'Մակնիշ' }, { f: 'vehiclemodelstring', label: 'Մոդել' }, { f: 'releaseyear', label: 'Թող. տարի' }, { f: 'dealdate', label: 'Գործարքի օր', date: true }, money('dealamount', 'Գործարքի գումար')] },
-  { table: 'de_expensesdetails', title: 'Ծախսեր (բանաձևում չեն մասնակցում)', cols: [L('expensetype', 'Տեսակ', 'c_expensetype'), { f: 'expensesummary', label: 'Նկարագրություն' }, money('amount', 'Գումար', false)] },
+  { table: 'de_expensesdetails', title: 'Ծախսեր (Հծ)', cols: [L('expensetype', 'Տեսակ', 'c_expensetype'), { f: 'expensesummary', label: 'Նկարագրություն' }, money('amount', 'Գումար', false)] },
   { table: 'de_contractsupon5mlndetails', title: 'Հինգ միլիոն դրամը գերազանցող պայմանագրեր', cols: [{ f: 'counterpartname', label: 'Պայմանագրի կողմ' }, { f: 'contractsubject', label: 'Առարկա' }, { f: 'contracttype', label: 'Տեսակ' }, { f: 'cost', label: 'Արժեք (cost)', num: true }, { f: 'contractsigndate', label: 'Կնքման օր', date: true }] },
 ];
 
 function DataTab({ u }) {
   const { state, update, reevaluate } = useStore();
-  const canReevaluate = can(state.role, 'correct') || can(state.role, 'edit_rules');
+  const canReevaluate = can(state.roles, 'correct') || can(state.roles, 'edit_rules');
   const [edit, setEdit] = useState(null);
   const decls = [u.decl, ...u.linked];
-  const allowed = can(state.role, 'correct');
+  const allowed = can(state.roles, 'correct');
   const fam = profileChildren('de_profilefamilymembers', u.decl.declarant);
   const owner = (r) => `${profileName(r.profile)}${r.familymembertype ? ` (${lk('c_familymembertype', r.familymembertype)})` : ''}`;
   const versions = versionsOf('de_declaration', u.decl.instanceid);
@@ -442,7 +441,7 @@ function DataTab({ u }) {
       if (Number(value) === Number(r[key])) delete cur[key]; else cur[key] = Number(value);
       const has = Object.keys(cur).some((k) => !k.startsWith('_'));
       const next = { ...s.corrections };
-      if (has) next[r.entityid] = { ...cur, _by: s.role, _at: new Date().toISOString() }; else delete next[r.entityid];
+      if (has) next[r.entityid] = { ...cur, _by: actorName(s), _at: new Date().toISOString() }; else delete next[r.entityid];
       return { corrections: next };
     });
     setEdit(null);
@@ -528,7 +527,7 @@ function itemOwners(u) {
 /** «Ձեռքբերում» և «Օտարում» (DEC-10). մասնագետի ավելացրած տողեր՝ անվանում, գումար (ՀՀ դրամ), նկարագրություն, անձ */
 function ManualItemsSection({ u, kind }) {
   const { state, update } = useStore();
-  const allowed = can(state.role, 'correct');
+  const allowed = can(state.roles, 'correct');
   const [edit, setEdit] = useState(null); // { key | null, form }
   const owners = itemOwners(u);
   const ownerKey = (it) => `${it._declaration}|${it.profile}|${it.familymembertype ?? ''}`;
@@ -538,7 +537,7 @@ function ManualItemsSection({ u, kind }) {
   const save = () => {
     const o = owners.find((x) => x.value === edit.form.owner) || owners[0];
     const key = edit.key || `item:${kind}:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-    update((s) => ({ corrections: { ...s.corrections, [key]: { _declaration: o.decl, _item: true, kind, name: edit.form.name.trim(), amount: Number(edit.form.amount), description: edit.form.description.trim(), profile: o.profile, familymembertype: o.familymembertype, _by: s.role, _at: new Date().toISOString() } } }));
+    update((s) => ({ corrections: { ...s.corrections, [key]: { _declaration: o.decl, _item: true, kind, name: edit.form.name.trim(), amount: Number(edit.form.amount), description: edit.form.description.trim(), profile: o.profile, familymembertype: o.familymembertype, _by: actorName(s), _at: new Date().toISOString() } } }));
     setEdit(null);
   };
   const remove = (key) => update((s) => { const { [key]: _, ...rest } = s.corrections; return { corrections: rest }; });

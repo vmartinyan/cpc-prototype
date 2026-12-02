@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { evaluateAll } from '../src/engine/evaluator.js';
 import { parse, evaluate } from '../src/engine/expression.js';
-import { KEYS } from '../src/data/epd/repository.js';
+import { KEYS, amd } from '../src/data/epd/repository.js';
 import { RULE_SEEDS as SEEDS } from '../src/rules/catalog.js';
 import { migrateFieldRefs } from '../src/engine/metrics.js';
 
@@ -57,7 +57,8 @@ test('declarations with demo values', () => {
   assert.equal(scopeSt(by('D-101-2025'), 'family', 'DEC-R1'), 'not_fired');
   assert.equal(scopeSt(by('D-105-2025'), 'family', 'DEC-R1'), 'fired');
   assert.equal(scopeSt(by('D-104-2025'), ind('PR-104'), 'DEC-R1'), 'not_fired');
-  assert.equal(scopeSt(by('D-107-2025'), ind('PR-107'), 'DEC-R1'), 'not_fired');
+  // եկամուտ 9.4 մլն − մեքենա 6 մլն − ավանդի աճ 2 մլն − կանխիկի աճ 0.5 մլն = 0.9 մլն < 85 091 × 12 (ավանդի աճը ծախս չէ, ԿԿՀ-ի սահմանում)
+  assert.equal(scopeSt(by('D-107-2025'), ind('PR-107'), 'DEC-R1'), 'fired');
   assert.equal(scopeSt(by('D-108-2025'), ind('PR-108'), 'DEC-R1'), 'fired');
   // EPD-ից ստացվում են միայն հրապարակված (7) և ուղղման դիմում (36) կարգավիճակները (NFR-10). սևագիրը (D-111-2025) չի ստացվում
   assert.equal(R.declarations.some((u) => u.code === 'D-111-2025'), false);
@@ -554,7 +555,7 @@ test('DEC-10: specialist-added alienations count as income (Ե), acquisitions as
 test('login via NAP (NFR-05…NFR-09): only eID/mID, PSN required, registered and active user', async () => {
   const { authenticate, bprPerson, DEFAULT_USERS } = await import('../src/engine/auth.js');
   const token = (acm, profile) => ({ iss: 'https://nid.e-gov.am', aud: 'cpc', acm, sub: profile.psn || profile.document_number, profile });
-  const admin = DEFAULT_USERS.find((u) => u.role === 'admin');
+  const admin = DEFAULT_USERS.find((u) => u.roles.includes('admin'));
   assert.ok(admin && admin.name); // առաջին ադմինիստրատորը՝ տեղակայման ժամանակ, անունը՝ ԲՊՌ-ից
   assert.equal(authenticate(DEFAULT_USERS, token('eid', { psn: admin.ssn })).user.id, admin.id);
   assert.equal(authenticate(DEFAULT_USERS, token('mid', { psn: admin.ssn })).ok, true);
@@ -567,6 +568,23 @@ test('login via NAP (NFR-05…NFR-09): only eID/mID, PSN required, registered an
   assert.equal(bprPerson('0000100519').name, 'Մարիամ Կիրակոսյան');
   assert.equal(bprPerson('0000000000').ok, false);
   assert.match(bprPerson('0000101518').reason, /մահացած/);
+});
+
+test('multiple roles per user (NFR-07): permissions are the union of the roles; old single-role state migrates', async () => {
+  const { can, migrateState, actorName } = await import('../src/engine/store.js');
+  assert.equal(can(['analyst'], 'edit_rules'), false);
+  assert.equal(can(['analyst', 'rules_officer'], 'edit_rules'), true);
+  assert.equal(can(['analyst', 'rules_officer'], 'conclude'), true);
+  assert.equal(can(['analyst', 'rules_officer'], 'users'), false);
+  assert.equal(can(['admin'], 'dashboard'), false);
+  assert.equal(can(['admin', 'manager'], 'dashboard'), true);
+  assert.equal(can([], 'view_docs'), false);
+  const st = migrateState({ role: 'manager', users: [{ id: 'U9', ssn: '0000100741', name: 'Ա Բ', role: 'analyst', active: true }], session: { userId: 'U9' } });
+  assert.deepEqual(st.roles, ['manager']);
+  assert.equal('role' in st, false);
+  assert.deepEqual(st.users[0].roles, ['analyst']);
+  assert.equal('role' in st.users[0], false);
+  assert.equal(actorName(st), 'Ա Բ');
 });
 
 test('weights: active declaration rules + DEC-R7 maximum must total 100', async () => {
@@ -593,7 +611,7 @@ test('builder: complex document variables equal their formulas over simple varia
     assert.ok(near(g('noncash_end'), g('bank_end') + g('eacc_end') + g('deposits_end')), u.code);
     assert.ok(near(g('acquisitions'), g('realestate_acquired') + g('vehicles_acquired') + g('manual_acquisitions')), u.code);
     assert.ok(near(g('alienations'), g('realestate_alienated') + g('vehicles_alienated')), u.code);
-    assert.ok(near(g('expense_annual'), g('money_start') + g('income') - g('acquisitions') - g('money_end') + g('loans_deposits_end') - g('loans_deposits_start')), u.code);
+    assert.ok(near(g('expense_annual'), g('money_start') + g('income') - g('acquisitions') - g('money_end') + g('loans_deposits_start') - g('loans_deposits_end') - g('declared_expenses')), u.code);
     n++;
   }
   assert.ok(n > 10);
@@ -723,14 +741,14 @@ test('4.1 formulas are editable: an override applies everywhere (DEC-R1, previou
   const R0 = evaluateAll(base);
   const tig0 = R0.declarations.find((u) => u.code === 'D-105-2025');
   assert.equal(Math.round(tig0.scopes[0].exp.annual), -4800000); // նախասահմանված բանաձև
-  // Փ-ի նշանը հակառակ (բաց հարց 4.1-ում). փոփոխված բանաձևը կիրառվում է ամենուր
-  const expr = 'doc.money_start + doc.income - doc.acquisitions - doc.money_end - doc.loans_deposits_end + doc.loans_deposits_start';
+  // մասնագետի փոփոխած բանաձև (այստեղ՝ Փ-ի հակառակ նշանով). փոփոխված բանաձևը կիրառվում է ամենուր
+  const expr = 'doc.money_start + doc.income - doc.acquisitions - doc.money_end + doc.loans_deposits_end - doc.loans_deposits_start';
   const st = { ...base, formulaOverrides: { expense_annual: { expression: expr } },
     customRules: [...SEEDS, { id: 'DEC-C01', kind: 'expression', direction: 'declarations', title: 't', expression: 'doc.expense_annual < 0', weight: 1 }] };
   const R = evaluateAll(st);
   for (const u of R.declarations.filter((x) => !x.statusOnly)) for (const sc of u.scopes) {
     const e = sc.exp;
-    assert.ok(Math.abs(e.annual - (e.Ds + e.E - e.G - e.Dv - e.Pv + e.Ps)) < 0.01, u.code);
+    assert.ok(Math.abs(e.annual - (e.Ds + e.E - e.G - e.Dv + e.Pv - e.Ps)) < 0.01, u.code);
     assert.equal(METRICS.declarations.doc.find((m) => m.key === 'expense_annual').get(sc), e.annual);
     assert.equal(sc.results['DEC-C01'].status, e.annual < 0 ? 'fired' : 'not_fired');
     assert.equal(sc.results['DEC-R1'].values.find((v) => v.label.startsWith('doc.expense_annual')).value, e.annual);
@@ -991,10 +1009,10 @@ test('PAR-R1: only persons identified by SSN are checked (passport, certificate 
 test('PAR-R2: payer declaration annual expense (decl.expense_annual, individual) <= payments; no declaration → does not fire', () => {
   const R = evaluateAll(base);
   const p = (name, year = 2025) => R.parties.persons.find((x) => x.year === year && x.names.includes(name));
-  // Արմեն Հովհաննիսյան. ԸՏԾ (D-101-2025, անհատական) 360 000 ≤ 500 000
+  // Արմեն Հովհաննիսյան. ԸՏԾ (D-101-2025, անհատական) 360 000 − հայտարարագրված ծախսեր 1 200 000 = −840 000 ≤ 500 000
   const armen = p('Արմեն Հովհաննիսյան');
   assert.equal(armen.declaration.code, 'D-101-2025');
-  assert.equal(Math.round(armen.declExpense.annual), 360000);
+  assert.equal(Math.round(armen.declExpense.annual), -840000);
   assert.equal(armen.results['PAR-R2'].status, 'fired');
   assert.ok(armen.results['PAR-R2'].details.some((d) => /Վճարողի հայտարարագիր D-101-2025/.test(d.title)));
   // Անի Խաչատրյան. ԸՏԾ 8 800 000 > 1 040 000
@@ -1217,4 +1235,26 @@ test('stored evaluations for integrity and parties (NFR-10): results change only
   // վերագնահատում. Արսենի պահված արդյունքը թարմանում է
   const refreshed = partiesWithStored(R3.parties, { ...pStored, [partyKey('p', arsen.id)]: unitSnapshotOf(R3.parties.persons.find((x) => x.id === arsen.id), ctx) });
   assert.equal(refreshed.persons.find((x) => x.id === arsen.id).results['PAR-R1'].status, 'not_fired');
+});
+
+test('amd(): XXX («Առանց արժույթ») has no AMD equivalent even with rate 1 or 0 in EPD', () => {
+  assert.equal(amd({ x_amount: 500, x_currencyid: 32, x_ratetodefault: 1 }, 'x'), null);
+  assert.equal(amd({ x_amount: 500, x_currencyid: 32, x_ratetodefault: 0 }, 'x'), null);
+  assert.equal(amd({ x_amount: 500, x_currencyid: 2, x_ratetodefault: 1 }, 'x'), 500);
+  assert.equal(amd({ x_amount: 10, x_currencyid: 1, x_ratetodefault: 400 }, 'x'), 4000);
+});
+
+test('NFR-02/NFR-07: session rights follow the current user record; demo users get new default roles on migration', async () => {
+  const { sessionRoles, migrateState } = await import('../src/engine/store.js');
+  const users = [{ id: 'U2', roles: ['analyst', 'rules_officer'], active: true }, { id: 'U9', roles: ['analyst'], active: false }];
+  // դերը փոխված է ադմինիստրատորի կողմից. նիստի պահված roles-ը հաշվի չի առնվում
+  assert.deepEqual(sessionRoles({ users, session: { userId: 'U2' }, roles: ['analyst'] }), ['analyst', 'rules_officer']);
+  // ապաակտիվ կամ ջնջված օգտատեր, առանց մուտքի՝ իրավունքներ չկան
+  assert.deepEqual(sessionRoles({ users, session: { userId: 'U9' } }), []);
+  assert.deepEqual(sessionRoles({ users, session: { userId: 'U7' } }), []);
+  assert.deepEqual(sessionRoles({ users, session: null }), []);
+  // նախկին տարբերակ (մեկ դեր). ցուցադրական U2-ը ստանում է նոր դերերը, այլ օգտատերը՝ իր դերը
+  const st = migrateState({ users: [{ id: 'U2', ssn: '0000101814', role: 'analyst', active: true }, { id: 'UX', ssn: '0000100001', role: 'manager', active: true }] });
+  assert.deepEqual(st.users.find((u) => u.id === 'U2').roles, ['analyst', 'rules_officer']);
+  assert.deepEqual(st.users.find((u) => u.id === 'UX').roles, ['manager']);
 });

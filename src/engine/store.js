@@ -17,8 +17,8 @@ import { migrateFieldRefs } from './metrics.js';
 const KEY = 'cpc-risk-prototype-state-v1';
 
 export const INITIAL_STATE = {
-  role: 'analyst', // մուտք գործած օգտատիրոջ դերը (NFR-05…NFR-09)
-  users: DEFAULT_USERS, // մոդուլի օգտատերեր. { id, ssn, name, patronymic, birthDate, unit, role, active, addedAt, addedBy, lastLogin }
+  roles: [], // մուտք գործած օգտատիրոջ դերերը (NFR-02, NFR-07). իրավունքները՝ բոլոր դերերի իրավունքների միավորումը
+  users: DEFAULT_USERS, // մոդուլի օգտատերեր. { id, ssn, name, patronymic, birthDate, unit, roles[], active, addedAt, addedBy, lastLogin }
   session: null, // { userId, ssn, acm, at }. null՝ մուտք գործած չէ
   authLog: [], // մուտքի փորձեր. { at, ssn, acm, ok, reason }
   variables: {}, // key → history[] (վերագրում է VARIABLE_DEFS-ի լռելյայն արժեքները)
@@ -157,6 +157,12 @@ export function migrateState(saved) {
   // ցուցադրական ՀԾՀ-ները փոխվել են (0000xxxxxx). նախորդ ՀԾՀ-ներով պահված օգտատերերը և ցուցադրական տույժերը թարմացվում են
   const oldSsn = (x) => x && !String(x).startsWith('0000');
   if ((st.users || []).some((u) => oldSsn(u.ssn))) Object.assign(st, { users: INITIAL_STATE.users, session: null, authLog: [] });
+  // մեկ դեր → մի քանի դեր (NFR-07). օգտատիրոջ role-ը դառնում է roles[], նիստի role-ը՝ roles
+  // ցուցադրական օգտատերերը (DEFAULT_USERS) ստանում են նոր տարբերակի դերերը, մյուսները՝ իրենց մեկ դերը
+  const defaultRoles = Object.fromEntries(DEFAULT_USERS.map((u) => [u.id, u.roles]));
+  st.users = (st.users || []).map(({ role, ...u }) => (u.roles ? u : { ...u, roles: defaultRoles[u.id] || (role ? [role] : []) }));
+  if (!saved.roles) st.roles = saved.role ? [saved.role] : [];
+  delete st.role;
   if (st.penalties?.records?.some((r) => r.id?.startsWith('PN-DEMO-') && oldSsn(r.ssn))) st.penalties = { ...st.penalties, records: [...demoPenalties(), ...st.penalties.records.filter((r) => !r.id?.startsWith('PN-DEMO-'))] };
   return st;
 }
@@ -190,27 +196,28 @@ export function StoreProvider({ children }) {
   }, [state]);
   const update = useCallback((fn) => setState((s) => ({ ...s, ...(typeof fn === 'function' ? fn(s) : fn) })), []);
   // նախնական վիճակ. մուտքը, օգտատերերը և մուտքի մատյանը պահպանվում են
-  const reset = useCallback(() => setState((s) => ({ ...INITIAL_STATE, role: s.role, session: s.session, users: s.users, authLog: s.authLog })), []);
+  const reset = useCallback(() => setState((s) => ({ ...INITIAL_STATE, roles: s.roles, session: s.session, users: s.users, authLog: s.authLog })), []);
   // «Կենդանի» գնահատում (ամեն փոփոխությունից հետո). նվերներ, կուսակցություններ, բարեվարքություն և կառուցիչի փորձարկում
+  const actor = actorName(state);
   const { variables, variableDefOverrides, customVariableDefs, ruleConfig, customRules, formulaOverrides, derivedVars, corrections, manualFlags, outages, penalties } = state;
   const live = useMemo(() => evaluateAll({ variables, variableDefOverrides, customVariableDefs, ruleConfig, customRules, formulaOverrides, derivedVars, corrections, manualFlags, outages, penalties }), [variables, variableDefOverrides, customVariableDefs, ruleConfig, customRules, formulaOverrides, derivedVars, corrections, manualFlags, outages, penalties]);
   // Հայտարարագրեր. ցուցադրվում է պահված արդյունքը (վերագնահատում). նոր հայտարարագրերը և տեղական գործողությունները՝ ավտոմատ
   useEffect(() => {
-    const patch = autoEvaluations(live.declarations, state.declEvaluations, { at: new Date().toISOString(), by: ROLES[state.role] });
+    const patch = autoEvaluations(live.declarations, state.declEvaluations, { at: new Date().toISOString(), by: AUTO_ACTOR });
     if (Object.keys(patch).length) setState((s) => ({ ...s, declEvaluations: { ...(s.declEvaluations || {}), ...patch } }));
-  }, [live, state.declEvaluations, state.role]);
+  }, [live, state.declEvaluations]);
   // Նվերներ. նույն սկզբունքով (NFR-10). նոր ձևաթղթերը և ձեռքով նշումները՝ ավտոմատ
   useEffect(() => {
-    const patch = giftAutoEvaluations(live.gifts, state.giftEvaluations, { at: new Date().toISOString(), by: ROLES[state.role] });
+    const patch = giftAutoEvaluations(live.gifts, state.giftEvaluations, { at: new Date().toISOString(), by: AUTO_ACTOR });
     if (Object.keys(patch).length) setState((s) => ({ ...s, giftEvaluations: { ...(s.giftEvaluations || {}), ...patch } }));
-  }, [live, state.giftEvaluations, state.role]);
+  }, [live, state.giftEvaluations]);
   // Բարեվարքություն և կուսակցություններ. նույն սկզբունքով (NFR-10)
   useEffect(() => {
-    const ctx = { at: new Date().toISOString(), by: ROLES[state.role] };
+    const ctx = { at: new Date().toISOString(), by: AUTO_ACTOR };
     const ip = unitAutoEvaluations(live.integrity, state.integrityEvaluations, ctx);
     const pp = unitAutoEvaluations(partyUnits(live.parties), state.partyEvaluations, ctx);
     if (Object.keys(ip).length || Object.keys(pp).length) setState((s) => ({ ...s, integrityEvaluations: { ...(s.integrityEvaluations || {}), ...ip }, partyEvaluations: { ...(s.partyEvaluations || {}), ...pp } }));
-  }, [live, state.integrityEvaluations, state.partyEvaluations, state.role]);
+  }, [live, state.integrityEvaluations, state.partyEvaluations]);
   const results = useMemo(() => ({
     ...live,
     declarations: live.declarations.map((u) => withStored(u, state.declEvaluations?.[u.id])),
@@ -221,7 +228,7 @@ export function StoreProvider({ children }) {
   /** Վերագնահատում. նշված փաստաթղթերի (հայտարարագրեր կամ նվերներ) պահված արդյունքը փոխարինվում է ընթացիկ գնահատմամբ */
   const reevaluate = useCallback((ids, direction = 'declarations') => {
     const at = new Date().toISOString();
-    const by = ROLES[state.role];
+    const by = actor;
     const [key, units, snap] = {
       gifts: ['giftEvaluations', live.gifts, giftSnapshotOf],
       integrity: ['integrityEvaluations', live.integrity, unitSnapshotOf],
@@ -229,8 +236,10 @@ export function StoreProvider({ children }) {
     }[direction] || ['declEvaluations', live.declarations, snapshotOf];
     const byId = new Map(units.map((u) => [u.id, u]));
     setState((s) => ({ ...s, [key]: { ...(s[key] || {}), ...Object.fromEntries(ids.filter((id) => byId.has(id)).map((id) => [id, snap(byId.get(id), { at, by })])) } }));
-  }, [live, state.role]);
-  const value = useMemo(() => ({ state, update, reset, results, reevaluate }), [state, update, reset, results, reevaluate]);
+  }, [live, actor]);
+  // իրավունքները՝ մուտք գործած օգտատիրոջ ընթացիկ դերերով (ադմինիստրատորի փոփոխությունը կիրառվում է անմիջապես)
+  const view = useMemo(() => ({ ...state, roles: sessionRoles(state) }), [state]);
+  const value = useMemo(() => ({ state: view, update, reset, results, reevaluate }), [view, update, reset, results, reevaluate]);
   return createElement(Ctx.Provider, { value }, children);
 }
 
@@ -249,6 +258,18 @@ const PERMS = {
   manager: ['view_docs', 'dashboard', 'view_rules', 'export'],
   admin: ['users', 'external', 'view_rules'],
 };
-export const can = (role, perm) => (PERMS[role] || []).includes(perm) || (perm === 'dashboard' && role !== 'admin');
+/** Իրավունքի ստուգում. roles՝ օգտատիրոջ դերերը (մեկ կամ մի քանի). իրավունքը կա, եթե այն ունի դերերից որևէ մեկը (NFR-02, NFR-07) */
+export const can = (roles, perm) => [].concat(roles || []).some((role) => (PERMS[role] || []).includes(perm) || (perm === 'dashboard' && role !== 'admin'));
+/** Դերերի անվանումները՝ ստորակետով */
+export const roleLabels = (roles) => [].concat(roles || []).map((r) => ROLES[r] || r).join(', ');
+/**
+ * Մուտք գործած օգտատիրոջ դերերը՝ «Օգտատերեր» ցանկի ընթացիկ գրառումից (NFR-02, NFR-07). դերը փոխելը կամ օգտատիրոջն
+ * ապաակտիվացնելը կիրառվում է անմիջապես՝ առանց նոր մուտքի. ապաակտիվ կամ ջնջված օգտատերը իրավունքներ չունի
+ */
+export const sessionRoles = (s) => { const u = (s.users || []).find((x) => x.id === s.session?.userId); return u?.active ? u.roles || [] : []; };
+/** Ավտոմատ գնահատումների հեղինակը (նոր փաստաթղթեր, NFR-10) */
+export const AUTO_ACTOR = 'Ավտոմատ';
+/** Գործողություն կատարող օգտատիրոջ անունը (եզրակացություն, ուղղում, վերագնահատում և այլն) */
+export const actorName = (s) => (s.users || []).find((u) => u.id === s.session?.userId)?.name || '—';
 
 export const newId = (prefix) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`.toUpperCase();

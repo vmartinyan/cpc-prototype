@@ -64,13 +64,18 @@ const windowYears = (q, env) => { const years = declWindowOf(q, env).map((d) => 
 const yearOf = (date) => (date ? Number(String(date).slice(0, 4)) : null);
 /**
  * Հայտարարագրերի պաշտոններ՝ «հաստատություն — պաշտոն (սկիզբ–ավարտ)» (decl.positions), որոնք համընկնում են համեմատվող տարիների
- * հետ (ինչպես հարցաթերթիկի պաշտոնները). ամսաթվերը՝ ամիս և տարի (հարցաթերթիկում օր չկա)
+ * հետ (ինչպես հարցաթերթիկի պաշտոնները). ամսաթվերը՝ ամիս և տարի (հարցաթերթիկում օր չկա)։
+ * Պաշտոնները վերցվում են հայտարարագրից (հայտարարագրման պահի տվյալ). պաշտոն և այլ պաշտոն՝ հաստատությամբ և ամսաթվերով։
+ * Պրոֆիլի պաշտոնների ցանկը EPD-ում կա միայն կենդանի պրոֆիլում (ներկա վիճակ), հայտարարագրի պատճենում՝ ոչ
  */
 export function declPositions(q, env) {
   const [from, to] = windowYears(q, env);
-  return uniqText(declWindowOf(q, env).flatMap((d) => [...q.declProfileRows('de_profilepositionslist', d), ...q.declProfileRows('de_profileotherpositionslist', d)]
-    .filter((x) => (yearOf(x.assumptiondate) ?? from) <= to && (!x.terminationdate || yearOf(x.terminationdate) >= from))
-    .map((x) => posKey(x.institutionname || lk('c_institution', x.institution) || '—', x.position, ymFromDate(x.assumptiondate), ymFromDate(x.terminationdate)))));
+  return uniqText(declWindowOf(q, env).flatMap((d) => [
+    { institution: d.institution, position: d.position, start: d.positionassumptiondate, end: d.positionterminationdate },
+    { institution: d.otherinstitution, position: d.otherposition, start: d.otherpositionassumptiondate, end: d.otherpositionterminationdate },
+  ]
+    .filter((x) => x.position && (yearOf(x.start) ?? from) <= to && (!x.end || yearOf(x.end) >= from))
+    .map((x) => posKey(lk('c_institution', x.institution) || '—', x.position, ymFromDate(x.start), ymFromDate(x.end)))));
 }
 /** Հարցաթերթիկի պաշտոններ, որոնք համընկնում են համեմատվող հայտարարագրերի տարիների հետ (doc.work_positions_in_window) */
 export function workPositionsInWindow(q, env) {
@@ -168,7 +173,7 @@ export const incomeMonths = (q) => Math.max(0, Number(String(q.integrity.submiss
 export const ACQUISITION_YEARS = 3;
 export const incomeRecent = (q) => sumAmd(q.rows('de_integrityrevenuesincomes'));
 /**
- * Լրացման օրվան նախորդող ACQUISITION_YEARS (3) տարում **գնված** (c_dealmethod 3) **սեփական** (տեսակ 1) անշարժ գույքի,
+ * Լրացման օրվան նախորդող ACQUISITION_YEARS (3) տարում **գնված** (c_dealmethod 3) **սեփական** (տեսակ 1, արժեթղթերում՝ 1 և 3) անշարժ գույքի,
  * տրանսպորտային միջոցների, թանկարժեք գույքի և արժեթղթերի գները (dealamount). նվիրատվությամբ, ժառանգությամբ կամ «այլ»
  * եղանակով ստացված և երրորդ անձի անունով (փաստացի տնօրինվող) գույքը չի հաշվվում. ամսաթիվը՝ dealdate, թանկարժեք գույքի համար՝ acquisitionyear
  */
@@ -176,12 +181,13 @@ export function recentAcquisitions(q) {
   const n = ACQUISITION_YEARS;
   const date = String(q.integrity.submissiondate).slice(0, 10);
   const from = `${Number(date.slice(0, 4)) - n}${date.slice(4)}`;
-  const bought = (r) => r.dealmethod === 3 && r.type === 1;
-  const byDate = (t, label) => q.rows(t).filter((r) => bought(r) && r.dealdate && String(r.dealdate).slice(0, 10) >= from && String(r.dealdate).slice(0, 10) <= date).map((r) => ({ label, date: String(r.dealdate).slice(0, 10), amount: amd(r, 'dealamount') || 0, row: r }));
+  // սեփական գույքի տեսակներ (c_integrity*detailstype). արժեթղթերում՝ 1 բաժնային և 3 պարտքային (2, 4՝ փաստացի տնօրինվող)
+  const bought = (r, own = [1]) => r.dealmethod === 3 && own.includes(r.type);
+  const byDate = (t, label, own) => q.rows(t).filter((r) => bought(r, own) && r.dealdate && String(r.dealdate).slice(0, 10) >= from && String(r.dealdate).slice(0, 10) <= date).map((r) => ({ label, date: String(r.dealdate).slice(0, 10), amount: amd(r, 'dealamount') || 0, row: r }));
   return [
     ...byDate('de_integrityrealestatedetails', 'Անշարժ գույք'),
     ...byDate('de_integrityvehicledetails', 'Տրանսպորտային միջոց'),
-    ...byDate('de_integritysecurityandinvestmentdetails', 'Արժեթղթեր և ներդրումներ'),
+    ...byDate('de_integritysecurityandinvestmentdetails', 'Արժեթղթեր և ներդրումներ', [1, 3]),
     ...q.rows('de_integrityexpensivepropertydetails').filter((r) => bought(r) && r.acquisitionyear && r.acquisitionyear >= Number(from.slice(0, 4)) && r.acquisitionyear <= Number(date.slice(0, 4))).map((r) => ({ label: 'Թանկարժեք գույք', date: String(r.acquisitionyear), amount: amd(r, 'dealamount') || 0, row: r })),
   ];
 }

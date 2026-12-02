@@ -20,7 +20,7 @@ export default function ExternalPage() {
   const [sb, setSb] = useState({ service: 'bpr', endpoint: 'search_by_psn', body: JSON.stringify(SERVICES.bpr.endpoints.search_by_psn.sample, null, 2) });
   const [resp, setResp] = useState(null);
   const [open, setOpen] = useState(null);
-  const editable = can(state.role, 'external') || can(state.role, 'edit_rules');
+  const editable = can(state.roles, 'external') || can(state.roles, 'edit_rules');
 
   const send = () => {
     try {

@@ -28,7 +28,7 @@ export default function VariablesPage({ tab: tabParam }) {
   const [edit, setEdit] = useState(null);
   const [defEdit, setDefEdit] = useState(null); // { initial, directions } | null՝ մասնագետի ստեղծած փոփոխականի բնութագրեր
   const [msg, setMsg] = useState(null);
-  const editable = can(state.role, 'edit_variables');
+  const editable = can(state.roles, 'edit_variables');
   const today = new Date().toISOString().slice(0, 10);
   const history = (def) => state.variables[def.key] ?? def.history;
   const saveDef = (d, initialValue) => {
@@ -212,7 +212,7 @@ function DerivedVarsSection({ direction }) {
   const { state, update } = useStore();
   const [edit, setEdit] = useState(null); // { initial } | null
   const [msg, setMsg] = useState(null);
-  const editable = can(state.role, 'edit_rules');
+  const editable = can(state.roles, 'edit_rules');
   const formulas = effectiveFormulas(state);
   // 4.1-ի նախասահմանված բանաձևերը (խմբագրելի, չեն ջնջվում) + մասնագետի սահմանածները
   const predefined = METRICS[direction].doc.filter((m) => m.editableFormula).map((m) => ({ key: m.key, label: m.label, note: m.note, expression: formulas[m.key], direction, predefined: true, overridden: !!state.formulaOverrides?.[m.key] }));

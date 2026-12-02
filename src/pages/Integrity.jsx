@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert, Button, Chip, Grid, Link, Stack, Typography } from '@mui/material';
 import TravelExploreIcon from '@mui/icons-material/TravelExplore';
-import { useStore, can, ROLES } from '../engine/store.js';
+import { useStore, can, actorName } from '../engine/store.js';
 import { adapters } from '../adapters/index.js';
 import { ReevaluateButton, StaleBanner, StaleChip, EvaluationNote } from '../components/Reevaluation.jsx';
 import { current, isYes, amd } from '../data/epd/repository.js';
@@ -111,11 +111,11 @@ function WebSearchSection({ u }) {
   const { state, update } = useStore();
   const history = state.webSearches?.[u.id] || [];
   const last = history[history.length - 1];
-  const allowed = can(state.role, 'correct');
+  const allowed = can(state.roles, 'correct');
   const work = u.rows('de_integrityworkpositions').find((w) => !w.endyear) || u.rows('de_integrityworkpositions')[0];
   const run = () => {
     const at = new Date().toISOString();
-    const by = ROLES[state.role];
+    const by = actorName(state);
     const input = { firstName: u.profile.firstname, lastName: u.profile.lastname, patronymic: u.profile.middlename, position: work?.position || u.profile.positionatwork, workplace: work?.institutionname };
     let entry;
     try {

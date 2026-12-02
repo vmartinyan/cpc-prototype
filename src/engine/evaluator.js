@@ -346,7 +346,7 @@ export function declarationsOfPerson(liveInstanceId) {
  * Ընտանիքի կազմ (DEC-04, DEC-05).
  *   • linked՝ ընտանիքի անդամների առանձին հրապարակված հայտարարագրերը (declaranttype = 2, parentdeclaration = d)
  *   • officials՝ պրոֆիլում նշված ընտանիքի անդամներ, որոնք իրենք էլ պաշտոնատար անձ են. EPD-ում նրանք ներկայացնում են միայն
- *     իրենց պաշտոնյայի հայտարարագիրը (ստուգված է EPD-ի տվյալներով. 1 522 զույգից միայն 35-ն ունեն նաև կապված հայտարարագիր).
+ *     իրենց պաշտոնյայի հայտարարագիրը (ստուգված է EPD-ի տվյալներով, 02.12.2026. 1 454 զույգից միայն 17-ն ունեն նաև կապված հայտարարագիր).
  *     ընտանիքի կազմով հաշվարկում վերցվում է նույն տարվա հրապարակված տարեկան հայտարարագիրը, միայն իր տողերը
  *     (familymembertype դատարկ), եթե կապված հայտարարագիր չունի. պաշտոնյայի հայտարարագրում այդ անդամի տողերը
  *     (եթե կան) այդ դեպքում չեն հաշվվում՝ կրկնակի հաշվարկից խուսափելու համար
@@ -533,6 +533,17 @@ function evaluateDeclarations(state, rules) {
 /** Մեդիան. զույգ քանակի դեպքում՝ երկու միջին արժեքների միջինը */
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
+/**
+ * Նվերի AI գնահատումը (GIF-R5). նվերին կարող են կապված լինել մի քանի գնահատումներ (de_giftpriceevaluation.gift). EPD-ի մետատվյալներով
+ * նվերի գնահատումը de_gift.acceptedevaluation-ն է («Ընդունված ԱԲ գնահատում»). այն չլինելու դեպքում՝ նվերի վերջին ավարտված
+ * (c_aievaluationstatus 2) գնահատումը՝ ըստ հարցման ամսաթվի (requestedon)
+ */
+export function giftEvaluationOf(g) {
+  const evals = current('de_giftpriceevaluation').filter((e) => e.gift === g.instanceid);
+  const accepted = g.acceptedevaluation ? evals.find((e) => e.instanceid === g.acceptedevaluation) : null;
+  return accepted || evals.filter((e) => e.status === 2).sort((a, b) => String(b.requestedon || '').localeCompare(String(a.requestedon || '')))[0] || null;
+}
+
 function evaluateGifts(state, rules) {
   // EPD-ից ստացվում են միայն վերլուծվող կարգավիճակի ձևաթղթերը (NFR-10, ANALYZED_STATES)
   const gifts = current('de_gift').filter((g) => ANALYZED_STATES.gift.includes(g.wfstateid));
@@ -554,7 +565,7 @@ function evaluateGifts(state, rules) {
     const decls = declarationsOfPerson(g.originalprofile);
     const recipientContracts = decls.flatMap((d) => detailRows(d, 'de_contractsupon5mlndetails').map((c) => ({ ...c, declYear: d.year, declCode: d.code })));
     const pk = peerKey(g);
-    const evaluation = current('de_giftpriceevaluation').find((e) => e.gift === g.instanceid) || null;
+    const evaluation = giftEvaluationOf(g);
     const unit = {
       id: g.instanceid,
       code: g.code,
@@ -625,7 +636,6 @@ function evaluateParties(state, rules) {
       id: r.instanceid, code: r.code, report: r, year: r.year, party: partyOf(r),
       cashflow,
       totals: incomes,
-      incomesTotal: detailRows(r, 'de_reportcashflowincomes').reduce((s, x) => s + (x.amount || 0), 0),
       realEstateRows: detailRows(r, 'de_reportincomescheapordonatedrealestate'),
       // կանոն 5. այս հաշվետվության վճարողները (ՀԾՀ-ով) և նրանց վճարումները այս կուսակցությանը, 1.2 և 1.3 տողերը
       donors: personUnits.filter((p) => p.year === r.year && PARTY_POLICY.isSsn(p.identifier)).map((p) => ({ person: p, payments: p.payments.filter((x) => x.reportId === r.instanceid) })).filter((d) => d.payments.length),

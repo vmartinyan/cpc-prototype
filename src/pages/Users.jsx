@@ -1,21 +1,33 @@
 /**
  * Օգտատերեր և իրավունքներ (NFR-02, NFR-05…NFR-09). ադմինիստրատորը ավելացնում է օգտատիրոջը ՀԾՀ-ով (տվյալները՝ ԲՊՌ-ից),
- * տրամադրում է դեր, ակտիվացնում/ապաակտիվացնում է հաշիվը։ Մուտքը՝ ԵՍ ԵՄ ազգային նույնականացման հարթակով
+ * տրամադրում է մեկ կամ մի քանի դեր (իրավունքները՝ դերերի իրավունքների միավորումը), ակտիվացնում/ապաակտիվացնում է հաշիվը։ Մուտքը՝ ԵՍ ԵՄ ազգային նույնականացման հարթակով
  */
 import { useState } from 'react';
-import { Alert, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, Switch, TextField, Tooltip, Typography } from '@mui/material';
+import { Alert, Button, Checkbox, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, Switch, TextField, Tooltip, Typography } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import { useStore, ROLES, newId } from '../engine/store.js';
 import { ALLOWED_ACM, bprPerson } from '../engine/auth.js';
 import { PageHeader, Section, SimpleTable, InfoNote } from '../components/common.jsx';
 
 const fmtDt = (iso) => (iso ? new Date(iso).toLocaleString('hy-AM') : '—');
+const roleOrder = (roles) => Object.keys(ROLES).filter((k) => roles.includes(k));
+
+/** Դերերի ընտրություն (մեկ կամ մի քանի, NFR-07). առնվազն մեկ դեր պարտադիր է */
+function RolesSelect({ value, onChange, disabled, label, sx }) {
+  return (
+    <TextField select size="small" label={label} value={value} disabled={disabled} error={!value.length} helperText={!value.length ? 'Ընտրեք առնվազն մեկ դեր' : undefined} sx={sx}
+      onChange={(e) => onChange(roleOrder(e.target.value))}
+      slotProps={{ select: { multiple: true, renderValue: (v) => <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap' }}>{v.map((r) => <Chip key={r} size="small" label={ROLES[r]} />)}</Stack> } }}>
+      {Object.entries(ROLES).map(([k, l]) => <MenuItem key={k} value={k}><Checkbox size="small" checked={value.includes(k)} sx={{ p: 0, mr: 1 }} />{l}</MenuItem>)}
+    </TextField>
+  );
+}
 
 export default function UsersPage() {
   const { state, update } = useStore();
   const users = state.users || [];
   const me = users.find((u) => u.id === state.session?.userId);
-  const [add, setAdd] = useState(null); // { ssn, person, unit, role, error }
+  const [add, setAdd] = useState(null); // { ssn, person, unit, roles, error }
   const setUser = (id, patch) => update((s) => ({ users: s.users.map((u) => (u.id === id ? { ...u, ...patch } : u)) }));
 
   const lookup = () => {
@@ -26,27 +38,25 @@ export default function UsersPage() {
     setAdd({ ...add, person: p.ok ? p : null, error: p.ok ? null : p.reason });
   };
   const save = () => {
-    const { ssn, person, unit, role } = add;
-    update((s) => ({ users: [...s.users, { id: newId('U'), ssn: ssn.trim(), name: person.name, patronymic: person.patronymic, birthDate: person.birthDate, unit: unit.trim(), role, active: true, addedAt: new Date().toISOString(), addedBy: me?.name || '—' }] }));
+    const { ssn, person, unit, roles } = add;
+    update((s) => ({ users: [...s.users, { id: newId('U'), ssn: ssn.trim(), name: person.name, patronymic: person.patronymic, birthDate: person.birthDate, unit: unit.trim(), roles, active: true, addedAt: new Date().toISOString(), addedBy: me?.name || '—' }] }));
     setAdd(null);
   };
 
   return (
     <>
-      <PageHeader title="Օգտատերեր և իրավունքներ" subtitle="Ադմինիստրատորը ավելացնում է օգտատերերին ՀԾՀ-ով և տրամադրում դերեր (NFR-02, NFR-05…NFR-09)" />
+      <PageHeader title="Օգտատերեր և իրավունքներ" subtitle="Ադմինիստրատորը ավելացնում է օգտատերերին ՀԾՀ-ով և տրամադրում մեկ կամ մի քանի դեր (NFR-02, NFR-05…NFR-09)" />
       <InfoNote>
-        Օգտատերը ավելացվում է ՀԾՀ-ով. անունը, ազգանունը և ծննդյան ամսաթիվը ստացվում են ԲՊՌ-ից։ Մուտքն իրականացվում է ԵՍ ԵՄ ազգային նույնականացման հարթակով ({Object.values(ALLOWED_ACM).join(', ')}). մոդուլը ստուգում է նույնականացված անձի ՀԾՀ-ն և թույլ է տալիս մուտքը օգտատիրոջ դերով։ Ապաակտիվ օգտատերը մուտք գործել չի կարող։ Մոդուլը գործում է միայն ԿԿՀ-ի ներքին ցանցում (NFR-03). նախատիպում չի ստուգվում։
+        Օգտատերը ավելացվում է ՀԾՀ-ով. անունը, ազգանունը և ծննդյան ամսաթիվը ստացվում են ԲՊՌ-ից։ Մուտքն իրականացվում է ԵՍ ԵՄ ազգային նույնականացման հարթակով ({Object.values(ALLOWED_ACM).join(', ')}). մոդուլը ստուգում է նույնականացված անձի ՀԾՀ-ն և թույլ է տալիս մուտքը օգտատիրոջ դերերով։ Օգտատիրոջը կարող է տրամադրվել մի քանի դեր (օրինակ՝ «Վերլուծաբան» և «Կանոնների պատասխանատու», որպեսզի ուղղության մասնագետը ապահովի ամբողջ ցիկլը՝ փոփոխականների և կանոնների սահմանումից մինչև ուսումնասիրություն). նրա իրավունքները՝ բոլոր դերերի իրավունքների միավորումը։ Ապաակտիվ օգտատերը մուտք գործել չի կարող։ Մոդուլը գործում է միայն ԿԿՀ-ի ներքին ցանցում (NFR-03). նախատիպում չի ստուգվում։
       </InfoNote>
-      <Section title="Օգտատերեր" actions={<Button size="small" variant="contained" startIcon={<AddIcon />} onClick={() => setAdd({ ssn: '', person: null, unit: '', role: 'analyst', error: null })}>Ավելացնել օգտատեր</Button>}>
+      <Section title="Օգտատերեր" actions={<Button size="small" variant="contained" startIcon={<AddIcon />} onClick={() => setAdd({ ssn: '', person: null, unit: '', roles: ['analyst'], error: null })}>Ավելացնել օգտատեր</Button>}>
         <SimpleTable rows={users} columns={[
           { key: 'name', label: 'Օգտատեր', render: (u) => <><Typography variant="body2" sx={{ fontWeight: 600 }}>{u.name}{u.id === me?.id && <Chip size="small" label="դուք" sx={{ ml: 1, height: 18 }} />}</Typography><Typography variant="caption" color="text.secondary">ՀԾՀ {u.ssn}{u.birthDate ? ` · ծնվ. ${u.birthDate.replace(/\//g, '.')}` : ''}</Typography></> },
           { key: 'unit', label: 'Ստորաբաժանում', render: (u) => u.unit || '—' },
-          { key: 'role', label: 'Դեր', render: (u) => (
-            <Tooltip title={u.id === me?.id ? 'Սեփական դերը փոխել հնարավոր չէ' : ''}>
+          { key: 'roles', label: 'Դերեր', render: (u) => (
+            <Tooltip title={u.id === me?.id ? 'Սեփական դերերը փոխել հնարավոր չէ' : ''}>
               <span>
-                <TextField select size="small" value={u.role} disabled={u.id === me?.id} onChange={(e) => setUser(u.id, { role: e.target.value })} sx={{ minWidth: 230 }}>
-                  {Object.entries(ROLES).map(([k, l]) => <MenuItem key={k} value={k}>{l}</MenuItem>)}
-                </TextField>
+                <RolesSelect value={u.roles || []} disabled={u.id === me?.id} onChange={(roles) => roles.length && setUser(u.id, { roles })} sx={{ minWidth: 260, maxWidth: 360 }} />
               </span>
             </Tooltip>
           ) },
@@ -84,14 +94,12 @@ export default function UsersPage() {
               {add.error && <Alert severity="error">{add.error}</Alert>}
               {add.person && <Alert severity="success">{add.person.name} {add.person.patronymic}{add.person.birthDate ? ` · ծնվ. ${add.person.birthDate.replace(/\//g, '.')}` : ''}</Alert>}
               <TextField size="small" label="Ստորաբաժանում" value={add.unit} onChange={(e) => setAdd({ ...add, unit: e.target.value })} />
-              <TextField select size="small" label="Դեր" value={add.role} onChange={(e) => setAdd({ ...add, role: e.target.value })}>
-                {Object.entries(ROLES).map(([k, l]) => <MenuItem key={k} value={k}>{l}</MenuItem>)}
-              </TextField>
+              <RolesSelect label="Դերեր" value={add.roles} onChange={(roles) => setAdd({ ...add, roles })} />
             </Stack>
           </DialogContent>
           <DialogActions>
             <Button onClick={() => setAdd(null)}>Չեղարկել</Button>
-            <Button variant="contained" disabled={!add.person} onClick={save}>Ավելացնել</Button>
+            <Button variant="contained" disabled={!add.person || !add.roles.length} onClick={save}>Ավելացնել</Button>
           </DialogActions>
         </Dialog>
       )}

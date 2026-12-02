@@ -67,7 +67,7 @@ export default function RulesPage({ tab, editId }) {
 
 function RuleList({ dir }) {
   const { state, update, results } = useStore();
-  const editable = can(state.role, 'edit_rules');
+  const editable = can(state.roles, 'edit_rules');
   const stats = useMemo(() => ruleStats(results), [results]);
   const rules = results.rules.filter((r) => r.direction === dir);
   const maxManual = manualMaxWeight(state);
@@ -189,7 +189,7 @@ function RuleEditor({ ruleId: editId, newDirection = 'declarations' }) {
   const [modeMsg, setModeMsg] = useState(null);
   const [derivedEdit, setDerivedEdit] = useState(null); // { initial } | null
   const [wd, setWd] = useState(null); // քաշերի բաշխում (հայտարարագրեր). { rows, intro }
-  const editable = can(state.role, 'edit_rules');
+  const editable = can(state.roles, 'edit_rules');
   const M = METRICS[form.direction];
   const level = form.direction === 'parties' ? form.level : null;
   const isDecl = form.direction === 'declarations';

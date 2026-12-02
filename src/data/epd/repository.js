@@ -11,6 +11,7 @@
  */
 import { TABLES, KEYS } from './seed.js';
 import { INTEGRATION_STATUS, YESNO } from './classifiers.js';
+import { CURRENCY } from './exchangeRates.js';
 
 function deepFreeze(o) {
   if (o && typeof o === 'object' && !Object.isFrozen(o)) {
@@ -118,6 +119,8 @@ export function detailRows(root, detailTable, { includeRejected = false } = {}) 
 export function amd(row, prefix) {
   const a = row?.[`${prefix}_amount`];
   if (a === null || a === undefined) return null;
+  // XXX («Առանց արժույթ»). EPD-ում փոխարժեքը 1 կամ 0 է, բայց ՀՀ դրամով համարժեք չկա
+  if (row[`${prefix}_currencyid`] === CURRENCY.XXX) return null;
   const r = row[`${prefix}_ratetodefault`];
   return r === null || r === undefined ? null : a * r;
 }

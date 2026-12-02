@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { Alert, Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import LoginIcon from '@mui/icons-material/Login';
-import { useStore, ROLES } from '../engine/store.js';
+import { useStore, roleLabels } from '../engine/store.js';
 import { ALLOWED_ACM, NAP, authenticate } from '../engine/auth.js';
 import { bprRecords } from '../data/external/bpr.js';
 
@@ -31,7 +31,7 @@ export default function LoginPage() {
     const log = { at, ssn: idToken.profile.psn || null, doc: idToken.profile.document_number || null, name: `${p.first} ${p.last}`, acm: form.acm, ok: res.ok, reason: res.ok ? null : res.reason };
     update((s) => ({
       authLog: [log, ...(s.authLog || [])].slice(0, 200),
-      ...(res.ok ? { session: { userId: res.user.id, ssn: res.user.ssn, acm: form.acm, at }, role: res.user.role, users: s.users.map((u) => (u.id === res.user.id ? { ...u, lastLogin: at } : u)) } : {}),
+      ...(res.ok ? { session: { userId: res.user.id, ssn: res.user.ssn, acm: form.acm, at }, roles: res.user.roles, users: s.users.map((u) => (u.id === res.user.id ? { ...u, lastLogin: at } : u)) } : {}),
     }));
     setNap(false);
     setError(res.ok ? null : res.reason);
@@ -60,7 +60,7 @@ export default function LoginPage() {
             <TextField select size="small" label="Նույնականացվող անձ" value={form.ssn} onChange={(e) => setForm({ ...form, ssn: e.target.value })}>
               {people.map((p) => {
                 const u = state.users.find((x) => x.ssn === p.ssn);
-                return <MenuItem key={p.ssn} value={p.ssn}>{p.first} {p.last} · ՀԾՀ {p.ssn} · {u ? `${ROLES[u.role]}${u.active ? '' : ' (ապաակտիվ)'}` : 'օգտատեր չէ'}</MenuItem>;
+                return <MenuItem key={p.ssn} value={p.ssn}>{p.first} {p.last} · ՀԾՀ {p.ssn} · {u ? `${roleLabels(u.roles)}${u.active ? '' : ' (ապաակտիվ)'}` : 'օգտատեր չէ'}</MenuItem>;
               })}
             </TextField>
             <TextField select size="small" label="Նույնականացման եղանակ (acm)" value={form.acm} onChange={(e) => setForm({ ...form, acm: e.target.value })}>

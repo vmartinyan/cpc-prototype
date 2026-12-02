@@ -46,7 +46,7 @@ const profileFields = (p) => ({
 for (const [key, p] of Object.entries(PEOPLE)) KEYS.person[key] = db.versioned('de_profile', { ...profileFields(p), iscloned: yn(false), clonedfromprofile: null });
 
 /** Պրոֆիլի կլոն մեկ հայտարարագրի/նվերի/հարցաթերթիկի համար՝ ընտանիքի անդամների կլոններով (Guide 4.1) */
-function cloneProfile(key, { family = [], relatives = [], positions = [], otherPositions = [], overrides = {} } = {}) {
+function cloneProfile(key, { family = [], relatives = [], overrides = {} } = {}) {
   const live = KEYS.person[key];
   const clone = db.versioned('de_profile', { ...profileFields(PEOPLE[key]), ...overrides, iscloned: yn(true), clonedfromprofile: live.instanceid });
   const members = {};
@@ -56,8 +56,6 @@ function cloneProfile(key, { family = [], relatives = [], positions = [], otherP
     db.detail('de_profilefamilymembers', clone, { profile: mc.instanceid, type: f.type, activationdate: f.from || '2010-01-01', deactivationdate: null, natureofrelationship: null });
   }
   for (const r of relatives) db.detail('de_profilerelatives', clone, { firstname: r.firstname, lastname: r.lastname, middlename: r.middlename, dateofbirth: r.dateofbirth, relativetype: r.relativetype });
-  for (const p of positions) db.detail('de_profilepositionslist', clone, { institution: p.institution, institutionname: null, position: p.position, assumptiondate: p.assumptiondate, terminationdate: p.terminationdate ?? null });
-  for (const p of otherPositions) db.detail('de_profileotherpositionslist', clone, { institution: p.institution ?? null, position: p.position, assumptiondate: p.assumptiondate, terminationdate: p.terminationdate ?? null, positiontype: null });
   return { clone, members };
 }
 
@@ -176,7 +174,7 @@ const SPECS = [
     deposits: [{ bank: 'Էվոկաբանկ', start: 1000000, end: 3000000 }],
     incomes: [{ type: 1, payer: 'ՀՀ ֆինանսների նախարարություն', tin: '02500044', amount: 5400000, filling: 2, status: 1 }, { type: 8, payer: 'Ֆիզ. անձ (մեքենայի գնորդ)', amount: 4000000 }],
     vehicles: [
-      { tab: 1, make: 'Kia', model: 'Rio', year: 2014, vin: 'KNADN512AE6000789', regno: '12 AB 345', filling: 2, status: 1 },
+      { tab: 1, make: 'Kia', model: 'Rio', year: 2014, vin: 'KNADN512AE6000789', regno: '12 AB 345', available: false, filling: 2, status: 1 },
       { tab: 3, make: 'Kia', model: 'Rio', year: 2014, vin: 'KNADN512AE6000789', regno: '12 AB 345', dealdate: '2025-04-02', deal: 4000000, method: 2, filling: 2, status: 1 },
       { tab: 2, make: 'Hyundai', model: 'Tucson', year: 2019, vin: 'KMHJ381ABKU000321', regno: '01 HT 019', dealdate: '2025-04-20', deal: 6000000, method: 3, filling: 2, status: 1 },
     ],
@@ -277,10 +275,10 @@ function addSections(root, owner, spec, ctx, opts = {}) {
       ...(r.type === 1 ? money('creditprincipalbalance', r.balance, r.cur, rd(r)) : money('loanbalance', r.balance, r.cur, rd(r))) });
     for (const r of o.realestate || []) db.detail('de_realestatedetails', section('de_realestate', { [{ 1: 'hasrealestateatbeginningofyear', 2: 'hasacquiredrealestate', 3: 'hasalienatedrealestate' }[r.tab]]: 1 }), {
       ...base(r, r.tab, ownerClone, fmType), realestatetype: r.type, area: r.area, code: r.code, dealdate: r.dealdate ?? null, dealmethod: r.method ?? null,
-      counterpartfullname: r.counterpart ?? null, ...money('dealamount', r.deal, r.cur, r.dealdate || rd(r)), propertyownershiptype: 1, availableattheendoftheyear: r.tab === 3 ? 2 : 1 });
+      counterpartfullname: r.counterpart ?? null, ...money('dealamount', r.deal, r.cur, r.dealdate || rd(r)), propertyownershiptype: 1, availableattheendoftheyear: r.tab === 3 ? null : r.available === false ? 2 : 1 });
     for (const r of o.vehicles || []) db.detail('de_vehicledetails', section('de_vehicle', { [{ 1: 'hasvehicleatbeginningofyear', 2: 'hasacquiredvehicle', 3: 'hasalienatedvehicle' }[r.tab]]: 1 }), {
       ...base(r, r.tab, ownerClone, fmType), vehiclemakestring: r.make, vehiclemodelstring: r.model, releaseyear: r.year, vin: r.vin, registrationnumber: r.regno,
-      dealdate: r.dealdate ?? null, dealmethod: r.method ?? null, ...money('dealamount', r.deal, r.cur, r.dealdate || rd(r)), availableattheendoftheyear: r.tab === 3 ? 2 : 1 });
+      dealdate: r.dealdate ?? null, dealmethod: r.method ?? null, ...money('dealamount', r.deal, r.cur, r.dealdate || rd(r)), availableattheendoftheyear: r.tab === 3 ? null : r.available === false ? 2 : 1 });
     for (const r of o.expenses || []) db.detail('de_expensesdetails', section('de_expenses', { hasexpensestobedeclared: 1 }), {
       ...base(r, null, ownerClone, fmType), expensetype: r.type, expensesummary: r.summary, ...money('amount', r.amount, r.cur, rd(r)) });
     for (const r of o.contracts || []) db.detail('de_contractsupon5mlndetails', section('de_contractsupon5mln', { hascontracts: 1 }), {
@@ -298,13 +296,16 @@ function addSections(root, owner, spec, ctx, opts = {}) {
 for (const s of SPECS) {
   const parent = s.parent ? KEYS.declaration[s.parent] : null;
   const declaranttype = parent ? DECLARANT_TYPE.family : DECLARANT_TYPE.officer;
-  const owner = cloneProfile(s.person, { family: s.family, relatives: s.relatives, positions: s.positions, otherPositions: s.otherPositions });
+  const owner = cloneProfile(s.person, { family: s.family, relatives: s.relatives });
   const rootFields = {
     code: s.code, year: s.year, declarationtype: s.type ?? 1, declaranttype, date: s.date ?? `${s.year}-12-31`, law: 6, declarationkind: declaranttype === 1 ? 3 : 1,
     declarant: owner.clone.instanceid, originaldeclarant: KEYS.person[s.person].instanceid, ssn: PEOPLE[s.person].ssn,
     parentdeclaration: parent ? parent.instanceid : null, parentoriginaldeclarant: parent ? parent.originaldeclarant : null,
-    position: s.position ?? null, institution: s.institution ?? null, positiontype: s.positiontype ?? null,
-    positionassumptiondate: s.assumptiondate ?? null, positionterminationdate: s.terminationdate ?? null,
+    // պաշտոնները՝ հայտարարագրում (EPD-ում պատճենի պրոֆիլում պաշտոնների ցանկ չկա)
+    position: s.position ?? s.positions?.[0]?.position ?? null, institution: s.institution ?? s.positions?.[0]?.institution ?? null, positiontype: s.positiontype ?? null,
+    positionassumptiondate: s.assumptiondate ?? s.positions?.[0]?.assumptiondate ?? null, positionterminationdate: s.terminationdate ?? s.positions?.[0]?.terminationdate ?? null,
+    otherposition: s.otherPositions?.[0]?.position ?? null, otherinstitution: s.otherPositions?.[0]?.institution ?? null,
+    otherpositionassumptiondate: s.otherPositions?.[0]?.assumptiondate ?? null, otherpositionterminationdate: s.otherPositions?.[0]?.terminationdate ?? null,
     wfstateid: STATUS_WF[s.status], submittedon: ts(s.submittedon), publishedon: s.status === 'published' ? ts(s.submittedon, '20:00:00') : null,
   };
   const ctx = { declaranttype, declarationtype: s.type ?? 1 };
@@ -486,8 +487,8 @@ function reportSections(root, r, opts = {}) {
   for (const d of r.excessive || []) db.detail('de_reportincomesexcessiveorprohibitedmonetarydonations', inc, { ...money('amount', d.amount, 'AMD'), amount_amd: d.amount, otherdata: null });
   for (const d of r.freeofcharge || []) db.detail('de_reportincomesfreeofchargeworksservices', inc, { ...d, otherdata: null });
   for (const d of r.cheap || []) db.detail('de_reportincomescheapordonatedrealestate', inc, { ...meta, ...d, otherdata: null });
-  const monetaryTotal = (r.monetary || []).reduce((s, d) => s + d.amount * (money('amount', d.amount, d.currency, d.date).amount_ratetodefault), 0);
-  inc.monetaryincomestotal = Math.round(monetaryTotal);
+  // «Ընդամենը դրամական մուտքեր»՝ բոլոր դրամական մուտքերը (EPD-ում՝ ձևի ընդհանուր դաշտ, նույնը, ինչ դրամական հոսքերի մուտքերի գումարը)
+  inc.monetaryincomestotal = Math.round(r.cashflow.incomes.reduce((s, [, amount]) => s + amount, 0));
   inc.nonmonetaryincomestotal = (r.nonmonetary || []).reduce((s, d) => s + d.amount, 0) + (r.cheap || []).reduce((s, d) => s + d.nonmonetaryincome, 0);
   const cf = db.section('de_reportcashflow', root, { ...meta, amountatbeginningofyear: r.cashflow.begin, monetaryexpenditurestotal: r.cashflow.expTotal, amountcorrection: r.cashflow.correction }, opts);
   for (const [type, amount] of r.cashflow.incomes) db.detail('de_reportcashflowincomes', cf, { ...meta, type, amount });

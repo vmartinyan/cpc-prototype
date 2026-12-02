@@ -11,7 +11,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import { useStore, can } from '../engine/store.js';
 import { InfoNote } from './common.jsx';
 
-export const canReevaluate = (role) => can(role, 'correct') || can(role, 'edit_rules');
+export const canReevaluate = (roles) => can(roles, 'correct') || can(roles, 'edit_rules');
 
 /**
  * @param keys       պահված գնահատումների բանալիներ (reevaluate-ի համար)
@@ -21,7 +21,7 @@ export const canReevaluate = (role) => can(role, 'correct') || can(role, 'edit_r
 export function ReevaluateButton({ direction, keys, staleCount, noun, onDone }) {
   const { state, reevaluate } = useStore();
   const [open, setOpen] = useState(false);
-  if (!canReevaluate(state.role)) return null;
+  if (!canReevaluate(state.roles)) return null;
   return (
     <>
       <Button startIcon={<RefreshIcon />} variant="outlined" disabled={!keys.length} onClick={() => setOpen(true)}>Վերագնահատում</Button>
@@ -54,6 +54,6 @@ export function EvaluationNote({ evaluation, stale, direction, keys }) {
   if (!evaluation) return null;
   const when = `Գնահատվել է ${new Date(evaluation.at).toLocaleString('hy-AM')}${evaluation.by ? ` · ${evaluation.by}` : ''}`;
   return stale
-    ? <Alert severity="warning" sx={{ mb: 2 }} action={canReevaluate(state.role) && <Button color="inherit" size="small" startIcon={<RefreshIcon />} onClick={() => reevaluate(keys, direction)}>Վերագնահատել</Button>}>{when}։ Պահված արդյունքը տարբերվում է ընթացիկ գնահատումից (կանոնները, փոփոխականները կամ արտաքին տվյալները փոխվել են)։</Alert>
+    ? <Alert severity="warning" sx={{ mb: 2 }} action={canReevaluate(state.roles) && <Button color="inherit" size="small" startIcon={<RefreshIcon />} onClick={() => reevaluate(keys, direction)}>Վերագնահատել</Button>}>{when}։ Պահված արդյունքը տարբերվում է ընթացիկ գնահատումից (կանոնները, փոփոխականները կամ արտաքին տվյալները փոխվել են)։</Alert>
     : <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>{when}</Typography>;
 }

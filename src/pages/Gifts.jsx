@@ -30,7 +30,7 @@ export function GiftsList() {
   const [open, setOpen] = useState(() => new Set());
   const [confirmReeval, setConfirmReeval] = useState(false);
   const [notice, setNotice] = useState(null);
-  const canReevaluate = can(state.role, 'correct') || can(state.role, 'edit_rules');
+  const canReevaluate = can(state.roles, 'correct') || can(state.roles, 'edit_rules');
   const units = results.gifts;
   const rules = results.rules.filter((r) => r.direction === 'gifts');
   const years = [...new Set(units.map((u) => u.year))].sort();
@@ -187,7 +187,7 @@ export function GiftsList() {
 /** Ձևաթղթի պահված գնահատման ամսաթիվը և վերագնահատումը (NFR-10) */
 function GiftEvaluationNote({ u }) {
   const { state, reevaluate } = useStore();
-  const allowed = can(state.role, 'correct') || can(state.role, 'edit_rules');
+  const allowed = can(state.roles, 'correct') || can(state.roles, 'edit_rules');
   if (!u.evaluation) return null;
   const when = `Գնահատվել է ${new Date(u.evaluation.at).toLocaleString('hy-AM')}${u.evaluation.by ? ` · ${u.evaluation.by}` : ''}`;
   return u.stale

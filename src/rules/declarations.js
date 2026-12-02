@@ -5,7 +5,7 @@
  */
 import { v, normName } from './common.js';
 import { NotEvaluated, NotApplicable } from '../engine/expression.js';
-import { byInstance, profileChildren } from '../data/epd/repository.js';
+import { byInstance, profileChildren, amd } from '../data/epd/repository.js';
 import { DECLARANT_TYPE, lk } from '../data/epd/classifiers.js';
 
 /** Հայտարարագրի մերձավոր ազգականների տեսակներ (c_relativetype) */
@@ -118,7 +118,7 @@ export function civilKinshipOfScope(scope, ext) {
  */
 export function receivedLoans(scope) {
   const kws = (scope.mortgageKeywords || []).map((k) => String(k).toLocaleLowerCase('hy').trim()).filter(Boolean);
-  const amdOf = (r) => (r.amount_amount == null || r.amount_ratetodefault == null ? 0 : r.amount_amount * r.amount_ratetodefault);
+  const amdOf = (r) => amd(r, 'amount') ?? 0;
   const rows = (scope.exp ? scope.exp.rows('de_revenuesincomes') : []).filter((r) => r.incometype === 13).map((row) => {
     const text = [row.description, row.incomepayerfullname, row.natureofrelationshipwithpayer].filter(Boolean).join(' ').toLocaleLowerCase('hy');
     const keyword = kws.find((k) => text.includes(k)) || null;

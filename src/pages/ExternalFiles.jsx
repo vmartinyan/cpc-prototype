@@ -14,7 +14,7 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import UploadFileOutlinedIcon from '@mui/icons-material/UploadFileOutlined';
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import { buildXlsx, downloadXlsx } from '../data/xlsxWriter.js';
-import { useStore, can, ROLES } from '../engine/store.js';
+import { useStore, can, actorName } from '../engine/store.js';
 import { readXlsx } from '../data/xlsx.js';
 import { parsePenaltyRows, demoPenalties, finalizeRecord, isLinkable, duplicateKey, KIND_LABEL, penaltyTemplateSheets } from '../data/penalties.js';
 import { DECLARATION_TYPE } from '../data/epd/classifiers.js';
@@ -41,9 +41,9 @@ export default function ExternalFilesPage() {
   const [showUntyped, setShowUntyped] = useState(false);
   const [error, setError] = useState(null);
   const input = useRef(null);
-  const editable = can(state.role, 'correct') || can(state.role, 'external');
+  const editable = can(state.roles, 'correct') || can(state.roles, 'external');
   const records = state.penalties?.records || [];
-  const who = ROLES[state.role];
+  const who = actorName(state);
 
   const setRecords = (fn, importInfo) => update((s) => {
     const prev = s.penalties || { records: [], imports: [] };

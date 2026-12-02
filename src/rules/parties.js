@@ -13,6 +13,7 @@ import { v } from './common.js';
 import { civilKinshipOf } from './declarations.js';
 import { NotEvaluated } from '../engine/expression.js';
 import { ANALYZED_STATES } from '../data/epd/classifiers.js';
+import { readableFormula } from '../engine/annualExpense.js';
 
 export const PARTY_POLICY = {
   /**
@@ -148,7 +149,8 @@ export function declExpenseDetail(p) {
     values: [
       v.amd('Դս — դրամական միջոցներ տարեսկզբին', e.Ds), v.amd('Ե — տարվա եկամուտներ', e.E), v.amd('Գ — ձեռք բերված գույք', e.G),
       v.amd('Դվ — դրամական միջոցներ տարեվերջին', e.Dv), v.amd('Փս — փոխառություններ և ավանդներ տարեսկզբին', e.Ps), v.amd('Փվ — փոխառություններ և ավանդներ տարեվերջին', e.Pv),
-      v.amd('ԸՏԾ = Դս + Ե − Գ − Դվ + Փվ − Փս', e.annual),
+      v.amd('Հծ — հայտարարագրված ծախսեր', e.declaredExpenses),
+      v.amd(`ԸՏԾ = ${readableFormula(e.formulas.expense_annual)}`, e.annual),
     ],
   };
 }

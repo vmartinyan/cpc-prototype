@@ -2,11 +2,11 @@
  * Ընթացիկ տարեկան ծախսի հաշվարկ — SRS 4.1, DEC-01, DEC-08։
  *
  *   Ծ   = Դս + Ե − Գ − Դվ
- *   ԸՏԾ = Ծ + (Փվ − Փս)
+ *   ԸՏԾ = Ծ + (Փս − Փվ) − Հծ
  *   ՄԱԾ = ԸՏԾ / 12
  *
- * Բանաձևը իրականացված է ճիշտ այնպես, ինչպես գրված է SRS-ում։ EPD-ում Փ-ն ակտիվներ են (տրամադրված
- * փոխառություններ և ավանդներ), ուստի նշանի հարցը բաց է (docs/QUESTIONS.md)։
+ * Փ-ն ակտիվներ են (հանձնած փոխառություններ և բանկային ավանդներ). տարեսկզբի մնացորդը գումարվում է, տարեվերջինը՝ հանվում
+ * (ԿԿՀ-ի սահմանում, 03.12.2026)։ Հծ՝ հայտարարագրի «Ծախսեր» բաժնում նշված ծախսերը (հանվում են, ԿԿՀ-ի սահմանում)։
  * Բաղադրիչները բանաձևեր են աղյուսակային փոփոխականներից (tableVars.js, ենթաբաժիններով՝ tabtype)։
  *
  * DEC-06. մերժված տողերը (status = 2) չեն ներառվում (repository.detailRows)։
@@ -38,7 +38,7 @@ export const DEFAULT_FORMULAS = {
   acquisitions: 'doc.realestate_acquired + doc.vehicles_acquired + doc.manual_acquisitions',
   loans_deposits_start: 'doc.loans_given_start + doc.deposits_start',
   loans_deposits_end: 'doc.loans_given_end + doc.deposits_end',
-  expense_annual: 'doc.money_start + doc.income - doc.acquisitions - doc.money_end + doc.loans_deposits_end - doc.loans_deposits_start',
+  expense_annual: 'doc.money_start + doc.income - doc.acquisitions - doc.money_end + doc.loans_deposits_start - doc.loans_deposits_end - doc.declared_expenses',
   expense_monthly: 'doc.expense_annual / 12',
   noncash_start: 'doc.bank_start + doc.eacc_start + doc.deposits_start',
   noncash_end: 'doc.bank_end + doc.eacc_end + doc.deposits_end',
@@ -111,7 +111,9 @@ export function computeExpense(decls, personFilter, corrections, formulas = DEFA
   const Ps = value('loans_deposits_start');
   const Pv = value('loans_deposits_end');
   const annual = value('expense_annual');
-  const countOwned = (t) => rows(t).filter((r) => r.tabtype === 1 || r.tabtype === 2).length - rows(t).filter((r) => r.tabtype === 3).length;
+  // տարվա վերջում առկա գույք. տարեսկզբին առկա (1) և ձեռք բերված (2) տողեր, որոնց «Առկա է տարվա վերջում» դաշտը «Առկա» (1) է
+  // կամ «Առկա է մասնակի» (3, c_available). տրանսպորտում դաշտը «Այո/Ոչ» է (1՝ այո)
+  const countOwned = (t) => rows(t).filter((r) => (r.tabtype === 1 || r.tabtype === 2) && (r.availableattheendoftheyear === 1 || r.availableattheendoftheyear === 3)).length;
 
   return {
     Ds, Dv, E, G, Ps, Pv,
@@ -134,11 +136,12 @@ export const EXPENSE_LABELS = {
   Dv: 'Դվ — դրամական միջոցներ տարեվերջին',
   Ps: 'Փս — փոխառություններ և ավանդներ տարեսկզբին',
   Pv: 'Փվ — փոխառություններ և ավանդներ տարեվերջին',
+  declaredExpenses: 'Հծ — հայտարարագրված ծախսեր',
   C: 'Ծ = Դս + Ե − Գ − Դվ',
   annual: 'ԸՏԾ — ընթացիկ տարեկան ծախս',
   monthly: 'ՄԱԾ — միջին ամսական ծախս',
 };
 
 /** Բանաձևի ընթեռնելի տեսք. doc.<key>-ը փոխարինվում է 4.1-ի նշանակումով (Դս, Ե, Գ, ...) կամ անվանումով */
-const SYMBOL = { money_start: 'Դս', money_end: 'Դվ', income: 'Ե', acquisitions: 'Գ', loans_deposits_start: 'Փս', loans_deposits_end: 'Փվ', expense_annual: 'ԸՏԾ', expense_monthly: 'ՄԱԾ' };
+const SYMBOL = { money_start: 'Դս', money_end: 'Դվ', income: 'Ե', acquisitions: 'Գ', loans_deposits_start: 'Փս', loans_deposits_end: 'Փվ', declared_expenses: 'Հծ', expense_annual: 'ԸՏԾ', expense_monthly: 'ՄԱԾ' };
 export const readableFormula = (expr, labelOf = () => null) => (expr || '').replace(/doc\.([a-z0-9_]+)/g, (m, k) => SYMBOL[k] || labelOf(k) || m).replace(/\*/g, '×').replace(/ - /g, ' − ').replace(/\//g, '÷');

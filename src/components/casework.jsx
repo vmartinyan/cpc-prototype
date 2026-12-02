@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Box, Button, TextField, MenuItem, Stack, Typography, Chip, Alert, IconButton, Tooltip } from '@mui/material';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import { useStore, can, newId, ROLES } from '../engine/store.js';
+import { useStore, can, newId, ROLES, actorName } from '../engine/store.js';
 import { manualMaxWeight } from '../engine/evaluator.js';
 import { Section, navigate } from './common.jsx';
 import { STATUS } from '../rules/common.js';
@@ -25,12 +25,12 @@ export function ConclusionBox({ direction, unitId }) {
   const existing = state.conclusions[key];
   const [status, setStatus] = useState(normStatus(existing?.status));
   const [text, setText] = useState(existing?.text || '');
-  const allowed = can(state.role, 'conclude');
+  const allowed = can(state.roles, 'conclude');
   return (
     <Section title="Մասնագետի եզրակացություն">
       {existing && (
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
-          Վերջին գրառում՝ {new Date(existing.at).toLocaleString('hy-AM')} ({ROLES[existing.by]})
+          Վերջին գրառում՝ {new Date(existing.at).toLocaleString('hy-AM')} ({ROLES[existing.by] || existing.by})
         </Typography>
       )}
       <Stack spacing={1.5}>
@@ -42,7 +42,7 @@ export function ConclusionBox({ direction, unitId }) {
           <Button variant="contained" disabled={!allowed} onClick={() => update((s) => {
             const next = { ...s.conclusions };
             // դատարկ կարգավիճակ և տեքստ՝ գրառումը հեռացվում է (մասնագետը դեռ ոչինչ չի արել)
-            if (!status && !text.trim()) delete next[key]; else next[key] = { status, text, by: s.role, at: new Date().toISOString() };
+            if (!status && !text.trim()) delete next[key]; else next[key] = { status, text, by: actorName(s), at: new Date().toISOString() };
             return { conclusions: next };
           })}>
             Պահպանել
@@ -66,7 +66,7 @@ export function ManualFlagBox({ direction, unitId }) {
   const isDecl = direction === 'declarations';
   const [note, setNote] = useState('');
   const [weight, setWeight] = useState(maxW);
-  const allowed = can(state.role, 'manual_flag');
+  const allowed = can(state.roles, 'manual_flag');
   const canAddMore = !isDecl || !flags.length;
   const canAdd = allowed && note.trim() && canAddMore;
   return (
@@ -90,7 +90,7 @@ export function ManualFlagBox({ direction, unitId }) {
           <TextField size="small" label="Հիմնավորում" multiline minRows={2} value={note} onChange={(e) => setNote(e.target.value)} />
           {isDecl && <TextField size="small" type="number" label={`Քաշ (0–${maxW})`} value={weight} onChange={(e) => setWeight(Math.max(0, Math.min(maxW, Number(e.target.value))))} slotProps={{ htmlInput: { min: 0, max: maxW } }} sx={{ width: 140 }} />}
           <Button variant="outlined" color="warning" sx={{ alignSelf: 'flex-start' }} disabled={!canAdd} onClick={() => {
-            update((s) => ({ manualFlags: [...s.manualFlags, { id: newId('MF'), direction, unitId, weight: isDecl ? Math.min(weight, maxW) : null, note: note.trim(), by: s.role, at: new Date().toISOString() }] }));
+            update((s) => ({ manualFlags: [...s.manualFlags, { id: newId('MF'), direction, unitId, weight: isDecl ? Math.min(weight, maxW) : null, note: note.trim(), by: actorName(s), at: new Date().toISOString() }] }));
             setNote('');
           }}>Ավելացնել նշում</Button>
         </Stack>
