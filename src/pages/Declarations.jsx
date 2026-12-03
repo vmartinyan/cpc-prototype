@@ -161,7 +161,7 @@ function exportList(rows, state, filters) {
       unitRuleIds(u).join(', '), u.risky ? 'Այո' : 'Ոչ', conclusionLabel(state, 'declarations', u.id),
     ];
   });
-  const filterText = [`տարի ${filters.year}`, filters.q && `որոնում «${filters.q}»`, filters.risk && { risky: 'ռիսկային', flagged: 'առնվազն մեկ նշում', clean: 'առանց նշման' }[filters.risk], filters.rule && `կանոն ${filters.rule}`].filter(Boolean).join(', ');
+  const filterText = [`տարի ${filters.year}`, filters.q && `որոնում «${filters.q}»`, filters.risk && { risky: 'ռիսկային', flagged: 'առնվազն մեկ նշում', clean: 'առանց նշման' }[filters.risk], filters.rule.length && `կանոններ ${filters.rule.join(', ')}`].filter(Boolean).join(', ');
   downloadXlsx(`tarekan-haytararagrer-${filters.year}-${new Date().toISOString().slice(0, 10)}.xlsx`, buildXlsx([
     { name: 'Հայտարարագրեր', freezeHeader: true, columns, rows: data },
     { name: 'Ֆիլտրեր', columns: [{ header: 'Պարամետր', width: 22 }, { header: 'Արժեք', width: 60, style: 'wrap' }], rows: [['Ֆիլտրեր', filterText], ['Տողեր', rows.length], ['Արտահանվել է', new Date().toLocaleString('hy-AM')]] },

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   Box, Chip, Typography, Paper, Table, TableBody, TableCell, TableHead, TableRow, Accordion, AccordionSummary, AccordionDetails,
-  Stack, Tooltip, Alert, Button, TextField, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Link,
+  Stack, Tooltip, Alert, Button, TextField, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Link, Checkbox,
 } from '@mui/material';
 import { useTheme, alpha } from '@mui/material/styles';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -336,15 +336,18 @@ export function FilterBar({ filters, setFilters, years, rules, extra, requireYea
         <MenuItem value="flagged">Առնվազն մեկ նշում</MenuItem>
         <MenuItem value="clean">Առանց նշման</MenuItem>
       </TextField>
-      <TextField size="small" select label="Կանոն" value={filters.rule} onChange={(e) => setFilters({ ...filters, rule: e.target.value })} sx={{ minWidth: 240 }}>
-        <MenuItem value="">Բոլորը</MenuItem>
-        {rules.map((r) => <MenuItem key={r.id} value={r.id}>{r.id} — {r.title}</MenuItem>)}
+      {/* կանոններ՝ մի քանիսը. փաստաթուղթը ցուցադրվում է, եթե աշխատել է ընտրվածներից որևէ մեկը */}
+      <TextField size="small" select label="Կանոններ" value={filters.rule} onChange={(e) => setFilters({ ...filters, rule: typeof e.target.value === 'string' ? e.target.value.split(',') : e.target.value })} sx={{ minWidth: 240, maxWidth: 360 }}
+        SelectProps={{ multiple: true, displayEmpty: true, renderValue: (ids) => (ids.length ? ids.join(', ') : 'Բոլորը') }} InputLabelProps={{ shrink: true }}>
+        {rules.map((r) => (
+          <MenuItem key={r.id} value={r.id}><Checkbox size="small" checked={filters.rule.includes(r.id)} sx={{ p: 0, mr: 1 }} />{r.id} — {r.title}</MenuItem>
+        ))}
       </TextField>
       {extra}
     </Stack>
   );
 }
-export const EMPTY_FILTERS = { q: '', year: '', risk: '', rule: '' };
+export const EMPTY_FILTERS = { q: '', year: '', risk: '', rule: [] };
 
 export function InfoNote({ children, severity = 'info', sx }) {
   return <Alert severity={severity} sx={{ mb: 2, ...sx }}>{children}</Alert>;

@@ -1258,3 +1258,13 @@ test('NFR-02/NFR-07: session rights follow the current user record; demo users g
   assert.deepEqual(st.users.find((u) => u.id === 'U2').roles, ['analyst', 'rules_officer']);
   assert.deepEqual(st.users.find((u) => u.id === 'UX').roles, ['manager']);
 });
+
+test('COM-22: rule filter with several rules — a unit is shown if any selected rule fired', async () => {
+  const { applyFilters } = await import('../src/pages/filters.js');
+  const units = [{ id: 1, fired: ['DEC-R1'] }, { id: 2, fired: ['DEC-R5', 'DEC-R6'] }, { id: 3, fired: [] }];
+  const opts = { text: () => '', year: () => 2025, risky: () => false, flagged: () => false, hasRule: (u, id) => u.fired.includes(id) };
+  const ids = (rule) => applyFilters(units, { q: '', year: '', risk: '', rule }, opts).map((u) => u.id);
+  assert.deepEqual(ids([]), [1, 2, 3]);
+  assert.deepEqual(ids(['DEC-R1']), [1]);
+  assert.deepEqual(ids(['DEC-R1', 'DEC-R6']), [1, 2]);
+});

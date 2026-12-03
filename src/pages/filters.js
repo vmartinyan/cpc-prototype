@@ -7,7 +7,8 @@ export function applyFilters(units, f, { text, year, risky, flagged, hasRule }) 
     if (f.risk === 'risky' && !risky(u)) return false;
     if (f.risk === 'flagged' && !flagged(u)) return false;
     if (f.risk === 'clean' && flagged(u)) return false;
-    if (f.rule && !hasRule(u, f.rule)) return false;
+    // կանոններ (մի քանիսը). աշխատել է ընտրվածներից որևէ մեկը
+    if (f.rule?.length && !f.rule.some((id) => hasRule(u, id))) return false;
     return true;
   });
 }
