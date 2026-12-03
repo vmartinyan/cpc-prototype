@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Alert, Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import LoginIcon from '@mui/icons-material/Login';
 import { useStore, roleLabels } from '../engine/store.js';
+import Logo from '../components/Logo.jsx';
 import { ALLOWED_ACM, NAP, authenticate } from '../engine/auth.js';
 import { bprRecords } from '../data/external/bpr.js';
 
@@ -38,14 +39,22 @@ export default function LoginPage() {
   };
 
   return (
-    <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: 'background.default', p: 2 }}>
-      <Paper sx={{ p: { xs: 3, sm: 4 }, maxWidth: 460, width: '100%' }}>
-        <Typography variant="h5" sx={{ fontWeight: 700 }}>ԿԿՀ · Ռիսկերի վերլուծության մոդուլ</Typography>
+    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
+      {/* Henaket Header */}
+      <Box sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', minHeight: 72, px: { xs: 2, md: 4 }, display: 'flex', alignItems: 'center', gap: 2 }}>
+        <Logo />
+        <Box sx={{ width: '1px', alignSelf: 'stretch', my: 2, bgcolor: 'common.white' }} />
+        <Typography sx={{ fontWeight: 700 }}>Կոռուպցիայի կանխարգելման հանձնաժողով</Typography>
+      </Box>
+      <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, bgcolor: 'grey.100' }}>
+      <Paper sx={{ p: { xs: 3, sm: 4 }, maxWidth: 520, width: '100%' }}>
+        <Typography variant="h5" component="h1">Ռիսկերի վերլուծության մոդուլ</Typography>
         <Typography color="text.secondary" sx={{ mt: 0.5, mb: 3 }}>Մուտքն իրականացվում է ԵՍ ԵՄ ազգային նույնականացման հարթակով (նույնականացման քարտ կամ բջջային ID)։ Մուտք կարող են գործել միայն ադմինիստրատորի գրանցած օգտատերերը։</Typography>
         {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
         <Button fullWidth size="large" variant="contained" startIcon={<LoginIcon />} onClick={() => setNap(true)}>Մուտք ԵՍ ԵՄ-ով</Button>
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 2 }}>Նախատիպ. ազգային նույնականացման հարթակը ({NAP.url}) մոդելավորված է։</Typography>
       </Paper>
+      </Box>
 
       <Dialog open={nap} onClose={() => setNap(false)} maxWidth="sm" fullWidth>
         <DialogTitle>

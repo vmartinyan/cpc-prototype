@@ -5,6 +5,7 @@ import CssBaseline from '@mui/material/CssBaseline';
 import '@fontsource/noto-sans-armenian/400.css';
 import '@fontsource/noto-sans-armenian/500.css';
 import '@fontsource/noto-sans-armenian/600.css';
+import '@fontsource/noto-sans-armenian/700.css';
 import { theme } from './theme/theme.js';
 import { StoreProvider } from './engine/store.js';
 import App from './App.jsx';

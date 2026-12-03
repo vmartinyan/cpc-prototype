@@ -117,7 +117,7 @@ export default function ExternalFilesPage() {
         </Section>
       )}
 
-      <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1, justifyContent: 'flex-end', mb: 1 }}>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', gap: 1, justifyContent: 'flex-end', mb: 1 }}>
         <Tooltip title="Excel նմուշ՝ ճիշտ սյունակներով և հրահանգներով, լրացնելու և ներմուծելու համար">
           <Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={() => downloadXlsx('tuyjer-nmush.xlsx', buildXlsx(penaltyTemplateSheets()))}>Ներբեռնել նմուշ (.xlsx)</Button>
         </Tooltip>

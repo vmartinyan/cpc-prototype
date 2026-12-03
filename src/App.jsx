@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   AppBar, Box, Drawer, IconButton, List, ListItemButton, ListItemIcon, ListItemText, Toolbar, Typography,
-  Divider, ListSubheader, useMediaQuery, Chip, Tooltip, Button, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions, Collapse,
+  ListSubheader, useMediaQuery, Chip, Tooltip, Button, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions, Collapse,
 } from '@mui/material';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -20,7 +20,7 @@ import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlin
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import LogoutIcon from '@mui/icons-material/Logout';
 import LoginPage from './pages/Login.jsx';
-import { layout } from './theme/tokens.js';
+import { layout, henaket } from './theme/tokens.js';
 import { useStore, roleLabels, can } from './engine/store.js';
 import Dashboard from './pages/Dashboard.jsx';
 import { DeclarationsList, DeclarationDetail } from './pages/Declarations.jsx';
@@ -33,6 +33,7 @@ import ExternalPage from './pages/External.jsx';
 import ExternalFilesPage from './pages/ExternalFiles.jsx';
 import UsersPage from './pages/Users.jsx';
 import { OpenQuestionsButton } from './components/OpenQuestions.jsx';
+import Logo from './components/Logo.jsx';
 
 const NAV = [
   { group: 'Վերլուծություն' },
@@ -48,6 +49,23 @@ const NAV = [
   { path: '/files', label: 'Արտաքին ֆայլեր', icon: FolderOpenOutlinedIcon, perm: 'view_docs', children: [{ path: '/files/penalties', label: 'Տույժեր' }] },
   { path: '/users', label: 'Օգտատերեր', icon: ManageAccountsOutlinedIcon, perm: 'users' },
 ];
+
+/**
+ * Henaket Left Menu. կետերը բաժանված են բարակ գծերով, ընտրվածը՝ մոխրագույն ֆոն, թավ տեքստ և ձախում կապույտ շերտ,
+ * ենթակետերը՝ մոխրագույն ֆոնի վրա
+ */
+const leftMenuSx = (t) => ({
+  '& .MuiListItemButton-root': {
+    py: 1, px: 2, borderBottom: `1px solid ${t.palette.divider}`, color: 'text.primary',
+    '&:hover': { bgcolor: henaket.backgroundAlt },
+    '&.Mui-selected, &.nav-active': { bgcolor: henaket.backgroundAlt, boxShadow: `inset 4px 0 0 ${t.palette.primary.main}`, '& .MuiListItemText-primary': { fontWeight: 600 } },
+    '&.Mui-selected:hover': { bgcolor: henaket.backgroundAlt },
+    '&.nav-sub': { bgcolor: henaket.backgroundAlt, boxShadow: `inset 4px 0 0 ${t.palette.primary.main}` },
+  },
+  '& .MuiListItemText-root': { my: 0 },
+  '& .MuiListItemText-primary': { fontSize: '1rem', lineHeight: 1.5 },
+  '& .MuiListSubheader-root + div .MuiListItemButton-root, & .MuiListSubheader-root + .MuiListItemButton-root': { borderTop: `1px solid ${henaket.text[400]}` },
+});
 
 /** Մայր կետի ենթակետերից որևէ մեկի էջն է բաց */
 const navChildActive = (parent, path) => parent.children.some((c) => path === c.path || path.startsWith(`${c.path}/`)) || path === parent.path || path.startsWith(`${parent.path}/`);
@@ -112,10 +130,10 @@ export default function App() {
 
   const drawer = (
     <Box>
-      <Toolbar />
-      <List dense>
+      <Toolbar sx={{ minHeight: { xs: layout.appBarHeight } }} />
+      <List disablePadding sx={leftMenuSx}>
         {NAV.map((n, i) => n.group ? (
-          <ListSubheader key={i} sx={{ bgcolor: 'transparent', lineHeight: '36px', mt: i ? 1 : 0 }}>{n.group}</ListSubheader>
+          <ListSubheader key={i} disableSticky sx={{ bgcolor: 'transparent', lineHeight: '20px', pt: i ? 3 : 2, pb: 1, px: 2 }}>{n.group}</ListSubheader>
         ) : can(state.roles, n.perm) && (
           <Box key={n.path}>
             {(() => {
@@ -129,17 +147,17 @@ export default function App() {
                       if (n.children) { if (!active) setOpenNav((o) => ({ ...o, [n.path]: !o[n.path] })); return; }
                       window.location.hash = n.path; setMobileOpen(false);
                     }}
-                    sx={{ mx: 1, borderRadius: 1 }}
+                    className={active ? 'nav-active' : undefined}
                   >
-                    <ListItemIcon sx={{ minWidth: 36 }}><n.icon fontSize="small" color={active ? 'primary' : undefined} /></ListItemIcon>
-                    <ListItemText primary={n.label} slotProps={{ primary: { sx: active ? { fontWeight: 600, color: 'primary.main' } : undefined } }} />
-                    {n.children && (open ? <ExpandLessIcon fontSize="small" sx={{ color: 'text.secondary' }} /> : <ExpandMoreIcon fontSize="small" sx={{ color: 'text.secondary' }} />)}
+                    <ListItemIcon sx={{ minWidth: 36, color: 'text.primary' }}><n.icon fontSize="small" /></ListItemIcon>
+                    <ListItemText primary={n.label} />
+                    {n.children && (open ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />)}
                   </ListItemButton>
                   {n.children && (
                     <Collapse in={open} timeout="auto" unmountOnExit>
                       {n.children.map((c) => (
-                        <ListItemButton key={c.path} selected={navChildSelected(n, c, path)} onClick={() => { window.location.hash = c.path; setMobileOpen(false); }} sx={{ mx: 1, pl: 6.5, py: 0.25, borderRadius: 1 }}>
-                          <ListItemText primary={c.label} slotProps={{ primary: { variant: 'body2' } }} />
+                        <ListItemButton key={c.path} selected={navChildSelected(n, c, path)} onClick={() => { window.location.hash = c.path; setMobileOpen(false); }} className="nav-sub" sx={{ pl: 6.5 }}>
+                          <ListItemText primary={c.label} />
                         </ListItemButton>
                       ))}
                     </Collapse>
@@ -150,8 +168,7 @@ export default function App() {
           </Box>
         ))}
       </List>
-      <Divider sx={{ my: 1 }} />
-      <Typography variant="caption" color="text.secondary" sx={{ px: 2, display: 'block' }}>
+      <Typography variant="caption" color="text.secondary" sx={{ px: 2, mt: 3, display: 'block' }}>
         Ցուցադրական նախատիպ. տվյալները mock են (EPD և պետական շտեմարաններ), իրական ինտեգրում չկա։
       </Typography>
       <Box sx={{ mt: 1.5 }}><OpenQuestionsButton /></Box>
@@ -160,18 +177,25 @@ export default function App() {
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh' }}>
+      {/* Henaket Header. կապույտ գոտի՝ մարմնի անվանումով (ձախում) և օգտատիրոջ տվյալներով ու «Ելք» կոճակով (աջում) */}
       <AppBar position="fixed" sx={{ zIndex: (t) => t.zIndex.drawer + 1 }}>
-        <Toolbar sx={{ gap: 1.5 }}>
+        <Toolbar sx={{ gap: 2, minHeight: { xs: layout.appBarHeight }, px: { xs: 2, md: 4 } }}>
           {!desktop && <IconButton color="inherit" edge="start" onClick={() => setMobileOpen(true)} aria-label="Մենյու"><MenuIcon /></IconButton>}
-          <Typography variant="h6" noWrap sx={{ flex: 1, fontSize: { xs: '1rem', sm: '1.125rem' } }}>
-            ԿԿՀ · Ռիսկերի վերլուծության մոդուլ <Box component="span" sx={{ opacity: 0.7, fontWeight: 400, display: { xs: 'none', md: 'inline' } }}>— նախատիպ</Box>
-          </Typography>
-          {outages > 0 && <Chip size="small" color="warning" label={`${outages} աղբյուր անհասանելի`} onClick={() => (window.location.hash = '/external')} />}
-          <Box sx={{ textAlign: 'right', lineHeight: 1.2, display: { xs: 'none', sm: 'block' } }}>
-            <Typography variant="body2" sx={{ fontWeight: 600 }}>{me.name}</Typography>
-            <Typography variant="caption" sx={{ opacity: 0.8 }}>{roleLabels(me.roles)}</Typography>
+          <Box sx={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Logo />
+            <Box sx={{ width: '1px', alignSelf: 'stretch', my: 1.5, bgcolor: 'common.white' }} />
+            <Box sx={{ minWidth: 0, lineHeight: 1.5 }}>
+              <Typography noWrap sx={{ fontWeight: 700, fontSize: { xs: '0.875rem', sm: '1rem' }, lineHeight: 1.5 }}>Ռիսկերի վերլուծության մոդուլ</Typography>
+              <Typography noWrap sx={{ fontSize: '0.875rem', lineHeight: 1.5, display: { xs: 'none', sm: 'block' } }}>Կոռուպցիայի կանխարգելման հանձնաժողով · նախատիպ</Typography>
+            </Box>
           </Box>
-          <Tooltip title="Ելք"><IconButton color="inherit" onClick={() => update({ session: null })}><LogoutIcon /></IconButton></Tooltip>
+          {outages > 0 && <Chip size="small" color="warning" label={`${outages} աղբյուր անհասանելի`} onClick={() => (window.location.hash = '/external')} />}
+          <Box sx={{ textAlign: 'right', display: { xs: 'none', sm: 'block' } }}>
+            <Typography sx={{ fontWeight: 600, lineHeight: 1.4 }}>{me.name}</Typography>
+            <Typography variant="body2" sx={{ lineHeight: 1.4 }}>{roleLabels(me.roles)}</Typography>
+          </Box>
+          <Button variant="outlined" onClick={() => update({ session: null })} startIcon={<LogoutIcon fontSize="small" />} sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>Ելք</Button>
+          <Tooltip title="Ելք"><IconButton color="inherit" onClick={() => update({ session: null })} sx={{ display: { sm: 'none' } }}><LogoutIcon /></IconButton></Tooltip>
           <Tooltip title="Վերականգնել նախնական վիճակը"><IconButton color="inherit" onClick={() => setConfirmReset(true)}><RestartAltIcon /></IconButton></Tooltip>
         </Toolbar>
       </AppBar>
@@ -180,7 +204,7 @@ export default function App() {
         {drawer}
       </Drawer>
       <Box component="main" sx={{ flex: 1, minWidth: 0, p: { xs: 2, md: layout.pagePadding } }}>
-        <Toolbar />
+        <Toolbar sx={{ minHeight: { xs: layout.appBarHeight } }} />
         <Box sx={{ maxWidth: layout.contentMaxWidth, mx: 'auto' }}>
           {allowed ? el : <Typography color="text.secondary">Ձեր դերերը («{roleLabels(state.roles)}») այս էջի հասանելիություն չեն տալիս (NFR-02)։</Typography>}
         </Box>

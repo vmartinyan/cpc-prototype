@@ -83,7 +83,7 @@ export function DeclarationsList() {
         </InfoNote>
       )}
       <FilterBar filters={filters} setFilters={setFilters} years={years} rules={[...rules, ...MANUAL_RULES]} requireYear extra={(
-        <Stack direction="row" spacing={1} sx={{ ml: { md: 'auto !important' }, flexShrink: 0 }}>
+        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
           {canReevaluate && <Button startIcon={<RefreshIcon />} variant="outlined" disabled={!rows.length} onClick={() => setConfirmReeval(true)}>Վերագնահատում</Button>}
           {can(state.roles, 'export') && <Button startIcon={<FileDownloadOutlinedIcon />} variant="outlined" disabled={!rows.length} onClick={() => exportList(rows, state, filters)}>Արտահանել ցանկը</Button>}
         </Stack>
@@ -109,7 +109,7 @@ export function DeclarationsList() {
               </>
             ) },
             { key: 'score', label: 'Համախառն միավոր', align: 'center', render: (u) => <ScoreChip score={u.score} threshold={u.threshold} /> },
-            { key: 'rules', label: 'Աշխատած կանոններ', render: (u) => (<Stack direction="row" spacing={0.5} sx={{ flexWrap: 'wrap', gap: 0.5 }}>{unitRuleIds(u).map((id) => <Chip key={id} size="small" color="error" variant="outlined" label={id} />)}{Object.keys(u.corrections || {}).length > 0 && <Chip size="small" color="info" variant="outlined" label="ճշգրտված" />}</Stack>) },
+            { key: 'rules', label: 'Աշխատած կանոններ', render: (u) => (<Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap', gap: 0.5 }}>{unitRuleIds(u).map((id) => <Chip key={id} size="small" color="error" variant="outlined" label={id} />)}{Object.keys(u.corrections || {}).length > 0 && <Chip size="small" color="info" variant="outlined" label="ճշգրտված" />}</Stack>) },
             { key: 'risk', label: 'Ռիսկային', render: (u) => (
               <>
                 <RiskChip risky={u.risky} label={u.risky ? 'Այո' : 'Ոչ'} />
@@ -186,7 +186,7 @@ export function DeclarationDetail({ id, tab: tabName }) {
         actions={<RiskChip risky={u.risky} label={u.risky ? 'Ռիսկային' : 'Ռիսկային չէ'} />}
       />
       {linkedInfo(u).length > 0 && (
-        <Stack direction="row" spacing={1} sx={{ mt: -1.5, mb: 2, alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+        <Stack direction="row" spacing={1} useFlexGap sx={{ mt: -1.5, mb: 2, alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
           <Typography variant="body2" color="text.secondary">Կապված հայտարարագրեր՝</Typography>
           {linkedInfo(u).map((x) => {
             const label = `${x.code} · ${x.name} (${x.relation}${x.official ? ', պաշտոնատար անձ' : ''})${x.publishedon ? ` · հրապարակվել է ${fmtDate(x.publishedon.slice(0, 10))}` : ''}`;

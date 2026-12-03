@@ -59,7 +59,7 @@ export function OpenQuestionsButton() {
           {!rows.length && <Typography color="text.secondary">Չի գտնվել</Typography>}
           {rows.map((x) => (
             <Box key={x.id} sx={{ py: 1.5, borderBottom: 1, borderColor: 'divider', '&:last-child': { borderBottom: 0 } }}>
-              <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 0.75, flexWrap: 'wrap', gap: 0.5 }}>
+              <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', mb: 0.75, flexWrap: 'wrap', gap: 0.5 }}>
                 <Typography sx={{ fontWeight: 700 }}>{x.id}</Typography>
                 <Chip size="small" variant="outlined" color={statusColor(x)} label={x.status} />
                 <Typography variant="caption" color="text.secondary">{x.source}</Typography>

@@ -29,7 +29,7 @@ export function IntegrityList() {
       <PageHeader title="Բարեվարքության հարցաթերթիկներ" subtitle={`Միայն «${lk('c_wfstate', INTEGRITY_STUDY_STATE)}» (wfstateid ${INTEGRITY_STUDY_STATE}) կարգավիճակ ստացածները (INT-01). ${skipped} հարցաթերթիկ այլ կարգավիճակով ցանկում չի ներառվում։ Կանոնները քաշ չունեն (INT-03)`} />
       <InfoNote>«Ուսումնասիրության ենթակա» կարգավիճակը (Q-36) նախատիպում համարվում է EPD-ի c_wfstate 60՝ «Ուսումնասիրության փուլ» (Integrity պրոցես)։ Պահանջում է ԿԿՀ-ի հաստատում։</InfoNote>
       <UndefinedVarsBanner units={units} getResults={(u) => Object.values(u.results)} />
-      <FilterBar filters={filters} setFilters={setFilters} years={[...new Set(units.map((u) => u.year))]} rules={rules} extra={<Stack direction="row" sx={{ ml: { md: 'auto !important' }, flexShrink: 0 }}><ReevaluateButton direction="integrity" keys={rows.map((u) => u.id)} staleCount={rows.filter((u) => u.stale).length} noun="հարցաթերթիկ" onDone={setNotice} /></Stack>} />
+      <FilterBar filters={filters} setFilters={setFilters} years={[...new Set(units.map((u) => u.year))]} rules={rules} extra={<Stack direction="row" sx={{ flexShrink: 0 }}><ReevaluateButton direction="integrity" keys={rows.map((u) => u.id)} staleCount={rows.filter((u) => u.stale).length} noun="հարցաթերթիկ" onDone={setNotice} /></Stack>} />
       {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
       <StaleBanner count={rows.filter((u) => u.stale).length} noun="հարցաթերթիկի" />
       <Section>

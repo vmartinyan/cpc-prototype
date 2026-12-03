@@ -33,7 +33,7 @@ export function PageHeader({ title, subtitle, actions, back }) {
         <Typography variant="h5" component="h1">{title}</Typography>
         {subtitle && <Typography color="text.secondary" sx={{ mt: 0.5 }}>{subtitle}</Typography>}
       </Box>
-      {actions && <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}>{actions}</Stack>}
+      {actions && <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', gap: 1 }}>{actions}</Stack>}
     </Stack>
   );
 }
@@ -167,7 +167,7 @@ export function Snapshots({ snapshots }) {
   return (
     <Box sx={{ mt: 1 }}>
       <Typography variant="caption" color="text.secondary">Արտաքին տվյալներ, որոնց հիման վրա գնահատվել է (snapshot, COM-16).</Typography>
-      <Stack direction="row" spacing={1} sx={{ mt: 0.5, flexWrap: 'wrap', gap: 1 }}>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 0.5, flexWrap: 'wrap', gap: 1 }}>
         {snapshots.map((s, i) => (
           <Chip key={i} size="small" label={`${SERVICES[s.service]?.short} · ${s.endpoint}`} onClick={() => setOpen(s)} />
         ))}
@@ -302,7 +302,8 @@ export function KV({ items }) {
 export function SimpleTable({ columns, rows, onRowClick, empty = 'Տվյալներ չկան', dense }) {
   return (
     <Box sx={{ overflowX: 'auto' }}>
-      <Table size={dense ? 'small' : 'medium'}>
+      {/* աղյուսակը տեղավորվում է էջում. պիտակները կարող են բաժանվել տողերի, բջիջների կողային հեռավորությունը՝ 6px */}
+      <Table size={dense ? 'small' : 'medium'} sx={{ '& .MuiTableCell-root': { px: 0.75 }, '& .MuiChip-root': { height: 'auto', minHeight: 24, maxWidth: '100%' }, '& .MuiChip-label': { whiteSpace: 'normal', py: 0.25 } }}>
         <TableHead>
           <TableRow>{columns.map((c) => <TableCell key={c.key} align={c.align}>{c.label}</TableCell>)}</TableRow>
         </TableHead>
@@ -324,7 +325,8 @@ export function SimpleTable({ columns, rows, onRowClick, empty = 'Տվյալնե
 /** Զտիչներ (COM-22). անձ, ժամանակահատված, ռիսկի մակարդակ, կանոն */
 export function FilterBar({ filters, setFilters, years, rules, extra, requireYear = false }) {
   return (
-    <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} sx={{ mb: 2, alignItems: { md: 'center' } }}>
+    // տեղը չբավականացնելու դեպքում տարրերը (այդ թվում՝ կոճակները) անցնում են հաջորդ տող
+    <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} useFlexGap sx={{ mb: 2, alignItems: { md: 'center' }, flexWrap: { md: 'wrap' } }}>
       <TextField size="small" label="Որոնում (անուն, ՀԾՀ, ID)" value={filters.q} onChange={(e) => setFilters({ ...filters, q: e.target.value })} sx={{ minWidth: 240 }} />
       <TextField size="small" select label="Տարի" value={filters.year} onChange={(e) => setFilters({ ...filters, year: e.target.value })} sx={{ minWidth: 120 }}>
         {!requireYear && <MenuItem value="">Բոլորը</MenuItem>}
@@ -343,6 +345,8 @@ export function FilterBar({ filters, setFilters, years, rules, extra, requireYea
           <MenuItem key={r.id} value={r.id}><Checkbox size="small" checked={filters.rule.includes(r.id)} sx={{ p: 0, mr: 1 }} />{r.id} — {r.title}</MenuItem>
         ))}
       </TextField>
+      {/* ձգվող բացատ. նույն տողում կոճակները աջ են, իսկ հաջորդ տող անցնելիս՝ ձախից */}
+      {extra && <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'block' } }} />}
       {extra}
     </Stack>
   );

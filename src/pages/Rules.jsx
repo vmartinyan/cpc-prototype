@@ -111,7 +111,7 @@ function RuleList({ dir }) {
         </Alert>
       )}
       {(editable || isDecl) && (
-        <Stack direction="row" spacing={1} sx={{ mb: 2, alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+        <Stack direction="row" spacing={1} useFlexGap sx={{ mb: 2, alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
           {editable && <Button startIcon={<AddIcon />} variant="contained" onClick={() => navigate(`/rules/new/${dir}`)}>Նոր կանոն</Button>}
           {isDecl && editable && <Button variant="outlined" onClick={() => setWd({ rows: weightRows(results.rules) })}>Քաշերի բաշխում</Button>}
           {isDecl && <Chip variant="outlined" color={total === WEIGHT_TOTAL ? 'success' : 'warning'} label={`Քաշերի գումար՝ ${total} / ${WEIGHT_TOTAL}`} />}
@@ -126,7 +126,7 @@ function RuleList({ dir }) {
           <Paper key={r.id} sx={{ p: 2, mb: 1.5, opacity: r.enabled ? 1 : 0.6 }}>
             <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ justifyContent: 'space-between' }}>
               <Box sx={{ flex: 1 }}>
-                <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 0.5 }}>
+                <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 0.5 }}>
                   <Typography sx={{ fontWeight: 700 }}>{r.id}</Typography>
                   <Typography sx={{ fontWeight: 600 }}>{r.title}</Typography>
                   {r.level && r.direction === 'parties' && <Chip size="small" variant="outlined" label={METRICS.parties.levels[r.level]} />}
@@ -151,7 +151,7 @@ function RuleList({ dir }) {
         <Paper key={r.id} sx={{ p: 2, mb: 1.5 }}>
           <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ justifyContent: 'space-between' }}>
             <Box sx={{ flex: 1 }}>
-              <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+              <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                 <Typography sx={{ fontWeight: 700 }}>{r.id}</Typography><Typography sx={{ fontWeight: 600 }}>{r.title}</Typography><Chip size="small" color="secondary" variant="outlined" label="ձեռքով" />
               </Stack>
               <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{r.criterion}. Քաշը (0-ից մինչև առավելագույնը) նշում է մասնագետը. այն մեկ անգամ գումարվում է համախառն միավորին։</Typography>
@@ -325,7 +325,7 @@ function RuleEditor({ ruleId: editId, newDirection = 'declarations' }) {
         </Stack>
       </Section>
 
-      <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1, mb: 2 }}>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', gap: 1, mb: 2 }}>
         <Button variant="contained" onClick={save} disabled={!valid || !editable}>Պահպանել</Button>
         <Button onClick={() => navigate(`/rules/${form.direction}`)}>Չեղարկել</Button>
         <Box sx={{ flex: 1 }} />

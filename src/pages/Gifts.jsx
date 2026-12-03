@@ -64,7 +64,7 @@ export function GiftsList() {
       <PageHeader title="Նվերների ձևաթղթեր" subtitle={`Յուրաքանչյուր նվեր՝ առանձին ձևաթուղթ. ձևաթղթերը խմբավորված են ըստ ստացողի (GIF-01)։ Ձևաթուղթը ռիսկային է, եթե աշխատել է առնվազն մեկ կանոն, անձը՝ եթե ռիսկային է նրա ձևաթղթերից առնվազն մեկը (GIF-03)։ Ռիսկային անձինք՝ ${riskyPersons} / ${personCount}, ձևաթղթեր՝ ${units.filter((u) => u.risky).length} / ${units.length}`} />
       <UndefinedVarsBanner units={units} getResults={(u) => Object.values(u.results)} />
       <FilterBar filters={filters} setFilters={setFilters} years={years} rules={rules} extra={canReevaluate && (
-        <Stack direction="row" spacing={1} sx={{ ml: { md: 'auto !important' }, flexShrink: 0 }}>
+        <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
           <Button startIcon={<RefreshIcon />} variant="outlined" disabled={!gifts.length} onClick={() => setConfirmReeval(true)}>Վերագնահատում</Button>
         </Stack>
       )} />
