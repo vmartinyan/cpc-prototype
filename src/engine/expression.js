@@ -173,6 +173,8 @@ export function evaluate(ast, { resolve }) {
     if (typeof x !== 'number') throw new TypeError(`Տեքստը («${x}») թվաբանական գործողության մեջ`);
     return x;
   };
+  // −0 → 0 (IEEE 754-ի −0-ն արդյունքում չի լինում. օր.՝ դատարկ × −3)
+  const z = (x) => (x === 0 ? 0 : x);
   // ԵՎ/ԿԱՄ/ՈՉ-ի օպերանդ, որը համեմատում չէ (օր.՝ rule.X կամ doc.flag)
   const operand = (n) => {
     const v = ev(n);
@@ -187,7 +189,7 @@ export function evaluate(ast, { resolve }) {
         trace.set(n.raw, v);
         return v;
       }
-      case 'neg': return -arith(ev(n.e));
+      case 'neg': return z(-arith(ev(n.e)));
       case 'not': return !truthy(operand(n.e));
       case 'call': {
         if (n.fn === 'abs') return Math.abs(arith(ev(n.args[0])));
@@ -222,7 +224,7 @@ export function evaluate(ast, { resolve }) {
         let out;
         if (n.fn === 'count') { out = items.length; trace.set(`count(${argKey(n.args[0])})`, out); return out; }
         const vals = items.filter((v) => typeof v === 'number' && !Number.isNaN(v));
-        if (vals.length < items.length) throw new SyntaxError(`${n.fn}()-ը կիրառվում է թվային ցուցակի վրա. «${argKey(n.args[0])}»-ը տեքստ է (տեքստի համար՝ count(), keywords(), missing(), common())`);
+        if (vals.length < items.length) throw new TypeError(`${n.fn}()-ը կիրառվում է թվային ցուցակի վրա. «${argKey(n.args[0])}»-ը տեքստ է (տեքստի համար՝ count(), keywords(), missing(), common())`);
         if (n.fn === 'sum') out = vals.reduce((a, b) => a + b, 0);
         else if (n.fn === 'avg') out = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
         else if (n.fn === 'min') out = vals.length ? Math.min(...vals) : 0;
@@ -237,11 +239,11 @@ export function evaluate(ast, { resolve }) {
         const b = num(ev(n.r));
         if (Array.isArray(a) || Array.isArray(b)) throw new SyntaxError('Ցուցակը (բազմատող բաժնի դաշտ) թվի է վերածվում ֆունկցիայով՝ sum(), count(), min(), max(), avg(), keywords(), missing()/common()');
         switch (n.op) {
-          case '+': return arith(a) + arith(b);
-          case '-': return arith(a) - arith(b);
-          case '*': return arith(a) * arith(b);
+          case '+': return z(arith(a) + arith(b));
+          case '-': return z(arith(a) - arith(b));
+          case '*': return z(arith(a) * arith(b));
           // բաժանում զրոյի (կամ դատարկի) վրա՝ դատարկ արժեք
-          case '/': { const d = arith(b); return d === 0 ? null : arith(a) / d; }
+          case '/': { const d = arith(b); return d === 0 ? null : z(arith(a) / d); }
           default: {
             // դատարկ արժեքի (null) հետ մեծ/փոքր համեմատությունը կեղծ է՝ անկախ կողմից (JS-ում 5 > null ճշմարիտ է)
             const empty = a === null || a === undefined || b === null || b === undefined;
