@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test tests/",
-    "epd:schema": "node --env-file=.env.local tools/epd-schema/extract.mjs"
+    "epd:schema": "node --env-file=.env.local tools/epd-schema/extract.mjs",
+    "spec:export": "node tools/spec/export.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

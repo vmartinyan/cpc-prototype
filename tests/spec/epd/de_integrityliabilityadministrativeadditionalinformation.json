@@ -1,0 +1,13 @@
+[
+  {
+    "entityid": 100501,
+    "parentid": 100498,
+    "circumstancesdescription": "Արագության գերազանցում, ոչ սթափ վիճակի ստուգում չի կատարվել",
+    "appealinformationandgrounds": "Չի բողոքարկվել"
+  },
+  {
+    "entityid": 100591,
+    "parentid": 100589,
+    "circumstancesdescription": "Կայանման խախտում (ոչ սթափ վիճակի հետ կապ չունի)"
+  }
+]

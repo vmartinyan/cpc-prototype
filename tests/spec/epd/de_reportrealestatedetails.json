@@ -1,0 +1,15 @@
+[
+  {
+    "entityid": 100439,
+    "parentid": 100438,
+    "counterpartfullname": "Կարեն Մարտիրոսյան",
+    "realestatetype": 10,
+    "cadastralprice": 9000000,
+    "marketprice": 14000000,
+    "dealamount": 9000000,
+    "dealdate": "2025-10-01",
+    "dealmethod": 3,
+    "cadastralnumber": "01-007-0222-0005",
+    "type": 1
+  }
+]

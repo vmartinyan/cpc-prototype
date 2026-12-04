@@ -1,0 +1,116 @@
+[
+  {
+    "entityid": 100387,
+    "instanceid": 500238,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "name": "Միասնական առաջընթաց",
+    "iscloned": 2,
+    "clonedfromparty": null,
+    "wfstateid": 45,
+    "registrationdate": "2015-01-01"
+  },
+  {
+    "entityid": 100388,
+    "instanceid": 500239,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "name": "Քաղաքացիական ձայն",
+    "iscloned": 2,
+    "clonedfromparty": null,
+    "wfstateid": 45,
+    "registrationdate": "2015-01-01"
+  },
+  {
+    "entityid": 100389,
+    "instanceid": 500240,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "name": "Նոր հորիզոն",
+    "iscloned": 2,
+    "clonedfromparty": null,
+    "wfstateid": 45,
+    "registrationdate": "2015-01-01"
+  },
+  {
+    "entityid": 100390,
+    "instanceid": 500241,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "name": "Ազատ ընտրություն",
+    "iscloned": 2,
+    "clonedfromparty": null,
+    "wfstateid": 45,
+    "registrationdate": "2015-01-01"
+  },
+  {
+    "entityid": 100391,
+    "instanceid": 500242,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "name": "Միասնական առաջընթաց",
+    "iscloned": 1,
+    "clonedfromparty": 500238,
+    "wfstateid": 45
+  },
+  {
+    "entityid": 100419,
+    "instanceid": 500248,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "name": "Քաղաքացիական ձայն",
+    "iscloned": 1,
+    "clonedfromparty": 500239,
+    "wfstateid": 45
+  },
+  {
+    "entityid": 100440,
+    "instanceid": 500253,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "name": "Նոր հորիզոն",
+    "iscloned": 1,
+    "clonedfromparty": 500240,
+    "wfstateid": 45
+  },
+  {
+    "entityid": 100458,
+    "instanceid": 500257,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "name": "Ազատ ընտրություն",
+    "iscloned": 1,
+    "clonedfromparty": 500241,
+    "wfstateid": 45
+  },
+  {
+    "entityid": 100472,
+    "instanceid": 500261,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "name": "Միասնական առաջընթաց",
+    "iscloned": 1,
+    "clonedfromparty": 500238,
+    "wfstateid": 45
+  },
+  {
+    "entityid": 100480,
+    "instanceid": 500265,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "name": "Քաղաքացիական ձայն",
+    "iscloned": 1,
+    "clonedfromparty": 500239,
+    "wfstateid": 45
+  },
+  {
+    "entityid": 100487,
+    "instanceid": 500269,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "name": "Միասնական առաջընթաց",
+    "iscloned": 1,
+    "clonedfromparty": 500238,
+    "wfstateid": 45
+  }
+]

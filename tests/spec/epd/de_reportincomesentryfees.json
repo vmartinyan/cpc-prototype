@@ -1,0 +1,38 @@
+[
+  {
+    "entityid": 100428,
+    "parentid": 100421,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "fullname": "Տարոն Մելիքյան",
+    "identitydocumentnumber": "0000101185",
+    "amount": 10000,
+    "date": "2025-02-01",
+    "otherdata": null
+  },
+  {
+    "entityid": 100449,
+    "parentid": 100442,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "fullname": "Շուշան Գալստյան",
+    "identitydocumentnumber": "0000100149",
+    "amount": 10000,
+    "date": "2025-01-15",
+    "otherdata": null
+  },
+  {
+    "entityid": 100466,
+    "parentid": 100460,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "fullname": "Նաիրա Մովսիսյան",
+    "identitydocumentnumber": "0000101851",
+    "amount": 5000,
+    "date": "2025-03-01",
+    "otherdata": null
+  }
+]

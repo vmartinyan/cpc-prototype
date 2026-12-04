@@ -1,0 +1,29 @@
+[
+  {
+    "entityid": 100229,
+    "parentid": 100228,
+    "partyname": "Միասնական առաջընթաց",
+    "statusinparty": "Անդամ",
+    "profile": 500118,
+    "datafillingoption": 1,
+    "status": null
+  },
+  {
+    "entityid": 100239,
+    "parentid": 100238,
+    "partyname": "Միասնական առաջընթաց",
+    "statusinparty": "Անդամ",
+    "profile": 500123,
+    "datafillingoption": 1,
+    "status": null
+  },
+  {
+    "entityid": 100250,
+    "parentid": 100249,
+    "partyname": "Միասնական առաջընթաց",
+    "statusinparty": "Անդամ",
+    "profile": 500128,
+    "datafillingoption": 1,
+    "status": null
+  }
+]

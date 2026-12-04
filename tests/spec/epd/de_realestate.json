@@ -1,0 +1,92 @@
+[
+  {
+    "entityid": 100037,
+    "instanceid": 500029,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500025,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasrealestateatbeginningofyear": 1
+  },
+  {
+    "entityid": 100057,
+    "instanceid": 500038,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500034,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasrealestateatbeginningofyear": 1
+  },
+  {
+    "entityid": 100078,
+    "instanceid": 500047,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500043,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasrealestateatbeginningofyear": 1
+  },
+  {
+    "entityid": 100111,
+    "instanceid": 500066,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500063,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasrealestateatbeginningofyear": 1
+  },
+  {
+    "entityid": 100121,
+    "instanceid": 500071,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500068,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasrealestateatbeginningofyear": 1
+  },
+  {
+    "entityid": 100131,
+    "instanceid": 500074,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500068,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasrealestateatbeginningofyear": 1
+  },
+  {
+    "entityid": 100161,
+    "instanceid": 500086,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500083,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasacquiredrealestate": 1
+  },
+  {
+    "entityid": 100212,
+    "instanceid": 500113,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500110,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasacquiredrealestate": 1
+  },
+  {
+    "entityid": 100262,
+    "instanceid": 500137,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500134,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasalienatedrealestate": 1
+  }
+]

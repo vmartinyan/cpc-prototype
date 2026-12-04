@@ -1,0 +1,110 @@
+[
+  {
+    "entityid": 100408,
+    "parentid": 100402,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "fullname": "Կարինե Դավթյան",
+    "identitydocumentnumber": "0000100852",
+    "amount": 600000,
+    "date": "2025-12-15",
+    "otherdata": null
+  },
+  {
+    "entityid": 100409,
+    "parentid": 100402,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "fullname": "Անի Խաչատրյան",
+    "identitydocumentnumber": "0000101333",
+    "amount": 240000,
+    "date": "2025-12-10",
+    "otherdata": null
+  },
+  {
+    "entityid": 100410,
+    "parentid": 100402,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "fullname": "Սուրեն Վարդանյան",
+    "identitydocumentnumber": "0000101777",
+    "amount": 120000,
+    "date": "2025-12-10",
+    "otherdata": null
+  },
+  {
+    "entityid": 100426,
+    "parentid": 100421,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "fullname": "Աննա Ստեփանյան",
+    "identitydocumentnumber": "0000100630",
+    "amount": 60000,
+    "date": "2025-12-01",
+    "otherdata": null
+  },
+  {
+    "entityid": 100427,
+    "parentid": 100421,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "fullname": "Տարոն Մելիքյան",
+    "identitydocumentnumber": "0000101185",
+    "amount": 60000,
+    "date": "2025-12-03",
+    "otherdata": null
+  },
+  {
+    "entityid": 100447,
+    "parentid": 100442,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "fullname": "Մհեր Զաքարյան",
+    "identitydocumentnumber": "0000101518",
+    "amount": 120000,
+    "date": "2025-11-28",
+    "otherdata": null
+  },
+  {
+    "entityid": 100448,
+    "parentid": 100442,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "fullname": "Շուշան Գալստյան",
+    "identitydocumentnumber": "0000100149",
+    "amount": 120000,
+    "date": "2025-11-28",
+    "otherdata": null
+  },
+  {
+    "entityid": 100464,
+    "parentid": 100460,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "fullname": "Նաիրա Մովսիսյան",
+    "identitydocumentnumber": "0000101851",
+    "amount": 36000,
+    "date": "2025-12-20",
+    "otherdata": null
+  },
+  {
+    "entityid": 100465,
+    "parentid": 100460,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "fullname": "Սոնա Հակոբյան",
+    "identitydocumentnumber": "AT0456789",
+    "amount": 36000,
+    "date": "2025-12-20",
+    "otherdata": null
+  }
+]

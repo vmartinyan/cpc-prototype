@@ -1,0 +1,18 @@
+[
+  {
+    "entityid": 100430,
+    "parentid": 100421,
+    "year": 2025,
+    "fullname": "«Ալֆա Կոնսալտ» ՍՊԸ",
+    "identitydocumentnumber": "02512345",
+    "amount_amount": 2000000,
+    "amount_currencyid": 2,
+    "amount_timestamp": "2025-05-02T00:00:00",
+    "amount_ratetodefault": 1,
+    "amount_amd": 2000000,
+    "date": "2025-05-02",
+    "returnamount_amd": 2000000,
+    "returndate": "2025-06-20",
+    "otherdata": null
+  }
+]

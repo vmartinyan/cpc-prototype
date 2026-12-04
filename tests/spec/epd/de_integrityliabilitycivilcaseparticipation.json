@@ -1,0 +1,42 @@
+[
+  {
+    "entityid": 100545,
+    "parentid": 100540,
+    "partystatus": "Պատասխանող",
+    "casenumber": "ԵԴ/12345/02/19",
+    "requirement": "Ալիմենտի բռնագանձում",
+    "actdate": "2019-09-10",
+    "actnature": "Վճիռ",
+    "additionalinformation": "Ալիմենտի վճարումը կատարվում է ամսական"
+  },
+  {
+    "entityid": 100546,
+    "parentid": 100540,
+    "partystatus": "Հայցվոր",
+    "casenumber": "ԵԴ/22410/02/21",
+    "requirement": "Պարտքի բռնագանձում",
+    "actdate": "2021-06-01",
+    "actnature": "Հաշտության համաձայնություն",
+    "additionalinformation": ""
+  },
+  {
+    "entityid": 100547,
+    "parentid": 100540,
+    "partystatus": "Երրորդ անձ",
+    "casenumber": "ԵԴ/30117/02/23",
+    "requirement": "Սեփականության իրավունքի ճանաչում",
+    "actdate": "2023-04-18",
+    "actnature": "Վճիռ",
+    "additionalinformation": ""
+  },
+  {
+    "entityid": 100548,
+    "parentid": 100540,
+    "partystatus": "Պատասխանող",
+    "casenumber": "ԵԴ/41007/02/25",
+    "requirement": "Վնասի հատուցում",
+    "actdate": "2025-02-27",
+    "actnature": "Վճիռ",
+    "additionalinformation": "Պահանջը մերժվել է"
+  }
+]

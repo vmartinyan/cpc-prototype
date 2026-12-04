@@ -1,0 +1,12 @@
+[
+  {
+    "entityid": 100431,
+    "parentid": 100421,
+    "amount_amount": 2000000,
+    "amount_currencyid": 2,
+    "amount_timestamp": null,
+    "amount_ratetodefault": 1,
+    "amount_amd": 2000000,
+    "otherdata": null
+  }
+]

@@ -1,0 +1,173 @@
+[
+  {
+    "entityid": 100027,
+    "parentid": 100022,
+    "firstname": "Գագիկ",
+    "lastname": "Մելքոնյան",
+    "middlename": "Արտաշեսի",
+    "dateofbirth": "1976-04-02",
+    "relativetype": 7
+  },
+  {
+    "entityid": 100028,
+    "parentid": 100022,
+    "firstname": "Արուսյակ",
+    "lastname": "Հովհաննիսյան",
+    "middlename": "Լևոնի",
+    "dateofbirth": "1950-11-12",
+    "relativetype": 1
+  },
+  {
+    "entityid": 100047,
+    "parentid": 100042,
+    "firstname": "Գագիկ",
+    "lastname": "Մելքոնյան",
+    "middlename": "Արտաշեսի",
+    "dateofbirth": "1976-04-02",
+    "relativetype": 7
+  },
+  {
+    "entityid": 100048,
+    "parentid": 100042,
+    "firstname": "Արուսյակ",
+    "lastname": "Հովհաննիսյան",
+    "middlename": "Լևոնի",
+    "dateofbirth": "1950-11-12",
+    "relativetype": 1
+  },
+  {
+    "entityid": 100067,
+    "parentid": 100062,
+    "firstname": "Գագիկ",
+    "lastname": "Մելքոնյան",
+    "middlename": "Արտաշեսի",
+    "dateofbirth": "1976-04-02",
+    "relativetype": 7
+  },
+  {
+    "entityid": 100068,
+    "parentid": 100062,
+    "firstname": "Արուսյակ",
+    "lastname": "Հովհաննիսյան",
+    "middlename": "Լևոնի",
+    "dateofbirth": "1950-11-12",
+    "relativetype": 1
+  },
+  {
+    "entityid": 100140,
+    "parentid": 100137,
+    "firstname": "Սամվել",
+    "lastname": "Մկրտչյան",
+    "middlename": "Տիգրանի",
+    "dateofbirth": "1952-08-14",
+    "relativetype": 1
+  },
+  {
+    "entityid": 100141,
+    "parentid": 100137,
+    "firstname": "Ռուզաննա",
+    "lastname": "Մկրտչյան",
+    "middlename": "Գևորգի",
+    "dateofbirth": "1955-02-02",
+    "relativetype": 1
+  },
+  {
+    "entityid": 100151,
+    "parentid": 100148,
+    "firstname": "Սամվել",
+    "lastname": "Մկրտչյան",
+    "middlename": "Տիգրանի",
+    "dateofbirth": "1952-08-14",
+    "relativetype": 1
+  },
+  {
+    "entityid": 100152,
+    "parentid": 100148,
+    "firstname": "Ռուզաննա",
+    "lastname": "Մկրտչյան",
+    "middlename": "Գևորգի",
+    "dateofbirth": "1955-02-02",
+    "relativetype": 1
+  },
+  {
+    "entityid": 100221,
+    "parentid": 100220,
+    "firstname": "Արթուր",
+    "lastname": "Վարդանյան",
+    "middlename": "Կարենի",
+    "dateofbirth": "1980-02-11",
+    "relativetype": 3
+  },
+  {
+    "entityid": 100231,
+    "parentid": 100230,
+    "firstname": "Արթուր",
+    "lastname": "Վարդանյան",
+    "middlename": "Կարենի",
+    "dateofbirth": "1980-02-11",
+    "relativetype": 3
+  },
+  {
+    "entityid": 100241,
+    "parentid": 100240,
+    "firstname": "Արթուր",
+    "lastname": "Վարդանյան",
+    "middlename": "Կարենի",
+    "dateofbirth": "1980-02-11",
+    "relativetype": 3
+  },
+  {
+    "entityid": 100252,
+    "parentid": 100251,
+    "firstname": "Հայկ",
+    "lastname": "Խաչատրյան",
+    "middlename": "Մհերի",
+    "dateofbirth": "1983-06-30",
+    "relativetype": 3
+  },
+  {
+    "entityid": 100253,
+    "parentid": 100251,
+    "firstname": "Մհեր",
+    "lastname": "Խաչատրյան",
+    "middlename": "Սարգսի",
+    "dateofbirth": "1955-01-19",
+    "relativetype": 1
+  },
+  {
+    "entityid": 100254,
+    "parentid": 100251,
+    "firstname": "Ալվարդ",
+    "lastname": "Խաչատրյան",
+    "middlename": "Վարդանի",
+    "dateofbirth": "1958-05-08",
+    "relativetype": 1
+  },
+  {
+    "entityid": 100267,
+    "parentid": 100266,
+    "firstname": "Հայկ",
+    "lastname": "Խաչատրյան",
+    "middlename": "Մհերի",
+    "dateofbirth": "1983-06-30",
+    "relativetype": 3
+  },
+  {
+    "entityid": 100268,
+    "parentid": 100266,
+    "firstname": "Մհեր",
+    "lastname": "Խաչատրյան",
+    "middlename": "Սարգսի",
+    "dateofbirth": "1955-01-19",
+    "relativetype": 1
+  },
+  {
+    "entityid": 100269,
+    "parentid": 100266,
+    "firstname": "Ալվարդ",
+    "lastname": "Խաչատրյան",
+    "middlename": "Վարդանի",
+    "dateofbirth": "1958-05-08",
+    "relativetype": 1
+  }
+]

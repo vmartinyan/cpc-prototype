@@ -1,0 +1,52 @@
+[
+  {
+    "entityid": 100033,
+    "instanceid": 500027,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500025,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailabledeposits": 1
+  },
+  {
+    "entityid": 100053,
+    "instanceid": 500036,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500034,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailabledeposits": 1
+  },
+  {
+    "entityid": 100074,
+    "instanceid": 500045,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500043,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailabledeposits": 1
+  },
+  {
+    "entityid": 100180,
+    "instanceid": 500098,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500096,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailabledeposits": 1
+  },
+  {
+    "entityid": 100192,
+    "instanceid": 500105,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500103,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailabledeposits": 1
+  }
+]

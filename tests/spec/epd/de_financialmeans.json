@@ -1,0 +1,252 @@
+[
+  {
+    "entityid": 100030,
+    "instanceid": 500026,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500025,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100050,
+    "instanceid": 500035,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500034,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100070,
+    "instanceid": 500044,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500043,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100087,
+    "instanceid": 500052,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500051,
+    "declarationtype": 1,
+    "declaranttype": 2,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100093,
+    "instanceid": 500056,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500055,
+    "declarationtype": 1,
+    "declaranttype": 2,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100099,
+    "instanceid": 500060,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500059,
+    "declarationtype": 1,
+    "declaranttype": 2,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100105,
+    "instanceid": 500064,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500063,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100116,
+    "instanceid": 500069,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500068,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100125,
+    "instanceid": 500072,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500068,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100143,
+    "instanceid": 500079,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500078,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100154,
+    "instanceid": 500084,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500083,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100165,
+    "instanceid": 500089,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500088,
+    "declarationtype": 1,
+    "declaranttype": 2,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100171,
+    "instanceid": 500093,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500092,
+    "declarationtype": 1,
+    "declaranttype": 2,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100177,
+    "instanceid": 500097,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500096,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100189,
+    "instanceid": 500104,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500103,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100204,
+    "instanceid": 500111,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500110,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100216,
+    "instanceid": 500116,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500115,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100223,
+    "instanceid": 500120,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500119,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100233,
+    "instanceid": 500125,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500124,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100243,
+    "instanceid": 500130,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500129,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100256,
+    "instanceid": 500135,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500134,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100271,
+    "instanceid": 500141,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500140,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100281,
+    "instanceid": 500146,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500145,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100292,
+    "instanceid": 500154,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500153,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailablecash": 1
+  },
+  {
+    "entityid": 100301,
+    "instanceid": 500159,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500158,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasavailablebankaccountbalances": 1
+  }
+]

@@ -1,0 +1,332 @@
+{
+  "endpoint": "cadastre.get_realty_owned",
+  "pairs": [
+    {
+      "request": {
+        "cad_get_realty_owned_request": {
+          "by_ssn": {
+            "ssn": "0000101925"
+          }
+        }
+      },
+      "response": {
+        "cad_get_realty_owned_response": {
+          "owned_realties": [
+            {
+              "owned_realty_object": {
+                "UNIT_ADDRESS": "Երևան, Կոմիտասի պող. 14, բն. 22",
+                "owned_realty_address": {
+                  "house": "22",
+                  "region": "ԵՐԵՎԱՆ",
+                  "building": "14",
+                  "community": "Արաբկիր",
+                  "house_type": "",
+                  "street_name": "Կոմիտասի",
+                  "street_type": "փողոց",
+                  "building_type": "շենք",
+                  "substreet_name": "",
+                  "substreet_type": ""
+                },
+                "cad_bld_area": "96",
+                "cad_land_area": "",
+                "cad_is_terminate": "false",
+                "cad_rgt_type_name": "Սեփականություն",
+                "cad_prcl_rgt_type_name": "",
+                "cad_land_trg_prp_type": "",
+                "cad_land_designated_type": "",
+                "cad_bld_trg_prp_tps_name": "Բնակելի",
+                "cad_bld_purpose_of_use_name": "Բնակարան",
+                "cad_registration_date": "14/08/2012",
+                "cad_certificate_number": "01082012-01-0123"
+              }
+            },
+            {
+              "owned_realty_object": {
+                "UNIT_ADDRESS": "Երևան, Կոմիտասի պող. 14/1, ավտոտնակ 7",
+                "owned_realty_address": {
+                  "house": "7",
+                  "region": "ԵՐԵՎԱՆ",
+                  "building": "14/1",
+                  "community": "Արաբկիր",
+                  "house_type": "",
+                  "street_name": "Կոմիտասի",
+                  "street_type": "փողոց",
+                  "building_type": "շենք",
+                  "substreet_name": "",
+                  "substreet_type": ""
+                },
+                "cad_bld_area": "21",
+                "cad_land_area": "",
+                "cad_is_terminate": "false",
+                "cad_rgt_type_name": "Սեփականություն",
+                "cad_prcl_rgt_type_name": "",
+                "cad_land_trg_prp_type": "",
+                "cad_land_designated_type": "",
+                "cad_bld_trg_prp_tps_name": "Հասարակական",
+                "cad_bld_purpose_of_use_name": "Ավտոտնակ",
+                "cad_registration_date": "03/10/2025",
+                "cad_certificate_number": "03102025-01-0991"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "cad_get_realty_owned_request": {
+          "by_ssn": {
+            "ssn": "0000101370"
+          }
+        }
+      },
+      "response": {
+        "cad_get_realty_owned_response": {
+          "owned_realties": [
+            {
+              "owned_realty_object": {
+                "UNIT_ADDRESS": "Երևան, Սայաթ-Նովայի պող. 5, բն. 9",
+                "owned_realty_address": {
+                  "house": "9",
+                  "region": "ԵՐԵՎԱՆ",
+                  "building": "5",
+                  "community": "Կենտրոն",
+                  "house_type": "",
+                  "street_name": "Սայաթ-Նովայի",
+                  "street_type": "փողոց",
+                  "building_type": "շենք",
+                  "substreet_name": "",
+                  "substreet_type": ""
+                },
+                "cad_bld_area": "120",
+                "cad_land_area": "",
+                "cad_is_terminate": "false",
+                "cad_rgt_type_name": "Սեփականություն",
+                "cad_prcl_rgt_type_name": "",
+                "cad_land_trg_prp_type": "",
+                "cad_land_designated_type": "",
+                "cad_bld_trg_prp_tps_name": "Բնակելի",
+                "cad_bld_purpose_of_use_name": "Բնակարան",
+                "cad_registration_date": "21/02/2008",
+                "cad_certificate_number": "21022008-01-0456"
+              }
+            },
+            {
+              "owned_realty_object": {
+                "UNIT_ADDRESS": "Երևան, Բաղրամյան պող. 70, բն. 3",
+                "owned_realty_address": {
+                  "house": "3",
+                  "region": "ԵՐԵՎԱՆ",
+                  "building": "70",
+                  "community": "Արաբկիր",
+                  "house_type": "",
+                  "street_name": "Բաղրամյան",
+                  "street_type": "փողոց",
+                  "building_type": "շենք",
+                  "substreet_name": "",
+                  "substreet_type": ""
+                },
+                "cad_bld_area": "64",
+                "cad_land_area": "",
+                "cad_is_terminate": "false",
+                "cad_rgt_type_name": "Սեփականություն",
+                "cad_prcl_rgt_type_name": "",
+                "cad_land_trg_prp_type": "",
+                "cad_land_designated_type": "",
+                "cad_bld_trg_prp_tps_name": "Բնակելի",
+                "cad_bld_purpose_of_use_name": "Բնակարան",
+                "cad_registration_date": "11/07/2017",
+                "cad_certificate_number": "11072017-01-0789"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "cad_get_realty_owned_request": {
+          "by_ssn": {
+            "ssn": "0000100112"
+          }
+        }
+      },
+      "response": {
+        "cad_get_realty_owned_response": {
+          "owned_realties": [
+            {
+              "owned_realty_object": {
+                "UNIT_ADDRESS": "Երևան, Դավիթաշեն 4-րդ թաղ., շ. 12, բն. 40",
+                "owned_realty_address": {
+                  "house": "40",
+                  "region": "ԵՐԵՎԱՆ",
+                  "building": "12",
+                  "community": "Դավիթաշեն",
+                  "house_type": "",
+                  "street_name": "Դավիթաշեն 4-րդ թաղ.",
+                  "street_type": "փողոց",
+                  "building_type": "շենք",
+                  "substreet_name": "",
+                  "substreet_type": ""
+                },
+                "cad_bld_area": "110",
+                "cad_land_area": "",
+                "cad_is_terminate": "false",
+                "cad_rgt_type_name": "Սեփականություն (գրավադրված)",
+                "cad_prcl_rgt_type_name": "",
+                "cad_land_trg_prp_type": "",
+                "cad_land_designated_type": "",
+                "cad_bld_trg_prp_tps_name": "Բնակելի",
+                "cad_bld_purpose_of_use_name": "Բնակարան",
+                "cad_registration_date": "19/06/2025",
+                "cad_certificate_number": "19062025-01-0321"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "cad_get_realty_owned_request": {
+          "by_ssn": {
+            "ssn": "0000101777"
+          }
+        }
+      },
+      "response": {
+        "cad_get_realty_owned_response": {
+          "owned_realties": [
+            {
+              "owned_realty_object": {
+                "UNIT_ADDRESS": "Երևան, Աջափնյակ, Մարգարյան փ. 23, բն. 15",
+                "owned_realty_address": {
+                  "house": "15",
+                  "region": "ԵՐԵՎԱՆ",
+                  "building": "23",
+                  "community": "Աջափնյակ",
+                  "house_type": "",
+                  "street_name": "Մարգարյան",
+                  "street_type": "փողոց",
+                  "building_type": "շենք",
+                  "substreet_name": "",
+                  "substreet_type": ""
+                },
+                "cad_bld_area": "78",
+                "cad_land_area": "",
+                "cad_is_terminate": "false",
+                "cad_rgt_type_name": "Սեփականություն",
+                "cad_prcl_rgt_type_name": "",
+                "cad_land_trg_prp_type": "",
+                "cad_land_designated_type": "",
+                "cad_bld_trg_prp_tps_name": "Բնակելի",
+                "cad_bld_purpose_of_use_name": "Բնակարան",
+                "cad_registration_date": "05/05/2016",
+                "cad_certificate_number": "05052016-01-0555"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "cad_get_realty_owned_request": {
+          "by_ssn": {
+            "ssn": "0000102295"
+          }
+        }
+      },
+      "response": {
+        "cad_get_realty_owned_response": {
+          "owned_realties": [
+            {
+              "owned_realty_object": {
+                "UNIT_ADDRESS": "Երևան, Արշակունյաց պող. 41, բն. 60",
+                "owned_realty_address": {
+                  "house": "60",
+                  "region": "ԵՐԵՎԱՆ",
+                  "building": "41",
+                  "community": "Շենգավիթ",
+                  "house_type": "",
+                  "street_name": "Արշակունյաց",
+                  "street_type": "փողոց",
+                  "building_type": "շենք",
+                  "substreet_name": "",
+                  "substreet_type": ""
+                },
+                "cad_bld_area": "85",
+                "cad_land_area": "",
+                "cad_is_terminate": "false",
+                "cad_rgt_type_name": "Սեփականություն",
+                "cad_prcl_rgt_type_name": "",
+                "cad_land_trg_prp_type": "",
+                "cad_land_designated_type": "",
+                "cad_bld_trg_prp_tps_name": "Բնակելի",
+                "cad_bld_purpose_of_use_name": "Բնակարան",
+                "cad_registration_date": "17/09/2014",
+                "cad_certificate_number": "17092014-01-0222"
+              }
+            },
+            {
+              "owned_realty_object": {
+                "UNIT_ADDRESS": "Կոտայքի մարզ, Ծաղկաձոր, Օրբելի փ. 9",
+                "owned_realty_address": {
+                  "house": "",
+                  "region": "ԿՈՏԱՅՔ",
+                  "building": "9",
+                  "community": "Ծաղկաձոր",
+                  "house_type": "",
+                  "street_name": "Օրբելի",
+                  "street_type": "փողոց",
+                  "building_type": "շենք",
+                  "substreet_name": "",
+                  "substreet_type": ""
+                },
+                "cad_bld_area": "240",
+                "cad_land_area": "1200",
+                "cad_is_terminate": "false",
+                "cad_rgt_type_name": "Սեփականություն",
+                "cad_prcl_rgt_type_name": "Սեփականություն",
+                "cad_land_trg_prp_type": "Բնակավայրերի",
+                "cad_land_designated_type": "Բնակելի կառուցապատման",
+                "cad_bld_trg_prp_tps_name": "Բնակելի",
+                "cad_bld_purpose_of_use_name": "Առանձնատուն",
+                "cad_registration_date": "28/04/2025",
+                "cad_certificate_number": "28042025-07-0019"
+              }
+            },
+            {
+              "owned_realty_object": {
+                "UNIT_ADDRESS": "Երևան, Մաշտոցի պող. 33, տարածք 2",
+                "owned_realty_address": {
+                  "house": "2",
+                  "region": "ԵՐԵՎԱՆ",
+                  "building": "33",
+                  "community": "Կենտրոն",
+                  "house_type": "",
+                  "street_name": "Մաշտոցի",
+                  "street_type": "փողոց",
+                  "building_type": "շենք",
+                  "substreet_name": "",
+                  "substreet_type": ""
+                },
+                "cad_bld_area": "120",
+                "cad_land_area": "",
+                "cad_is_terminate": "true",
+                "cad_rgt_type_name": "Սեփականություն",
+                "cad_prcl_rgt_type_name": "",
+                "cad_land_trg_prp_type": "",
+                "cad_land_designated_type": "",
+                "cad_bld_trg_prp_tps_name": "Հասարակական",
+                "cad_bld_purpose_of_use_name": "Կոմերցիոն տարածք",
+                "cad_registration_date": "02/12/2019",
+                "cad_certificate_number": "02122019-01-0111"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

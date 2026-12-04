@@ -1,0 +1,34 @@
+[
+  {
+    "entityid": 100534,
+    "parentid": 100526,
+    "integritytype": 1,
+    "integritykind": 1,
+    "type": 1,
+    "profile": 500281,
+    "familymembertype": null,
+    "bankname": "Ամերիաբանկ",
+    "amount_amount": 2500000,
+    "amount_currencyid": 2,
+    "amount_timestamp": "2026-09-20T00:00:00",
+    "amount_ratetodefault": 1,
+    "datafillingoption": 1,
+    "status": null
+  },
+  {
+    "entityid": 100582,
+    "parentid": 100573,
+    "integritytype": 1,
+    "integritykind": 1,
+    "type": 1,
+    "profile": 500301,
+    "familymembertype": null,
+    "bankname": "Ակբա բանկ",
+    "amount_amount": 300000,
+    "amount_currencyid": 2,
+    "amount_timestamp": "2026-10-11T00:00:00",
+    "amount_ratetodefault": 1,
+    "datafillingoption": 1,
+    "status": null
+  }
+]

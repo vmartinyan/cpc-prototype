@@ -1,0 +1,142 @@
+[
+  {
+    "entityid": 100398,
+    "parentid": 100395,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "type": 1,
+    "amount": 9600000,
+    "nonmonetaryamount": 0
+  },
+  {
+    "entityid": 100399,
+    "parentid": 100395,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "type": 10,
+    "amount": 14200000,
+    "nonmonetaryamount": 6500000
+  },
+  {
+    "entityid": 100400,
+    "parentid": 100395,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "type": 4,
+    "amount": 2000000,
+    "nonmonetaryamount": 1200000
+  },
+  {
+    "entityid": 100416,
+    "parentid": 100413,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "type": 1,
+    "amount": 9600000,
+    "nonmonetaryamount": 0
+  },
+  {
+    "entityid": 100417,
+    "parentid": 100413,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "type": 10,
+    "amount": 14200000,
+    "nonmonetaryamount": 6500000
+  },
+  {
+    "entityid": 100418,
+    "parentid": 100413,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "type": 4,
+    "amount": 2000000,
+    "nonmonetaryamount": 1200000
+  },
+  {
+    "entityid": 100435,
+    "parentid": 100432,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "type": 1,
+    "amount": 6000000,
+    "nonmonetaryamount": 0
+  },
+  {
+    "entityid": 100436,
+    "parentid": 100432,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "type": 4,
+    "amount": 3500000,
+    "nonmonetaryamount": 0
+  },
+  {
+    "entityid": 100437,
+    "parentid": 100432,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "type": 10,
+    "amount": 8000000,
+    "nonmonetaryamount": 250000
+  },
+  {
+    "entityid": 100456,
+    "parentid": 100453,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "type": 1,
+    "amount": 4800000,
+    "nonmonetaryamount": 0
+  },
+  {
+    "entityid": 100457,
+    "parentid": 100453,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "type": 10,
+    "amount": 7300000,
+    "nonmonetaryamount": 1575000
+  },
+  {
+    "entityid": 100471,
+    "parentid": 100468,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "type": 7,
+    "amount": 3100000,
+    "nonmonetaryamount": 0
+  },
+  {
+    "entityid": 100479,
+    "parentid": 100477,
+    "year": 2024,
+    "reporttype": 2,
+    "reportkind": 2,
+    "type": 7,
+    "amount": 4800000,
+    "nonmonetaryamount": 0
+  },
+  {
+    "entityid": 100486,
+    "parentid": 100484,
+    "year": 2024,
+    "reporttype": 2,
+    "reportkind": 2,
+    "type": 7,
+    "amount": 5000000,
+    "nonmonetaryamount": 0
+  }
+]

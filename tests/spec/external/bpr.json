@@ -1,0 +1,3095 @@
+{
+  "endpoint": "police-passport.search_by_psn",
+  "pairs": [
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000101925"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000101925",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "M",
+                      "Last_Name": "ՀՈՎՀԱՆՆԻՍՅԱՆ",
+                      "Birth_Date": "25/07/1975",
+                      "First_Name": "ԱՐՄԵՆ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ԳԱԳԻԿԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "009812345",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000100963"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000100963",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "F",
+                      "Last_Name": "ՀՈՎՀԱՆՆԻՍՅԱՆ",
+                      "Birth_Date": "14/03/1979",
+                      "First_Name": "ԼԻԼԻԹ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ԱՐՏԱՇԵՍԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "009812346",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000101370"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000101370",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "F",
+                      "Last_Name": "ՍԱՐԳՍՅԱՆ",
+                      "Birth_Date": "18/02/1968",
+                      "First_Name": "ԳԱՅԱՆԵ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ՌՈՒԲԵՆԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "005512001",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000100112"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000100112",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "M",
+                      "Last_Name": "ՄԿՐՏՉՅԱՆ",
+                      "Birth_Date": "03/06/1980",
+                      "First_Name": "ՏԻԳՐԱՆ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ՍԱՄՎԵԼԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "007734120",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000101148"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000101148",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "F",
+                      "Last_Name": "ԱՎԵՏԻՍՅԱՆ",
+                      "Birth_Date": "15/01/1987",
+                      "First_Name": "ՆԱՐԻՆԵ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ՀՐԱՉՅԱՅԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "010245678",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000100445"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000100445",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "M",
+                      "Last_Name": "ԳՐԻԳՈՐՅԱՆ",
+                      "Birth_Date": "08/04/1977",
+                      "First_Name": "ԴԱՎԻԹ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ԱՇՈՏԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "006690112",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000101777"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000101777",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "M",
+                      "Last_Name": "ՎԱՐԴԱՆՅԱՆ",
+                      "Birth_Date": "22/09/1983",
+                      "First_Name": "ՍՈՒՐԵՆ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ԿԱՐԵՆԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "008823451",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000101333"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000101333",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "F",
+                      "Last_Name": "ԽԱՉԱՏՐՅԱՆ",
+                      "Birth_Date": "17/12/1985",
+                      "First_Name": "ԱՆԻ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ՄՀԵՐԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "009034512",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000102184"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000102184",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԱՐԱՐԱՏ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԱՐՏԱՇԱՏ",
+                      "Residence": "ԱՐՏԱՇԱՏ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "M",
+                      "Last_Name": "ՂԱԶԱՐՅԱՆ",
+                      "Birth_Date": "30/01/1972",
+                      "First_Name": "ՎԱՀԵ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԱՐԱՐԱՏ",
+                      "Birth_Address": "ԱՐԱՐԱՏ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ՄՈՒՇԵՂԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "004412378",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000101555"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000101555",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "F",
+                      "Last_Name": "ՊՈՂՈՍՅԱՆ",
+                      "Birth_Date": "19/09/1991",
+                      "First_Name": "ՌՈՒԶԱՆՆԱ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ԱՐԹՈՒՐԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "011987654",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000100186"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000100186",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "M",
+                      "Last_Name": "ԱԲՐԱՀԱՄՅԱՆ",
+                      "Birth_Date": "04/12/1984",
+                      "First_Name": "ԳԵՎՈՐԳ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ՎԱՉԵԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "008876543",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000102147"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000102147",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "M",
+                      "Last_Name": "ՍԻՄՈՆՅԱՆ",
+                      "Birth_Date": "28/08/1979",
+                      "First_Name": "ԷԴԳԱՐ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ԳՐԻԳՈՐԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "007765432",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000102295"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000102295",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "M",
+                      "Last_Name": "ՄԱՐՏԻՐՈՍՅԱՆ",
+                      "Birth_Date": "31/05/1978",
+                      "First_Name": "ԱՐՍԵՆ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ՀԱԿՈԲԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "006123987",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000100852"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000100852",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "F",
+                      "Last_Name": "ԴԱՎԹՅԱՆ",
+                      "Birth_Date": "12/03/1985",
+                      "First_Name": "ԿԱՐԻՆԵ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ՍԵՐԳԵՅԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "009456123",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000100297"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000100297",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "M",
+                      "Last_Name": "ՍԻՄՈՆՅԱՆ",
+                      "Birth_Date": "07/02/1970",
+                      "First_Name": "ՀՐԱՆՏ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ԱՐԱՄԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "003789456",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000101740"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000101740",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "M",
+                      "Last_Name": "ՄԱՆՈՒԿՅԱՆ",
+                      "Birth_Date": "22/08/1981",
+                      "First_Name": "ԿԱՐԵՆ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ՎԻԳԵՆԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "007321654",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000101999"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000101999",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "F",
+                      "Last_Name": "ՀԱԿՈԲՅԱՆ",
+                      "Birth_Date": "26/11/1983",
+                      "First_Name": "ՍՈՆԱ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ՏԻԳՐԱՆԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "Biometric",
+                    "Document_Number": "AT0456789",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000101000"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000101000",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "M",
+                      "Last_Name": "ԵՂԻԱԶԱՐՅԱՆ",
+                      "Birth_Date": "14/04/1976",
+                      "First_Name": "ԳՈՌ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ՄԱՐՏԻՆԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "005647382",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000102036"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000102036",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "M",
+                      "Last_Name": "ՊԵՏՐՈՍՅԱՆ",
+                      "Birth_Date": "27/01/1969",
+                      "First_Name": "ՎԱՐԴԱՆ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ԱՇՈՏԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "003198765",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000100630"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000100630",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "F",
+                      "Last_Name": "ՍՏԵՓԱՆՅԱՆ",
+                      "Birth_Date": "10/02/1988",
+                      "First_Name": "ԱՆՆԱ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ՌՈԲԵՐՏԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "010293847",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000101518"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000101518",
+            "IsDead": "true",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ՇԻՐԱԿ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԳՅՈՒՄՐԻ",
+                      "Residence": "ԳՅՈՒՄՐԻ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "M",
+                      "Last_Name": "ԶԱՔԱՐՅԱՆ",
+                      "Birth_Date": "19/08/1975",
+                      "First_Name": "ՄՀԵՐ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ՇԻՐԱԿ",
+                      "Birth_Address": "ՇԻՐԱԿ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ԳՈՒՐԳԵՆԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "005019283",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000101851"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000101851",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "F",
+                      "Last_Name": "ՄՈՎՍԻՍՅԱՆ",
+                      "Birth_Date": "23/04/1982",
+                      "First_Name": "ՆԱԻՐԱ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ԱՐՄԵՆԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "007564738",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000101185"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000101185",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "M",
+                      "Last_Name": "ՄԵԼԻՔՅԱՆ",
+                      "Birth_Date": "15/06/1990",
+                      "First_Name": "ՏԱՐՈՆ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ԱՐՄԱՆԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "011203948",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000100149"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000100149",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "F",
+                      "Last_Name": "ԳԱԼՍՏՅԱՆ",
+                      "Birth_Date": "03/10/1992",
+                      "First_Name": "ՇՈՒՇԱՆ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ՎԱՐԴԱՆԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "011938475",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000100741"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000100741",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "F",
+                      "Last_Name": "ՄԵԼՔՈՒՄՅԱՆ",
+                      "Birth_Date": "11/05/1988",
+                      "First_Name": "ԱՆՆԱ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ԿԱՐԵՆԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "010554321",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000101814"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000101814",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "M",
+                      "Last_Name": "ՍԱՀԱԿՅԱՆ",
+                      "Birth_Date": "23/03/1985",
+                      "First_Name": "ԳՈՌ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ԱՐՄԵՆԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "009321784",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000100408"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000100408",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "F",
+                      "Last_Name": "ԱՌԱՔԵԼՅԱՆ",
+                      "Birth_Date": "07/09/1990",
+                      "First_Name": "ԼՈՒՍԻՆԵ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ՍԱՄՎԵԼԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "011045672",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000101222"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000101222",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "M",
+                      "Last_Name": "ԹԱԴԵՎՈՍՅԱՆ",
+                      "Birth_Date": "15/12/1978",
+                      "First_Name": "ԱՐԱՄ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ԳՐԻԳՈՐԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "006781239",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000102110"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000102110",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "M",
+                      "Last_Name": "ԲԵԳԼԱՐՅԱՆ",
+                      "Birth_Date": "28/01/1983",
+                      "First_Name": "ՀՈՎՀԱՆՆԵՍ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ՌՈՒԲԵՆԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "008107654",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "pr_search_by_psn_request": {
+          "psn": "0000100519"
+        }
+      },
+      "response": {
+        "pr_search_response": {
+          "AVVPerson": {
+            "PNum": "0000100519",
+            "IsDead": "false",
+            "AVVAddresses": {
+              "AVVAddress": [
+                {
+                  "AVVAddress_Item": {
+                    "Registration_Data": {
+                      "Registration_Date": "12/05/2015",
+                      "Registration_Type": "CURRENT",
+                      "Registration_Status": "P",
+                      "Registration_Department": "011"
+                    },
+                    "ResidenceDocument": {
+                      "Residence_Document": "",
+                      "Residence_Document_Number": ""
+                    },
+                    "Registration_Address": {
+                      "type": "Current",
+                      "Region": "ԵՐԵՎԱՆ",
+                      "Street": "ՏԻԳՐԱՆ ՄԵԾԻ",
+                      "Building": "10",
+                      "Apartment": "5",
+                      "Community": "ԿԵՆՏՐՈՆ",
+                      "Residence": "ԵՐԵՎԱՆ",
+                      "LocationCode": "0010",
+                      "Postal_Index": "0010",
+                      "Building_Type": "ՇԵՆՔ"
+                    }
+                  }
+                }
+              ]
+            },
+            "AVVDocuments": {
+              "Document": [
+                {
+                  "Document_object": {
+                    "Person": {
+                      "Genus": "F",
+                      "Last_Name": "ԿԻՐԱԿՈՍՅԱՆ",
+                      "Birth_Date": "09/05/1992",
+                      "First_Name": "ՄԱՐԻԱՄ",
+                      "Citizenship": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Nationality": {
+                        "NationalityCode": "01",
+                        "NationalityName": "ՀԱՅ"
+                      },
+                      "Birth_Region": "ԵՐԵՎԱՆ",
+                      "Birth_Address": "ԵՐԵՎԱՆ",
+                      "Birth_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      },
+                      "Patronymic_Name": "ԴԱՎԹԻ",
+                      "English_Last_Name": "",
+                      "English_First_Name": "",
+                      "English_Patronymic_Name": ""
+                    },
+                    "Photo_ID": "",
+                    "PassportData": {
+                      "Passport_Type": "C",
+                      "Related_Document_Date": "",
+                      "Passport_Issuance_Date": "15/03/2019",
+                      "Passport_Validity_Date": "15/03/2029",
+                      "Related_Document_Number": "",
+                      "Related_Document_Department": ""
+                    },
+                    "BasicDocument": {
+                      "Basic_Document_Code": "",
+                      "Basic_Document_Name": "",
+                      "Basic_Document_Number": "",
+                      "Basic_Document_Country": {
+                        "CountryCode": "051",
+                        "CountryName": "ՀԱՅԱՍՏԱՆ",
+                        "CountryShortName": "ARM"
+                      }
+                    },
+                    "Document_Type": "ID card",
+                    "Document_Number": "011876502",
+                    "Document_Status": "Primary Valid",
+                    "Document_Department": "011"
+                  }
+                }
+              ]
+            },
+            "SSN_Indicator": "true"
+          }
+        }
+      }
+    }
+  ]
+}

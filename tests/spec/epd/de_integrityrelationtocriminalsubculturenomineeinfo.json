@@ -1,0 +1,170 @@
+[
+  {
+    "entityid": 100503,
+    "parentid": 100502,
+    "activity": 1,
+    "haverelation": 2,
+    "description": null
+  },
+  {
+    "entityid": 100504,
+    "parentid": 100502,
+    "activity": 2,
+    "haverelation": 2,
+    "description": null
+  },
+  {
+    "entityid": 100505,
+    "parentid": 100502,
+    "activity": 3,
+    "haverelation": 2,
+    "description": null
+  },
+  {
+    "entityid": 100506,
+    "parentid": 100502,
+    "activity": 4,
+    "haverelation": 2,
+    "description": null
+  },
+  {
+    "entityid": 100522,
+    "parentid": 100521,
+    "activity": 1,
+    "haverelation": 2,
+    "description": null
+  },
+  {
+    "entityid": 100523,
+    "parentid": 100521,
+    "activity": 2,
+    "haverelation": 2,
+    "description": null
+  },
+  {
+    "entityid": 100524,
+    "parentid": 100521,
+    "activity": 3,
+    "haverelation": 2,
+    "description": null
+  },
+  {
+    "entityid": 100525,
+    "parentid": 100521,
+    "activity": 4,
+    "haverelation": 2,
+    "description": null
+  },
+  {
+    "entityid": 100550,
+    "parentid": 100549,
+    "activity": 1,
+    "haverelation": 2,
+    "description": null
+  },
+  {
+    "entityid": 100551,
+    "parentid": 100549,
+    "activity": 2,
+    "haverelation": 2,
+    "description": null
+  },
+  {
+    "entityid": 100552,
+    "parentid": 100549,
+    "activity": 3,
+    "haverelation": 2,
+    "description": null
+  },
+  {
+    "entityid": 100553,
+    "parentid": 100549,
+    "activity": 4,
+    "haverelation": 2,
+    "description": null
+  },
+  {
+    "entityid": 100569,
+    "parentid": 100568,
+    "activity": 1,
+    "haverelation": 2,
+    "description": null
+  },
+  {
+    "entityid": 100570,
+    "parentid": 100568,
+    "activity": 2,
+    "haverelation": 2,
+    "description": null
+  },
+  {
+    "entityid": 100571,
+    "parentid": 100568,
+    "activity": 3,
+    "haverelation": 1,
+    "description": "Հարևանների հետ վեճի ժամանակ դիմել է ծանոթի միջնորդությանը"
+  },
+  {
+    "entityid": 100572,
+    "parentid": 100568,
+    "activity": 4,
+    "haverelation": 2,
+    "description": null
+  },
+  {
+    "entityid": 100593,
+    "parentid": 100592,
+    "activity": 1,
+    "haverelation": 2,
+    "description": null
+  },
+  {
+    "entityid": 100594,
+    "parentid": 100592,
+    "activity": 2,
+    "haverelation": 2,
+    "description": null
+  },
+  {
+    "entityid": 100595,
+    "parentid": 100592,
+    "activity": 3,
+    "haverelation": 2,
+    "description": null
+  },
+  {
+    "entityid": 100596,
+    "parentid": 100592,
+    "activity": 4,
+    "haverelation": 2,
+    "description": null
+  },
+  {
+    "entityid": 100612,
+    "parentid": 100611,
+    "activity": 1,
+    "haverelation": 2,
+    "description": null
+  },
+  {
+    "entityid": 100613,
+    "parentid": 100611,
+    "activity": 2,
+    "haverelation": 2,
+    "description": null
+  },
+  {
+    "entityid": 100614,
+    "parentid": 100611,
+    "activity": 3,
+    "haverelation": 2,
+    "description": null
+  },
+  {
+    "entityid": 100615,
+    "parentid": 100611,
+    "activity": 4,
+    "haverelation": 2,
+    "description": null
+  }
+]

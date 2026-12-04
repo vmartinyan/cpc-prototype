@@ -1,0 +1,17 @@
+[
+  {
+    "entityid": 100467,
+    "parentid": 100460,
+    "fullname": "Անհայտ նվիրատու",
+    "identitydocumentnumber": "",
+    "amount_amount": 400000,
+    "amount_currencyid": 2,
+    "amount_timestamp": "2025-08-08T00:00:00",
+    "amount_ratetodefault": 1,
+    "amount_amd": 400000,
+    "date": "2025-08-08",
+    "returnamount_amd": null,
+    "returndate": null,
+    "otherdata": "Անանուն փոխանցում"
+  }
+]

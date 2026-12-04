@@ -1,0 +1,68 @@
+[
+  {
+    "entityid": 100507,
+    "instanceid": 500277,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500272,
+    "integritytype": 2,
+    "integritykind": 1,
+    "hascash": 1,
+    "hasbankaccountbalances": 2
+  },
+  {
+    "entityid": 100526,
+    "instanceid": 500287,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500282,
+    "integritytype": 1,
+    "integritykind": 1,
+    "hascash": 1,
+    "hasbankaccountbalances": 1
+  },
+  {
+    "entityid": 100554,
+    "instanceid": 500297,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500292,
+    "integritytype": 1,
+    "integritykind": 1,
+    "hascash": 1,
+    "hasbankaccountbalances": 2
+  },
+  {
+    "entityid": 100573,
+    "instanceid": 500308,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500302,
+    "integritytype": 1,
+    "integritykind": 1,
+    "hascash": 1,
+    "hasbankaccountbalances": 1
+  },
+  {
+    "entityid": 100597,
+    "instanceid": 500318,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500313,
+    "integritytype": 2,
+    "integritykind": 1,
+    "hascash": 1,
+    "hasbankaccountbalances": 2
+  },
+  {
+    "entityid": 100616,
+    "instanceid": 500328,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500323,
+    "integritytype": 1,
+    "integritykind": 1,
+    "hascash": 2,
+    "hasbankaccountbalances": 2
+  }
+]

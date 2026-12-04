@@ -1,0 +1,86 @@
+[
+  {
+    "entityid": 100393,
+    "instanceid": 500244,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500243,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "monetaryincomestotal": 25642000,
+    "nonmonetaryincomestotal": 0
+  },
+  {
+    "entityid": 100402,
+    "instanceid": 500246,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500243,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "monetaryincomestotal": 25642000,
+    "nonmonetaryincomestotal": 7700000
+  },
+  {
+    "entityid": 100421,
+    "instanceid": 500250,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500249,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "monetaryincomestotal": 17570000,
+    "nonmonetaryincomestotal": 250000
+  },
+  {
+    "entityid": 100442,
+    "instanceid": 500255,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500254,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "monetaryincomestotal": 13450000,
+    "nonmonetaryincomestotal": 560000
+  },
+  {
+    "entityid": 100460,
+    "instanceid": 500259,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500258,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "monetaryincomestotal": 2677000,
+    "nonmonetaryincomestotal": 0
+  },
+  {
+    "entityid": 100474,
+    "instanceid": 500263,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500262,
+    "year": 2024,
+    "reporttype": 2,
+    "reportkind": 2,
+    "monetaryincomestotal": 6000000,
+    "nonmonetaryincomestotal": 0
+  },
+  {
+    "entityid": 100482,
+    "instanceid": 500267,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500266,
+    "year": 2024,
+    "reporttype": 2,
+    "reportkind": 2,
+    "monetaryincomestotal": 1000000,
+    "nonmonetaryincomestotal": 0
+  }
+]

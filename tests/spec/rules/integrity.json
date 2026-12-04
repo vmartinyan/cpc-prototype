@@ -1,0 +1,160 @@
+{
+  "format": "cpc-rules/1",
+  "direction": "integrity",
+  "rules": [
+    {
+      "id": "INT-R1",
+      "title": "Ընտանիքի անդամների տվյալների անհամապատասխանություն ՔԿԱԳ-ի տվյալներին",
+      "description": "ՔԿԱԳ-ում թեկնածուի ընթացիկ ամուսնու (կնոջ) կամ երեխայի (բոլոր երեխաները) վերաբերյալ տվյալ կա, բայց հարցաթերթիկում այդ անձը նշված չէ. նույնականացումը՝ ՀԾՀ-ով, ներկայացման օրվա դրությամբ (մահացածները հաշվի չեն առնվում)",
+      "expression": "missing(ext.civil_family_ssns, doc.family_ssns) > 0",
+      "enabled": true
+    },
+    {
+      "id": "INT-R2",
+      "title": "Պաշտոնների անհամապատասխանություն հայտարարագրերին",
+      "description": "Եթե թեկնածուն հայտարարատու է, հարցաթերթիկի ներկա և նախորդ պաշտոնները պետք է նույնական լինեն նախորդ մի քանի տարվա հայտարարագրերի պաշտոններին. բացակայող կամ տարբեր պաշտոնը, հաստատությունը կամ ժամանակահատվածը (ամիս և տարի) ռիսկային է",
+      "expression": "missing(decl.positions, doc.work_positions_in_window) > 0 or missing(doc.work_positions_in_window, decl.positions) > 0",
+      "enabled": true
+    },
+    {
+      "id": "INT-R3",
+      "title": "Հանրային պաշտոն զբաղեցնող ազգականների անհամապատասխանություն",
+      "description": "Հարցաթերթիկում լրացված ազգականները պետք է լինեն նախորդ մի քանի տարվա հայտարարագրերում լրացված ազգականների ցանկում. հակառակ ուղղությունը չի ստուգվում, քանի որ հայտարարագրում նշվում են բոլոր մերձավոր ազգականները, իսկ հարցաթերթիկում՝ միայն հանրային պաշտոն զբաղեցնողները։ Համադրումը՝ անուն-ազգանվամբ (ազգականների ՀԾՀ չկա)",
+      "expression": "missing(doc.official_relatives_relativefullname, decl.relatives) > 0",
+      "enabled": true
+    },
+    {
+      "id": "INT-R4",
+      "title": "Կուսակցական անդամակցության անհամապատասխանություն",
+      "description": "Հարցաթերթիկի կուսակցական անդամակցության տվյալները պետք է նույնական լինեն հայտարարագրերի տվյալներին. բացակայությունը կամ տարբերությունը ռիսկային է (համեմատվում են անդամակցության փաստը և կուսակցության անվանումը. հարցաթերթիկից՝ միայն համեմատվող տարիներին գործած անդամակցությունները)",
+      "expression": "doc.party_membership_in_window != decl.has_party_membership or missing(decl.party_names, doc.party_names_in_window) > 0 or missing(doc.party_names_in_window, decl.party_names) > 0",
+      "enabled": true
+    },
+    {
+      "id": "INT-R5a",
+      "title": "Կարգապահական պատասխանատվություն («Այո» պատասխան)",
+      "description": "«Այո» պատասխանը կարգապահական պատասխանատվության ենթարկված լինելու հարցին",
+      "expression": "doc.has_disciplinary == 1",
+      "enabled": true
+    },
+    {
+      "id": "INT-R5b",
+      "title": "Կարգապահական պատասխանատվություն (բանալի բառեր)",
+      "description": "Լրացված տեքստում «ՀՀ սահմանը», «ապացույց կորցնել», «ձգձգել» բառերի առկայություն։ Բանալի բառերը որոնվում են միայն «Այո» պատասխանի դեպքում, ձեռքով լրացվող տեքստային դաշտերում. որոնումը՝ բառի մաս, առանց բառաձևերի (օր.՝ «ձգձգել» բառը չի գտնի «ձգձգվել»)",
+      "expression": "doc.has_disciplinary == 1 and keywords(var.kw_disciplinary, doc.disciplinary_liabilitytype, doc.disciplinary_basis, doc.disciplinary_info_circumstancesdescription, doc.disciplinary_info_appealinformationandgrounds, doc.disciplinary_info_appellationfinalresult) > 0",
+      "enabled": true
+    },
+    {
+      "id": "INT-R6",
+      "title": "Քրեական պատասխանատվություն և դատվածություն",
+      "description": "«Այո» պատասխան քրեական պատասխանատվության, դատվածության կամ հանված (մարված) դատվածության հարցերից որևէ մեկին",
+      "expression": "doc.has_criminal == 1 or doc.has_conviction == 1 or doc.has_conviction_revoked == 1",
+      "enabled": true
+    },
+    {
+      "id": "INT-R7a",
+      "title": "Քրեական հետապնդում չիրականացնելու/դադարեցնելու որոշում («Այո» պատասխան)",
+      "description": "«Այո» պատասխանը որոշման առկայության հարցին",
+      "expression": "doc.has_terminated_prosecution == 1",
+      "enabled": true
+    },
+    {
+      "id": "INT-R7b",
+      "title": "Քրեական հետապնդման դադարեցում (բանալի բառեր)",
+      "description": "Լրացված տեքստում «ոչ արդարացնող», «ոչ արդարացման», «ոչ ռեաբիլիտացնող», «բողոքի բացակայություն» բառերի առկայություն։ Բանալի բառերը որոնվում են միայն «Այո» պատասխանի դեպքում, ձեռքով լրացվող տեքստային դաշտերում. որոնումը՝ բառի մաս, առանց բառաձևերի (օր.՝ «ձգձգել» բառը չի գտնի «ձգձգվել»)",
+      "expression": "doc.has_terminated_prosecution == 1 and keywords(var.kw_prosecution, doc.prosecutions_prosecutiondecision) > 0",
+      "enabled": true
+    },
+    {
+      "id": "INT-R8a",
+      "title": "Վարչական պատասխանատվություն («Այո» պատասխան)",
+      "description": "«Այո» պատասխանը վարչական պատասխանատվության ենթարկված լինելու հարցին",
+      "expression": "doc.has_administrative == 1",
+      "enabled": true
+    },
+    {
+      "id": "INT-R8b",
+      "title": "Վարչական պատասխանատվությունների քանակ",
+      "description": "Հարցաթերթիկում նշված վարչական պատասխանատվությունների քանակը ≥ քանակի շեմ (1՝ առնվազն մեկ վարչական պատասխանատվություն)",
+      "expression": "doc.admin_count >= var.int_admin_count",
+      "enabled": true
+    },
+    {
+      "id": "INT-R8c",
+      "title": "Վարչական պատասխանատվություն (բանալի բառեր)",
+      "description": "Լրացված տեքստում «ոչ սթափ» բառի առկայություն։ Բանալի բառերը որոնվում են միայն «Այո» պատասխանի դեպքում, ձեռքով լրացվող տեքստային դաշտերում. որոնումը՝ բառի մաս, առանց բառաձևերի (օր.՝ «ձգձգել» բառը չի գտնի «ձգձգվել»)",
+      "expression": "doc.has_administrative == 1 and keywords(var.kw_administrative, doc.administrative_liabilitytype, doc.administrative_basis, doc.administrative_info_circumstancesdescription, doc.administrative_info_appealinformationandgrounds, doc.administrative_info_appellationfinalresult) > 0",
+      "enabled": true
+    },
+    {
+      "id": "INT-R9a",
+      "title": "Քաղաքացիական գործերին մասնակցություն («Այո» պատասխան)",
+      "description": "«Այո» պատասխանը քաղաքացիական գործերին մասնակցության հարցին",
+      "expression": "doc.has_civil == 1",
+      "enabled": true
+    },
+    {
+      "id": "INT-R9b",
+      "title": "Քաղաքացիական գործերի քանակ",
+      "description": "Հարցաթերթիկում նշված քաղաքացիական գործերի քանակը ≥ քանակի շեմ (1՝ առնվազն մեկ քաղաքացիական գործ)",
+      "expression": "doc.civil_count >= var.int_civil_count",
+      "enabled": true
+    },
+    {
+      "id": "INT-R9c",
+      "title": "Քաղաքացիական գործեր (բանալի բառեր)",
+      "description": "Լրացված տեքստում «սնանկություն», «ալիմենտ» բառերի առկայություն։ Բանալի բառերը որոնվում են միայն «Այո» պատասխանի դեպքում, ձեռքով լրացվող տեքստային դաշտերում. որոնումը՝ բառի մաս, առանց բառաձևերի (օր.՝ «ձգձգել» բառը չի գտնի «ձգձգվել»)",
+      "expression": "doc.has_civil == 1 and keywords(var.kw_civil, doc.civil_cases_requirement, doc.civil_cases_additionalinformation) > 0",
+      "enabled": true
+    },
+    {
+      "id": "INT-R10",
+      "title": "Քրեական ենթամշակույթին հարելու հնարավորություն",
+      "description": "«Այո» պատասխանը քրեական ենթամշակույթի հետ կապի հարցերից որևէ մեկին",
+      "expression": "doc.criminal_subculture_count > 0",
+      "enabled": true
+    },
+    {
+      "id": "INT-R11a",
+      "title": "Գույքային դրություն. կանխիկ դրամական միջոցներ",
+      "description": "Թեկնածուի և ընտանիքի անդամների կանխիկ դրամական միջոցների ընդհանուր գումարը գերազանցում է 5 մլն դրամը",
+      "expression": "doc.cash_total > var.cash_threshold",
+      "enabled": true
+    },
+    {
+      "id": "INT-R11b",
+      "title": "Գույքային դրություն. կանխիկ ընդդեմ անկանխիկ միջոցների",
+      "description": "Թեկնածուի և ընտանիքի անդամների կանխիկը գերազանցում է 5 մլն դրամը և առնվազն 3 անգամ գերազանցում է անկանխիկ միջոցները (բանկային մնացորդներ, էլեկտրոնային հաշիվներ, կրիպտոարժույթ, ավանդներ)",
+      "expression": "doc.cash_total > var.cash_threshold and doc.cash_total >= var.cash_ratio * doc.noncash_total",
+      "enabled": true
+    },
+    {
+      "id": "INT-R11c",
+      "title": "Գույքային դրություն. կանխիկի ծագման անհամապատասխանություն",
+      "description": "Կանխիկի տող, որի ծագման աղբյուրը նշված չէ կամ նշված է «Դրամական միջոցի մնացորդը փոքր է 5 մլն դրամից», մինչդեռ տողի կամ անձի կանխիկը գերազանցում է 5 մլն դրամը",
+      "expression": "doc.cash_origin_missing_count > 0",
+      "enabled": true
+    },
+    {
+      "id": "INT-R11d",
+      "title": "Գույքային դրություն. եկամուտներ ընդդեմ կենսաապահովման նվազագույնի",
+      "description": "Թեկնածուի և ընտանիքի անդամների ընթացիկ ժամանակահատվածի (հունվարի 1-ից մինչև լրացման ամսվան նախորդող ամսվա վերջը) եկամուտները փոքր են կենսաապահովման նվազագույն բյուջեից՝ բազմապատկած ամիսների և անձանց թվով",
+      "expression": "doc.income_months > 0 and doc.income_current < doc.income_months * var.min_living_budget * doc.persons",
+      "enabled": true
+    },
+    {
+      "id": "INT-R11e",
+      "title": "Գույքային դրություն. ձեռքբերումներ ընդդեմ եկամուտների",
+      "description": "Լրացման օրվան նախորդող 3 տարում գնված (ձեռքբերման եղանակ՝ «Գնում») սեփական անշարժ գույքի, տրանսպորտային միջոցների, թանկարժեք գույքի և արժեթղթերի գների գումարը գերազանցում է վերջին 3 տարվա և ընթացիկ ժամանակահատվածի եկամուտները (նվիրատվությամբ, ժառանգությամբ, «այլ» եղանակով և երրորդ անձի անունով գույքը չի հաշվվում)",
+      "expression": "doc.acquisitions_recent > doc.income_recent",
+      "enabled": true
+    },
+    {
+      "id": "INT-R11f",
+      "title": "Գույքային դրություն. երրորդ անձի անունով գույք",
+      "description": "Երրորդ անձի անունով գույք. ֆինանսական միջոցներ (կանխիկ, բանկային և էլեկտրոնային հաշիվներ, ավանդներ, փոխառություններ, արժեթղթեր)՝ «Այո» պատասխան կամ տող. անշարժ գույք, տրանսպորտ, թանկարժեք գույք՝ միայն ձեռքբերման գնով տող («90 օր և ավելի փաստացի տիրապետվող» պատասխանը, օր.՝ վարձով բնակարան կամ ընտանիքի մեքենա, չի հաշվվում)",
+      "expression": "doc.third_party_assets_count > 0",
+      "enabled": true
+    }
+  ]
+}

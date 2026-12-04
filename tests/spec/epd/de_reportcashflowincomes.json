@@ -1,0 +1,110 @@
+[
+  {
+    "entityid": 100396,
+    "parentid": 100395,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "type": 2,
+    "amount": 24682000
+  },
+  {
+    "entityid": 100397,
+    "parentid": 100395,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "type": 3,
+    "amount": 960000
+  },
+  {
+    "entityid": 100414,
+    "parentid": 100413,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "type": 2,
+    "amount": 24682000
+  },
+  {
+    "entityid": 100415,
+    "parentid": 100413,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "type": 3,
+    "amount": 960000
+  },
+  {
+    "entityid": 100433,
+    "parentid": 100432,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "type": 2,
+    "amount": 17500000
+  },
+  {
+    "entityid": 100434,
+    "parentid": 100432,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "type": 3,
+    "amount": 70000
+  },
+  {
+    "entityid": 100454,
+    "parentid": 100453,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "type": 2,
+    "amount": 13200000
+  },
+  {
+    "entityid": 100455,
+    "parentid": 100453,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "type": 3,
+    "amount": 250000
+  },
+  {
+    "entityid": 100469,
+    "parentid": 100468,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "type": 2,
+    "amount": 2600000
+  },
+  {
+    "entityid": 100470,
+    "parentid": 100468,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "type": 3,
+    "amount": 77000
+  },
+  {
+    "entityid": 100478,
+    "parentid": 100477,
+    "year": 2024,
+    "reporttype": 2,
+    "reportkind": 2,
+    "type": 2,
+    "amount": 6000000
+  },
+  {
+    "entityid": 100485,
+    "parentid": 100484,
+    "year": 2024,
+    "reporttype": 2,
+    "reportkind": 2,
+    "type": 2,
+    "amount": 1000000
+  }
+]

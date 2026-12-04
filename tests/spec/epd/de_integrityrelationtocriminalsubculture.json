@@ -1,0 +1,68 @@
+[
+  {
+    "entityid": 100502,
+    "instanceid": 500276,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500272,
+    "integritytype": 2,
+    "integritykind": 1,
+    "haverelation": 2,
+    "havefamilymemberrelation": 2
+  },
+  {
+    "entityid": 100521,
+    "instanceid": 500286,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500282,
+    "integritytype": 1,
+    "integritykind": 1,
+    "haverelation": 2,
+    "havefamilymemberrelation": 2
+  },
+  {
+    "entityid": 100549,
+    "instanceid": 500296,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500292,
+    "integritytype": 1,
+    "integritykind": 1,
+    "haverelation": 2,
+    "havefamilymemberrelation": 2
+  },
+  {
+    "entityid": 100568,
+    "instanceid": 500307,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500302,
+    "integritytype": 1,
+    "integritykind": 1,
+    "haverelation": 1,
+    "havefamilymemberrelation": 2
+  },
+  {
+    "entityid": 100592,
+    "instanceid": 500317,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500313,
+    "integritytype": 2,
+    "integritykind": 1,
+    "haverelation": 2,
+    "havefamilymemberrelation": 2
+  },
+  {
+    "entityid": 100611,
+    "instanceid": 500327,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500323,
+    "integritytype": 1,
+    "integritykind": 1,
+    "haverelation": 2,
+    "havefamilymemberrelation": 2
+  }
+]

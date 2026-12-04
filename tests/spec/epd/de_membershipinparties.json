@@ -1,0 +1,52 @@
+[
+  {
+    "entityid": 100186,
+    "instanceid": 500101,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500096,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasmembership": 2
+  },
+  {
+    "entityid": 100201,
+    "instanceid": 500108,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500103,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasmembership": 2
+  },
+  {
+    "entityid": 100228,
+    "instanceid": 500122,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500119,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasmembership": 1
+  },
+  {
+    "entityid": 100238,
+    "instanceid": 500127,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500124,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasmembership": 1
+  },
+  {
+    "entityid": 100249,
+    "instanceid": 500132,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500129,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasmembership": 1
+  }
+]

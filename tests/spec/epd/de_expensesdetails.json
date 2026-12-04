@@ -1,0 +1,53 @@
+[
+  {
+    "entityid": 100083,
+    "parentid": 100082,
+    "tabtype": null,
+    "profile": 500040,
+    "familymembertype": null,
+    "datafillingoption": 1,
+    "status": null,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "expensetype": 3,
+    "expensesummary": "Որդու մասնավոր դպրոցի վարձ",
+    "amount_amount": 1200000,
+    "amount_currencyid": 2,
+    "amount_timestamp": "2026-03-16T00:00:00",
+    "amount_ratetodefault": 1
+  },
+  {
+    "entityid": 100135,
+    "parentid": 100134,
+    "tabtype": null,
+    "profile": 500067,
+    "familymembertype": null,
+    "datafillingoption": 1,
+    "status": null,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "expensetype": 1,
+    "expensesummary": "Հանգստի ավիատոմսեր",
+    "amount_amount": 2500,
+    "amount_currencyid": 3,
+    "amount_timestamp": "2026-03-27T00:00:00",
+    "amount_ratetodefault": 421.6
+  },
+  {
+    "entityid": 100136,
+    "parentid": 100134,
+    "tabtype": null,
+    "profile": 500067,
+    "familymembertype": null,
+    "datafillingoption": 1,
+    "status": null,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "expensetype": 6,
+    "expensesummary": "Բնակարանի վերանորոգում",
+    "amount_amount": 800000,
+    "amount_currencyid": 2,
+    "amount_timestamp": "2026-03-27T00:00:00",
+    "amount_ratetodefault": 1
+  }
+]

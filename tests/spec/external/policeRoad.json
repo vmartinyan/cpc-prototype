@@ -1,0 +1,851 @@
+{
+  "endpoint": "police-road.get_vehicle_info",
+  "pairs": [
+    {
+      "request": {
+        "rp_get_vehicle_info_request": {
+          "by_person_psn": {
+            "psn": "0000101925"
+          }
+        }
+      },
+      "response": {
+        "rp_get_vehicle_info_response": {
+          "rp_vehicles": [
+            {
+              "rp_vehicle": {
+                "fuel": "Բենզին",
+                "cert_num": "CERT-R000123",
+                "released": "2018",
+                "model_name": "TOYOTA CAMRY",
+                "engine_type": "ՆԱՇ",
+                "number_copy": "",
+                "vehicle_vin": "JTNB11HK0J3000123",
+                "vehicle_make": "TOYOTA",
+                "vehicle_type": "Մարդատար",
+                "owner_cert_id": "OWN-R000123",
+                "vehicle_color": "Սև",
+                "vehicle_group": "M1",
+                "vehicle_model": "CAMRY",
+                "yellow_number": {
+                  "name": "",
+                  "number": "",
+                  "tax_id": "",
+                  "address": {
+                    "apt": "",
+                    "email": "",
+                    "house": "",
+                    "phone": "",
+                    "mobile": "",
+                    "street1": "",
+                    "street2": "",
+                    "website": "",
+                    "postcode": "",
+                    "province": "",
+                    "city_town": "",
+                    "community": "",
+                    "country_id": "",
+                    "house_type": "",
+                    "city_town_code": ""
+                  },
+                  "reg_num": "",
+                  "cert_num": "",
+                  "end_date": ""
+                },
+                "vehicle_number": "35 OO 123",
+                "vehicle_weight": "1550",
+                "vehicle_reg_num": "R000123",
+                "vehicle_type_id": 1,
+                "rp_vehicle_holder": {
+                  "psn": "0000101925",
+                  "gender": "M",
+                  "last_name": "ՀՈՎՀԱՆՆԻՍՅԱՆ",
+                  "birth_date": "25/07/1975",
+                  "first_name": "ԱՐՄԵՆ",
+                  "patronic_name": "ԳԱԳԻԿԻ",
+                  "country_code_a2": "AM",
+                  "pvd_document_type": "ID card",
+                  "rp_person_is_legal_entity": false,
+                  "rp_vehicle_holder_address": {
+                    "region": "ԵՐԵՎԱՆ",
+                    "br_email": "",
+                    "br_phone": "",
+                    "building": "",
+                    "apartment": "",
+                    "br_mobile": "",
+                    "community": "",
+                    "br_website": "",
+                    "postal_index": "",
+                    "building_type": "",
+                    "residence_code": "",
+                    "br_address_line_1": "",
+                    "br_address_line_2": "",
+                    "residence": "ԵՐԵՎԱՆ"
+                  },
+                  "holder_registration_address": {
+                    "region": "ԵՐԵՎԱՆ",
+                    "street": "",
+                    "building": "",
+                    "apartment": "",
+                    "community": "",
+                    "residence": "ԵՐԵՎԱՆ",
+                    "building_type": ""
+                  },
+                  "br_nationality_country_code_a2": "AM",
+                  "rp_entity_identification_number": ""
+                },
+                "rp_vehicle_owners": [
+                  {
+                    "rp_vehicle_owner": {
+                      "psn": "0000101925",
+                      "gender": "M",
+                      "last_name": "ՀՈՎՀԱՆՆԻՍՅԱՆ",
+                      "residence": "ԵՐԵՎԱՆ",
+                      "birth_date": "25/07/1975",
+                      "first_name": "ԱՐՄԵՆ",
+                      "rp_is_holder": true,
+                      "patronic_name": "ԳԱԳԻԿԻ",
+                      "pvd_document_type": "ID card",
+                      "rp_owner_joined_date": "2018-07-12",
+                      "rp_vehicle_owner_share": "1/1",
+                      "rp_vehicle_owner_address": {
+                        "region": "ԵՐԵՎԱՆ",
+                        "br_email": "",
+                        "br_phone": "",
+                        "building": "",
+                        "apartment": "",
+                        "br_mobile": "",
+                        "community": "",
+                        "br_website": "",
+                        "postal_index": "",
+                        "building_type": "",
+                        "residence_code": "",
+                        "br_address_line_1": "",
+                        "br_address_line_2": "",
+                        "country_code_a2": "AM"
+                      },
+                      "rp_person_is_legal_entity": false,
+                      "rp_nationality_country_code_a2": "AM",
+                      "rp_entity_identification_number": ""
+                    }
+                  }
+                ],
+                "vehicle_body_type": "Սեդան",
+                "vehicle_engine_hp": 180,
+                "vehicle_fuel_type": "Բենզին",
+                "vehicle_is_blocked": false,
+                "vehicle_max_weight": "2000",
+                "vehicle_model_code": "",
+                "vehicle_plate_type": "Ստանդարտ",
+                "vehicle_body_number": "JTNB11HK0J3000123",
+                "vehicle_is_inactive": false,
+                "vehicle_created_date": "2018-07-12",
+                "vehicle_engine_power": 132,
+                "vehicle_release_date": "2018-01-01",
+                "vehicle_engine_number": "ENG-R000123",
+                "vehicle_special_notes": "",
+                "vehicle_chassis_number": "",
+                "vehicle_recording_date": "2018-07-12",
+                "vehicle_transit_number": "",
+                "vehicle_temporary_number": "",
+                "vehicle_recording_out_date": "",
+                "vehicle_registration_status": "Հաշվառված",
+                "rp_vehicle_insurance_details": {
+                  "vehicle_insurance_company": "Ապահովագրական ընկերություն",
+                  "vehicle_insurance_end_date": "2026-04-30",
+                  "vehicle_insurance_start_date": "2025-05-01"
+                },
+                "vehicle_owner_certificate_number": "OWN-R000123",
+                "vehicle_registration_certificate_number": "CERT-R000123"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "rp_get_vehicle_info_request": {
+          "by_person_psn": {
+            "psn": "0000100112"
+          }
+        }
+      },
+      "response": {
+        "rp_get_vehicle_info_response": {
+          "rp_vehicles": [
+            {
+              "rp_vehicle": {
+                "fuel": "Բենզին",
+                "cert_num": "CERT-R000456",
+                "released": "2020",
+                "model_name": "BMW X5",
+                "engine_type": "ՆԱՇ",
+                "number_copy": "",
+                "vehicle_vin": "WBACV61010LL00456",
+                "vehicle_make": "BMW",
+                "vehicle_type": "Մարդատար",
+                "owner_cert_id": "OWN-R000456",
+                "vehicle_color": "Սև",
+                "vehicle_group": "M1",
+                "vehicle_model": "X5",
+                "yellow_number": {
+                  "name": "",
+                  "number": "",
+                  "tax_id": "",
+                  "address": {
+                    "apt": "",
+                    "email": "",
+                    "house": "",
+                    "phone": "",
+                    "mobile": "",
+                    "street1": "",
+                    "street2": "",
+                    "website": "",
+                    "postcode": "",
+                    "province": "",
+                    "city_town": "",
+                    "community": "",
+                    "country_id": "",
+                    "house_type": "",
+                    "city_town_code": ""
+                  },
+                  "reg_num": "",
+                  "cert_num": "",
+                  "end_date": ""
+                },
+                "vehicle_number": "77 XX 777",
+                "vehicle_weight": "1550",
+                "vehicle_reg_num": "R000456",
+                "vehicle_type_id": 1,
+                "rp_vehicle_holder": {
+                  "psn": "0000100112",
+                  "gender": "M",
+                  "last_name": "ՄԿՐՏՉՅԱՆ",
+                  "birth_date": "03/06/1980",
+                  "first_name": "ՏԻԳՐԱՆ",
+                  "patronic_name": "ՍԱՄՎԵԼԻ",
+                  "country_code_a2": "AM",
+                  "pvd_document_type": "ID card",
+                  "rp_person_is_legal_entity": false,
+                  "rp_vehicle_holder_address": {
+                    "region": "ԵՐԵՎԱՆ",
+                    "br_email": "",
+                    "br_phone": "",
+                    "building": "",
+                    "apartment": "",
+                    "br_mobile": "",
+                    "community": "",
+                    "br_website": "",
+                    "postal_index": "",
+                    "building_type": "",
+                    "residence_code": "",
+                    "br_address_line_1": "",
+                    "br_address_line_2": "",
+                    "residence": "ԵՐԵՎԱՆ"
+                  },
+                  "holder_registration_address": {
+                    "region": "ԵՐԵՎԱՆ",
+                    "street": "",
+                    "building": "",
+                    "apartment": "",
+                    "community": "",
+                    "residence": "ԵՐԵՎԱՆ",
+                    "building_type": ""
+                  },
+                  "br_nationality_country_code_a2": "AM",
+                  "rp_entity_identification_number": ""
+                },
+                "rp_vehicle_owners": [
+                  {
+                    "rp_vehicle_owner": {
+                      "psn": "0000100112",
+                      "gender": "M",
+                      "last_name": "ՄԿՐՏՉՅԱՆ",
+                      "residence": "ԵՐԵՎԱՆ",
+                      "birth_date": "03/06/1980",
+                      "first_name": "ՏԻԳՐԱՆ",
+                      "rp_is_holder": true,
+                      "patronic_name": "ՍԱՄՎԵԼԻ",
+                      "pvd_document_type": "ID card",
+                      "rp_owner_joined_date": "2025-08-30",
+                      "rp_vehicle_owner_share": "1/1",
+                      "rp_vehicle_owner_address": {
+                        "region": "ԵՐԵՎԱՆ",
+                        "br_email": "",
+                        "br_phone": "",
+                        "building": "",
+                        "apartment": "",
+                        "br_mobile": "",
+                        "community": "",
+                        "br_website": "",
+                        "postal_index": "",
+                        "building_type": "",
+                        "residence_code": "",
+                        "br_address_line_1": "",
+                        "br_address_line_2": "",
+                        "country_code_a2": "AM"
+                      },
+                      "rp_person_is_legal_entity": false,
+                      "rp_nationality_country_code_a2": "AM",
+                      "rp_entity_identification_number": ""
+                    }
+                  }
+                ],
+                "vehicle_body_type": "Ամենագնաց",
+                "vehicle_engine_hp": 340,
+                "vehicle_fuel_type": "Բենզին",
+                "vehicle_is_blocked": false,
+                "vehicle_max_weight": "2000",
+                "vehicle_model_code": "",
+                "vehicle_plate_type": "Ստանդարտ",
+                "vehicle_body_number": "WBACV61010LL00456",
+                "vehicle_is_inactive": false,
+                "vehicle_created_date": "2025-08-30",
+                "vehicle_engine_power": 250,
+                "vehicle_release_date": "2020-01-01",
+                "vehicle_engine_number": "ENG-R000456",
+                "vehicle_special_notes": "",
+                "vehicle_chassis_number": "",
+                "vehicle_recording_date": "2025-08-30",
+                "vehicle_transit_number": "",
+                "vehicle_temporary_number": "",
+                "vehicle_recording_out_date": "",
+                "vehicle_registration_status": "Հաշվառված",
+                "rp_vehicle_insurance_details": {
+                  "vehicle_insurance_company": "Ապահովագրական ընկերություն",
+                  "vehicle_insurance_end_date": "2026-04-30",
+                  "vehicle_insurance_start_date": "2025-05-01"
+                },
+                "vehicle_owner_certificate_number": "OWN-R000456",
+                "vehicle_registration_certificate_number": "CERT-R000456",
+                "lenders": [
+                  {
+                    "lender": {
+                      "psn": "",
+                      "sex": "",
+                      "place": "",
+                      "shares": "18000000",
+                      "address": {
+                        "apt": "",
+                        "email": "",
+                        "house": "",
+                        "phone": "",
+                        "mobile": "",
+                        "street1": "",
+                        "street2": "",
+                        "website": "",
+                        "postcode": "",
+                        "province": "",
+                        "city_town": "",
+                        "community": "",
+                        "addr_descr": "Արդշինբանկ",
+                        "country_id": "AM",
+                        "house_type": ""
+                      },
+                      "currency": "AMD",
+                      "last_name": "",
+                      "first_name": "",
+                      "joined_date": "2025-08-30",
+                      "middle_name": "",
+                      "document_type": "",
+                      "allowed_lending": false,
+                      "is_legal_entity": true,
+                      "identification_no": "02520018",
+                      "nationality_country_id": "AM"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "rp_get_vehicle_info_request": {
+          "by_person_psn": {
+            "psn": "0000101148"
+          }
+        }
+      },
+      "response": {
+        "rp_get_vehicle_info_response": {
+          "rp_vehicles": [
+            {
+              "rp_vehicle": {
+                "fuel": "Բենզին",
+                "cert_num": "CERT-R000789",
+                "released": "2014",
+                "model_name": "KIA RIO",
+                "engine_type": "ՆԱՇ",
+                "number_copy": "",
+                "vehicle_vin": "KNADN512AE6000789",
+                "vehicle_make": "KIA",
+                "vehicle_type": "Մարդատար",
+                "owner_cert_id": "OWN-R000789",
+                "vehicle_color": "Սև",
+                "vehicle_group": "M1",
+                "vehicle_model": "RIO",
+                "yellow_number": {
+                  "name": "",
+                  "number": "",
+                  "tax_id": "",
+                  "address": {
+                    "apt": "",
+                    "email": "",
+                    "house": "",
+                    "phone": "",
+                    "mobile": "",
+                    "street1": "",
+                    "street2": "",
+                    "website": "",
+                    "postcode": "",
+                    "province": "",
+                    "city_town": "",
+                    "community": "",
+                    "country_id": "",
+                    "house_type": "",
+                    "city_town_code": ""
+                  },
+                  "reg_num": "",
+                  "cert_num": "",
+                  "end_date": ""
+                },
+                "vehicle_number": "12 AB 345",
+                "vehicle_weight": "1550",
+                "vehicle_reg_num": "R000789",
+                "vehicle_type_id": 1,
+                "rp_vehicle_holder": {
+                  "psn": "0000101148",
+                  "gender": "F",
+                  "last_name": "ԱՎԵՏԻՍՅԱՆ",
+                  "birth_date": "15/01/1987",
+                  "first_name": "ՆԱՐԻՆԵ",
+                  "patronic_name": "ՀՐԱՉՅԱՅԻ",
+                  "country_code_a2": "AM",
+                  "pvd_document_type": "ID card",
+                  "rp_person_is_legal_entity": false,
+                  "rp_vehicle_holder_address": {
+                    "region": "ԵՐԵՎԱՆ",
+                    "br_email": "",
+                    "br_phone": "",
+                    "building": "",
+                    "apartment": "",
+                    "br_mobile": "",
+                    "community": "",
+                    "br_website": "",
+                    "postal_index": "",
+                    "building_type": "",
+                    "residence_code": "",
+                    "br_address_line_1": "",
+                    "br_address_line_2": "",
+                    "residence": "ԵՐԵՎԱՆ"
+                  },
+                  "holder_registration_address": {
+                    "region": "ԵՐԵՎԱՆ",
+                    "street": "",
+                    "building": "",
+                    "apartment": "",
+                    "community": "",
+                    "residence": "ԵՐԵՎԱՆ",
+                    "building_type": ""
+                  },
+                  "br_nationality_country_code_a2": "AM",
+                  "rp_entity_identification_number": ""
+                },
+                "rp_vehicle_owners": [
+                  {
+                    "rp_vehicle_owner": {
+                      "psn": "0000101148",
+                      "gender": "F",
+                      "last_name": "ԱՎԵՏԻՍՅԱՆ",
+                      "residence": "ԵՐԵՎԱՆ",
+                      "birth_date": "15/01/1987",
+                      "first_name": "ՆԱՐԻՆԵ",
+                      "rp_is_holder": true,
+                      "patronic_name": "ՀՐԱՉՅԱՅԻ",
+                      "pvd_document_type": "ID card",
+                      "rp_owner_joined_date": "2016-03-01",
+                      "rp_vehicle_owner_share": "1/1",
+                      "rp_vehicle_owner_address": {
+                        "region": "ԵՐԵՎԱՆ",
+                        "br_email": "",
+                        "br_phone": "",
+                        "building": "",
+                        "apartment": "",
+                        "br_mobile": "",
+                        "community": "",
+                        "br_website": "",
+                        "postal_index": "",
+                        "building_type": "",
+                        "residence_code": "",
+                        "br_address_line_1": "",
+                        "br_address_line_2": "",
+                        "country_code_a2": "AM"
+                      },
+                      "rp_person_is_legal_entity": false,
+                      "rp_nationality_country_code_a2": "AM",
+                      "rp_entity_identification_number": ""
+                    }
+                  }
+                ],
+                "vehicle_body_type": "Սեդան",
+                "vehicle_engine_hp": 180,
+                "vehicle_fuel_type": "Բենզին",
+                "vehicle_is_blocked": false,
+                "vehicle_max_weight": "2000",
+                "vehicle_model_code": "",
+                "vehicle_plate_type": "Ստանդարտ",
+                "vehicle_body_number": "KNADN512AE6000789",
+                "vehicle_is_inactive": true,
+                "vehicle_created_date": "2016-03-01",
+                "vehicle_engine_power": 132,
+                "vehicle_release_date": "2014-01-01",
+                "vehicle_engine_number": "ENG-R000789",
+                "vehicle_special_notes": "",
+                "vehicle_chassis_number": "",
+                "vehicle_recording_date": "2016-03-01",
+                "vehicle_transit_number": "",
+                "vehicle_temporary_number": "",
+                "vehicle_recording_out_date": "2025-04-02",
+                "vehicle_registration_status": "Հանված է հաշվառումից",
+                "rp_vehicle_insurance_details": {
+                  "vehicle_insurance_company": "Ապահովագրական ընկերություն",
+                  "vehicle_insurance_end_date": "2026-04-30",
+                  "vehicle_insurance_start_date": "2025-05-01"
+                },
+                "vehicle_owner_certificate_number": "OWN-R000789",
+                "vehicle_registration_certificate_number": "CERT-R000789"
+              }
+            },
+            {
+              "rp_vehicle": {
+                "fuel": "Բենզին",
+                "cert_num": "CERT-R000321",
+                "released": "2019",
+                "model_name": "HYUNDAI TUCSON",
+                "engine_type": "ՆԱՇ",
+                "number_copy": "",
+                "vehicle_vin": "KMHJ381ABKU000321",
+                "vehicle_make": "HYUNDAI",
+                "vehicle_type": "Մարդատար",
+                "owner_cert_id": "OWN-R000321",
+                "vehicle_color": "Սև",
+                "vehicle_group": "M1",
+                "vehicle_model": "TUCSON",
+                "yellow_number": {
+                  "name": "",
+                  "number": "",
+                  "tax_id": "",
+                  "address": {
+                    "apt": "",
+                    "email": "",
+                    "house": "",
+                    "phone": "",
+                    "mobile": "",
+                    "street1": "",
+                    "street2": "",
+                    "website": "",
+                    "postcode": "",
+                    "province": "",
+                    "city_town": "",
+                    "community": "",
+                    "country_id": "",
+                    "house_type": "",
+                    "city_town_code": ""
+                  },
+                  "reg_num": "",
+                  "cert_num": "",
+                  "end_date": ""
+                },
+                "vehicle_number": "01 HT 019",
+                "vehicle_weight": "1550",
+                "vehicle_reg_num": "R000321",
+                "vehicle_type_id": 1,
+                "rp_vehicle_holder": {
+                  "psn": "0000101148",
+                  "gender": "F",
+                  "last_name": "ԱՎԵՏԻՍՅԱՆ",
+                  "birth_date": "15/01/1987",
+                  "first_name": "ՆԱՐԻՆԵ",
+                  "patronic_name": "ՀՐԱՉՅԱՅԻ",
+                  "country_code_a2": "AM",
+                  "pvd_document_type": "ID card",
+                  "rp_person_is_legal_entity": false,
+                  "rp_vehicle_holder_address": {
+                    "region": "ԵՐԵՎԱՆ",
+                    "br_email": "",
+                    "br_phone": "",
+                    "building": "",
+                    "apartment": "",
+                    "br_mobile": "",
+                    "community": "",
+                    "br_website": "",
+                    "postal_index": "",
+                    "building_type": "",
+                    "residence_code": "",
+                    "br_address_line_1": "",
+                    "br_address_line_2": "",
+                    "residence": "ԵՐԵՎԱՆ"
+                  },
+                  "holder_registration_address": {
+                    "region": "ԵՐԵՎԱՆ",
+                    "street": "",
+                    "building": "",
+                    "apartment": "",
+                    "community": "",
+                    "residence": "ԵՐԵՎԱՆ",
+                    "building_type": ""
+                  },
+                  "br_nationality_country_code_a2": "AM",
+                  "rp_entity_identification_number": ""
+                },
+                "rp_vehicle_owners": [
+                  {
+                    "rp_vehicle_owner": {
+                      "psn": "0000101148",
+                      "gender": "F",
+                      "last_name": "ԱՎԵՏԻՍՅԱՆ",
+                      "residence": "ԵՐԵՎԱՆ",
+                      "birth_date": "15/01/1987",
+                      "first_name": "ՆԱՐԻՆԵ",
+                      "rp_is_holder": true,
+                      "patronic_name": "ՀՐԱՉՅԱՅԻ",
+                      "pvd_document_type": "ID card",
+                      "rp_owner_joined_date": "2025-04-20",
+                      "rp_vehicle_owner_share": "1/1",
+                      "rp_vehicle_owner_address": {
+                        "region": "ԵՐԵՎԱՆ",
+                        "br_email": "",
+                        "br_phone": "",
+                        "building": "",
+                        "apartment": "",
+                        "br_mobile": "",
+                        "community": "",
+                        "br_website": "",
+                        "postal_index": "",
+                        "building_type": "",
+                        "residence_code": "",
+                        "br_address_line_1": "",
+                        "br_address_line_2": "",
+                        "country_code_a2": "AM"
+                      },
+                      "rp_person_is_legal_entity": false,
+                      "rp_nationality_country_code_a2": "AM",
+                      "rp_entity_identification_number": ""
+                    }
+                  }
+                ],
+                "vehicle_body_type": "Ամենագնաց",
+                "vehicle_engine_hp": 180,
+                "vehicle_fuel_type": "Բենզին",
+                "vehicle_is_blocked": false,
+                "vehicle_max_weight": "2000",
+                "vehicle_model_code": "",
+                "vehicle_plate_type": "Ստանդարտ",
+                "vehicle_body_number": "KMHJ381ABKU000321",
+                "vehicle_is_inactive": false,
+                "vehicle_created_date": "2025-04-20",
+                "vehicle_engine_power": 132,
+                "vehicle_release_date": "2019-01-01",
+                "vehicle_engine_number": "ENG-R000321",
+                "vehicle_special_notes": "",
+                "vehicle_chassis_number": "",
+                "vehicle_recording_date": "2025-04-20",
+                "vehicle_transit_number": "",
+                "vehicle_temporary_number": "",
+                "vehicle_recording_out_date": "",
+                "vehicle_registration_status": "Հաշվառված",
+                "rp_vehicle_insurance_details": {
+                  "vehicle_insurance_company": "Ապահովագրական ընկերություն",
+                  "vehicle_insurance_end_date": "2026-04-30",
+                  "vehicle_insurance_start_date": "2025-05-01"
+                },
+                "vehicle_owner_certificate_number": "OWN-R000321",
+                "vehicle_registration_certificate_number": "CERT-R000321"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "rp_get_vehicle_info_request": {
+          "by_person_psn": {
+            "psn": "0000101000"
+          }
+        }
+      },
+      "response": {
+        "rp_get_vehicle_info_response": {
+          "rp_vehicles": [
+            {
+              "rp_vehicle": {
+                "fuel": "Բենզին",
+                "cert_num": "CERT-R000654",
+                "released": "2021",
+                "model_name": "TOYOTA LAND CRUISER PRADO",
+                "engine_type": "ՆԱՇ",
+                "number_copy": "",
+                "vehicle_vin": "JTEBR3FJ10K000654",
+                "vehicle_make": "TOYOTA",
+                "vehicle_type": "Մարդատար",
+                "owner_cert_id": "OWN-R000654",
+                "vehicle_color": "Սև",
+                "vehicle_group": "M1",
+                "vehicle_model": "LAND CRUISER PRADO",
+                "yellow_number": {
+                  "name": "",
+                  "number": "",
+                  "tax_id": "",
+                  "address": {
+                    "apt": "",
+                    "email": "",
+                    "house": "",
+                    "phone": "",
+                    "mobile": "",
+                    "street1": "",
+                    "street2": "",
+                    "website": "",
+                    "postcode": "",
+                    "province": "",
+                    "city_town": "",
+                    "community": "",
+                    "country_id": "",
+                    "house_type": "",
+                    "city_town_code": ""
+                  },
+                  "reg_num": "",
+                  "cert_num": "",
+                  "end_date": ""
+                },
+                "vehicle_number": "99 GG 999",
+                "vehicle_weight": "1550",
+                "vehicle_reg_num": "R000654",
+                "vehicle_type_id": 1,
+                "rp_vehicle_holder": {
+                  "psn": "0000101000",
+                  "gender": "M",
+                  "last_name": "ԵՂԻԱԶԱՐՅԱՆ",
+                  "birth_date": "14/04/1976",
+                  "first_name": "ԳՈՌ",
+                  "patronic_name": "ՄԱՐՏԻՆԻ",
+                  "country_code_a2": "AM",
+                  "pvd_document_type": "ID card",
+                  "rp_person_is_legal_entity": false,
+                  "rp_vehicle_holder_address": {
+                    "region": "ԵՐԵՎԱՆ",
+                    "br_email": "",
+                    "br_phone": "",
+                    "building": "",
+                    "apartment": "",
+                    "br_mobile": "",
+                    "community": "",
+                    "br_website": "",
+                    "postal_index": "",
+                    "building_type": "",
+                    "residence_code": "",
+                    "br_address_line_1": "",
+                    "br_address_line_2": "",
+                    "residence": "ԵՐԵՎԱՆ"
+                  },
+                  "holder_registration_address": {
+                    "region": "ԵՐԵՎԱՆ",
+                    "street": "",
+                    "building": "",
+                    "apartment": "",
+                    "community": "",
+                    "residence": "ԵՐԵՎԱՆ",
+                    "building_type": ""
+                  },
+                  "br_nationality_country_code_a2": "AM",
+                  "rp_entity_identification_number": ""
+                },
+                "rp_vehicle_owners": [
+                  {
+                    "rp_vehicle_owner": {
+                      "psn": "0000101000",
+                      "gender": "M",
+                      "last_name": "ԵՂԻԱԶԱՐՅԱՆ",
+                      "residence": "ԵՐԵՎԱՆ",
+                      "birth_date": "14/04/1976",
+                      "first_name": "ԳՈՌ",
+                      "rp_is_holder": true,
+                      "patronic_name": "ՄԱՐՏԻՆԻ",
+                      "pvd_document_type": "ID card",
+                      "rp_owner_joined_date": "2021-05-05",
+                      "rp_vehicle_owner_share": "1/1",
+                      "rp_vehicle_owner_address": {
+                        "region": "ԵՐԵՎԱՆ",
+                        "br_email": "",
+                        "br_phone": "",
+                        "building": "",
+                        "apartment": "",
+                        "br_mobile": "",
+                        "community": "",
+                        "br_website": "",
+                        "postal_index": "",
+                        "building_type": "",
+                        "residence_code": "",
+                        "br_address_line_1": "",
+                        "br_address_line_2": "",
+                        "country_code_a2": "AM"
+                      },
+                      "rp_person_is_legal_entity": false,
+                      "rp_nationality_country_code_a2": "AM",
+                      "rp_entity_identification_number": ""
+                    }
+                  }
+                ],
+                "vehicle_body_type": "Ամենագնաց",
+                "vehicle_engine_hp": 280,
+                "vehicle_fuel_type": "Բենզին",
+                "vehicle_is_blocked": false,
+                "vehicle_max_weight": "2000",
+                "vehicle_model_code": "",
+                "vehicle_plate_type": "Ստանդարտ",
+                "vehicle_body_number": "JTEBR3FJ10K000654",
+                "vehicle_is_inactive": true,
+                "vehicle_created_date": "2021-05-05",
+                "vehicle_engine_power": 206,
+                "vehicle_release_date": "2021-01-01",
+                "vehicle_engine_number": "ENG-R000654",
+                "vehicle_special_notes": "",
+                "vehicle_chassis_number": "",
+                "vehicle_recording_date": "2021-05-05",
+                "vehicle_transit_number": "",
+                "vehicle_temporary_number": "",
+                "vehicle_recording_out_date": "2025-09-02",
+                "vehicle_registration_status": "Հանված է հաշվառումից",
+                "rp_vehicle_insurance_details": {
+                  "vehicle_insurance_company": "Ապահովագրական ընկերություն",
+                  "vehicle_insurance_end_date": "2026-04-30",
+                  "vehicle_insurance_start_date": "2025-05-01"
+                },
+                "vehicle_owner_certificate_number": "OWN-R000654",
+                "vehicle_registration_certificate_number": "CERT-R000654"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "rp_get_vehicle_info_request": {
+          "by_person_psn": {
+            "psn": "0000100445"
+          }
+        }
+      },
+      "response": {
+        "rp_get_vehicle_info_response": {
+          "rp_vehicles": []
+        }
+      }
+    }
+  ]
+}

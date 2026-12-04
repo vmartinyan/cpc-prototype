@@ -1,0 +1,2246 @@
+{
+  "note": "Նախատիպի արդյունքները mock EPD-ի (tests/spec/epd, tests/spec/external) և tests/spec/rules-ի վրա, լռելյայն վիճակով (փոփոխականների սկզբնական արժեքներ, ցուցադրական տույժեր, բոլոր ծառայությունները հասանելի)",
+  "units": [
+    {
+      "code": "GF-001",
+      "year": 2024,
+      "risky": false,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 25000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "not_fired",
+          "values": {
+            "doc.count_prev_year": 0
+          }
+        },
+        "GIF-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.value_prev_year": 0
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 25000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 15000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 25000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Կարեն Սողոմոնյան"
+            ],
+            "decl.contract_parties": [
+              "Երևանի քաղաքապետարան"
+            ],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 0,
+            "doc.giver_name": [
+              "Կարեն Սողոմոնյան"
+            ],
+            "ext.civil_kin_names": [
+              "Մհեր Խաչատրյան",
+              "Մհեր Սարգսի Խաչատրյան",
+              "Ալվարդ Խաչատրյան",
+              "Ալվարդ Վարդանի Խաչատրյան",
+              "Հայկ Խաչատրյան",
+              "Հայկ Մհերի Խաչատրյան"
+            ],
+            "common(doc.giver_name, ext.civil_kin_names)": 0
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-002",
+      "year": 2024,
+      "risky": false,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 30000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "not_fired",
+          "values": {
+            "doc.count_prev_year": 0
+          }
+        },
+        "GIF-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.value_prev_year": 0
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 30000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 15000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 30000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Կրթական զարգացման հիմնադրամ"
+            ],
+            "decl.contract_parties": [
+              "Երևանի քաղաքապետարան"
+            ],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-003",
+      "year": 2024,
+      "risky": false,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 40000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "not_fired",
+          "values": {
+            "doc.count_prev_year": 0
+          }
+        },
+        "GIF-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.value_prev_year": 0
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 40000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 15000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 40000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "«Բիլդ Գրուպ» ՍՊԸ"
+            ],
+            "decl.contract_parties": [
+              "Երևանի քաղաքապետարան"
+            ],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-004",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 600000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "fired",
+          "values": {
+            "doc.count_prev_year": 3,
+            "doc.count_year": 10,
+            "var.gift_count_growth": 1.5
+          }
+        },
+        "GIF-R3": {
+          "status": "fired",
+          "values": {
+            "doc.value_prev_year": 95000,
+            "doc.value_year": 2340000,
+            "var.gift_value_growth": 1.5
+          }
+        },
+        "GIF-R4": {
+          "status": "fired",
+          "values": {
+            "doc.amount_amd": 600000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 100000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 600000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Կրթական զարգացման հիմնադրամ"
+            ],
+            "decl.contract_parties": [
+              "Երևանի քաղաքապետարան",
+              "ՀՀ ֆինանսների նախարարություն"
+            ],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-005",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 150000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "fired",
+          "values": {
+            "doc.count_prev_year": 3,
+            "doc.count_year": 10,
+            "var.gift_count_growth": 1.5
+          }
+        },
+        "GIF-R3": {
+          "status": "fired",
+          "values": {
+            "doc.value_prev_year": 95000,
+            "doc.value_year": 2340000,
+            "var.gift_value_growth": 1.5
+          }
+        },
+        "GIF-R4": {
+          "status": "fired",
+          "values": {
+            "doc.amount_amd": 150000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 18000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 150000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "fired",
+          "values": {
+            "doc.giver_name": [
+              "Երևանի քաղաքապետարան"
+            ],
+            "decl.contract_parties": [
+              "Երևանի քաղաքապետարան",
+              "ՀՀ ֆինանսների նախարարություն"
+            ],
+            "common(doc.giver_name, decl.contract_parties)": 1
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-006",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 450000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "fired",
+          "values": {
+            "doc.count_prev_year": 3,
+            "doc.count_year": 10,
+            "var.gift_count_growth": 1.5
+          }
+        },
+        "GIF-R3": {
+          "status": "fired",
+          "values": {
+            "doc.value_prev_year": 95000,
+            "doc.value_year": 2340000,
+            "var.gift_value_growth": 1.5
+          }
+        },
+        "GIF-R4": {
+          "status": "fired",
+          "values": {
+            "doc.amount_amd": 450000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 18000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 450000,
+            "doc.ai_value_max": 560000,
+            "doc.ai_value_min": 420000
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Հայկ Մհերի Խաչատրյան"
+            ],
+            "decl.contract_parties": [
+              "Երևանի քաղաքապետարան",
+              "ՀՀ ֆինանսների նախարարություն"
+            ],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "fired",
+          "values": {
+            "doc.giver_is_legal": 0,
+            "doc.giver_name": [
+              "Հայկ Մհերի Խաչատրյան"
+            ],
+            "ext.civil_kin_names": [
+              "Մհեր Խաչատրյան",
+              "Մհեր Սարգսի Խաչատրյան",
+              "Ալվարդ Խաչատրյան",
+              "Ալվարդ Վարդանի Խաչատրյան",
+              "Հայկ Խաչատրյան",
+              "Հայկ Մհերի Խաչատրյան"
+            ],
+            "common(doc.giver_name, ext.civil_kin_names)": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-007",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 700000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "fired",
+          "values": {
+            "doc.count_prev_year": 3,
+            "doc.count_year": 10,
+            "var.gift_count_growth": 1.5
+          }
+        },
+        "GIF-R3": {
+          "status": "fired",
+          "values": {
+            "doc.value_prev_year": 95000,
+            "doc.value_year": 2340000,
+            "var.gift_value_growth": 1.5
+          }
+        },
+        "GIF-R4": {
+          "status": "fired",
+          "values": {
+            "doc.amount_amd": 700000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 18000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 700000,
+            "doc.ai_value_max": 780000,
+            "doc.ai_value_min": 520000
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "«ԱրմՏեխ» ՍՊԸ"
+            ],
+            "decl.contract_parties": [
+              "Երևանի քաղաքապետարան",
+              "ՀՀ ֆինանսների նախարարություն"
+            ],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-008",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 20000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "fired",
+          "values": {
+            "doc.count_prev_year": 3,
+            "doc.count_year": 10,
+            "var.gift_count_growth": 1.5
+          }
+        },
+        "GIF-R3": {
+          "status": "fired",
+          "values": {
+            "doc.value_prev_year": 95000,
+            "doc.value_year": 2340000,
+            "var.gift_value_growth": 1.5
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 20000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 18000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 20000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Լուսինե Մանուկյան"
+            ],
+            "decl.contract_parties": [
+              "Երևանի քաղաքապետարան",
+              "ՀՀ ֆինանսների նախարարություն"
+            ],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 0,
+            "doc.giver_name": [
+              "Լուսինե Մանուկյան"
+            ],
+            "ext.civil_kin_names": [
+              "Մհեր Խաչատրյան",
+              "Մհեր Սարգսի Խաչատրյան",
+              "Ալվարդ Խաչատրյան",
+              "Ալվարդ Վարդանի Խաչատրյան",
+              "Հայկ Խաչատրյան",
+              "Հայկ Մհերի Խաչատրյան"
+            ],
+            "common(doc.giver_name, ext.civil_kin_names)": 0
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-009",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 35000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "fired",
+          "values": {
+            "doc.count_prev_year": 3,
+            "doc.count_year": 10,
+            "var.gift_count_growth": 1.5
+          }
+        },
+        "GIF-R3": {
+          "status": "fired",
+          "values": {
+            "doc.value_prev_year": 95000,
+            "doc.value_year": 2340000,
+            "var.gift_value_growth": 1.5
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 35000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 18000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 35000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Մանկավարժական համալսարան"
+            ],
+            "decl.contract_parties": [
+              "Երևանի քաղաքապետարան",
+              "ՀՀ ֆինանսների նախարարություն"
+            ],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-010",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 30000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "fired",
+          "values": {
+            "doc.count_prev_year": 3,
+            "doc.count_year": 10,
+            "var.gift_count_growth": 1.5
+          }
+        },
+        "GIF-R3": {
+          "status": "fired",
+          "values": {
+            "doc.value_prev_year": 95000,
+            "doc.value_year": 2340000,
+            "var.gift_value_growth": 1.5
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 30000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 18000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 30000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Արմինե Ղուկասյան"
+            ],
+            "decl.contract_parties": [
+              "Երևանի քաղաքապետարան",
+              "ՀՀ ֆինանսների նախարարություն"
+            ],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 0,
+            "doc.giver_name": [
+              "Արմինե Ղուկասյան"
+            ],
+            "ext.civil_kin_names": [
+              "Մհեր Խաչատրյան",
+              "Մհեր Սարգսի Խաչատրյան",
+              "Ալվարդ Խաչատրյան",
+              "Ալվարդ Վարդանի Խաչատրյան",
+              "Հայկ Խաչատրյան",
+              "Հայկ Մհերի Խաչատրյան"
+            ],
+            "common(doc.giver_name, ext.civil_kin_names)": 0
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-011",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 250000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "fired",
+          "values": {
+            "doc.count_prev_year": 3,
+            "doc.count_year": 10,
+            "var.gift_count_growth": 1.5
+          }
+        },
+        "GIF-R3": {
+          "status": "fired",
+          "values": {
+            "doc.value_prev_year": 95000,
+            "doc.value_year": 2340000,
+            "var.gift_value_growth": 1.5
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 250000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 140000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 250000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Եվրոպական կրթական ցանց"
+            ],
+            "decl.contract_parties": [
+              "Երևանի քաղաքապետարան",
+              "ՀՀ ֆինանսների նախարարություն"
+            ],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-012",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 60000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "fired",
+          "values": {
+            "doc.count_prev_year": 3,
+            "doc.count_year": 10,
+            "var.gift_count_growth": 1.5
+          }
+        },
+        "GIF-R3": {
+          "status": "fired",
+          "values": {
+            "doc.value_prev_year": 95000,
+            "doc.value_year": 2340000,
+            "var.gift_value_growth": 1.5
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 60000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 18000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 60000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "«Էդիթ Պրինտ» հրատարակչություն"
+            ],
+            "decl.contract_parties": [
+              "Երևանի քաղաքապետարան",
+              "ՀՀ ֆինանսների նախարարություն"
+            ],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-013",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 45000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "fired",
+          "values": {
+            "doc.count_prev_year": 3,
+            "doc.count_year": 10,
+            "var.gift_count_growth": 1.5
+          }
+        },
+        "GIF-R3": {
+          "status": "fired",
+          "values": {
+            "doc.value_prev_year": 95000,
+            "doc.value_year": 2340000,
+            "var.gift_value_growth": 1.5
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 45000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 18000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 45000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Կրթական զարգացման հիմնադրամ"
+            ],
+            "decl.contract_parties": [
+              "Երևանի քաղաքապետարան",
+              "ՀՀ ֆինանսների նախարարություն"
+            ],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-014",
+      "year": 2024,
+      "risky": false,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 20000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "not_fired",
+          "values": {
+            "doc.count_prev_year": 0
+          }
+        },
+        "GIF-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.value_prev_year": 0
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 20000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 15000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 20000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Ֆինանսական կրթության կենտրոն"
+            ],
+            "decl.contract_parties": [],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-015",
+      "year": 2024,
+      "risky": false,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 15000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "not_fired",
+          "values": {
+            "doc.count_prev_year": 0
+          }
+        },
+        "GIF-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.value_prev_year": 0
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 15000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 15000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 15000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Արամ Սահակյան"
+            ],
+            "decl.contract_parties": [],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 0,
+            "doc.giver_name": [
+              "Արամ Սահակյան"
+            ],
+            "ext.civil_kin_names": [],
+            "common(doc.giver_name, ext.civil_kin_names)": 0
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-016",
+      "year": 2024,
+      "risky": false,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 120000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "not_fired",
+          "values": {
+            "doc.count_prev_year": 0
+          }
+        },
+        "GIF-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.value_prev_year": 0
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 120000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 120000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 120000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Միջազգային ֆինանսական ինստիտուտ"
+            ],
+            "decl.contract_parties": [],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-017",
+      "year": 2024,
+      "risky": false,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 25000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "not_fired",
+          "values": {
+            "doc.count_prev_year": 0
+          }
+        },
+        "GIF-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.value_prev_year": 0
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 25000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 15000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 25000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Ֆինանսական կրթության կենտրոն"
+            ],
+            "decl.contract_parties": [],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-018",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 100000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "not_fired",
+          "values": {
+            "doc.count_prev_year": 4,
+            "doc.count_year": 5,
+            "var.gift_count_growth": 1.5
+          }
+        },
+        "GIF-R3": {
+          "status": "fired",
+          "values": {
+            "doc.value_prev_year": 180000,
+            "doc.value_year": 280000,
+            "var.gift_value_growth": 1.5
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 100000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 100000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 100000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Ֆինանսական կրթության կենտրոն"
+            ],
+            "decl.contract_parties": [],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-019",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 0,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "not_fired",
+          "values": {
+            "doc.count_prev_year": 4,
+            "doc.count_year": 5,
+            "var.gift_count_growth": 1.5
+          }
+        },
+        "GIF-R3": {
+          "status": "fired",
+          "values": {
+            "doc.value_prev_year": 180000,
+            "doc.value_year": 280000,
+            "var.gift_value_growth": 1.5
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 0,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 100000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 0,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Ֆինանսական կրթության կենտրոն"
+            ],
+            "decl.contract_parties": [],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-020",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 18000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "not_fired",
+          "values": {
+            "doc.count_prev_year": 4,
+            "doc.count_year": 5,
+            "var.gift_count_growth": 1.5
+          }
+        },
+        "GIF-R3": {
+          "status": "fired",
+          "values": {
+            "doc.value_prev_year": 180000,
+            "doc.value_year": 280000,
+            "var.gift_value_growth": 1.5
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 18000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 18000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 18000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Գոհար Մնացականյան"
+            ],
+            "decl.contract_parties": [],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 0,
+            "doc.giver_name": [
+              "Գոհար Մնացականյան"
+            ],
+            "ext.civil_kin_names": [],
+            "common(doc.giver_name, ext.civil_kin_names)": 0
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-021",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 140000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "not_fired",
+          "values": {
+            "doc.count_prev_year": 4,
+            "doc.count_year": 5,
+            "var.gift_count_growth": 1.5
+          }
+        },
+        "GIF-R3": {
+          "status": "fired",
+          "values": {
+            "doc.value_prev_year": 180000,
+            "doc.value_year": 280000,
+            "var.gift_value_growth": 1.5
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 140000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 140000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 140000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Միջազգային ֆինանսական ինստիտուտ"
+            ],
+            "decl.contract_parties": [],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-022",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 22000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "not_fired",
+          "values": {
+            "doc.count_prev_year": 4,
+            "doc.count_year": 5,
+            "var.gift_count_growth": 1.5
+          }
+        },
+        "GIF-R3": {
+          "status": "fired",
+          "values": {
+            "doc.value_prev_year": 180000,
+            "doc.value_year": 280000,
+            "var.gift_value_growth": 1.5
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 22000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 18000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 22000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Ֆինանսական կրթության կենտրոն"
+            ],
+            "decl.contract_parties": [],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-023",
+      "year": 2025,
+      "risky": false,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 120000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "not_fired",
+          "values": {
+            "doc.count_prev_year": 0
+          }
+        },
+        "GIF-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.value_prev_year": 0
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 120000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 100000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 120000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Քաղաքաշինական նախաձեռնությունների հիմնադրամ"
+            ],
+            "decl.contract_parties": [],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-024",
+      "year": 2025,
+      "risky": false,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 35000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "not_fired",
+          "values": {
+            "doc.count_prev_year": 0
+          }
+        },
+        "GIF-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.value_prev_year": 0
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 35000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 18000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 35000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Տաթևիկ Հարությունյան"
+            ],
+            "decl.contract_parties": [],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 0,
+            "doc.giver_name": [
+              "Տաթևիկ Հարությունյան"
+            ],
+            "ext.civil_kin_names": [
+              "Լիանա Վարդանյան",
+              "Լիանա Գուրգենի Վարդանյան",
+              "Կարեն Վարդանյան",
+              "Կարեն Սուրենի Վարդանյան",
+              "Կարեն Վարդանյան",
+              "Կարեն Արթուրի Վարդանյան",
+              "Գոհար Վարդանյան",
+              "Գոհար Սերգեյի Վարդանյան",
+              "Արթուր Վարդանյան",
+              "Արթուր Կարենի Վարդանյան",
+              "Գուրգեն Մելիքյան",
+              "Գուրգեն Համլետի Մելիքյան",
+              "Սիրանուշ Մելիքյան",
+              "Սիրանուշ Վահրամի Մելիքյան"
+            ],
+            "common(doc.giver_name, ext.civil_kin_names)": 0
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-025",
+      "year": 2024,
+      "risky": false,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 90000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "not_fired",
+          "values": {
+            "doc.count_prev_year": 0
+          }
+        },
+        "GIF-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.value_prev_year": 0
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 90000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 90000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 90000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Գործարարների միություն"
+            ],
+            "decl.contract_parties": [],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-026",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "GIF-R1": {
+          "status": "fired",
+          "values": {
+            "doc.amount_amd": 1450000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "fired",
+          "values": {
+            "doc.count_prev_year": 1,
+            "doc.count_year": 2,
+            "var.gift_count_growth": 1.5
+          }
+        },
+        "GIF-R3": {
+          "status": "fired",
+          "values": {
+            "doc.value_prev_year": 90000,
+            "doc.value_year": 1750000,
+            "var.gift_value_growth": 1.5
+          }
+        },
+        "GIF-R4": {
+          "status": "not_applicable",
+          "values": {}
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 1450000,
+            "doc.ai_value_max": 1650000,
+            "doc.ai_value_min": 1100000
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "«Լյուքս Թայմ» ՍՊԸ"
+            ],
+            "decl.contract_parties": [],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-027",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 300000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "fired",
+          "values": {
+            "doc.count_prev_year": 1,
+            "doc.count_year": 2,
+            "var.gift_count_growth": 1.5
+          }
+        },
+        "GIF-R3": {
+          "status": "fired",
+          "values": {
+            "doc.value_prev_year": 90000,
+            "doc.value_year": 1750000,
+            "var.gift_value_growth": 1.5
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 300000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 300000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 300000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Արուսյակ Հովհաննիսյան"
+            ],
+            "decl.contract_parties": [],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "fired",
+          "values": {
+            "doc.giver_is_legal": 0,
+            "doc.giver_name": [
+              "Արուսյակ Հովհաննիսյան"
+            ],
+            "ext.civil_kin_names": [
+              "Լիլիթ Հովհաննիսյան",
+              "Լիլիթ Արտաշեսի Հովհաննիսյան",
+              "Արման Հովհաննիսյան",
+              "Արման Արմենի Հովհաննիսյան",
+              "Արուսյակ Հովհաննիսյան",
+              "Արուսյակ Լևոնի Հովհաննիսյան"
+            ],
+            "common(doc.giver_name, ext.civil_kin_names)": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-028",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "GIF-R1": {
+          "status": "fired",
+          "values": {
+            "doc.amount_amd": 1168200,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "not_fired",
+          "values": {
+            "doc.count_prev_year": 0
+          }
+        },
+        "GIF-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.value_prev_year": 0
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 1168200,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 300000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 1168200,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Global Health Forum"
+            ],
+            "decl.contract_parties": [],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-029",
+      "year": 2025,
+      "risky": false,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 1000000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "not_fired",
+          "values": {
+            "doc.count_prev_year": 0
+          }
+        },
+        "GIF-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.value_prev_year": 0
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 1000000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 1000000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 1000000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "«ՄեդՏեխ» ՍՊԸ"
+            ],
+            "decl.contract_parties": [],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-030",
+      "year": 2024,
+      "risky": false,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 150000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "not_fired",
+          "values": {
+            "doc.count_prev_year": 0
+          }
+        },
+        "GIF-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.value_prev_year": 0
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 150000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 150000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 150000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Ռաֆիկ Հովսեփյան"
+            ],
+            "decl.contract_parties": [],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 0,
+            "doc.giver_name": [
+              "Ռաֆիկ Հովսեփյան"
+            ],
+            "ext.civil_kin_names": [],
+            "common(doc.giver_name, ext.civil_kin_names)": 0
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-031",
+      "year": 2024,
+      "risky": false,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 250000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "not_fired",
+          "values": {
+            "doc.count_prev_year": 0
+          }
+        },
+        "GIF-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.value_prev_year": 0
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 250000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 150000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 250000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "«Արտաշատ Վայն» ՍՊԸ"
+            ],
+            "decl.contract_parties": [],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-032",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 900000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "not_fired",
+          "values": {
+            "doc.count_prev_year": 2,
+            "doc.count_year": 3,
+            "var.gift_count_growth": 1.5
+          }
+        },
+        "GIF-R3": {
+          "status": "fired",
+          "values": {
+            "doc.value_prev_year": 400000,
+            "doc.value_year": 2600000,
+            "var.gift_value_growth": 1.5
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 900000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 700000
+          }
+        },
+        "GIF-R5": {
+          "status": "fired",
+          "values": {
+            "doc.amount_amd": 900000,
+            "doc.ai_value_max": 520000
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "«Արարատ Ագրո» ՍՊԸ"
+            ],
+            "decl.contract_parties": [],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-033",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 1000000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "not_fired",
+          "values": {
+            "doc.count_prev_year": 2,
+            "doc.count_year": 3,
+            "var.gift_count_growth": 1.5
+          }
+        },
+        "GIF-R3": {
+          "status": "fired",
+          "values": {
+            "doc.value_prev_year": 400000,
+            "doc.value_year": 2600000,
+            "var.gift_value_growth": 1.5
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 1000000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 700000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 1000000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Մանվել Ադամյան"
+            ],
+            "decl.contract_parties": [],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 0,
+            "doc.giver_name": [
+              "Մանվել Ադամյան"
+            ],
+            "ext.civil_kin_names": [],
+            "common(doc.giver_name, ext.civil_kin_names)": 0
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-034",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 700000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "not_fired",
+          "values": {
+            "doc.count_prev_year": 2,
+            "doc.count_year": 3,
+            "var.gift_count_growth": 1.5
+          }
+        },
+        "GIF-R3": {
+          "status": "fired",
+          "values": {
+            "doc.value_prev_year": 400000,
+            "doc.value_year": 2600000,
+            "var.gift_value_growth": 1.5
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 700000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": 700000
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 700000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "«Արարատ Ագրո» ՍՊԸ"
+            ],
+            "decl.contract_parties": [],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "GF-035",
+      "year": 2025,
+      "risky": false,
+      "results": {
+        "GIF-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 300000,
+            "var.gift_large_threshold": 1000000
+          }
+        },
+        "GIF-R2": {
+          "status": "not_fired",
+          "values": {
+            "doc.count_prev_year": 0
+          }
+        },
+        "GIF-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.value_prev_year": 0
+          }
+        },
+        "GIF-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 300000,
+            "var.gift_unusual_mult": 5,
+            "doc.peer_min": null
+          }
+        },
+        "GIF-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.amount_amd": 300000,
+            "doc.ai_value_max": null,
+            "doc.ai_value_min": null
+          }
+        },
+        "GIF-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_name": [
+              "Կրթական զարգացման հիմնադրամ"
+            ],
+            "decl.contract_parties": [],
+            "common(doc.giver_name, decl.contract_parties)": 0
+          }
+        },
+        "GIF-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.giver_is_legal": 1
+          }
+        }
+      }
+    }
+  ]
+}

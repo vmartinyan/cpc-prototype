@@ -1,0 +1,22 @@
+[
+  {
+    "entityid": 100082,
+    "instanceid": 500049,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500043,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasexpensestobedeclared": 1
+  },
+  {
+    "entityid": 100134,
+    "instanceid": 500075,
+    "datecreated": "2026-01-01T00:00:00",
+    "dateupdated": "2026-01-01T00:00:00",
+    "parentid": 500068,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "hasexpensestobedeclared": 1
+  }
+]

@@ -1,0 +1,40 @@
+[
+  {
+    "entityid": 100265,
+    "parentid": 100264,
+    "tabtype": null,
+    "profile": 500133,
+    "familymembertype": null,
+    "datafillingoption": 1,
+    "status": null,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "counterpartname": "Երևանի քաղաքապետարան",
+    "contractholder": "«Բիլդ Գրուպ» ՍՊԸ",
+    "contractsubject": "Բակային տարածքների բարեկարգում",
+    "contracttype": "Կապալ",
+    "cost": 12000000,
+    "actualcost": 12000000,
+    "contractsigndate": "2024-05-14",
+    "contractduedate": "2024-11-30"
+  },
+  {
+    "entityid": 100278,
+    "parentid": 100277,
+    "tabtype": null,
+    "profile": 500139,
+    "familymembertype": null,
+    "datafillingoption": 1,
+    "status": null,
+    "declarationtype": 1,
+    "declaranttype": 1,
+    "counterpartname": "ՀՀ ֆինանսների նախարարություն",
+    "contractholder": "Անի Խաչատրյան",
+    "contractsubject": "Խորհրդատվական ծառայություններ",
+    "contracttype": "Ծառայությունների մատուցում",
+    "cost": 6500000,
+    "actualcost": 6500000,
+    "contractsigndate": "2025-02-03",
+    "contractduedate": "2025-03-01"
+  }
+]

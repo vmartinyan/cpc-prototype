@@ -1,0 +1,57 @@
+[
+  {
+    "entityid": 100378,
+    "parentid": 100377,
+    "url": "https://example.am/watch",
+    "sourcetype": "Պաշտոնական դիլերի կայք",
+    "isofficial": true,
+    "price": 1290000,
+    "currency": "AMD",
+    "priceinamd": 1290000,
+    "foundinsearch": true
+  },
+  {
+    "entityid": 100379,
+    "parentid": 100377,
+    "url": "https://shop.example.com/watch",
+    "sourcetype": "Առցանց խանութ",
+    "isofficial": false,
+    "price": 1420000,
+    "currency": "AMD",
+    "priceinamd": 1420000,
+    "foundinsearch": true
+  },
+  {
+    "entityid": 100381,
+    "parentid": 100380,
+    "url": "https://example.com/laptop",
+    "sourcetype": "Արտադրողի կայք",
+    "isofficial": true,
+    "price": 640000,
+    "currency": "AMD",
+    "priceinamd": 640000,
+    "foundinsearch": true
+  },
+  {
+    "entityid": 100383,
+    "parentid": 100382,
+    "url": "https://shop.example.am/phone",
+    "sourcetype": "Առցանց խանութ",
+    "isofficial": false,
+    "price": 480000,
+    "currency": "AMD",
+    "priceinamd": 480000,
+    "foundinsearch": true
+  },
+  {
+    "entityid": 100386,
+    "parentid": 100385,
+    "url": "https://shop.example.am/tv",
+    "sourcetype": "Առցանց խանութ",
+    "isofficial": false,
+    "price": 390000,
+    "currency": "AMD",
+    "priceinamd": 390000,
+    "foundinsearch": true
+  }
+]

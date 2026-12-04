@@ -1,0 +1,44 @@
+[
+  {
+    "entityid": 100411,
+    "parentid": 100402,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "fullname": "Գոռ Եղիազարյան",
+    "identitydocumentnumber": "0000101000",
+    "donationtype": 4,
+    "donationobject": "Ավտոմեքենա Toyota Land Cruiser Prado, 2021",
+    "amount": 6500000,
+    "date": "2025-09-02",
+    "otherdata": null
+  },
+  {
+    "entityid": 100429,
+    "parentid": 100421,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "fullname": "Աննա Ստեփանյան",
+    "identitydocumentnumber": "0000100630",
+    "donationtype": 4,
+    "donationobject": "Տպագրական ծառայություններ",
+    "amount": 250000,
+    "date": "2025-06-11",
+    "otherdata": null
+  },
+  {
+    "entityid": 100450,
+    "parentid": 100442,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "fullname": "Արտակ Բադալյան",
+    "identitydocumentnumber": "",
+    "donationtype": 4,
+    "donationobject": "Գրասենյակային կահույք",
+    "amount": 500000,
+    "date": "2025-03-20",
+    "otherdata": null
+  }
+]

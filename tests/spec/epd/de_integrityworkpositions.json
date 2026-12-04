@@ -1,0 +1,79 @@
+[
+  {
+    "entityid": 100492,
+    "parentid": 100491,
+    "institutionname": "Քաղաքաշինության կոմիտե",
+    "position": "Վարչության պետ",
+    "startmonth": 3,
+    "startyear": 2024,
+    "endmonth": null,
+    "endyear": null,
+    "terminationreason": null
+  },
+  {
+    "entityid": 100493,
+    "parentid": 100491,
+    "institutionname": "Երևանի պետական համալսարան",
+    "position": "Դասախոս (համատեղությամբ)",
+    "startmonth": 9,
+    "startyear": 2024,
+    "endmonth": null,
+    "endyear": null,
+    "terminationreason": null
+  },
+  {
+    "entityid": 100494,
+    "parentid": 100491,
+    "institutionname": "Երևանի քաղաքապետարան",
+    "position": "Առաջատար մասնագետ",
+    "startmonth": 2,
+    "startyear": 2015,
+    "endmonth": 3,
+    "endyear": 2019,
+    "terminationreason": null
+  },
+  {
+    "entityid": 100518,
+    "parentid": 100517,
+    "institutionname": "«Լեքս» իրավաբանական ընկերություն",
+    "position": "Փաստաբան",
+    "startmonth": 1,
+    "startyear": 2017,
+    "endmonth": null,
+    "endyear": null,
+    "terminationreason": null
+  },
+  {
+    "entityid": 100538,
+    "parentid": 100537,
+    "institutionname": "Գլխավոր դատախազություն",
+    "position": "Դատախազի օգնական",
+    "startmonth": 5,
+    "startyear": 2014,
+    "endmonth": null,
+    "endyear": null,
+    "terminationreason": null
+  },
+  {
+    "entityid": 100564,
+    "parentid": 100563,
+    "institutionname": "Քննչական կոմիտե",
+    "position": "Ավագ քննիչ",
+    "startmonth": 9,
+    "startyear": 2012,
+    "endmonth": null,
+    "endyear": null,
+    "terminationreason": null
+  },
+  {
+    "entityid": 100586,
+    "parentid": 100585,
+    "institutionname": "Ֆինանսների նախարարություն",
+    "position": "Վարչության պետի տեղակալ",
+    "startmonth": 6,
+    "startyear": 2021,
+    "endmonth": null,
+    "endyear": null,
+    "terminationreason": null
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "entityid": 100496,
+    "parentid": 100495,
+    "relationwithnominee": 4,
+    "relativefullname": "Արթուր Կարենի Վարդանյան",
+    "employername": "Կադաստրի կոմիտե",
+    "position": "Բաժնի պետ",
+    "startdate": "2020-01-15",
+    "enddate": null
+  },
+  {
+    "entityid": 100497,
+    "parentid": 100495,
+    "relationwithnominee": 9,
+    "relativefullname": "Կարինե Մելիքյան",
+    "employername": "Քաղաքաշինության կոմիտե",
+    "position": "Գլխավոր մասնագետ",
+    "startdate": "2022-04-01",
+    "enddate": null
+  }
+]

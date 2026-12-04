@@ -1,0 +1,700 @@
+{
+  "endpoint": "business-register.company_info",
+  "pairs": [
+    {
+      "request": {
+        "br_company_info_request": {
+          "by_tax_id": {
+            "tax_id": "02598765"
+          }
+        }
+      },
+      "response": {
+        "br_company_info_response": {
+          "br_company": {
+            "src_tin": "02598765",
+            "company_id": 50211,
+            "company_type": "ՍՊԸ",
+            "company_zcode": "",
+            "company_capital": 5000000,
+            "company_name_am": "Բիլդ Գրուպ",
+            "company_name_en": "",
+            "company_name_ru": "",
+            "company_reg_num": "286.110.01234",
+            "company_type_id": "13",
+            "br_company_owners": [
+              {
+                "br_company_owner": {
+                  "psn": "0000102221",
+                  "last_name": "Խաչատրյան",
+                  "first_name": "Հայկ",
+                  "patronic_name": "Վահանի",
+                  "br_entity_name": "Հայկ Խաչատրյան",
+                  "br_owner_shares": 60,
+                  "br_owner_address": {
+                    "region": "ԵՐԵՎԱՆ",
+                    "br_email": "",
+                    "br_phone": "",
+                    "building": "",
+                    "apartment": "",
+                    "br_mobile": "",
+                    "community": "",
+                    "br_website": "",
+                    "postal_index": "",
+                    "building_type": "",
+                    "residence_code": "",
+                    "br_full_address": "",
+                    "country_code_a2": "AM",
+                    "br_address_line_1": "",
+                    "br_address_line_2": "",
+                    "br_different_from_residence": false,
+                    "residence": ""
+                  },
+                  "br_owner_left_date": "",
+                  "br_owner_is_blocked": false,
+                  "br_owner_is_founder": true,
+                  "br_owner_is_resident": true,
+                  "br_owner_joined_date": "2015-04-14",
+                  "br_owner_share_details": {
+                    "br_owner_share_count": "60",
+                    "br_owner_share_value": "3000000",
+                    "br_owner_share_percent": "60",
+                    "br_owner_share_fraction": "60/100"
+                  },
+                  "br_owner_is_legal_entity": false,
+                  "br_owner_certificate_number": "",
+                  "br_nationality_country_code_a2": "AM",
+                  "br_owner_identification_number": 0,
+                  "br_entity_identification_number": "",
+                  "br_owner_identification_details": {
+                    "psn": "0000102221",
+                    "gender": "",
+                    "src_tin": "",
+                    "birth_date": "",
+                    "br_hide_psn": false,
+                    "company_zcode": "",
+                    "pvd_document_type": "ID card",
+                    "company_registered": "",
+                    "pvd_document_issuer": "",
+                    "pvd_document_number": "",
+                    "company_insurer_code": "",
+                    "pvd_document_issuance_date": ""
+                  }
+                }
+              },
+              {
+                "br_company_owner": {
+                  "psn": "0000100778",
+                  "last_name": "Սահակյան",
+                  "first_name": "Արտյոմ",
+                  "patronic_name": "",
+                  "br_entity_name": "Արտյոմ Սահակյան",
+                  "br_owner_shares": 40,
+                  "br_owner_address": {
+                    "region": "ԵՐԵՎԱՆ",
+                    "br_email": "",
+                    "br_phone": "",
+                    "building": "",
+                    "apartment": "",
+                    "br_mobile": "",
+                    "community": "",
+                    "br_website": "",
+                    "postal_index": "",
+                    "building_type": "",
+                    "residence_code": "",
+                    "br_full_address": "",
+                    "country_code_a2": "AM",
+                    "br_address_line_1": "",
+                    "br_address_line_2": "",
+                    "br_different_from_residence": false,
+                    "residence": ""
+                  },
+                  "br_owner_left_date": "",
+                  "br_owner_is_blocked": false,
+                  "br_owner_is_founder": true,
+                  "br_owner_is_resident": true,
+                  "br_owner_joined_date": "2015-04-14",
+                  "br_owner_share_details": {
+                    "br_owner_share_count": "40",
+                    "br_owner_share_value": "2000000",
+                    "br_owner_share_percent": "40",
+                    "br_owner_share_fraction": "40/100"
+                  },
+                  "br_owner_is_legal_entity": false,
+                  "br_owner_certificate_number": "",
+                  "br_nationality_country_code_a2": "AM",
+                  "br_owner_identification_number": 0,
+                  "br_entity_identification_number": "",
+                  "br_owner_identification_details": {
+                    "psn": "0000100778",
+                    "gender": "",
+                    "src_tin": "",
+                    "birth_date": "",
+                    "br_hide_psn": false,
+                    "company_zcode": "",
+                    "pvd_document_type": "ID card",
+                    "company_registered": "",
+                    "pvd_document_issuer": "",
+                    "pvd_document_number": "",
+                    "company_insurer_code": "",
+                    "pvd_document_issuance_date": ""
+                  }
+                }
+              }
+            ],
+            "company_type_long": "Սահմանափակ պատասխանատվությամբ ընկերություն",
+            "br_company_address": {
+              "region": "ԵՐԵՎԱՆ",
+              "br_email": "",
+              "br_phone": "",
+              "building": "",
+              "apartment": "",
+              "br_mobile": "",
+              "community": "",
+              "br_website": "",
+              "postal_index": "",
+              "building_type": "",
+              "residence_code": "",
+              "br_full_address": "Երևան, Արշակունյաց 2",
+              "country_code_a2": "AM",
+              "br_address_line_1": "",
+              "br_address_line_2": "",
+              "br_different_from_residence": false
+            },
+            "company_is_blocked": false,
+            "company_registered": "2015-04-14",
+            "company_is_inactive": false,
+            "br_company_documents": {
+              "br_company_charter": "",
+              "br_company_statement": ""
+            },
+            "br_company_executive": {
+              "psn": "0000100778",
+              "last_name": "Սահակյան",
+              "first_name": "Արտյոմ",
+              "patronic_name": "",
+              "br_entity_name": "Արտյոմ Սահակյան",
+              "br_executive_address": {
+                "region": "ԵՐԵՎԱՆ",
+                "br_email": "",
+                "br_phone": "",
+                "building": "",
+                "apartment": "",
+                "br_mobile": "",
+                "community": "",
+                "br_website": "",
+                "postal_index": "",
+                "building_type": "",
+                "residence_code": "",
+                "br_full_address": "",
+                "country_code_a2": "AM",
+                "br_address_line_1": "",
+                "br_address_line_2": "",
+                "br_different_from_residence": false,
+                "residence": ""
+              },
+              "company_executive_position": "Տնօրեն",
+              "br_nationality_country_code_a2": "AM",
+              "br_entity_identification_number": "",
+              "br_executive_identification_details": {
+                "psn": "0000100778",
+                "gender": "",
+                "src_tin": "",
+                "birth_date": "",
+                "br_hide_psn": false,
+                "company_zcode": "",
+                "pvd_document_type": "ID card",
+                "company_registered": "",
+                "pvd_document_issuer": "",
+                "pvd_document_number": "",
+                "company_insurer_code": "",
+                "pvd_document_issuance_date": ""
+              }
+            },
+            "company_insurer_code": "",
+            "company_industry_code": "41.20",
+            "company_registration_type": "permanent",
+            "company_certificate_number": "CRT-286.110.01234"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "br_company_info_request": {
+          "by_tax_id": {
+            "tax_id": "01566778"
+          }
+        }
+      },
+      "response": {
+        "br_company_info_response": {
+          "br_company": {
+            "src_tin": "01566778",
+            "company_id": 40118,
+            "company_type": "ՓԲԸ",
+            "company_zcode": "",
+            "company_capital": 20000000,
+            "company_name_am": "ԱրմՏեխ",
+            "company_name_en": "",
+            "company_name_ru": "",
+            "company_reg_num": "264.120.04567",
+            "company_type_id": "14",
+            "br_company_owners": [
+              {
+                "br_company_owner": {
+                  "psn": "",
+                  "last_name": "",
+                  "first_name": "",
+                  "patronic_name": "",
+                  "br_entity_name": "ԱրմՏեխ Հոլդինգ ՍՊԸ",
+                  "br_owner_shares": 100,
+                  "br_owner_address": {
+                    "region": "ԵՐԵՎԱՆ",
+                    "br_email": "",
+                    "br_phone": "",
+                    "building": "",
+                    "apartment": "",
+                    "br_mobile": "",
+                    "community": "",
+                    "br_website": "",
+                    "postal_index": "",
+                    "building_type": "",
+                    "residence_code": "",
+                    "br_full_address": "",
+                    "country_code_a2": "AM",
+                    "br_address_line_1": "",
+                    "br_address_line_2": "",
+                    "br_different_from_residence": false,
+                    "residence": ""
+                  },
+                  "br_owner_left_date": "",
+                  "br_owner_is_blocked": false,
+                  "br_owner_is_founder": true,
+                  "br_owner_is_resident": true,
+                  "br_owner_joined_date": "2009-09-09",
+                  "br_owner_share_details": {
+                    "br_owner_share_count": "100",
+                    "br_owner_share_value": "20000000",
+                    "br_owner_share_percent": "100",
+                    "br_owner_share_fraction": "100/100"
+                  },
+                  "br_owner_is_legal_entity": true,
+                  "br_owner_certificate_number": "",
+                  "br_nationality_country_code_a2": "AM",
+                  "br_owner_identification_number": 0,
+                  "br_entity_identification_number": "01577889",
+                  "br_owner_identification_details": {
+                    "psn": "",
+                    "gender": "",
+                    "src_tin": "",
+                    "birth_date": "",
+                    "br_hide_psn": false,
+                    "company_zcode": "",
+                    "pvd_document_type": "ID card",
+                    "company_registered": "",
+                    "pvd_document_issuer": "",
+                    "pvd_document_number": "",
+                    "company_insurer_code": "",
+                    "pvd_document_issuance_date": ""
+                  }
+                }
+              }
+            ],
+            "company_type_long": "Փակ բաժնետիրական ընկերություն",
+            "br_company_address": {
+              "region": "ԵՐԵՎԱՆ",
+              "br_email": "",
+              "br_phone": "",
+              "building": "",
+              "apartment": "",
+              "br_mobile": "",
+              "community": "",
+              "br_website": "",
+              "postal_index": "",
+              "building_type": "",
+              "residence_code": "",
+              "br_full_address": "",
+              "country_code_a2": "AM",
+              "br_address_line_1": "",
+              "br_address_line_2": "",
+              "br_different_from_residence": false
+            },
+            "company_is_blocked": false,
+            "company_registered": "2009-09-09",
+            "company_is_inactive": false,
+            "br_company_documents": {
+              "br_company_charter": "",
+              "br_company_statement": ""
+            },
+            "br_company_executive": {
+              "psn": "0000101703",
+              "last_name": "Ավագյան",
+              "first_name": "Նարեկ",
+              "patronic_name": "",
+              "br_entity_name": "Նարեկ Ավագյան",
+              "br_executive_address": {
+                "region": "ԵՐԵՎԱՆ",
+                "br_email": "",
+                "br_phone": "",
+                "building": "",
+                "apartment": "",
+                "br_mobile": "",
+                "community": "",
+                "br_website": "",
+                "postal_index": "",
+                "building_type": "",
+                "residence_code": "",
+                "br_full_address": "",
+                "country_code_a2": "AM",
+                "br_address_line_1": "",
+                "br_address_line_2": "",
+                "br_different_from_residence": false,
+                "residence": ""
+              },
+              "company_executive_position": "Տնօրեն",
+              "br_nationality_country_code_a2": "AM",
+              "br_entity_identification_number": "",
+              "br_executive_identification_details": {
+                "psn": "0000101703",
+                "gender": "",
+                "src_tin": "",
+                "birth_date": "",
+                "br_hide_psn": false,
+                "company_zcode": "",
+                "pvd_document_type": "ID card",
+                "company_registered": "",
+                "pvd_document_issuer": "",
+                "pvd_document_number": "",
+                "company_insurer_code": "",
+                "pvd_document_issuance_date": ""
+              }
+            },
+            "company_insurer_code": "",
+            "company_industry_code": "46.51",
+            "company_registration_type": "permanent",
+            "company_certificate_number": "CRT-264.120.04567"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "br_company_info_request": {
+          "by_tax_id": {
+            "tax_id": "00812345"
+          }
+        }
+      },
+      "response": {
+        "br_company_info_response": {
+          "br_company": {
+            "src_tin": "00812345",
+            "company_id": 30777,
+            "company_type": "ՍՊԸ",
+            "company_zcode": "",
+            "company_capital": 1000000,
+            "company_name_am": "Լյուքս Թայմ",
+            "company_name_en": "",
+            "company_name_ru": "",
+            "company_reg_num": "273.110.07788",
+            "company_type_id": "13",
+            "br_company_owners": [
+              {
+                "br_company_owner": {
+                  "psn": "0000101111",
+                  "last_name": "Աղաջանյան",
+                  "first_name": "Գրիգոր",
+                  "patronic_name": "",
+                  "br_entity_name": "Գրիգոր Աղաջանյան",
+                  "br_owner_shares": 100,
+                  "br_owner_address": {
+                    "region": "ԵՐԵՎԱՆ",
+                    "br_email": "",
+                    "br_phone": "",
+                    "building": "",
+                    "apartment": "",
+                    "br_mobile": "",
+                    "community": "",
+                    "br_website": "",
+                    "postal_index": "",
+                    "building_type": "",
+                    "residence_code": "",
+                    "br_full_address": "",
+                    "country_code_a2": "AM",
+                    "br_address_line_1": "",
+                    "br_address_line_2": "",
+                    "br_different_from_residence": false,
+                    "residence": ""
+                  },
+                  "br_owner_left_date": "",
+                  "br_owner_is_blocked": false,
+                  "br_owner_is_founder": true,
+                  "br_owner_is_resident": true,
+                  "br_owner_joined_date": "2012-02-20",
+                  "br_owner_share_details": {
+                    "br_owner_share_count": "100",
+                    "br_owner_share_value": "1000000",
+                    "br_owner_share_percent": "100",
+                    "br_owner_share_fraction": "100/100"
+                  },
+                  "br_owner_is_legal_entity": false,
+                  "br_owner_certificate_number": "",
+                  "br_nationality_country_code_a2": "AM",
+                  "br_owner_identification_number": 0,
+                  "br_entity_identification_number": "",
+                  "br_owner_identification_details": {
+                    "psn": "0000101111",
+                    "gender": "",
+                    "src_tin": "",
+                    "birth_date": "",
+                    "br_hide_psn": false,
+                    "company_zcode": "",
+                    "pvd_document_type": "ID card",
+                    "company_registered": "",
+                    "pvd_document_issuer": "",
+                    "pvd_document_number": "",
+                    "company_insurer_code": "",
+                    "pvd_document_issuance_date": ""
+                  }
+                }
+              }
+            ],
+            "company_type_long": "Սահմանափակ պատասխանատվությամբ ընկերություն",
+            "br_company_address": {
+              "region": "ԵՐԵՎԱՆ",
+              "br_email": "",
+              "br_phone": "",
+              "building": "",
+              "apartment": "",
+              "br_mobile": "",
+              "community": "",
+              "br_website": "",
+              "postal_index": "",
+              "building_type": "",
+              "residence_code": "",
+              "br_full_address": "",
+              "country_code_a2": "AM",
+              "br_address_line_1": "",
+              "br_address_line_2": "",
+              "br_different_from_residence": false
+            },
+            "company_is_blocked": false,
+            "company_registered": "2012-02-20",
+            "company_is_inactive": false,
+            "br_company_documents": {
+              "br_company_charter": "",
+              "br_company_statement": ""
+            },
+            "br_company_executive": {
+              "psn": "0000101111",
+              "last_name": "Աղաջանյան",
+              "first_name": "Գրիգոր",
+              "patronic_name": "",
+              "br_entity_name": "Գրիգոր Աղաջանյան",
+              "br_executive_address": {
+                "region": "ԵՐԵՎԱՆ",
+                "br_email": "",
+                "br_phone": "",
+                "building": "",
+                "apartment": "",
+                "br_mobile": "",
+                "community": "",
+                "br_website": "",
+                "postal_index": "",
+                "building_type": "",
+                "residence_code": "",
+                "br_full_address": "",
+                "country_code_a2": "AM",
+                "br_address_line_1": "",
+                "br_address_line_2": "",
+                "br_different_from_residence": false,
+                "residence": ""
+              },
+              "company_executive_position": "Տնօրեն",
+              "br_nationality_country_code_a2": "AM",
+              "br_entity_identification_number": "",
+              "br_executive_identification_details": {
+                "psn": "0000101111",
+                "gender": "",
+                "src_tin": "",
+                "birth_date": "",
+                "br_hide_psn": false,
+                "company_zcode": "",
+                "pvd_document_type": "ID card",
+                "company_registered": "",
+                "pvd_document_issuer": "",
+                "pvd_document_number": "",
+                "company_insurer_code": "",
+                "pvd_document_issuance_date": ""
+              }
+            },
+            "company_insurer_code": "",
+            "company_industry_code": "47.77",
+            "company_registration_type": "permanent",
+            "company_certificate_number": "CRT-273.110.07788"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "br_company_info_request": {
+          "by_tax_id": {
+            "tax_id": "02512345"
+          }
+        }
+      },
+      "response": {
+        "br_company_info_response": {
+          "br_company": {
+            "src_tin": "02512345",
+            "company_id": 60321,
+            "company_type": "ՍՊԸ",
+            "company_zcode": "",
+            "company_capital": 500000,
+            "company_name_am": "Ալֆա Կոնսալտ",
+            "company_name_en": "",
+            "company_name_ru": "",
+            "company_reg_num": "290.110.09911",
+            "company_type_id": "13",
+            "br_company_owners": [
+              {
+                "br_company_owner": {
+                  "psn": "0000102295",
+                  "last_name": "Մարտիրոսյան",
+                  "first_name": "Արսեն",
+                  "patronic_name": "Հակոբի",
+                  "br_entity_name": "Արսեն Մարտիրոսյան",
+                  "br_owner_shares": 100,
+                  "br_owner_address": {
+                    "region": "ԵՐԵՎԱՆ",
+                    "br_email": "",
+                    "br_phone": "",
+                    "building": "",
+                    "apartment": "",
+                    "br_mobile": "",
+                    "community": "",
+                    "br_website": "",
+                    "postal_index": "",
+                    "building_type": "",
+                    "residence_code": "",
+                    "br_full_address": "",
+                    "country_code_a2": "AM",
+                    "br_address_line_1": "",
+                    "br_address_line_2": "",
+                    "br_different_from_residence": false,
+                    "residence": ""
+                  },
+                  "br_owner_left_date": "",
+                  "br_owner_is_blocked": false,
+                  "br_owner_is_founder": true,
+                  "br_owner_is_resident": true,
+                  "br_owner_joined_date": "2018-06-01",
+                  "br_owner_share_details": {
+                    "br_owner_share_count": "100",
+                    "br_owner_share_value": "500000",
+                    "br_owner_share_percent": "100",
+                    "br_owner_share_fraction": "100/100"
+                  },
+                  "br_owner_is_legal_entity": false,
+                  "br_owner_certificate_number": "",
+                  "br_nationality_country_code_a2": "AM",
+                  "br_owner_identification_number": 0,
+                  "br_entity_identification_number": "",
+                  "br_owner_identification_details": {
+                    "psn": "0000102295",
+                    "gender": "",
+                    "src_tin": "",
+                    "birth_date": "",
+                    "br_hide_psn": false,
+                    "company_zcode": "",
+                    "pvd_document_type": "ID card",
+                    "company_registered": "",
+                    "pvd_document_issuer": "",
+                    "pvd_document_number": "",
+                    "company_insurer_code": "",
+                    "pvd_document_issuance_date": ""
+                  }
+                }
+              }
+            ],
+            "company_type_long": "Սահմանափակ պատասխանատվությամբ ընկերություն",
+            "br_company_address": {
+              "region": "ԵՐԵՎԱՆ",
+              "br_email": "",
+              "br_phone": "",
+              "building": "",
+              "apartment": "",
+              "br_mobile": "",
+              "community": "",
+              "br_website": "",
+              "postal_index": "",
+              "building_type": "",
+              "residence_code": "",
+              "br_full_address": "",
+              "country_code_a2": "AM",
+              "br_address_line_1": "",
+              "br_address_line_2": "",
+              "br_different_from_residence": false
+            },
+            "company_is_blocked": false,
+            "company_registered": "2018-06-01",
+            "company_is_inactive": false,
+            "br_company_documents": {
+              "br_company_charter": "",
+              "br_company_statement": ""
+            },
+            "br_company_executive": {
+              "psn": "0000102295",
+              "last_name": "Մարտիրոսյան",
+              "first_name": "Արսեն",
+              "patronic_name": "",
+              "br_entity_name": "Արսեն Մարտիրոսյան",
+              "br_executive_address": {
+                "region": "ԵՐԵՎԱՆ",
+                "br_email": "",
+                "br_phone": "",
+                "building": "",
+                "apartment": "",
+                "br_mobile": "",
+                "community": "",
+                "br_website": "",
+                "postal_index": "",
+                "building_type": "",
+                "residence_code": "",
+                "br_full_address": "",
+                "country_code_a2": "AM",
+                "br_address_line_1": "",
+                "br_address_line_2": "",
+                "br_different_from_residence": false,
+                "residence": ""
+              },
+              "company_executive_position": "Տնօրեն",
+              "br_nationality_country_code_a2": "AM",
+              "br_entity_identification_number": "",
+              "br_executive_identification_details": {
+                "psn": "0000102295",
+                "gender": "",
+                "src_tin": "",
+                "birth_date": "",
+                "br_hide_psn": false,
+                "company_zcode": "",
+                "pvd_document_type": "ID card",
+                "company_registered": "",
+                "pvd_document_issuer": "",
+                "pvd_document_number": "",
+                "company_insurer_code": "",
+                "pvd_document_issuance_date": ""
+              }
+            },
+            "company_insurer_code": "",
+            "company_industry_code": "70.22",
+            "company_registration_type": "permanent",
+            "company_certificate_number": "CRT-290.110.09911"
+          }
+        }
+      }
+    }
+  ]
+}

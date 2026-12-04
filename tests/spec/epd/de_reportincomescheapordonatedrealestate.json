@@ -1,0 +1,38 @@
+[
+  {
+    "entityid": 100412,
+    "parentid": 100402,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "cadastralnumber": "01-005-0111-0002",
+    "realestatetype": 10,
+    "cadastralvalue": 48000000,
+    "marketvalue": 60000000,
+    "amount": 0,
+    "nonmonetaryincome": 1200000,
+    "rentorusagedurationindays": 365,
+    "realestatearea": 120,
+    "renterfullname": "Վարդան Պետրոսյան",
+    "fulllocation": "Երևան, Մաշտոցի 33",
+    "otherdata": null
+  },
+  {
+    "entityid": 100452,
+    "parentid": 100442,
+    "year": 2025,
+    "reporttype": 2,
+    "reportkind": 3,
+    "cadastralnumber": "07-012-0045-0001",
+    "realestatetype": 10,
+    "cadastralvalue": 15000000,
+    "marketvalue": 18000000,
+    "amount": 100000,
+    "nonmonetaryincome": 60000,
+    "rentorusagedurationindays": 180,
+    "realestatearea": 70,
+    "renterfullname": "Մհեր Զաքարյան",
+    "fulllocation": "Գյումրի, Ռիժկովի 8",
+    "otherdata": null
+  }
+]

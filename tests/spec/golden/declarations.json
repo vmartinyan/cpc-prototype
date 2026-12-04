@@ -1,0 +1,3607 @@
+{
+  "note": "Նախատիպի արդյունքները mock EPD-ի (tests/spec/epd, tests/spec/external) և tests/spec/rules-ի վրա, լռելյայն վիճակով (փոփոխականների սկզբնական արժեքներ, ցուցադրական տույժեր, բոլոր ծառայությունները հասանելի)",
+  "units": [
+    {
+      "code": "D-101-2023",
+      "year": 2023,
+      "score": 0,
+      "threshold": 60,
+      "risky": false,
+      "scopes": [
+        {
+          "key": "ind:500001",
+          "label": "Արմեն Հովհաննիսյան (հայտարարատու, առանձին)",
+          "score": 0,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 6300000,
+                "doc.money_start": 1800000,
+                "doc.cash_start": 1000000,
+                "doc.cash_amountatbeginningofyear": [
+                  1000000
+                ],
+                "doc.bank_start": 800000,
+                "doc.bank_accounts_amountatbeginningofyear": [
+                  800000
+                ],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 7200000,
+                "doc.incomes_amount": [
+                  7200000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 2700000,
+                "doc.cash_end": 1500000,
+                "doc.cash_amountatendofyear": [
+                  1500000
+                ],
+                "doc.bank_end": 1200000,
+                "doc.bank_accounts_amountatendofyear": [
+                  1200000
+                ],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 2000000,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 2000000,
+                "doc.deposits_amountatbeginningofyear": [
+                  2000000
+                ],
+                "doc.loans_deposits_end": 2000000,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 2000000,
+                "doc.deposits_amountatendofyear": [
+                  2000000
+                ],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 75326,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 1000000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 800000,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 7200000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 1500000,
+                "sum(doc.bank_accounts_amountatendofyear)": 1200000,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 2000000,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 2000000,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "not_fired",
+              "values": {
+                "ext.civil_family_count": 2,
+                "doc.family_members_count": 2,
+                "doc.adult_children_count": 0,
+                "ext.civil_relatives_count": 1,
+                "doc.relatives_count": 1,
+                "ext.civil_inlaws_count": 0,
+                "doc.inlaws_count": 0
+              }
+            },
+            "DEC-R3": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_late_count": 0
+              }
+            },
+            "DEC-R4": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 0
+              }
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_applicable",
+              "values": {}
+            }
+          }
+        },
+        {
+          "key": "ind:500002",
+          "label": "Լիլիթ Հովհաննիսյան (Ամուսին / կին, առանձին հայտարարագիր)",
+          "score": 0,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 3800000,
+                "doc.money_start": 300000,
+                "doc.cash_start": 300000,
+                "doc.cash_amountatbeginningofyear": [
+                  300000
+                ],
+                "doc.bank_start": 0,
+                "doc.bank_accounts_amountatbeginningofyear": [],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 3900000,
+                "doc.incomes_amount": [
+                  3900000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 400000,
+                "doc.cash_end": 400000,
+                "doc.cash_amountatendofyear": [
+                  400000
+                ],
+                "doc.bank_end": 0,
+                "doc.bank_accounts_amountatendofyear": [],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 0,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 0,
+                "doc.deposits_amountatbeginningofyear": [],
+                "doc.loans_deposits_end": 0,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 0,
+                "doc.deposits_amountatendofyear": [],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 75326,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 300000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 3900000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 400000,
+                "sum(doc.bank_accounts_amountatendofyear)": 0,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 0,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 0,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R3": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_late_count": 0
+              }
+            },
+            "DEC-R4": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 0
+              }
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_applicable",
+              "values": {}
+            }
+          }
+        },
+        {
+          "key": "family",
+          "label": "Ընտանիքի ընդհանուր կազմ (3 անձ)",
+          "score": 0,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 10050000,
+                "doc.money_start": 2200000,
+                "doc.cash_start": 1300000,
+                "doc.cash_amountatbeginningofyear": [
+                  1000000,
+                  300000
+                ],
+                "doc.bank_start": 900000,
+                "doc.bank_accounts_amountatbeginningofyear": [
+                  800000,
+                  100000
+                ],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 11100000,
+                "doc.incomes_amount": [
+                  7200000,
+                  3900000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 3250000,
+                "doc.cash_end": 1900000,
+                "doc.cash_amountatendofyear": [
+                  1500000,
+                  400000
+                ],
+                "doc.bank_end": 1350000,
+                "doc.bank_accounts_amountatendofyear": [
+                  1200000,
+                  150000
+                ],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 2000000,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 2000000,
+                "doc.deposits_amountatbeginningofyear": [
+                  2000000
+                ],
+                "doc.loans_deposits_end": 2000000,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 2000000,
+                "doc.deposits_amountatendofyear": [
+                  2000000
+                ],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 75326,
+                "doc.persons": 3,
+                "sum(doc.cash_amountatbeginningofyear)": 1300000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 900000,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 11100000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 1900000,
+                "sum(doc.bank_accounts_amountatendofyear)": 1350000,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 2000000,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 2000000,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R3": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R4": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_fired",
+              "values": {
+                "doc.family_cash_start": 1300000,
+                "var.cash_threshold": 5000000,
+                "doc.family_cash_end": 1900000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "D-101-2024",
+      "year": 2024,
+      "score": 0,
+      "threshold": 60,
+      "risky": false,
+      "scopes": [
+        {
+          "key": "ind:500001",
+          "label": "Արմեն Հովհաննիսյան (հայտարարատու, առանձին)",
+          "score": 0,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 6700000,
+                "doc.money_start": 2700000,
+                "doc.cash_start": 1500000,
+                "doc.cash_amountatbeginningofyear": [
+                  1500000
+                ],
+                "doc.bank_start": 1200000,
+                "doc.bank_accounts_amountatbeginningofyear": [
+                  1200000
+                ],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 7500000,
+                "doc.incomes_amount": [
+                  7500000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 3500000,
+                "doc.cash_end": 2000000,
+                "doc.cash_amountatendofyear": [
+                  2000000
+                ],
+                "doc.bank_end": 1500000,
+                "doc.bank_accounts_amountatendofyear": [
+                  1500000
+                ],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 2000000,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 2000000,
+                "doc.deposits_amountatbeginningofyear": [
+                  2000000
+                ],
+                "doc.loans_deposits_end": 2000000,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 2000000,
+                "doc.deposits_amountatendofyear": [
+                  2000000
+                ],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 75529,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 1500000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 1200000,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 7500000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 2000000,
+                "sum(doc.bank_accounts_amountatendofyear)": 1500000,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 2000000,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 2000000,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "not_fired",
+              "values": {
+                "ext.civil_family_count": 2,
+                "doc.family_members_count": 2,
+                "doc.adult_children_count": 0,
+                "ext.civil_relatives_count": 1,
+                "doc.relatives_count": 1,
+                "ext.civil_inlaws_count": 0,
+                "doc.inlaws_count": 0
+              }
+            },
+            "DEC-R3": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_late_count": 0
+              }
+            },
+            "DEC-R4": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 0
+              }
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_applicable",
+              "values": {}
+            }
+          }
+        },
+        {
+          "key": "ind:500002",
+          "label": "Լիլիթ Հովհաննիսյան (Ամուսին / կին, առանձին հայտարարագիր)",
+          "score": 0,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 3900000,
+                "doc.money_start": 400000,
+                "doc.cash_start": 400000,
+                "doc.cash_amountatbeginningofyear": [
+                  400000
+                ],
+                "doc.bank_start": 0,
+                "doc.bank_accounts_amountatbeginningofyear": [],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 4000000,
+                "doc.incomes_amount": [
+                  4000000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 500000,
+                "doc.cash_end": 500000,
+                "doc.cash_amountatendofyear": [
+                  500000
+                ],
+                "doc.bank_end": 0,
+                "doc.bank_accounts_amountatendofyear": [],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 0,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 0,
+                "doc.deposits_amountatbeginningofyear": [],
+                "doc.loans_deposits_end": 0,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 0,
+                "doc.deposits_amountatendofyear": [],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 75529,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 400000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 4000000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 500000,
+                "sum(doc.bank_accounts_amountatendofyear)": 0,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 0,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 0,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R3": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_late_count": 0
+              }
+            },
+            "DEC-R4": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 0
+              }
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_applicable",
+              "values": {}
+            }
+          }
+        },
+        {
+          "key": "family",
+          "label": "Ընտանիքի ընդհանուր կազմ (3 անձ)",
+          "score": 0,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 10550000,
+                "doc.money_start": 3250000,
+                "doc.cash_start": 1900000,
+                "doc.cash_amountatbeginningofyear": [
+                  1500000,
+                  400000
+                ],
+                "doc.bank_start": 1350000,
+                "doc.bank_accounts_amountatbeginningofyear": [
+                  1200000,
+                  150000
+                ],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 11500000,
+                "doc.incomes_amount": [
+                  7500000,
+                  4000000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 4200000,
+                "doc.cash_end": 2500000,
+                "doc.cash_amountatendofyear": [
+                  2000000,
+                  500000
+                ],
+                "doc.bank_end": 1700000,
+                "doc.bank_accounts_amountatendofyear": [
+                  1500000,
+                  200000
+                ],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 2000000,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 2000000,
+                "doc.deposits_amountatbeginningofyear": [
+                  2000000
+                ],
+                "doc.loans_deposits_end": 2000000,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 2000000,
+                "doc.deposits_amountatendofyear": [
+                  2000000
+                ],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 75529,
+                "doc.persons": 3,
+                "sum(doc.cash_amountatbeginningofyear)": 1900000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 1350000,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 11500000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 2500000,
+                "sum(doc.bank_accounts_amountatendofyear)": 1700000,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 2000000,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 2000000,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R3": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R4": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_fired",
+              "values": {
+                "doc.family_cash_start": 1900000,
+                "var.cash_threshold": 5000000,
+                "doc.family_cash_end": 2500000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "D-101-2025",
+      "year": 2025,
+      "score": 30,
+      "threshold": 60,
+      "risky": false,
+      "scopes": [
+        {
+          "key": "ind:500001",
+          "label": "Արմեն Հովհաննիսյան (հայտարարատու, առանձին)",
+          "score": 30,
+          "results": {
+            "DEC-R1": {
+              "status": "fired",
+              "values": {
+                "doc.expense_annual": -840000,
+                "doc.money_start": 3500000,
+                "doc.cash_start": 2000000,
+                "doc.cash_amountatbeginningofyear": [
+                  2000000
+                ],
+                "doc.bank_start": 1500000,
+                "doc.bank_accounts_amountatbeginningofyear": [
+                  1500000
+                ],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 7800000,
+                "doc.incomes_amount": [
+                  7800000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 10940000,
+                "doc.cash_end": 8000000,
+                "doc.cash_amountatendofyear": [
+                  8000000
+                ],
+                "doc.bank_end": 2940000,
+                "doc.bank_accounts_amountatendofyear": [
+                  2940000
+                ],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 2000000,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 2000000,
+                "doc.deposits_amountatbeginningofyear": [
+                  2000000
+                ],
+                "doc.loans_deposits_end": 2000000,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 2000000,
+                "doc.deposits_amountatendofyear": [
+                  2000000
+                ],
+                "doc.declared_expenses": 1200000,
+                "doc.expenses_amount": [
+                  1200000
+                ],
+                "var.min_living_budget": 78836,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 2000000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 1500000,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 7800000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 8000000,
+                "sum(doc.bank_accounts_amountatendofyear)": 2940000,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 2000000,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 2000000,
+                "sum(doc.expenses_amount)": 1200000
+              }
+            },
+            "DEC-R2": {
+              "status": "not_fired",
+              "values": {
+                "ext.civil_family_count": 2,
+                "doc.family_members_count": 2,
+                "doc.adult_children_count": 0,
+                "ext.civil_relatives_count": 1,
+                "doc.relatives_count": 1,
+                "ext.civil_inlaws_count": 0,
+                "doc.inlaws_count": 0
+              }
+            },
+            "DEC-R3": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_late_count": 0
+              }
+            },
+            "DEC-R4": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 0
+              }
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_applicable",
+              "values": {}
+            }
+          }
+        },
+        {
+          "key": "ind:500002",
+          "label": "Լիլիթ Հովհաննիսյան (Ամուսին / կին, առանձին հայտարարագիր)",
+          "score": 0,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 4100000,
+                "doc.money_start": 500000,
+                "doc.cash_start": 500000,
+                "doc.cash_amountatbeginningofyear": [
+                  500000
+                ],
+                "doc.bank_start": 0,
+                "doc.bank_accounts_amountatbeginningofyear": [],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 4200000,
+                "doc.incomes_amount": [
+                  4200000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 600000,
+                "doc.cash_end": 600000,
+                "doc.cash_amountatendofyear": [
+                  600000
+                ],
+                "doc.bank_end": 0,
+                "doc.bank_accounts_amountatendofyear": [],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 0,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 0,
+                "doc.deposits_amountatbeginningofyear": [],
+                "doc.loans_deposits_end": 0,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 0,
+                "doc.deposits_amountatendofyear": [],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 78836,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 500000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 4200000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 600000,
+                "sum(doc.bank_accounts_amountatendofyear)": 0,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 0,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 0,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R3": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_late_count": 0
+              }
+            },
+            "DEC-R4": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 0
+              }
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_applicable",
+              "values": {}
+            }
+          }
+        },
+        {
+          "key": "family",
+          "label": "Ընտանիքի ընդհանուր կազմ (3 անձ)",
+          "score": 0,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 3210000,
+                "doc.money_start": 4200000,
+                "doc.cash_start": 2500000,
+                "doc.cash_amountatbeginningofyear": [
+                  2000000,
+                  500000
+                ],
+                "doc.bank_start": 1700000,
+                "doc.bank_accounts_amountatbeginningofyear": [
+                  1500000,
+                  200000
+                ],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 12000000,
+                "doc.incomes_amount": [
+                  7800000,
+                  4200000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 11790000,
+                "doc.cash_end": 8600000,
+                "doc.cash_amountatendofyear": [
+                  8000000,
+                  600000
+                ],
+                "doc.bank_end": 3190000,
+                "doc.bank_accounts_amountatendofyear": [
+                  2940000,
+                  250000
+                ],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 2000000,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 2000000,
+                "doc.deposits_amountatbeginningofyear": [
+                  2000000
+                ],
+                "doc.loans_deposits_end": 2000000,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 2000000,
+                "doc.deposits_amountatendofyear": [
+                  2000000
+                ],
+                "doc.declared_expenses": 1200000,
+                "doc.expenses_amount": [
+                  1200000
+                ],
+                "var.min_living_budget": 78836,
+                "doc.persons": 3,
+                "sum(doc.cash_amountatbeginningofyear)": 2500000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 1700000,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 12000000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 8600000,
+                "sum(doc.bank_accounts_amountatendofyear)": 3190000,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 2000000,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 2000000,
+                "sum(doc.expenses_amount)": 1200000
+              }
+            },
+            "DEC-R2": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R3": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R4": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_fired",
+              "values": {
+                "doc.family_cash_start": 2500000,
+                "var.cash_threshold": 5000000,
+                "doc.family_cash_end": 8600000,
+                "var.cash_ratio": 3,
+                "doc.family_noncash_end": 5190000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "D-104-2024",
+      "year": 2024,
+      "score": 0,
+      "threshold": 60,
+      "risky": false,
+      "scopes": [
+        {
+          "key": "ind:500004",
+          "label": "Գայանե Սարգսյան (հայտարարատու, առանձին)",
+          "score": 0,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 9053400,
+                "doc.money_start": 1626200,
+                "doc.cash_start": 250000,
+                "doc.cash_amountatbeginningofyear": [
+                  250000
+                ],
+                "doc.bank_start": 1376200,
+                "doc.bank_accounts_amountatbeginningofyear": [
+                  1376200
+                ],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 9300000,
+                "doc.incomes_amount": [
+                  8700000,
+                  600000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 1872800,
+                "doc.cash_end": 300000,
+                "doc.cash_amountatendofyear": [
+                  300000
+                ],
+                "doc.bank_end": 1572800,
+                "doc.bank_accounts_amountatendofyear": [
+                  1572800
+                ],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 0,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 0,
+                "doc.deposits_amountatbeginningofyear": [],
+                "doc.loans_deposits_end": 0,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 0,
+                "doc.deposits_amountatendofyear": [],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 75529,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 250000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 1376200,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 9300000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 300000,
+                "sum(doc.bank_accounts_amountatendofyear)": 1572800,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 0,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 0,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "not_fired",
+              "values": {
+                "ext.civil_family_count": 0,
+                "doc.family_members_count": 0,
+                "doc.adult_children_count": 0,
+                "ext.civil_relatives_count": 0,
+                "doc.relatives_count": 0,
+                "ext.civil_inlaws_count": 0,
+                "doc.inlaws_count": 0
+              }
+            },
+            "DEC-R3": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_late_count": 0
+              }
+            },
+            "DEC-R4": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 0
+              }
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_fired",
+              "values": {
+                "doc.family_cash_start": 250000,
+                "var.cash_threshold": 5000000,
+                "doc.family_cash_end": 300000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "D-104-2025",
+      "year": 2025,
+      "score": 0,
+      "threshold": 60,
+      "risky": false,
+      "scopes": [
+        {
+          "key": "ind:500004",
+          "label": "Գայանե Սարգսյան (հայտարարատու, առանձին)",
+          "score": 0,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 7457800,
+                "doc.money_start": 1852800,
+                "doc.cash_start": 300000,
+                "doc.cash_amountatbeginningofyear": [
+                  300000
+                ],
+                "doc.bank_start": 1552800,
+                "doc.bank_accounts_amountatbeginningofyear": [
+                  1552800
+                ],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 9600000,
+                "doc.incomes_amount": [
+                  9000000,
+                  600000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 2141000,
+                "doc.cash_end": 200000,
+                "doc.cash_amountatendofyear": [
+                  200000
+                ],
+                "doc.bank_end": 1941000,
+                "doc.bank_accounts_amountatendofyear": [
+                  1941000
+                ],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 0,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 0,
+                "doc.deposits_amountatbeginningofyear": [],
+                "doc.loans_deposits_end": 0,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 0,
+                "doc.deposits_amountatendofyear": [],
+                "doc.declared_expenses": 1854000,
+                "doc.expenses_amount": [
+                  1054000,
+                  800000
+                ],
+                "var.min_living_budget": 78836,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 300000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 1552800,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 9600000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 200000,
+                "sum(doc.bank_accounts_amountatendofyear)": 1941000,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 0,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 0,
+                "sum(doc.expenses_amount)": 1854000
+              }
+            },
+            "DEC-R2": {
+              "status": "not_fired",
+              "values": {
+                "ext.civil_family_count": 0,
+                "doc.family_members_count": 0,
+                "doc.adult_children_count": 0,
+                "ext.civil_relatives_count": 0,
+                "doc.relatives_count": 0,
+                "ext.civil_inlaws_count": 0,
+                "doc.inlaws_count": 0
+              }
+            },
+            "DEC-R3": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_late_count": 0
+              }
+            },
+            "DEC-R4": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 0
+              }
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_fired",
+              "values": {
+                "doc.family_cash_start": 300000,
+                "var.cash_threshold": 5000000,
+                "doc.family_cash_end": 200000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "D-105-2024",
+      "year": 2024,
+      "score": 40,
+      "threshold": 60,
+      "risky": false,
+      "scopes": [
+        {
+          "key": "ind:500005",
+          "label": "Տիգրան Մկրտչյան (հայտարարատու, առանձին)",
+          "score": 12,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 4800000,
+                "doc.money_start": 4000000,
+                "doc.cash_start": 2500000,
+                "doc.cash_amountatbeginningofyear": [
+                  2500000
+                ],
+                "doc.bank_start": 1500000,
+                "doc.bank_accounts_amountatbeginningofyear": [
+                  1500000
+                ],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 5800000,
+                "doc.incomes_amount": [
+                  5800000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 5000000,
+                "doc.cash_end": 3000000,
+                "doc.cash_amountatendofyear": [
+                  3000000
+                ],
+                "doc.bank_end": 2000000,
+                "doc.bank_accounts_amountatendofyear": [
+                  2000000
+                ],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 0,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 0,
+                "doc.deposits_amountatbeginningofyear": [],
+                "doc.loans_deposits_end": 0,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 0,
+                "doc.deposits_amountatendofyear": [],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 75529,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 2500000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 1500000,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 5800000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 3000000,
+                "sum(doc.bank_accounts_amountatendofyear)": 2000000,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 0,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 0,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "fired",
+              "values": {
+                "ext.civil_family_count": 1,
+                "doc.family_members_count": 1,
+                "doc.adult_children_count": 0,
+                "ext.civil_relatives_count": 2,
+                "doc.relatives_count": 2,
+                "ext.civil_inlaws_count": 2,
+                "doc.inlaws_count": 0
+              }
+            },
+            "DEC-R3": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_late_count": 0
+              }
+            },
+            "DEC-R4": {
+              "status": "fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 1
+              }
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_applicable",
+              "values": {}
+            }
+          }
+        },
+        {
+          "key": "ind:500006",
+          "label": "Մարինե Մկրտչյան (Ամուսին / կին, առանձին հայտարարագիր)",
+          "score": 3,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 2850000,
+                "doc.money_start": 3950000,
+                "doc.cash_start": 3950000,
+                "doc.cash_amountatbeginningofyear": [
+                  3950000
+                ],
+                "doc.bank_start": 0,
+                "doc.bank_accounts_amountatbeginningofyear": [],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 2900000,
+                "doc.incomes_amount": [
+                  2900000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 4000000,
+                "doc.cash_end": 4000000,
+                "doc.cash_amountatendofyear": [
+                  4000000
+                ],
+                "doc.bank_end": 0,
+                "doc.bank_accounts_amountatendofyear": [],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 0,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 0,
+                "doc.deposits_amountatbeginningofyear": [],
+                "doc.loans_deposits_end": 0,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 0,
+                "doc.deposits_amountatendofyear": [],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 75529,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 3950000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 2900000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 4000000,
+                "sum(doc.bank_accounts_amountatendofyear)": 0,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 0,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 0,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R3": {
+              "status": "fired",
+              "values": {
+                "ext.penalty_late_count": 1
+              }
+            },
+            "DEC-R4": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 0
+              }
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_applicable",
+              "values": {}
+            }
+          }
+        },
+        {
+          "key": "family",
+          "label": "Ընտանիքի ընդհանուր կազմ (2 անձ)",
+          "score": 25,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 7650000,
+                "doc.money_start": 7950000,
+                "doc.cash_start": 6450000,
+                "doc.cash_amountatbeginningofyear": [
+                  2500000,
+                  3950000
+                ],
+                "doc.bank_start": 1500000,
+                "doc.bank_accounts_amountatbeginningofyear": [
+                  1500000
+                ],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 8700000,
+                "doc.incomes_amount": [
+                  5800000,
+                  2900000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 9000000,
+                "doc.cash_end": 7000000,
+                "doc.cash_amountatendofyear": [
+                  3000000,
+                  4000000
+                ],
+                "doc.bank_end": 2000000,
+                "doc.bank_accounts_amountatendofyear": [
+                  2000000
+                ],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 0,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 0,
+                "doc.deposits_amountatbeginningofyear": [],
+                "doc.loans_deposits_end": 0,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 0,
+                "doc.deposits_amountatendofyear": [],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 75529,
+                "doc.persons": 2,
+                "sum(doc.cash_amountatbeginningofyear)": 6450000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 1500000,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 8700000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 7000000,
+                "sum(doc.bank_accounts_amountatendofyear)": 2000000,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 0,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 0,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R3": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R4": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "fired",
+              "values": {
+                "doc.family_cash_start": 6450000,
+                "var.cash_threshold": 5000000,
+                "var.cash_ratio": 3,
+                "doc.family_noncash_start": 1500000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "D-105-2025",
+      "year": 2025,
+      "score": 45,
+      "threshold": 60,
+      "risky": false,
+      "scopes": [
+        {
+          "key": "ind:500005",
+          "label": "Տիգրան Մկրտչյան (հայտարարատու, առանձին)",
+          "score": 42,
+          "results": {
+            "DEC-R1": {
+              "status": "fired",
+              "values": {
+                "doc.expense_annual": -4800000,
+                "doc.money_start": 5000000,
+                "doc.cash_start": 3000000,
+                "doc.cash_amountatbeginningofyear": [
+                  3000000
+                ],
+                "doc.bank_start": 2000000,
+                "doc.bank_accounts_amountatbeginningofyear": [
+                  2000000
+                ],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 36000000,
+                "doc.incomes_amount": [
+                  6000000,
+                  30000000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 45000000,
+                "doc.realestate_acquired": 45000000,
+                "doc.realestate_acquired_dealamount": [
+                  45000000
+                ],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 800000,
+                "doc.cash_end": 500000,
+                "doc.cash_amountatendofyear": [
+                  500000
+                ],
+                "doc.bank_end": 300000,
+                "doc.bank_accounts_amountatendofyear": [
+                  300000
+                ],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 0,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 0,
+                "doc.deposits_amountatbeginningofyear": [],
+                "doc.loans_deposits_end": 0,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 0,
+                "doc.deposits_amountatendofyear": [],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 78836,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 3000000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 2000000,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 36000000,
+                "sum(doc.realestate_acquired_dealamount)": 45000000,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 500000,
+                "sum(doc.bank_accounts_amountatendofyear)": 300000,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 0,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 0,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "fired",
+              "values": {
+                "ext.civil_family_count": 1,
+                "doc.family_members_count": 1,
+                "doc.adult_children_count": 0,
+                "ext.civil_relatives_count": 2,
+                "doc.relatives_count": 2,
+                "ext.civil_inlaws_count": 2,
+                "doc.inlaws_count": 0
+              }
+            },
+            "DEC-R3": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_late_count": 0
+              }
+            },
+            "DEC-R4": {
+              "status": "fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 1
+              }
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 30000000,
+                "doc.cash_start": 3000000,
+                "doc.cash_amountatbeginningofyear": [
+                  3000000
+                ],
+                "sum(doc.cash_amountatbeginningofyear)": 3000000
+              }
+            },
+            "DEC-R6": {
+              "status": "not_applicable",
+              "values": {}
+            }
+          }
+        },
+        {
+          "key": "ind:500006",
+          "label": "Մարինե Մկրտչյան (Ամուսին / կին, առանձին հայտարարագիր)",
+          "score": 3,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 2900000,
+                "doc.money_start": 200000,
+                "doc.cash_start": 200000,
+                "doc.cash_amountatbeginningofyear": [
+                  200000
+                ],
+                "doc.bank_start": 0,
+                "doc.bank_accounts_amountatbeginningofyear": [],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 3000000,
+                "doc.incomes_amount": [
+                  3000000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 300000,
+                "doc.cash_end": 300000,
+                "doc.cash_amountatendofyear": [
+                  300000
+                ],
+                "doc.bank_end": 0,
+                "doc.bank_accounts_amountatendofyear": [],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 0,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 0,
+                "doc.deposits_amountatbeginningofyear": [],
+                "doc.loans_deposits_end": 0,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 0,
+                "doc.deposits_amountatendofyear": [],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 78836,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 200000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 3000000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 300000,
+                "sum(doc.bank_accounts_amountatendofyear)": 0,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 0,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 0,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R3": {
+              "status": "fired",
+              "values": {
+                "ext.penalty_late_count": 1
+              }
+            },
+            "DEC-R4": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 0
+              }
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_applicable",
+              "values": {}
+            }
+          }
+        },
+        {
+          "key": "family",
+          "label": "Ընտանիքի ընդհանուր կազմ (2 անձ)",
+          "score": 30,
+          "results": {
+            "DEC-R1": {
+              "status": "fired",
+              "values": {
+                "doc.expense_annual": -1900000,
+                "doc.money_start": 5200000,
+                "doc.cash_start": 3200000,
+                "doc.cash_amountatbeginningofyear": [
+                  3000000,
+                  200000
+                ],
+                "doc.bank_start": 2000000,
+                "doc.bank_accounts_amountatbeginningofyear": [
+                  2000000
+                ],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 39000000,
+                "doc.incomes_amount": [
+                  6000000,
+                  30000000,
+                  3000000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 45000000,
+                "doc.realestate_acquired": 45000000,
+                "doc.realestate_acquired_dealamount": [
+                  45000000
+                ],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 1100000,
+                "doc.cash_end": 800000,
+                "doc.cash_amountatendofyear": [
+                  500000,
+                  300000
+                ],
+                "doc.bank_end": 300000,
+                "doc.bank_accounts_amountatendofyear": [
+                  300000
+                ],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 0,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 0,
+                "doc.deposits_amountatbeginningofyear": [],
+                "doc.loans_deposits_end": 0,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 0,
+                "doc.deposits_amountatendofyear": [],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 78836,
+                "doc.persons": 2,
+                "sum(doc.cash_amountatbeginningofyear)": 3200000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 2000000,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 39000000,
+                "sum(doc.realestate_acquired_dealamount)": 45000000,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 800000,
+                "sum(doc.bank_accounts_amountatendofyear)": 300000,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 0,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 0,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R3": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R4": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 30000000,
+                "doc.cash_start": 3200000,
+                "doc.cash_amountatbeginningofyear": [
+                  3000000,
+                  200000
+                ],
+                "sum(doc.cash_amountatbeginningofyear)": 3200000
+              }
+            },
+            "DEC-R6": {
+              "status": "not_fired",
+              "values": {
+                "doc.family_cash_start": 3200000,
+                "var.cash_threshold": 5000000,
+                "doc.family_cash_end": 800000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "D-107-2024",
+      "year": 2024,
+      "score": 8,
+      "threshold": 60,
+      "risky": false,
+      "scopes": [
+        {
+          "key": "ind:500007",
+          "label": "Նարինե Ավետիսյան (հայտարարատու, առանձին)",
+          "score": 8,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 4300000,
+                "doc.money_start": 700000,
+                "doc.cash_start": 400000,
+                "doc.cash_amountatbeginningofyear": [
+                  400000
+                ],
+                "doc.bank_start": 300000,
+                "doc.bank_accounts_amountatbeginningofyear": [
+                  300000
+                ],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 5100000,
+                "doc.incomes_amount": [
+                  5100000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 1000000,
+                "doc.cash_end": 500000,
+                "doc.cash_amountatendofyear": [
+                  500000
+                ],
+                "doc.bank_end": 500000,
+                "doc.bank_accounts_amountatendofyear": [
+                  500000
+                ],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 500000,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 500000,
+                "doc.deposits_amountatbeginningofyear": [
+                  500000
+                ],
+                "doc.loans_deposits_end": 1000000,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 1000000,
+                "doc.deposits_amountatendofyear": [
+                  1000000
+                ],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 75529,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 400000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 300000,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 5100000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 500000,
+                "sum(doc.bank_accounts_amountatendofyear)": 500000,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 500000,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 1000000,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "fired",
+              "values": {
+                "ext.civil_family_count": 0,
+                "doc.family_members_count": 0,
+                "doc.adult_children_count": 0,
+                "ext.civil_relatives_count": 3,
+                "doc.relatives_count": 0
+              }
+            },
+            "DEC-R3": {
+              "status": "fired",
+              "values": {
+                "ext.penalty_late_count": 1
+              }
+            },
+            "DEC-R4": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 0
+              }
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_fired",
+              "values": {
+                "doc.family_cash_start": 400000,
+                "var.cash_threshold": 5000000,
+                "doc.family_cash_end": 500000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "D-107-2025",
+      "year": 2025,
+      "score": 38,
+      "threshold": 60,
+      "risky": false,
+      "scopes": [
+        {
+          "key": "ind:500007",
+          "label": "Նարինե Ավետիսյան (հայտարարատու, առանձին)",
+          "score": 38,
+          "results": {
+            "DEC-R1": {
+              "status": "fired",
+              "values": {
+                "doc.expense_annual": 900000,
+                "doc.money_start": 1000000,
+                "doc.cash_start": 500000,
+                "doc.cash_amountatbeginningofyear": [
+                  500000
+                ],
+                "doc.bank_start": 500000,
+                "doc.bank_accounts_amountatbeginningofyear": [
+                  500000
+                ],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 9400000,
+                "doc.incomes_amount": [
+                  5400000,
+                  4000000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 6000000,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 6000000,
+                "doc.vehicles_acquired_dealamount": [
+                  6000000
+                ],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 1500000,
+                "doc.cash_end": 700000,
+                "doc.cash_amountatendofyear": [
+                  700000
+                ],
+                "doc.bank_end": 800000,
+                "doc.bank_accounts_amountatendofyear": [
+                  800000
+                ],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 1000000,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 1000000,
+                "doc.deposits_amountatbeginningofyear": [
+                  1000000
+                ],
+                "doc.loans_deposits_end": 3000000,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 3000000,
+                "doc.deposits_amountatendofyear": [
+                  3000000
+                ],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 78836,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 500000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 500000,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 9400000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 6000000,
+                "sum(doc.cash_amountatendofyear)": 700000,
+                "sum(doc.bank_accounts_amountatendofyear)": 800000,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 1000000,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 3000000,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "fired",
+              "values": {
+                "ext.civil_family_count": 0,
+                "doc.family_members_count": 0,
+                "doc.adult_children_count": 0,
+                "ext.civil_relatives_count": 3,
+                "doc.relatives_count": 0
+              }
+            },
+            "DEC-R3": {
+              "status": "fired",
+              "values": {
+                "ext.penalty_late_count": 1
+              }
+            },
+            "DEC-R4": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 0
+              }
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_fired",
+              "values": {
+                "doc.family_cash_start": 500000,
+                "var.cash_threshold": 5000000,
+                "doc.family_cash_end": 700000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "D-108-2024",
+      "year": 2024,
+      "score": 5,
+      "threshold": 60,
+      "risky": false,
+      "scopes": [
+        {
+          "key": "ind:500008",
+          "label": "Դավիթ Գրիգորյան (հայտարարատու, առանձին)",
+          "score": 5,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 8800000,
+                "doc.money_start": 1500000,
+                "doc.cash_start": 1500000,
+                "doc.cash_amountatbeginningofyear": [
+                  1500000
+                ],
+                "doc.bank_start": 0,
+                "doc.bank_accounts_amountatbeginningofyear": [],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 24300000,
+                "doc.incomes_amount": [
+                  8100000,
+                  1200000,
+                  15000000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 15000000,
+                "doc.realestate_acquired": 15000000,
+                "doc.realestate_acquired_dealamount": [
+                  15000000
+                ],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 2000000,
+                "doc.cash_end": 2000000,
+                "doc.cash_amountatendofyear": [
+                  2000000
+                ],
+                "doc.bank_end": 0,
+                "doc.bank_accounts_amountatendofyear": [],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 0,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 0,
+                "doc.deposits_amountatbeginningofyear": [],
+                "doc.loans_deposits_end": 0,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 0,
+                "doc.deposits_amountatendofyear": [],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 75529,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 1500000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 24300000,
+                "sum(doc.realestate_acquired_dealamount)": 15000000,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 2000000,
+                "sum(doc.bank_accounts_amountatendofyear)": 0,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 0,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 0,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "not_fired",
+              "values": {
+                "ext.civil_family_count": 0,
+                "doc.family_members_count": 0,
+                "doc.adult_children_count": 0,
+                "ext.civil_relatives_count": 0,
+                "doc.relatives_count": 0,
+                "ext.civil_inlaws_count": 0,
+                "doc.inlaws_count": 0
+              }
+            },
+            "DEC-R3": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_late_count": 0
+              }
+            },
+            "DEC-R4": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 0
+              }
+            },
+            "DEC-R5": {
+              "status": "fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 1200000,
+                "doc.cash_start": 1500000,
+                "doc.cash_amountatbeginningofyear": [
+                  1500000
+                ],
+                "sum(doc.cash_amountatbeginningofyear)": 1500000
+              }
+            },
+            "DEC-R6": {
+              "status": "not_fired",
+              "values": {
+                "doc.family_cash_start": 1500000,
+                "var.cash_threshold": 5000000,
+                "doc.family_cash_end": 2000000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "D-108-2025",
+      "year": 2025,
+      "score": 55,
+      "threshold": 60,
+      "risky": false,
+      "scopes": [
+        {
+          "key": "ind:500008",
+          "label": "Դավիթ Գրիգորյան (հայտարարատու, առանձին)",
+          "score": 55,
+          "results": {
+            "DEC-R1": {
+              "status": "fired",
+              "values": {
+                "doc.expense_annual": -14600000,
+                "doc.money_start": 2000000,
+                "doc.cash_start": 2000000,
+                "doc.cash_amountatbeginningofyear": [
+                  2000000
+                ],
+                "doc.bank_start": 0,
+                "doc.bank_accounts_amountatbeginningofyear": [],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 8400000,
+                "doc.incomes_amount": [
+                  8400000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 25000000,
+                "doc.cash_end": 25000000,
+                "doc.cash_amountatendofyear": [
+                  25000000
+                ],
+                "doc.bank_end": 0,
+                "doc.bank_accounts_amountatendofyear": [],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 0,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 0,
+                "doc.deposits_amountatbeginningofyear": [],
+                "doc.loans_deposits_end": 0,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 0,
+                "doc.deposits_amountatendofyear": [],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 78836,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 2000000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 8400000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 25000000,
+                "sum(doc.bank_accounts_amountatendofyear)": 0,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 0,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 0,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "not_fired",
+              "values": {
+                "ext.civil_family_count": 0,
+                "doc.family_members_count": 0,
+                "doc.adult_children_count": 0,
+                "ext.civil_relatives_count": 0,
+                "doc.relatives_count": 0,
+                "ext.civil_inlaws_count": 0,
+                "doc.inlaws_count": 0
+              }
+            },
+            "DEC-R3": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_late_count": 0
+              }
+            },
+            "DEC-R4": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 0
+              }
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "fired",
+              "values": {
+                "doc.family_cash_start": 2000000,
+                "var.cash_threshold": 5000000,
+                "doc.family_cash_end": 25000000,
+                "var.cash_ratio": 3,
+                "doc.family_noncash_end": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "D-109-2023",
+      "year": 2023,
+      "score": 5,
+      "threshold": 60,
+      "risky": false,
+      "scopes": [
+        {
+          "key": "ind:500009",
+          "label": "Սուրեն Վարդանյան (հայտարարատու, առանձին)",
+          "score": 5,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 4300000,
+                "doc.money_start": 1000000,
+                "doc.cash_start": 600000,
+                "doc.cash_amountatbeginningofyear": [
+                  600000
+                ],
+                "doc.bank_start": 400000,
+                "doc.bank_accounts_amountatbeginningofyear": [
+                  400000
+                ],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 4800000,
+                "doc.incomes_amount": [
+                  4800000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 1500000,
+                "doc.cash_end": 800000,
+                "doc.cash_amountatendofyear": [
+                  800000
+                ],
+                "doc.bank_end": 700000,
+                "doc.bank_accounts_amountatendofyear": [
+                  700000
+                ],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 0,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 0,
+                "doc.deposits_amountatbeginningofyear": [],
+                "doc.loans_deposits_end": 0,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 0,
+                "doc.deposits_amountatendofyear": [],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 75326,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 600000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 400000,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 4800000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 800000,
+                "sum(doc.bank_accounts_amountatendofyear)": 700000,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 0,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 0,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "fired",
+              "values": {
+                "ext.civil_family_count": 2,
+                "doc.family_members_count": 0,
+                "doc.adult_children_count": 0
+              }
+            },
+            "DEC-R3": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_late_count": 0
+              }
+            },
+            "DEC-R4": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 0
+              }
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_fired",
+              "values": {
+                "doc.family_cash_start": 600000,
+                "var.cash_threshold": 5000000,
+                "doc.family_cash_end": 800000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "D-109-2024",
+      "year": 2024,
+      "score": 5,
+      "threshold": 60,
+      "risky": false,
+      "scopes": [
+        {
+          "key": "ind:500009",
+          "label": "Սուրեն Վարդանյան (հայտարարատու, առանձին)",
+          "score": 5,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 5300000,
+                "doc.money_start": 1500000,
+                "doc.cash_start": 800000,
+                "doc.cash_amountatbeginningofyear": [
+                  800000
+                ],
+                "doc.bank_start": 700000,
+                "doc.bank_accounts_amountatbeginningofyear": [
+                  700000
+                ],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 5600000,
+                "doc.incomes_amount": [
+                  5600000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 1800000,
+                "doc.cash_end": 900000,
+                "doc.cash_amountatendofyear": [
+                  900000
+                ],
+                "doc.bank_end": 900000,
+                "doc.bank_accounts_amountatendofyear": [
+                  900000
+                ],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 0,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 0,
+                "doc.deposits_amountatbeginningofyear": [],
+                "doc.loans_deposits_end": 0,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 0,
+                "doc.deposits_amountatendofyear": [],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 75529,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 800000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 700000,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 5600000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 900000,
+                "sum(doc.bank_accounts_amountatendofyear)": 900000,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 0,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 0,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "fired",
+              "values": {
+                "ext.civil_family_count": 2,
+                "doc.family_members_count": 0,
+                "doc.adult_children_count": 0
+              }
+            },
+            "DEC-R3": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_late_count": 0
+              }
+            },
+            "DEC-R4": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 0
+              }
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_fired",
+              "values": {
+                "doc.family_cash_start": 800000,
+                "var.cash_threshold": 5000000,
+                "doc.family_cash_end": 900000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "D-109-2025",
+      "year": 2025,
+      "score": 5,
+      "threshold": 60,
+      "risky": false,
+      "scopes": [
+        {
+          "key": "ind:500009",
+          "label": "Սուրեն Վարդանյան (հայտարարատու, առանձին)",
+          "score": 5,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 6600000,
+                "doc.money_start": 1800000,
+                "doc.cash_start": 900000,
+                "doc.cash_amountatbeginningofyear": [
+                  900000
+                ],
+                "doc.bank_start": 900000,
+                "doc.bank_accounts_amountatbeginningofyear": [
+                  900000
+                ],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 6900000,
+                "doc.incomes_amount": [
+                  6000000,
+                  900000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 2100000,
+                "doc.cash_end": 1100000,
+                "doc.cash_amountatendofyear": [
+                  1100000
+                ],
+                "doc.bank_end": 1000000,
+                "doc.bank_accounts_amountatendofyear": [
+                  1000000
+                ],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 0,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 0,
+                "doc.deposits_amountatbeginningofyear": [],
+                "doc.loans_deposits_end": 0,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 0,
+                "doc.deposits_amountatendofyear": [],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 78836,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 900000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 900000,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 6900000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 1100000,
+                "sum(doc.bank_accounts_amountatendofyear)": 1000000,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 0,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 0,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "fired",
+              "values": {
+                "ext.civil_family_count": 2,
+                "doc.family_members_count": 0,
+                "doc.adult_children_count": 0
+              }
+            },
+            "DEC-R3": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_late_count": 0
+              }
+            },
+            "DEC-R4": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 0
+              }
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_fired",
+              "values": {
+                "doc.family_cash_start": 900000,
+                "var.cash_threshold": 5000000,
+                "doc.family_cash_end": 1100000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "D-110-2024",
+      "year": 2024,
+      "score": 0,
+      "threshold": 60,
+      "risky": false,
+      "scopes": [
+        {
+          "key": "ind:500010",
+          "label": "Անի Խաչատրյան (հայտարարատու, առանձին)",
+          "score": 0,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 5700000,
+                "doc.money_start": 1200000,
+                "doc.cash_start": 700000,
+                "doc.cash_amountatbeginningofyear": [
+                  700000
+                ],
+                "doc.bank_start": 500000,
+                "doc.bank_accounts_amountatbeginningofyear": [
+                  500000
+                ],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 14200000,
+                "doc.incomes_amount": [
+                  6200000,
+                  8000000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 9700000,
+                "doc.cash_end": 900000,
+                "doc.cash_amountatendofyear": [
+                  900000
+                ],
+                "doc.bank_end": 8800000,
+                "doc.bank_accounts_amountatendofyear": [
+                  8800000
+                ],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 0,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 0,
+                "doc.deposits_amountatbeginningofyear": [],
+                "doc.loans_deposits_end": 0,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 0,
+                "doc.deposits_amountatendofyear": [],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 75529,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 700000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 500000,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 14200000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 900000,
+                "sum(doc.bank_accounts_amountatendofyear)": 8800000,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 0,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 0,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "not_fired",
+              "values": {
+                "ext.civil_family_count": 0,
+                "doc.family_members_count": 0,
+                "doc.adult_children_count": 0,
+                "ext.civil_relatives_count": 3,
+                "doc.relatives_count": 3,
+                "ext.civil_inlaws_count": 0,
+                "doc.inlaws_count": 0
+              }
+            },
+            "DEC-R3": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_late_count": 0
+              }
+            },
+            "DEC-R4": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 0
+              }
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_fired",
+              "values": {
+                "doc.family_cash_start": 700000,
+                "var.cash_threshold": 5000000,
+                "doc.family_cash_end": 900000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "D-110-2025",
+      "year": 2025,
+      "score": 25,
+      "threshold": 60,
+      "risky": false,
+      "scopes": [
+        {
+          "key": "ind:500010",
+          "label": "Անի Խաչատրյան (հայտարարատու, առանձին)",
+          "score": 25,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 8800000,
+                "doc.money_start": 9700000,
+                "doc.cash_start": 900000,
+                "doc.cash_amountatbeginningofyear": [
+                  900000
+                ],
+                "doc.bank_start": 8800000,
+                "doc.bank_accounts_amountatbeginningofyear": [
+                  8800000
+                ],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 7200000,
+                "doc.incomes_amount": [
+                  6600000,
+                  600000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 8100000,
+                "doc.cash_end": 7000000,
+                "doc.cash_amountatendofyear": [
+                  7000000
+                ],
+                "doc.bank_end": 1100000,
+                "doc.bank_accounts_amountatendofyear": [
+                  1100000
+                ],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 0,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 0,
+                "doc.deposits_amountatbeginningofyear": [],
+                "doc.loans_deposits_end": 0,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 0,
+                "doc.deposits_amountatendofyear": [],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 78836,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 900000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 8800000,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 7200000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 7000000,
+                "sum(doc.bank_accounts_amountatendofyear)": 1100000,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 0,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 0,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "not_fired",
+              "values": {
+                "ext.civil_family_count": 0,
+                "doc.family_members_count": 0,
+                "doc.adult_children_count": 0,
+                "ext.civil_relatives_count": 3,
+                "doc.relatives_count": 3,
+                "ext.civil_inlaws_count": 0,
+                "doc.inlaws_count": 0
+              }
+            },
+            "DEC-R3": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_late_count": 0
+              }
+            },
+            "DEC-R4": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 0
+              }
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "fired",
+              "values": {
+                "doc.family_cash_start": 900000,
+                "var.cash_threshold": 5000000,
+                "doc.family_cash_end": 7000000,
+                "var.cash_ratio": 3,
+                "doc.family_noncash_end": 1100000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "D-111-2024",
+      "year": 2024,
+      "score": 3,
+      "threshold": 60,
+      "risky": false,
+      "scopes": [
+        {
+          "key": "ind:500011",
+          "label": "Վահե Ղազարյան (հայտարարատու, առանձին)",
+          "score": 3,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 5300000,
+                "doc.money_start": 1200000,
+                "doc.cash_start": 1200000,
+                "doc.cash_amountatbeginningofyear": [
+                  1200000
+                ],
+                "doc.bank_start": 0,
+                "doc.bank_accounts_amountatbeginningofyear": [],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 5400000,
+                "doc.incomes_amount": [
+                  5400000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 1300000,
+                "doc.cash_end": 1300000,
+                "doc.cash_amountatendofyear": [
+                  1300000
+                ],
+                "doc.bank_end": 0,
+                "doc.bank_accounts_amountatendofyear": [],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 0,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 0,
+                "doc.deposits_amountatbeginningofyear": [],
+                "doc.loans_deposits_end": 0,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 0,
+                "doc.deposits_amountatendofyear": [],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 75529,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 1200000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 5400000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 1300000,
+                "sum(doc.bank_accounts_amountatendofyear)": 0,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 0,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 0,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "not_fired",
+              "values": {
+                "ext.civil_family_count": 0,
+                "doc.family_members_count": 0,
+                "doc.adult_children_count": 0,
+                "ext.civil_relatives_count": 0,
+                "doc.relatives_count": 0,
+                "ext.civil_inlaws_count": 0,
+                "doc.inlaws_count": 0
+              }
+            },
+            "DEC-R3": {
+              "status": "fired",
+              "values": {
+                "ext.penalty_late_count": 1
+              }
+            },
+            "DEC-R4": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 0
+              }
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_fired",
+              "values": {
+                "doc.family_cash_start": 1200000,
+                "var.cash_threshold": 5000000,
+                "doc.family_cash_end": 1300000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "D-120-2025",
+      "year": 2025,
+      "score": 0,
+      "threshold": 60,
+      "risky": false,
+      "scopes": [
+        {
+          "key": "ind:500020",
+          "label": "Արսեն Դանիելյան (հայտարարատու, առանձին)",
+          "score": 0,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 1500000,
+                "doc.money_start": 300000,
+                "doc.cash_start": 300000,
+                "doc.cash_amountatbeginningofyear": [
+                  300000
+                ],
+                "doc.bank_start": 0,
+                "doc.bank_accounts_amountatbeginningofyear": [],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 2400000,
+                "doc.incomes_amount": [
+                  2400000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 1200000,
+                "doc.cash_end": 1200000,
+                "doc.cash_amountatendofyear": [
+                  1200000
+                ],
+                "doc.bank_end": 0,
+                "doc.bank_accounts_amountatendofyear": [],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 0,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 0,
+                "doc.deposits_amountatbeginningofyear": [],
+                "doc.loans_deposits_end": 0,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 0,
+                "doc.deposits_amountatendofyear": [],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 78836,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 300000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 2400000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 1200000,
+                "sum(doc.bank_accounts_amountatendofyear)": 0,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 0,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 0,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "not_fired",
+              "values": {
+                "ext.civil_family_count": 1,
+                "doc.family_members_count": 1,
+                "doc.adult_children_count": 0,
+                "ext.civil_relatives_count": 0,
+                "doc.relatives_count": 0,
+                "ext.civil_inlaws_count": 0,
+                "doc.inlaws_count": 0
+              }
+            },
+            "DEC-R3": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_late_count": 0
+              }
+            },
+            "DEC-R4": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 0
+              }
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_applicable",
+              "values": {}
+            }
+          }
+        },
+        {
+          "key": "family",
+          "label": "Ընտանիքի ընդհանուր կազմ (2 անձ)",
+          "score": 0,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 6200000,
+                "doc.money_start": 800000,
+                "doc.cash_start": 300000,
+                "doc.cash_amountatbeginningofyear": [
+                  300000
+                ],
+                "doc.bank_start": 500000,
+                "doc.bank_accounts_amountatbeginningofyear": [
+                  500000
+                ],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 7200000,
+                "doc.incomes_amount": [
+                  2400000,
+                  4800000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 1800000,
+                "doc.cash_end": 1200000,
+                "doc.cash_amountatendofyear": [
+                  1200000
+                ],
+                "doc.bank_end": 600000,
+                "doc.bank_accounts_amountatendofyear": [
+                  600000
+                ],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 0,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 0,
+                "doc.deposits_amountatbeginningofyear": [],
+                "doc.loans_deposits_end": 0,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 0,
+                "doc.deposits_amountatendofyear": [],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 78836,
+                "doc.persons": 2,
+                "sum(doc.cash_amountatbeginningofyear)": 300000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 500000,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 7200000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 1200000,
+                "sum(doc.bank_accounts_amountatendofyear)": 600000,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 0,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 0,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R3": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R4": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_fired",
+              "values": {
+                "doc.family_cash_start": 300000,
+                "var.cash_threshold": 5000000,
+                "doc.family_cash_end": 1200000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "D-121-2025",
+      "year": 2025,
+      "score": 0,
+      "threshold": 60,
+      "risky": false,
+      "scopes": [
+        {
+          "key": "ind:500021",
+          "label": "Սոնա Դանիելյան (հայտարարատու, առանձին)",
+          "score": 0,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 4700000,
+                "doc.money_start": 500000,
+                "doc.cash_start": 0,
+                "doc.cash_amountatbeginningofyear": [],
+                "doc.bank_start": 500000,
+                "doc.bank_accounts_amountatbeginningofyear": [
+                  500000
+                ],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 4800000,
+                "doc.incomes_amount": [
+                  4800000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 600000,
+                "doc.cash_end": 0,
+                "doc.cash_amountatendofyear": [],
+                "doc.bank_end": 600000,
+                "doc.bank_accounts_amountatendofyear": [
+                  600000
+                ],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 0,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 0,
+                "doc.deposits_amountatbeginningofyear": [],
+                "doc.loans_deposits_end": 0,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 0,
+                "doc.deposits_amountatendofyear": [],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 78836,
+                "doc.persons": 1,
+                "sum(doc.cash_amountatbeginningofyear)": 0,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 500000,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 4800000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 0,
+                "sum(doc.bank_accounts_amountatendofyear)": 600000,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 0,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 0,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "not_fired",
+              "values": {
+                "ext.civil_family_count": 1,
+                "doc.family_members_count": 1,
+                "doc.adult_children_count": 0,
+                "ext.civil_relatives_count": 0,
+                "doc.relatives_count": 0,
+                "ext.civil_inlaws_count": 0,
+                "doc.inlaws_count": 0
+              }
+            },
+            "DEC-R3": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_late_count": 0
+              }
+            },
+            "DEC-R4": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 0
+              }
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_applicable",
+              "values": {}
+            }
+          }
+        },
+        {
+          "key": "family",
+          "label": "Ընտանիքի ընդհանուր կազմ (2 անձ)",
+          "score": 0,
+          "results": {
+            "DEC-R1": {
+              "status": "not_fired",
+              "values": {
+                "doc.expense_annual": 6200000,
+                "doc.money_start": 800000,
+                "doc.cash_start": 300000,
+                "doc.cash_amountatbeginningofyear": [
+                  300000
+                ],
+                "doc.bank_start": 500000,
+                "doc.bank_accounts_amountatbeginningofyear": [
+                  500000
+                ],
+                "doc.eacc_start": 0,
+                "doc.e_accounts_amountatbeginningofyear": [],
+                "doc.income": 7200000,
+                "doc.incomes_amount": [
+                  4800000,
+                  2400000
+                ],
+                "doc.manual_alienations": 0,
+                "doc.acquisitions": 0,
+                "doc.realestate_acquired": 0,
+                "doc.realestate_acquired_dealamount": [],
+                "doc.vehicles_acquired": 0,
+                "doc.vehicles_acquired_dealamount": [],
+                "doc.manual_acquisitions": 0,
+                "doc.money_end": 1800000,
+                "doc.cash_end": 1200000,
+                "doc.cash_amountatendofyear": [
+                  1200000
+                ],
+                "doc.bank_end": 600000,
+                "doc.bank_accounts_amountatendofyear": [
+                  600000
+                ],
+                "doc.eacc_end": 0,
+                "doc.e_accounts_amountatendofyear": [],
+                "doc.loans_deposits_start": 0,
+                "doc.loans_given_start": 0,
+                "doc.loans_given_amountatbeginningofyear": [],
+                "doc.deposits_start": 0,
+                "doc.deposits_amountatbeginningofyear": [],
+                "doc.loans_deposits_end": 0,
+                "doc.loans_given_end": 0,
+                "doc.loans_given_amountatendofyear": [],
+                "doc.deposits_end": 0,
+                "doc.deposits_amountatendofyear": [],
+                "doc.declared_expenses": 0,
+                "doc.expenses_amount": [],
+                "var.min_living_budget": 78836,
+                "doc.persons": 2,
+                "sum(doc.cash_amountatbeginningofyear)": 300000,
+                "sum(doc.bank_accounts_amountatbeginningofyear)": 500000,
+                "sum(doc.e_accounts_amountatbeginningofyear)": 0,
+                "sum(doc.incomes_amount)": 7200000,
+                "sum(doc.realestate_acquired_dealamount)": 0,
+                "sum(doc.vehicles_acquired_dealamount)": 0,
+                "sum(doc.cash_amountatendofyear)": 1200000,
+                "sum(doc.bank_accounts_amountatendofyear)": 600000,
+                "sum(doc.e_accounts_amountatendofyear)": 0,
+                "sum(doc.loans_given_amountatbeginningofyear)": 0,
+                "sum(doc.deposits_amountatbeginningofyear)": 0,
+                "sum(doc.loans_given_amountatendofyear)": 0,
+                "sum(doc.deposits_amountatendofyear)": 0,
+                "sum(doc.expenses_amount)": 0
+              }
+            },
+            "DEC-R2": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R3": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R4": {
+              "status": "not_applicable",
+              "values": {}
+            },
+            "DEC-R5": {
+              "status": "not_fired",
+              "values": {
+                "doc.loans_received_nonmortgage": 0
+              }
+            },
+            "DEC-R6": {
+              "status": "not_fired",
+              "values": {
+                "doc.family_cash_start": 300000,
+                "var.cash_threshold": 5000000,
+                "doc.family_cash_end": 1200000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "ՎԻՎ Ա 57/26",
+      "year": 2025,
+      "score": 10,
+      "threshold": 60,
+      "risky": false,
+      "scopes": [
+        {
+          "key": "ind:pen-0000102184-2025-1",
+          "label": "Վահե Ղազարյան (հայտարարագիր չկա, տույժ)",
+          "score": 10,
+          "results": {
+            "DEC-R3": {
+              "status": "fired",
+              "values": {
+                "ext.penalty_late_count": 1
+              }
+            },
+            "DEC-R4": {
+              "status": "fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "ՎԻՎ Ա 61/26",
+      "year": 2025,
+      "score": 7,
+      "threshold": 60,
+      "risky": false,
+      "scopes": [
+        {
+          "key": "ind:pen-0000101962-2025-1",
+          "label": "Սամվել Թորոսյան (հայտարարագիր չկա, տույժ)",
+          "score": 7,
+          "results": {
+            "DEC-R3": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_late_count": 0
+              }
+            },
+            "DEC-R4": {
+              "status": "fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "ՎԻՎ Ա 62/26",
+      "year": 2025,
+      "score": 7,
+      "threshold": 60,
+      "risky": false,
+      "scopes": [
+        {
+          "key": "ind:pen-0000100001-2025-1",
+          "label": "ԿԱՐԻՆԵ ՄԱՆԱՍՅԱՆ (հայտարարագիր չկա, տույժ)",
+          "score": 7,
+          "results": {
+            "DEC-R3": {
+              "status": "not_fired",
+              "values": {
+                "ext.penalty_late_count": 0
+              }
+            },
+            "DEC-R4": {
+              "status": "fired",
+              "values": {
+                "ext.penalty_unsubmitted_count": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
