@@ -52,3 +52,13 @@ test('rule explanations never show null, undefined or NaN (missing values are «
   for (const u of [...R.gifts, ...R.integrity, ...R.parties.persons, ...R.parties.reports]) for (const r of Object.values(u.results || {})) scanResult(u.id, r);
   assert.deepEqual(hits, []);
 });
+
+test('EPD dates outside years 1–9999 or unrecognised are empty in date operations, shown as filled', async () => {
+  const { epdDate } = await import('../src/data/epd/repository.js');
+  assert.equal(epdDate('2025-03-14'), '2025-03-14');
+  assert.equal(epdDate('2025-03-14T10:20:30.5+04:00'), '2025-03-14');
+  assert.equal(epdDate('2025-03-14 10:20:30'), '2025-03-14');
+  for (const bad of ['0001-11-30 BC', '-0001-11-30', '0000-01-01', '10000-01-01', '2025-13-01', '30.11.2025', '', null, undefined]) assert.equal(epdDate(bad), null, String(bad));
+  assert.equal(fmtDate('0001-11-30 BC'), '0001-11-30 BC');
+  assert.equal(fmtDate('2025-03-14T10:20:30Z'), '14.03.2025');
+});

@@ -1,0 +1,989 @@
+{
+  "note": "Նույնը, ինչ tests/spec/golden-ում, բայց բոլոր արտաքին ծառայությունները անհասանելի են. արտաքին տվյալից կախված կանոնները «չի գնահատվել» են (not_evaluated), ռիսկային նշում չեն տալիս",
+  "persons": [
+    {
+      "id": "2025|id:0000102295",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "PAR-R1": {
+          "status": "fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.total_payments": 11000000,
+            "var.party_max_donation": 10000000
+          }
+        },
+        "PAR-R2": {
+          "status": "not_fired",
+          "values": {
+            "decl.expense_annual": null,
+            "doc.total_payments": 11000000
+          }
+        },
+        "PAR-R3": {
+          "status": "not_evaluated",
+          "values": {}
+        },
+        "PAR-R4": {
+          "status": "not_evaluated",
+          "values": {}
+        },
+        "PAR-R6": {
+          "status": "not_evaluated",
+          "values": {}
+        }
+      }
+    },
+    {
+      "id": "2025|id:0000100852",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "PAR-R1": {
+          "status": "fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.total_payments": 10100000,
+            "var.party_max_donation": 10000000
+          }
+        },
+        "PAR-R2": {
+          "status": "not_fired",
+          "values": {
+            "decl.expense_annual": null,
+            "doc.total_payments": 10100000
+          }
+        },
+        "PAR-R3": {
+          "status": "not_evaluated",
+          "values": {}
+        },
+        "PAR-R4": {
+          "status": "not_evaluated",
+          "values": {}
+        },
+        "PAR-R6": {
+          "status": "not_evaluated",
+          "values": {}
+        }
+      }
+    },
+    {
+      "id": "2025|id:0000101333",
+      "year": 2025,
+      "risky": false,
+      "results": {
+        "PAR-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.total_payments": 1040000,
+            "var.party_max_donation": 10000000
+          }
+        },
+        "PAR-R2": {
+          "status": "not_fired",
+          "values": {
+            "decl.expense_annual": 8800000,
+            "doc.total_payments": 1040000
+          }
+        },
+        "PAR-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 1
+          }
+        },
+        "PAR-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 1
+          }
+        },
+        "PAR-R6": {
+          "status": "not_evaluated",
+          "values": {}
+        }
+      }
+    },
+    {
+      "id": "2025|id:0000101000",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "PAR-R1": {
+          "status": "fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.total_payments": 10394000,
+            "var.party_max_donation": 10000000
+          }
+        },
+        "PAR-R2": {
+          "status": "not_fired",
+          "values": {
+            "decl.expense_annual": null,
+            "doc.total_payments": 10394000
+          }
+        },
+        "PAR-R3": {
+          "status": "not_evaluated",
+          "values": {}
+        },
+        "PAR-R4": {
+          "status": "not_evaluated",
+          "values": {}
+        },
+        "PAR-R6": {
+          "status": "not_evaluated",
+          "values": {}
+        }
+      }
+    },
+    {
+      "id": "2025|id:0000102036",
+      "year": 2025,
+      "risky": false,
+      "results": {
+        "PAR-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.total_payments": 4000000,
+            "var.party_max_donation": 10000000
+          }
+        },
+        "PAR-R2": {
+          "status": "not_fired",
+          "values": {
+            "decl.expense_annual": null,
+            "doc.total_payments": 4000000
+          }
+        },
+        "PAR-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 0,
+            "doc.total_payments": 4000000,
+            "var.party_study_threshold": 5000000
+          }
+        },
+        "PAR-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 0,
+            "doc.total_payments": 4000000,
+            "var.party_study_threshold": 5000000
+          }
+        },
+        "PAR-R6": {
+          "status": "not_evaluated",
+          "values": {}
+        }
+      }
+    },
+    {
+      "id": "2025|id:0000101777",
+      "year": 2025,
+      "risky": false,
+      "results": {
+        "PAR-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.total_payments": 120000,
+            "var.party_max_donation": 10000000
+          }
+        },
+        "PAR-R2": {
+          "status": "not_fired",
+          "values": {
+            "decl.expense_annual": 6600000,
+            "doc.total_payments": 120000
+          }
+        },
+        "PAR-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 1
+          }
+        },
+        "PAR-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 1
+          }
+        },
+        "PAR-R6": {
+          "status": "not_evaluated",
+          "values": {}
+        }
+      }
+    },
+    {
+      "id": "2025|id:0000101740",
+      "year": 2025,
+      "risky": false,
+      "results": {
+        "PAR-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.total_payments": 3000000,
+            "var.party_max_donation": 10000000
+          }
+        },
+        "PAR-R2": {
+          "status": "not_fired",
+          "values": {
+            "decl.expense_annual": null,
+            "doc.total_payments": 3000000
+          }
+        },
+        "PAR-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 0,
+            "doc.total_payments": 3000000,
+            "var.party_study_threshold": 5000000
+          }
+        },
+        "PAR-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 0,
+            "doc.total_payments": 3000000,
+            "var.party_study_threshold": 5000000
+          }
+        },
+        "PAR-R6": {
+          "status": "not_evaluated",
+          "values": {}
+        }
+      }
+    },
+    {
+      "id": "2025|name:պետրոսյան վարդան",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "PAR-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 0
+          }
+        },
+        "PAR-R2": {
+          "status": "not_fired",
+          "values": {
+            "decl.expense_annual": null,
+            "doc.total_payments": 7000000
+          }
+        },
+        "PAR-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 0
+          }
+        },
+        "PAR-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 0
+          }
+        },
+        "PAR-R6": {
+          "status": "fired",
+          "values": {
+            "doc.has_identifier": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "2025|id:0000100630",
+      "year": 2025,
+      "risky": false,
+      "results": {
+        "PAR-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.total_payments": 810000,
+            "var.party_max_donation": 10000000
+          }
+        },
+        "PAR-R2": {
+          "status": "not_fired",
+          "values": {
+            "decl.expense_annual": null,
+            "doc.total_payments": 810000
+          }
+        },
+        "PAR-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 0,
+            "doc.total_payments": 810000,
+            "var.party_study_threshold": 5000000
+          }
+        },
+        "PAR-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 0,
+            "doc.total_payments": 810000,
+            "var.party_study_threshold": 5000000
+          }
+        },
+        "PAR-R6": {
+          "status": "not_evaluated",
+          "values": {}
+        }
+      }
+    },
+    {
+      "id": "2025|id:0000101185",
+      "year": 2025,
+      "risky": false,
+      "results": {
+        "PAR-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.total_payments": 70000,
+            "var.party_max_donation": 10000000
+          }
+        },
+        "PAR-R2": {
+          "status": "not_fired",
+          "values": {
+            "decl.expense_annual": null,
+            "doc.total_payments": 70000
+          }
+        },
+        "PAR-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 0,
+            "doc.total_payments": 70000,
+            "var.party_study_threshold": 5000000
+          }
+        },
+        "PAR-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 0,
+            "doc.total_payments": 70000,
+            "var.party_study_threshold": 5000000
+          }
+        },
+        "PAR-R6": {
+          "status": "not_evaluated",
+          "values": {}
+        }
+      }
+    },
+    {
+      "id": "2025|id:0000100297",
+      "year": 2025,
+      "risky": false,
+      "results": {
+        "PAR-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.total_payments": 10000000,
+            "var.party_max_donation": 10000000
+          }
+        },
+        "PAR-R2": {
+          "status": "not_fired",
+          "values": {
+            "decl.expense_annual": null,
+            "doc.total_payments": 10000000
+          }
+        },
+        "PAR-R3": {
+          "status": "not_evaluated",
+          "values": {}
+        },
+        "PAR-R4": {
+          "status": "not_evaluated",
+          "values": {}
+        },
+        "PAR-R6": {
+          "status": "not_evaluated",
+          "values": {}
+        }
+      }
+    },
+    {
+      "id": "2025|name:արտակ բադալյան",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "PAR-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 0
+          }
+        },
+        "PAR-R2": {
+          "status": "not_fired",
+          "values": {
+            "decl.expense_annual": null,
+            "doc.total_payments": 2500000
+          }
+        },
+        "PAR-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 0
+          }
+        },
+        "PAR-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 0
+          }
+        },
+        "PAR-R6": {
+          "status": "fired",
+          "values": {
+            "doc.has_identifier": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "2025|id:0000101518",
+      "year": 2025,
+      "risky": false,
+      "results": {
+        "PAR-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.total_payments": 1320000,
+            "var.party_max_donation": 10000000
+          }
+        },
+        "PAR-R2": {
+          "status": "not_fired",
+          "values": {
+            "decl.expense_annual": null,
+            "doc.total_payments": 1320000
+          }
+        },
+        "PAR-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 0,
+            "doc.total_payments": 1320000,
+            "var.party_study_threshold": 5000000
+          }
+        },
+        "PAR-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 0,
+            "doc.total_payments": 1320000,
+            "var.party_study_threshold": 5000000
+          }
+        },
+        "PAR-R6": {
+          "status": "not_evaluated",
+          "values": {}
+        }
+      }
+    },
+    {
+      "id": "2025|id:0000101925",
+      "year": 2025,
+      "risky": true,
+      "results": {
+        "PAR-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.total_payments": 500000,
+            "var.party_max_donation": 10000000
+          }
+        },
+        "PAR-R2": {
+          "status": "fired",
+          "values": {
+            "decl.expense_annual": -840000,
+            "doc.total_payments": 500000
+          }
+        },
+        "PAR-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 1
+          }
+        },
+        "PAR-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 1
+          }
+        },
+        "PAR-R6": {
+          "status": "not_evaluated",
+          "values": {}
+        }
+      }
+    },
+    {
+      "id": "2025|id:0000100149",
+      "year": 2025,
+      "risky": false,
+      "results": {
+        "PAR-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.total_payments": 130000,
+            "var.party_max_donation": 10000000
+          }
+        },
+        "PAR-R2": {
+          "status": "not_fired",
+          "values": {
+            "decl.expense_annual": null,
+            "doc.total_payments": 130000
+          }
+        },
+        "PAR-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 0,
+            "doc.total_payments": 130000,
+            "var.party_study_threshold": 5000000
+          }
+        },
+        "PAR-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 0,
+            "doc.total_payments": 130000,
+            "var.party_study_threshold": 5000000
+          }
+        },
+        "PAR-R6": {
+          "status": "not_evaluated",
+          "values": {}
+        }
+      }
+    },
+    {
+      "id": "2025|id:AT0456789",
+      "year": 2025,
+      "risky": false,
+      "results": {
+        "PAR-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 0
+          }
+        },
+        "PAR-R2": {
+          "status": "not_fired",
+          "values": {
+            "decl.expense_annual": null,
+            "doc.total_payments": 1536000
+          }
+        },
+        "PAR-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 0
+          }
+        },
+        "PAR-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 0
+          }
+        },
+        "PAR-R6": {
+          "status": "not_evaluated",
+          "values": {}
+        }
+      }
+    },
+    {
+      "id": "2025|id:0000100556",
+      "year": 2025,
+      "risky": false,
+      "results": {
+        "PAR-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.total_payments": 800000,
+            "var.party_max_donation": 10000000
+          }
+        },
+        "PAR-R2": {
+          "status": "not_fired",
+          "values": {
+            "decl.expense_annual": null,
+            "doc.total_payments": 800000
+          }
+        },
+        "PAR-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 0,
+            "doc.total_payments": 800000,
+            "var.party_study_threshold": 5000000
+          }
+        },
+        "PAR-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 0,
+            "doc.total_payments": 800000,
+            "var.party_study_threshold": 5000000
+          }
+        },
+        "PAR-R6": {
+          "status": "not_evaluated",
+          "values": {}
+        }
+      }
+    },
+    {
+      "id": "2025|id:0000101851",
+      "year": 2025,
+      "risky": false,
+      "results": {
+        "PAR-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.total_payments": 341000,
+            "var.party_max_donation": 10000000
+          }
+        },
+        "PAR-R2": {
+          "status": "not_fired",
+          "values": {
+            "decl.expense_annual": null,
+            "doc.total_payments": 341000
+          }
+        },
+        "PAR-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 0,
+            "doc.total_payments": 341000,
+            "var.party_study_threshold": 5000000
+          }
+        },
+        "PAR-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 0,
+            "doc.total_payments": 341000,
+            "var.party_study_threshold": 5000000
+          }
+        },
+        "PAR-R6": {
+          "status": "not_evaluated",
+          "values": {}
+        }
+      }
+    },
+    {
+      "id": "2024|id:0000102295",
+      "year": 2024,
+      "risky": false,
+      "results": {
+        "PAR-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.total_payments": 4000000,
+            "var.party_max_donation": 10000000
+          }
+        },
+        "PAR-R2": {
+          "status": "not_fired",
+          "values": {
+            "decl.expense_annual": null,
+            "doc.total_payments": 4000000
+          }
+        },
+        "PAR-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 0,
+            "doc.total_payments": 4000000,
+            "var.party_study_threshold": 5000000
+          }
+        },
+        "PAR-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 0,
+            "doc.total_payments": 4000000,
+            "var.party_study_threshold": 5000000
+          }
+        },
+        "PAR-R6": {
+          "status": "not_evaluated",
+          "values": {}
+        }
+      }
+    },
+    {
+      "id": "2024|id:0000100852",
+      "year": 2024,
+      "risky": false,
+      "results": {
+        "PAR-R1": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.total_payments": 2000000,
+            "var.party_max_donation": 10000000
+          }
+        },
+        "PAR-R2": {
+          "status": "not_fired",
+          "values": {
+            "decl.expense_annual": null,
+            "doc.total_payments": 2000000
+          }
+        },
+        "PAR-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 0,
+            "doc.total_payments": 2000000,
+            "var.party_study_threshold": 5000000
+          }
+        },
+        "PAR-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_ssn": 1,
+            "doc.is_declarant": 0,
+            "doc.total_payments": 2000000,
+            "var.party_study_threshold": 5000000
+          }
+        },
+        "PAR-R6": {
+          "status": "not_evaluated",
+          "values": {}
+        }
+      }
+    }
+  ],
+  "reports": [
+    {
+      "code": "RP-1-2025",
+      "year": 2025,
+      "firedCount": 2,
+      "results": {
+        "PAR-R5": {
+          "status": "fired",
+          "values": {
+            "doc.excess_unreturned_donors": 1
+          }
+        },
+        "PAR-R7": {
+          "status": "fired",
+          "values": {
+            "doc.realestate_donation_rows": 1
+          }
+        },
+        "PAR-R8": {
+          "status": "not_fired",
+          "values": {
+            "doc.cash_begin": 3500000,
+            "doc.incomes_total": 25642000,
+            "doc.amount_correction": -15000,
+            "doc.expenditures_total": 25800000
+          }
+        }
+      }
+    },
+    {
+      "code": "RP-2-2025",
+      "year": 2025,
+      "firedCount": 1,
+      "results": {
+        "PAR-R5": {
+          "status": "fired",
+          "values": {
+            "doc.excess_unreturned_donors": 0,
+            "doc.prohibited_violations": 1
+          }
+        },
+        "PAR-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.realestate_donation_rows": 0
+          }
+        },
+        "PAR-R8": {
+          "status": "not_fired",
+          "values": {
+            "doc.cash_begin": 1200000,
+            "doc.incomes_total": 17570000,
+            "doc.amount_correction": 0,
+            "doc.expenditures_total": 17500000
+          }
+        }
+      }
+    },
+    {
+      "code": "RP-3-2025",
+      "year": 2025,
+      "firedCount": 1,
+      "results": {
+        "PAR-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.excess_unreturned_donors": 0,
+            "doc.prohibited_violations": 0,
+            "doc.noncompliant_rows": 0
+          }
+        },
+        "PAR-R7": {
+          "status": "fired",
+          "values": {
+            "doc.realestate_donation_rows": 1
+          }
+        },
+        "PAR-R8": {
+          "status": "not_fired",
+          "values": {
+            "doc.cash_begin": 800000,
+            "doc.incomes_total": 13450000,
+            "doc.amount_correction": 4000,
+            "doc.expenditures_total": 12100000
+          }
+        }
+      }
+    },
+    {
+      "code": "RP-4-2025",
+      "year": 2025,
+      "firedCount": 2,
+      "results": {
+        "PAR-R5": {
+          "status": "fired",
+          "values": {
+            "doc.excess_unreturned_donors": 0,
+            "doc.prohibited_violations": 0,
+            "doc.noncompliant_rows": 1
+          }
+        },
+        "PAR-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.realestate_donation_rows": 0
+          }
+        },
+        "PAR-R8": {
+          "status": "fired",
+          "values": {
+            "doc.cash_begin": 250000,
+            "doc.incomes_total": 2677000,
+            "doc.amount_correction": 0,
+            "doc.expenditures_total": 3100000
+          }
+        }
+      }
+    },
+    {
+      "code": "RP-1-2024",
+      "year": 2024,
+      "firedCount": 0,
+      "results": {
+        "PAR-R5": {
+          "status": "not_fired",
+          "values": {
+            "doc.excess_unreturned_donors": 0,
+            "doc.prohibited_violations": 0,
+            "doc.noncompliant_rows": 0
+          }
+        },
+        "PAR-R7": {
+          "status": "not_fired",
+          "values": {
+            "doc.realestate_donation_rows": 0
+          }
+        },
+        "PAR-R8": {
+          "status": "not_fired",
+          "values": {
+            "doc.cash_begin": 1800000,
+            "doc.incomes_total": 6000000,
+            "doc.amount_correction": 0,
+            "doc.expenditures_total": 4800000
+          }
+        }
+      }
+    }
+  ],
+  "parties": [
+    {
+      "name": "Միասնական առաջընթաց",
+      "year": 2025,
+      "risky": true
+    },
+    {
+      "name": "Քաղաքացիական ձայն",
+      "year": 2025,
+      "risky": true
+    },
+    {
+      "name": "Նոր հորիզոն",
+      "year": 2025,
+      "risky": true
+    },
+    {
+      "name": "Ազատ ընտրություն",
+      "year": 2025,
+      "risky": true
+    },
+    {
+      "name": "Միասնական առաջընթաց",
+      "year": 2024,
+      "risky": false
+    }
+  ]
+}

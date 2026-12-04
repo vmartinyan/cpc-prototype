@@ -126,6 +126,18 @@ export function amd(row, prefix) {
 }
 export const isYes = (v) => v === YESNO.yes;
 
+/**
+ * EPD-ի ամսաթիվ ամսաթվային գործողությունների համար (տարի, միջակայք, տևողություն)՝ «yyyy-mm-dd»։ EPD-ում կան 1–9999
+ * տարիներից դուրս ամսաթվեր (օր.՝ մ.թ.ա. «0001-11-30 BC»). դրանք և ճանաչելի ձևաչափ չունեցող արժեքները ամսաթվային
+ * գործողություններում դատարկ են (null), իսկ ցուցադրվում են ինչպես լրացված են (SRS 10.4)
+ */
+export function epdDate(v) {
+  if (v === null || v === undefined || v === '') return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}(?::?\d{2})?)?)?$/.exec(String(v).trim());
+  if (!m || Number(m[1]) < 1 || Number(m[2]) < 1 || Number(m[2]) > 12 || Number(m[3]) < 1 || Number(m[3]) > 31) return null;
+  return `${m[1]}-${m[2]}-${m[3]}`;
+}
+
 // ───────── անձինք
 export const liveProfileOf = (profileRow) => (profileRow?.clonedfromprofile ? byInstance('de_profile', profileRow.clonedfromprofile) : profileRow);
 export const profileName = (instanceid) => {

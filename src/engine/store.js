@@ -84,6 +84,22 @@ function load() {
   }
 }
 
+/**
+ * SRS-ի պահանջների ID-ները (օր.՝ «(COM-02)», «Q-55») ինտերֆեյսի տեքստերում չեն ցուցադրվում. նախորդ տարբերակում պահված
+ * կանոնների անվանումներից և նկարագրություններից դրանք հանվում են (կանոնների կոդերը՝ DEC-R2 և այլն, մնում են)
+ */
+const SRS_ID = String.raw`(?:COM|DEC|PAR|GIF|INT|NFR|EPD|EXT|Q)-\d+(?:\([բգա]\))?`;
+const SRS_IDS = SRS_ID + String.raw`(?:\s*[,;]\s*` + SRS_ID + ')*';
+export function stripSrsIds(text) {
+  if (typeof text !== 'string') return text;
+  return text
+    .replace(new RegExp(String.raw`\s*\(` + SRS_IDS + String.raw`\)`, 'g'), '')
+    .replace(new RegExp(String.raw`\s*[,;]\s*` + SRS_IDS + String.raw`(?=\))`, 'g'), '')
+    .replace(new RegExp(String.raw`\(` + SRS_IDS + String.raw`[,.;]\s*`, 'g'), '(')
+    .replace(new RegExp(String.raw`^\s*` + SRS_IDS + String.raw`\.\s+`), '')
+    .replace(new RegExp(String.raw`;\s*` + SRS_IDS + '$'), '');
+}
+
 /** Պահված (նախորդ տարբերակների) վիճակի համապատասխանեցում ընթացիկին */
 export function migrateState(saved) {
   const st = { ...INITIAL_STATE, ...saved };
@@ -148,7 +164,7 @@ export function migrateState(saved) {
   }
   // աղյուսակ.դաշտ-ի փոխարեն՝ EPD դաշտերի պարզ փոփոխականներ (doc.disciplinary_basis և այլն, COM-04). կանոններ և բարդ փոփոխականներ
   const migrated = (x) => { if (!x.expression) return x; const expression = migrateFieldRefs(x.direction, x.expression); return expression === x.expression ? x : { ...x, expression }; };
-  st.customRules = st.customRules.map(migrated);
+  st.customRules = st.customRules.map(migrated).map((r) => ({ ...r, title: stripSrsIds(r.title), description: stripSrsIds(r.description) }));
   st.derivedVars = (st.derivedVars || []).map(migrated);
   st.formulaOverrides = Object.fromEntries(Object.entries(st.formulaOverrides || {}).map(([k, o]) => [k, o?.expression ? { ...o, expression: migrateFieldRefs('declarations', o.expression) } : o]));
   // նախորդ տարբերակում պահված վիճակ՝ առանց ցուցադրական տույժերի

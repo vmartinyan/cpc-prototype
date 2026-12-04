@@ -2,12 +2,14 @@
  * Լեզվից անկախ spec ֆայլերի կառուցում (մաս Գ, Ե3). վերադարձնում է { ճանապարհ: բովանդակություն }.
  *   tests/spec/rules/<ուղղություն>.json   սկզբնական կանոնները՝ կանոնների ներմուծման/արտահանման ձևաչափով (cpc-rules/1)
  *   tests/spec/golden/<ուղղություն>.json  նախատիպի արդյունքները mock EPD-ի վրա (կարգավիճակ, փոփոխականների արժեքներ, միավոր)
+ *   tests/spec/golden-outage/<ուղղություն>.json  նույնը՝ բոլոր արտաքին ծառայությունները անհասանելի
  *   tests/spec/epd/<աղյուսակ>.json         mock EPD-ի աղյուսակները (տողեր՝ ինչպես EPD-ում)
  *   tests/spec/external/<ծառայություն>.json արտաքին ծառայությունների mock-երը՝ հարցում → պատասխան զույգերով
  *   docs/CATALOG.md                         կառուցիչի փոփոխականների և ֆունկցիաների կատալոգ
  * Գործարկում՝ npm run spec:export. թեստը (tests/spec-files.test.js) ստուգում է, որ ֆայլերը թարմ են
  */
 import { evaluateAll } from '../../src/engine/evaluator.js';
+import { SERVICES } from '../../src/adapters/transport.js';
 import { RULE_SEEDS } from '../../src/rules/catalog.js';
 import { METRICS } from '../../src/engine/metrics.js';
 import { DEFAULT_FORMULAS } from '../../src/engine/annualExpense.js';
@@ -49,8 +51,13 @@ const ruleOut = (r) => ({
 });
 const results = (res) => Object.fromEntries(Object.values(res || {}).sort((a, b) => a.ruleId.localeCompare(b.ruleId, undefined, { numeric: true })).map((r) => [r.ruleId, ruleOut(r)]));
 
-export function goldenFiles(R = evaluateAll(GOLDEN_STATE())) {
-  const note = 'Նախատիպի արդյունքները mock EPD-ի (tests/spec/epd, tests/spec/external) և tests/spec/rules-ի վրա, լռելյայն վիճակով (փոփոխականների սկզբնական արժեքներ, ցուցադրական տույժեր, բոլոր ծառայությունները հասանելի)';
+/** Նույն վիճակը, բայց բոլոր արտաքին ծառայությունները անհասանելի են (COM-17. արտաքին տվյալից կախված կանոնները՝ «չի գնահատվել») */
+export const OUTAGE_STATE = () => ({ ...GOLDEN_STATE(), outages: Object.fromEntries(Object.keys(SERVICES).map((k) => [k, true])) });
+
+export function goldenFiles(R = evaluateAll(GOLDEN_STATE()), outage = false) {
+  const note = outage
+    ? 'Նույնը, ինչ tests/spec/golden-ում, բայց բոլոր արտաքին ծառայությունները անհասանելի են. արտաքին տվյալից կախված կանոնները «չի գնահատվել» են (not_evaluated), ռիսկային նշում չեն տալիս'
+    : 'Նախատիպի արդյունքները mock EPD-ի (tests/spec/epd, tests/spec/external) և tests/spec/rules-ի վրա, լռելյայն վիճակով (փոփոխականների սկզբնական արժեքներ, ցուցադրական տույժեր, բոլոր ծառայությունները հասանելի)';
   return {
     declarations: { note, units: R.declarations.map((u) => ({ code: u.code, year: u.year, score: u.score, threshold: u.threshold, risky: u.risky, scopes: u.scopes.map((s) => ({ key: s.key, label: s.label, score: s.score, results: results(s.results) })) })) },
     gifts: { note, units: R.gifts.map((u) => ({ code: u.code, year: u.year, risky: u.risky, results: results(u.results) })) },
@@ -124,6 +131,7 @@ export function buildSpec() {
   const files = {};
   for (const d of DIRECTIONS) files[`tests/spec/rules/${d}.json`] = json(rulesFile(d));
   for (const [d, g] of Object.entries(goldenFiles())) files[`tests/spec/golden/${d}.json`] = json(g);
+  for (const [d, g] of Object.entries(goldenFiles(evaluateAll(OUTAGE_STATE()), true))) files[`tests/spec/golden-outage/${d}.json`] = json(g);
   for (const [t, rows] of Object.entries(TABLES)) files[`tests/spec/epd/${t}.json`] = json(rows);
   for (const [s, x] of Object.entries(externalFiles())) files[`tests/spec/external/${s}.json`] = json(x);
   files['docs/CATALOG.md'] = catalog();

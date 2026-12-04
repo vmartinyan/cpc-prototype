@@ -5,7 +5,7 @@ import { buildSpec } from './build.mjs';
 
 const files = buildSpec();
 // գեներացվող թղթապանակները մաքրվում են (ջնջված աղյուսակներ և ծառայություններ)
-for (const dir of ['tests/spec/rules', 'tests/spec/golden', 'tests/spec/epd', 'tests/spec/external']) {
+for (const dir of ['tests/spec/rules', 'tests/spec/golden', 'tests/spec/golden-outage', 'tests/spec/epd', 'tests/spec/external']) {
   if (existsSync(dir)) for (const f of readdirSync(dir)) rmSync(join(dir, f));
 }
 for (const [path, content] of Object.entries(files)) {

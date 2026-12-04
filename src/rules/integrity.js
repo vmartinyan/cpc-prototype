@@ -7,10 +7,11 @@ import { fmtAmd, fmtDate } from '../format.js';
 import { NotApplicable, sameText } from '../engine/expression.js';
 import { civilKinshipOf } from './declarations.js';
 import { lk } from '../data/epd/classifiers.js';
-import { isYes, amd, byInstance, profileChildren, children } from '../data/epd/repository.js';
+import { isYes, amd, byInstance, profileChildren, children, epdDate } from '../data/epd/repository.js';
 
 const ym = (m, y) => (y ? `${String(m || 1).padStart(2, '0')}.${y}` : 'առ այսօր');
-const ymFromDate = (d) => (d ? `${d.slice(5, 7)}.${d.slice(0, 4)}` : 'առ այսօր');
+// ամիս.տարի. 1–9999 տարիներից դուրս կամ անճանաչելի ամսաթիվը ցուցադրվում է ինչպես լրացված է
+const ymFromDate = (d) => { if (d === null || d === undefined || d === '') return 'առ այսօր'; const x = epdDate(d); return x ? `${x.slice(5, 7)}.${x.slice(0, 4)}` : String(d); };
 
 // ───────────────────────────── փոփոխականների մանրամասներ (կանոնի բացատրության համար, տես declarations.js)
 
@@ -64,7 +65,8 @@ export const declPartyNames = (q, env) => uniqText(declWindowOf(q, env).flatMap(
 export const declHasParty = (q, env) => (declWindowOf(q, env).some((d) => isYes(q.declSection('de_membershipinparties', d)?.hasmembership) || q.declRows('de_membershipinpartiesdetails', d).length) ? 1 : 0);
 /** Համեմատվող հայտարարագրերի տարիների միջակայքը (կանոն 2. երկու կողմի պաշտոնները ֆիլտրվում են նույն միջակայքով) */
 const windowYears = (q, env) => { const years = declWindowOf(q, env).map((d) => d.year); return [Math.min(...years), Math.max(...years)]; };
-const yearOf = (date) => (date ? Number(String(date).slice(0, 4)) : null);
+// տարի ամսաթվային գործողությունների համար. անճանաչելի կամ 1–9999-ից դուրս ամսաթիվը՝ դատարկ
+const yearOf = (date) => { const d = epdDate(date); return d ? Number(d.slice(0, 4)) : null; };
 /**
  * Հայտարարագրերի պաշտոններ՝ «հաստատություն — պաշտոն (սկիզբ–ավարտ)» (decl.positions), որոնք համընկնում են համեմատվող տարիների
  * հետ (ինչպես հարցաթերթիկի պաշտոնները). ամսաթվերը՝ ամիս և տարի (հարցաթերթիկում օր չկա)։
@@ -77,7 +79,7 @@ export function declPositions(q, env) {
     { institution: d.institution, position: d.position, start: d.positionassumptiondate, end: d.positionterminationdate },
     { institution: d.otherinstitution, position: d.otherposition, start: d.otherpositionassumptiondate, end: d.otherpositionterminationdate },
   ]
-    .filter((x) => x.position && (yearOf(x.start) ?? from) <= to && (!x.end || yearOf(x.end) >= from))
+    .filter((x) => x.position && (yearOf(x.start) ?? from) <= to && (yearOf(x.end) === null || yearOf(x.end) >= from))
     .map((x) => positionText(lk('c_institution', x.institution), x.position, ymFromDate(x.start), ymFromDate(x.end)))));
 }
 /** Հարցաթերթիկի պաշտոններ, որոնք համընկնում են համեմատվող հայտարարագրերի տարիների հետ (doc.work_positions_in_window) */
@@ -93,7 +95,7 @@ export const hasPartyMembership = (q) => (isYes(q.interests?.havepartymembership
  */
 export function partyMembershipsInWindow(q, env) {
   const [from, to] = windowYears(q, env);
-  return q.rows('de_integrityinterestspartymembership').filter((m) => (yearOf(m.startdate) ?? from) <= to && (!m.enddate || yearOf(m.enddate) >= from));
+  return q.rows('de_integrityinterestspartymembership').filter((m) => (yearOf(m.startdate) ?? from) <= to && (yearOf(m.enddate) === null || yearOf(m.enddate) >= from));
 }
 /** Համեմատվող տարիներին գործող անդամակցություն (doc.party_membership_in_window). «Այո» պատասխան՝ առանց տողերի, նույնպես 1 */
 export const partyMembershipInWindow = (q, env) => (partyMembershipsInWindow(q, env).length > 0 || (isYes(q.interests?.havepartymembership) && !q.rows('de_integrityinterestspartymembership').length) ? 1 : 0);
@@ -190,7 +192,7 @@ export function recentAcquisitions(q) {
   const from = `${Number(date.slice(0, 4)) - n}${date.slice(4)}`;
   // սեփական գույքի տեսակներ (c_integrity*detailstype). արժեթղթերում՝ 1 բաժնային և 3 պարտքային (2, 4՝ փաստացի տնօրինվող)
   const bought = (r, own = [1]) => r.dealmethod === 3 && own.includes(r.type);
-  const byDate = (t, label, own) => q.rows(t).filter((r) => bought(r, own) && r.dealdate && String(r.dealdate).slice(0, 10) >= from && String(r.dealdate).slice(0, 10) <= date).map((r) => ({ label, date: String(r.dealdate).slice(0, 10), amount: amd(r, 'dealamount') || 0, row: r }));
+  const byDate = (t, label, own) => q.rows(t).filter((r) => bought(r, own) && epdDate(r.dealdate) && epdDate(r.dealdate) >= from && epdDate(r.dealdate) <= date).map((r) => ({ label, date: epdDate(r.dealdate), amount: amd(r, 'dealamount') || 0, row: r }));
   return [
     ...byDate('de_integrityrealestatedetails', 'Անշարժ գույք'),
     ...byDate('de_integrityvehicledetails', 'Տրանսպորտային միջոց'),

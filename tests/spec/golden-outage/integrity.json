@@ -1,0 +1,820 @@
+{
+  "note": "Նույնը, ինչ tests/spec/golden-ում, բայց բոլոր արտաքին ծառայությունները անհասանելի են. արտաքին տվյալից կախված կանոնները «չի գնահատվել» են (not_evaluated), ռիսկային նշում չեն տալիս",
+  "units": [
+    {
+      "code": "IQ-201",
+      "year": 2026,
+      "risky": true,
+      "results": {
+        "INT-R1": {
+          "status": "not_evaluated",
+          "values": {}
+        },
+        "INT-R2": {
+          "status": "fired",
+          "values": {
+            "decl.positions": [
+              "Քաղաքաշինության կոմիտե — Վարչության պետի տեղակալ (04.2019–02.2024)",
+              "Քաղաքաշինության կոմիտե — Վարչության պետ (03.2024–առ այսօր)",
+              "Դասախոս (Երևանի պետական համալսարան, համատեղությամբ) (09.2024–առ այսօր)"
+            ],
+            "doc.work_positions_in_window": [
+              "Քաղաքաշինության կոմիտե — Վարչության պետ (03.2024–առ այսօր)",
+              "Երևանի պետական համալսարան — Դասախոս (համատեղությամբ) (09.2024–առ այսօր)"
+            ],
+            "missing(decl.positions, doc.work_positions_in_window)": 1
+          }
+        },
+        "INT-R3": {
+          "status": "fired",
+          "values": {
+            "doc.official_relatives_relativefullname": [
+              "Արթուր Կարենի Վարդանյան",
+              "Կարինե Մելիքյան"
+            ],
+            "decl.relatives": [
+              "Արթուր Վարդանյան",
+              "Արթուր Կարենի Վարդանյան"
+            ],
+            "missing(doc.official_relatives_relativefullname, decl.relatives)": 1
+          }
+        },
+        "INT-R4": {
+          "status": "fired",
+          "values": {
+            "doc.party_membership_in_window": 0,
+            "decl.has_party_membership": 1
+          }
+        },
+        "INT-R5a": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_disciplinary": 0
+          }
+        },
+        "INT-R5b": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_disciplinary": 0
+          }
+        },
+        "INT-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_criminal": 0,
+            "doc.has_conviction": 0,
+            "doc.has_conviction_revoked": 0
+          }
+        },
+        "INT-R7a": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_terminated_prosecution": 0
+          }
+        },
+        "INT-R7b": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_terminated_prosecution": 0
+          }
+        },
+        "INT-R8a": {
+          "status": "fired",
+          "values": {
+            "doc.has_administrative": 1
+          }
+        },
+        "INT-R8b": {
+          "status": "fired",
+          "values": {
+            "doc.admin_count": 2,
+            "var.int_admin_count": 1
+          }
+        },
+        "INT-R8c": {
+          "status": "fired",
+          "values": {
+            "doc.has_administrative": 1,
+            "var.kw_administrative": [
+              "ոչ սթափ"
+            ],
+            "doc.administrative_liabilitytype": [
+              "Տուգանք",
+              "Տուգանք"
+            ],
+            "doc.administrative_basis": [
+              "Վարչական իրավախախտումների օրենսգրքի 123 հոդված",
+              "Վարչական իրավախախտումների օրենսգրքի 126 հոդված"
+            ],
+            "doc.administrative_info_circumstancesdescription": [
+              "Արագության գերազանցում, ոչ սթափ վիճակի ստուգում չի կատարվել"
+            ],
+            "doc.administrative_info_appealinformationandgrounds": [
+              "Չի բողոքարկվել"
+            ],
+            "doc.administrative_info_appellationfinalresult": [],
+            "keywords(var.kw_administrative, doc.administrative_liabilitytype, doc.administrative_basis, doc.administrative_info_circumstancesdescription, doc.administrative_info_appealinformationandgrounds, doc.administrative_info_appellationfinalresult)": 1
+          }
+        },
+        "INT-R9a": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_civil": 0
+          }
+        },
+        "INT-R9b": {
+          "status": "not_fired",
+          "values": {
+            "doc.civil_count": 0,
+            "var.int_civil_count": 1
+          }
+        },
+        "INT-R9c": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_civil": 0
+          }
+        },
+        "INT-R10": {
+          "status": "not_fired",
+          "values": {
+            "doc.criminal_subculture_count": 0
+          }
+        },
+        "INT-R11a": {
+          "status": "not_fired",
+          "values": {
+            "doc.cash_total": 1200000,
+            "var.cash_threshold": 5000000
+          }
+        },
+        "INT-R11b": {
+          "status": "not_fired",
+          "values": {
+            "doc.cash_total": 1200000,
+            "var.cash_threshold": 5000000
+          }
+        },
+        "INT-R11c": {
+          "status": "not_fired",
+          "values": {
+            "doc.cash_origin_missing_count": 0
+          }
+        },
+        "INT-R11d": {
+          "status": "not_fired",
+          "values": {
+            "doc.income_months": 8,
+            "doc.income_current": 4000000,
+            "var.min_living_budget": 85091,
+            "doc.persons": 1
+          }
+        },
+        "INT-R11e": {
+          "status": "fired",
+          "values": {
+            "doc.acquisitions_recent": 25000000,
+            "doc.income_recent": 20000000
+          }
+        },
+        "INT-R11f": {
+          "status": "not_fired",
+          "values": {
+            "doc.third_party_assets_count": 0
+          }
+        }
+      }
+    },
+    {
+      "code": "IQ-202",
+      "year": 2026,
+      "risky": false,
+      "results": {
+        "INT-R1": {
+          "status": "not_evaluated",
+          "values": {}
+        },
+        "INT-R2": {
+          "status": "not_applicable",
+          "values": {}
+        },
+        "INT-R3": {
+          "status": "not_applicable",
+          "values": {}
+        },
+        "INT-R4": {
+          "status": "not_applicable",
+          "values": {}
+        },
+        "INT-R5a": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_disciplinary": 0
+          }
+        },
+        "INT-R5b": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_disciplinary": 0
+          }
+        },
+        "INT-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_criminal": 0,
+            "doc.has_conviction": 0,
+            "doc.has_conviction_revoked": 0
+          }
+        },
+        "INT-R7a": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_terminated_prosecution": 0
+          }
+        },
+        "INT-R7b": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_terminated_prosecution": 0
+          }
+        },
+        "INT-R8a": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_administrative": 0
+          }
+        },
+        "INT-R8b": {
+          "status": "not_fired",
+          "values": {
+            "doc.admin_count": 0,
+            "var.int_admin_count": 1
+          }
+        },
+        "INT-R8c": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_administrative": 0
+          }
+        },
+        "INT-R9a": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_civil": 0
+          }
+        },
+        "INT-R9b": {
+          "status": "not_fired",
+          "values": {
+            "doc.civil_count": 0,
+            "var.int_civil_count": 1
+          }
+        },
+        "INT-R9c": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_civil": 0
+          }
+        },
+        "INT-R10": {
+          "status": "not_fired",
+          "values": {
+            "doc.criminal_subculture_count": 0
+          }
+        },
+        "INT-R11a": {
+          "status": "not_fired",
+          "values": {
+            "doc.cash_total": 1200000,
+            "var.cash_threshold": 5000000
+          }
+        },
+        "INT-R11b": {
+          "status": "not_fired",
+          "values": {
+            "doc.cash_total": 1200000,
+            "var.cash_threshold": 5000000
+          }
+        },
+        "INT-R11c": {
+          "status": "not_fired",
+          "values": {
+            "doc.cash_origin_missing_count": 0
+          }
+        },
+        "INT-R11d": {
+          "status": "not_fired",
+          "values": {
+            "doc.income_months": 8,
+            "doc.income_current": 9000000,
+            "var.min_living_budget": 85091,
+            "doc.persons": 1
+          }
+        },
+        "INT-R11e": {
+          "status": "not_fired",
+          "values": {
+            "doc.acquisitions_recent": 0,
+            "doc.income_recent": 39000000
+          }
+        },
+        "INT-R11f": {
+          "status": "not_fired",
+          "values": {
+            "doc.third_party_assets_count": 0
+          }
+        }
+      }
+    },
+    {
+      "code": "IQ-203",
+      "year": 2026,
+      "risky": true,
+      "results": {
+        "INT-R1": {
+          "status": "not_evaluated",
+          "values": {}
+        },
+        "INT-R2": {
+          "status": "not_applicable",
+          "values": {}
+        },
+        "INT-R3": {
+          "status": "not_applicable",
+          "values": {}
+        },
+        "INT-R4": {
+          "status": "not_applicable",
+          "values": {}
+        },
+        "INT-R5a": {
+          "status": "fired",
+          "values": {
+            "doc.has_disciplinary": 1
+          }
+        },
+        "INT-R5b": {
+          "status": "fired",
+          "values": {
+            "doc.has_disciplinary": 1,
+            "var.kw_disciplinary": [
+              "ՀՀ սահմանը",
+              "ապացույց կորցնել",
+              "ձգձգել"
+            ],
+            "doc.disciplinary_liabilitytype": [
+              "Նկատողություն"
+            ],
+            "doc.disciplinary_basis": [
+              "Դատավարական ժամկետների խախտում"
+            ],
+            "doc.disciplinary_info_circumstancesdescription": [
+              "Մեղադրական եզրակացության ներկայացումը ձգձգել է ավելի քան երկու ամիս՝ ծանրաբեռնվածության պատճառով"
+            ],
+            "doc.disciplinary_info_appealinformationandgrounds": [
+              "Չի բողոքարկվել"
+            ],
+            "doc.disciplinary_info_appellationfinalresult": [
+              "Նկատողությունը մնացել է ուժի մեջ"
+            ],
+            "keywords(var.kw_disciplinary, doc.disciplinary_liabilitytype, doc.disciplinary_basis, doc.disciplinary_info_circumstancesdescription, doc.disciplinary_info_appealinformationandgrounds, doc.disciplinary_info_appellationfinalresult)": 1
+          }
+        },
+        "INT-R6": {
+          "status": "fired",
+          "values": {
+            "doc.has_criminal": 0,
+            "doc.has_conviction": 1
+          }
+        },
+        "INT-R7a": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_terminated_prosecution": 0
+          }
+        },
+        "INT-R7b": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_terminated_prosecution": 0
+          }
+        },
+        "INT-R8a": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_administrative": 0
+          }
+        },
+        "INT-R8b": {
+          "status": "not_fired",
+          "values": {
+            "doc.admin_count": 0,
+            "var.int_admin_count": 1
+          }
+        },
+        "INT-R8c": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_administrative": 0
+          }
+        },
+        "INT-R9a": {
+          "status": "fired",
+          "values": {
+            "doc.has_civil": 1
+          }
+        },
+        "INT-R9b": {
+          "status": "fired",
+          "values": {
+            "doc.civil_count": 4,
+            "var.int_civil_count": 1
+          }
+        },
+        "INT-R9c": {
+          "status": "fired",
+          "values": {
+            "doc.has_civil": 1,
+            "var.kw_civil": [
+              "սնանկություն",
+              "ալիմենտ"
+            ],
+            "doc.civil_cases_requirement": [
+              "Ալիմենտի բռնագանձում",
+              "Պարտքի բռնագանձում",
+              "Սեփականության իրավունքի ճանաչում",
+              "Վնասի հատուցում"
+            ],
+            "doc.civil_cases_additionalinformation": [
+              "Ալիմենտի վճարումը կատարվում է ամսական",
+              "Պահանջը մերժվել է"
+            ],
+            "keywords(var.kw_civil, doc.civil_cases_requirement, doc.civil_cases_additionalinformation)": 2
+          }
+        },
+        "INT-R10": {
+          "status": "not_fired",
+          "values": {
+            "doc.criminal_subculture_count": 0
+          }
+        },
+        "INT-R11a": {
+          "status": "not_fired",
+          "values": {
+            "doc.cash_total": 771800,
+            "var.cash_threshold": 5000000
+          }
+        },
+        "INT-R11b": {
+          "status": "not_fired",
+          "values": {
+            "doc.cash_total": 771800,
+            "var.cash_threshold": 5000000
+          }
+        },
+        "INT-R11c": {
+          "status": "not_fired",
+          "values": {
+            "doc.cash_origin_missing_count": 0
+          }
+        },
+        "INT-R11d": {
+          "status": "fired",
+          "values": {
+            "doc.income_months": 9,
+            "doc.income_current": 0,
+            "var.min_living_budget": 85091,
+            "doc.persons": 1
+          }
+        },
+        "INT-R11e": {
+          "status": "not_fired",
+          "values": {
+            "doc.acquisitions_recent": 0,
+            "doc.income_recent": 0
+          }
+        },
+        "INT-R11f": {
+          "status": "not_fired",
+          "values": {
+            "doc.third_party_assets_count": 0
+          }
+        }
+      }
+    },
+    {
+      "code": "IQ-204",
+      "year": 2026,
+      "risky": true,
+      "results": {
+        "INT-R1": {
+          "status": "not_evaluated",
+          "values": {}
+        },
+        "INT-R2": {
+          "status": "not_applicable",
+          "values": {}
+        },
+        "INT-R3": {
+          "status": "not_applicable",
+          "values": {}
+        },
+        "INT-R4": {
+          "status": "not_applicable",
+          "values": {}
+        },
+        "INT-R5a": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_disciplinary": 0
+          }
+        },
+        "INT-R5b": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_disciplinary": 0
+          }
+        },
+        "INT-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_criminal": 0,
+            "doc.has_conviction": 0,
+            "doc.has_conviction_revoked": 0
+          }
+        },
+        "INT-R7a": {
+          "status": "fired",
+          "values": {
+            "doc.has_terminated_prosecution": 1
+          }
+        },
+        "INT-R7b": {
+          "status": "fired",
+          "values": {
+            "doc.has_terminated_prosecution": 1,
+            "var.kw_prosecution": [
+              "ոչ արդարացնող",
+              "ոչ արդարացման",
+              "ոչ ռեաբիլիտացնող",
+              "բողոքի բացակայություն"
+            ],
+            "doc.prosecutions_prosecutiondecision": [
+              "Քրեական հետապնդումը դադարեցվել է ոչ արդարացնող հիմքով՝ վաղեմության ժամկետն անցնելու պատճառով"
+            ],
+            "keywords(var.kw_prosecution, doc.prosecutions_prosecutiondecision)": 1
+          }
+        },
+        "INT-R8a": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_administrative": 0
+          }
+        },
+        "INT-R8b": {
+          "status": "not_fired",
+          "values": {
+            "doc.admin_count": 0,
+            "var.int_admin_count": 1
+          }
+        },
+        "INT-R8c": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_administrative": 0
+          }
+        },
+        "INT-R9a": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_civil": 0
+          }
+        },
+        "INT-R9b": {
+          "status": "not_fired",
+          "values": {
+            "doc.civil_count": 0,
+            "var.int_civil_count": 1
+          }
+        },
+        "INT-R9c": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_civil": 0
+          }
+        },
+        "INT-R10": {
+          "status": "fired",
+          "values": {
+            "doc.criminal_subculture_count": 1
+          }
+        },
+        "INT-R11a": {
+          "status": "fired",
+          "values": {
+            "doc.cash_total": 6700000,
+            "var.cash_threshold": 5000000
+          }
+        },
+        "INT-R11b": {
+          "status": "fired",
+          "values": {
+            "doc.cash_total": 6700000,
+            "var.cash_threshold": 5000000,
+            "var.cash_ratio": 3,
+            "doc.noncash_total": 300000
+          }
+        },
+        "INT-R11c": {
+          "status": "fired",
+          "values": {
+            "doc.cash_origin_missing_count": 1
+          }
+        },
+        "INT-R11d": {
+          "status": "not_fired",
+          "values": {
+            "doc.income_months": 9,
+            "doc.income_current": 4500000,
+            "var.min_living_budget": 85091,
+            "doc.persons": 2
+          }
+        },
+        "INT-R11e": {
+          "status": "not_fired",
+          "values": {
+            "doc.acquisitions_recent": 0,
+            "doc.income_recent": 19500000
+          }
+        },
+        "INT-R11f": {
+          "status": "fired",
+          "values": {
+            "doc.third_party_assets_count": 1
+          }
+        }
+      }
+    },
+    {
+      "code": "IQ-205",
+      "year": 2026,
+      "risky": true,
+      "results": {
+        "INT-R1": {
+          "status": "not_evaluated",
+          "values": {}
+        },
+        "INT-R2": {
+          "status": "not_fired",
+          "values": {
+            "decl.positions": [
+              "Ֆինանսների նախարարություն — Վարչության պետի տեղակալ (06.2021–առ այսօր)"
+            ],
+            "doc.work_positions_in_window": [
+              "Ֆինանսների նախարարություն — Վարչության պետի տեղակալ (06.2021–առ այսօր)"
+            ],
+            "missing(decl.positions, doc.work_positions_in_window)": 0,
+            "missing(doc.work_positions_in_window, decl.positions)": 0
+          }
+        },
+        "INT-R3": {
+          "status": "not_fired",
+          "values": {
+            "doc.official_relatives_relativefullname": [],
+            "decl.relatives": [],
+            "missing(doc.official_relatives_relativefullname, decl.relatives)": 0
+          }
+        },
+        "INT-R4": {
+          "status": "not_fired",
+          "values": {
+            "doc.party_membership_in_window": 0,
+            "decl.has_party_membership": 0,
+            "decl.party_names": [],
+            "doc.party_names_in_window": [],
+            "missing(decl.party_names, doc.party_names_in_window)": 0,
+            "missing(doc.party_names_in_window, decl.party_names)": 0
+          }
+        },
+        "INT-R5a": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_disciplinary": 0
+          }
+        },
+        "INT-R5b": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_disciplinary": 0
+          }
+        },
+        "INT-R6": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_criminal": 0,
+            "doc.has_conviction": 0,
+            "doc.has_conviction_revoked": 0
+          }
+        },
+        "INT-R7a": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_terminated_prosecution": 0
+          }
+        },
+        "INT-R7b": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_terminated_prosecution": 0
+          }
+        },
+        "INT-R8a": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_administrative": 0
+          }
+        },
+        "INT-R8b": {
+          "status": "fired",
+          "values": {
+            "doc.admin_count": 1,
+            "var.int_admin_count": 1
+          }
+        },
+        "INT-R8c": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_administrative": 0
+          }
+        },
+        "INT-R9a": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_civil": 0
+          }
+        },
+        "INT-R9b": {
+          "status": "not_fired",
+          "values": {
+            "doc.civil_count": 0,
+            "var.int_civil_count": 1
+          }
+        },
+        "INT-R9c": {
+          "status": "not_fired",
+          "values": {
+            "doc.has_civil": 0
+          }
+        },
+        "INT-R10": {
+          "status": "not_fired",
+          "values": {
+            "doc.criminal_subculture_count": 0
+          }
+        },
+        "INT-R11a": {
+          "status": "not_fired",
+          "values": {
+            "doc.cash_total": 700000,
+            "var.cash_threshold": 5000000
+          }
+        },
+        "INT-R11b": {
+          "status": "not_fired",
+          "values": {
+            "doc.cash_total": 700000,
+            "var.cash_threshold": 5000000
+          }
+        },
+        "INT-R11c": {
+          "status": "not_fired",
+          "values": {
+            "doc.cash_origin_missing_count": 0
+          }
+        },
+        "INT-R11d": {
+          "status": "not_fired",
+          "values": {
+            "doc.income_months": 9,
+            "doc.income_current": 4050000,
+            "var.min_living_budget": 85091,
+            "doc.persons": 1
+          }
+        },
+        "INT-R11e": {
+          "status": "not_fired",
+          "values": {
+            "doc.acquisitions_recent": 6000000,
+            "doc.income_recent": 19050000
+          }
+        },
+        "INT-R11f": {
+          "status": "not_fired",
+          "values": {
+            "doc.third_party_assets_count": 0
+          }
+        }
+      }
+    }
+  ]
+}

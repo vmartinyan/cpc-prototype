@@ -54,11 +54,14 @@ export const fmtRange = (from, to, total) => `${fmtInt(from)}–${fmtInt(to)}${t
 
 const pad = (x) => String(x).padStart(2, '0');
 
-/** Ամսաթիվ. «2025-03-14» կամ ISO ամսաթիվ-ժամ → 14.03.2025 */
+/**
+ * Ամսաթիվ. «2025-03-14» կամ ISO ամսաթիվ-ժամ → 14.03.2025։ 1–9999 տարիներից դուրս կամ անճանաչելի արժեքը (օր.՝ EPD-ի
+ * «0001-11-30 BC») ցուցադրվում է ինչպես լրացված է
+ */
 export function fmtDate(d) {
-  if (!d) return EMPTY;
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d));
-  return m ? `${m[3]}.${m[2]}.${m[1]}` : String(d);
+  if (d === null || d === undefined || d === '') return EMPTY;
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}(?::?\d{2})?)?)?$/.exec(String(d).trim());
+  return m && Number(m[1]) >= 1 ? `${m[3]}.${m[2]}.${m[1]}` : String(d);
 }
 
 /** Ամսաթիվ և ժամ (տեղական ժամով). ISO → 14.03.2025 09:05 */

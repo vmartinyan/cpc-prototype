@@ -13,6 +13,7 @@ import { v } from './common.js';
 import { fmtAmd, fmtDate, fmtNumber, fmtPercent } from '../format.js';
 import { civilKinshipOf } from './declarations.js';
 import { ANALYZED_STATES } from '../data/epd/classifiers.js';
+import { epdDate } from '../data/epd/repository.js';
 import { readableFormula } from '../engine/annualExpense.js';
 
 export const PARTY_POLICY = {
@@ -240,9 +241,9 @@ export function excessReturns(r, env) {
     if (total <= limit) return null;
     let cum = 0;
     const crossed = list.find((x) => (cum += x.amount) > limit);
-    const deadline = crossed?.date ? addDays(crossed.date, days) : null;
+    const deadline = epdDate(crossed?.date) ? addDays(epdDate(crossed.date), days) : null;
     const returned = list.filter((x) => x.kind === 'monetary').reduce((s, x) => s + (Number(x.row.returnamount_amd) || 0), 0);
-    const returnedInTime = list.filter((x) => x.kind === 'monetary' && x.row.returndate && deadline && x.row.returndate <= deadline).reduce((s, x) => s + (Number(x.row.returnamount_amd) || 0), 0);
+    const returnedInTime = list.filter((x) => x.kind === 'monetary' && epdDate(x.row.returndate) && deadline && epdDate(x.row.returndate) <= deadline).reduce((s, x) => s + (Number(x.row.returnamount_amd) || 0), 0);
     const excess = total - limit;
     return { person, total, excess, crossedOn: crossed?.date || null, deadline, returned, returnedInTime, violation: returnedInTime < excess };
   }).filter(Boolean);
@@ -254,7 +255,7 @@ export function prohibitedReturns(r, env) {
   return r.prohibitedRows.map((row) => {
     const amount = Number(row.amount_amd) || 0;
     const returned = Number(row.returnamount_amd) || 0;
-    const late = row.returndate && row.date ? daysBetween(row.date, row.returndate) : null;
+    const late = epdDate(row.returndate) && epdDate(row.date) ? daysBetween(epdDate(row.date), epdDate(row.returndate)) : null;
     return { row, amount, returned, late, violation: returned < amount || !row.returndate || late > days };
   });
 }

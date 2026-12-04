@@ -26,3 +26,11 @@ test('UI texts contain no SRS requirement IDs (rule codes are allowed)', () => {
   }
   assert.deepEqual(hits, []);
 });
+
+test('rules saved by an earlier version lose SRS IDs in title and description on load', async () => {
+  const { migrateState } = await import('../src/engine/store.js');
+  const st = migrateState({ customRules: [{ id: 'GIF-R7', kind: 'expression', direction: 'gifts', title: 'Փոխկապակցված նվիրատու (Q-41)', description: 'Ինչպես DEC-R2-ում. նվիրատուի ՀԾՀ չկա (EPD-08, Q-41)', expression: '0 > 1' }] });
+  const r = st.customRules.find((x) => x.id === 'GIF-R7');
+  assert.equal(r.title, 'Փոխկապակցված նվիրատու');
+  assert.equal(r.description, 'Ինչպես DEC-R2-ում. նվիրատուի ՀԾՀ չկա');
+});
