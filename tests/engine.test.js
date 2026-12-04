@@ -251,7 +251,7 @@ test('builder rules + chaining + cycles', () => {
   assert.equal(a.scopes[0].score, 45);
   const g = decl(R, 'D-104-2025');
   assert.equal(scopeSt(g, ind('PR-104'), 'C-1'), 'not_fired');
-  assert.equal(R.gifts[0].results['C-3'].status, 'not_evaluated');
+  assert.equal(R.gifts[0].results['C-3'].status, 'error');
 });
 
 test('EPD structure: versions, rejected rows, preliminary report', () => {
@@ -280,7 +280,7 @@ test('builder: EPD table fields are simple variables (lists) with aggregates', (
   const mk = (expression) => evaluateAll({ ...demo, customRules: [...SEEDS, { id: 'C-T', kind: 'expression', direction: 'integrity', title: 't', expression }] });
   const st = (R) => R.integrity.map((u) => u.results['C-T']?.status);
   assert.ok(st(mk('count(doc.disciplinary_basis) >= 1')).includes('fired'));
-  assert.ok(st(mk('count(doc.no_such_field) > 0')).every((x) => x === 'not_evaluated'));
+  assert.ok(st(mk('count(doc.no_such_field) > 0')).every((x) => x === 'error'));
   // պահված նախկին գրելաձևը թարմացվում է
   assert.equal(migrateFieldRefs('declarations', 'sum(cash.amountatendofyear_amd) > 0 and missing(de_membershipinpartiesdetails.partyname, decl.x) > 0'), 'sum(doc.cash_amountatendofyear) > 0 and missing(doc.party_membership_partyname, decl.x) > 0');
   assert.equal(migrateFieldRefs('integrity', 'keywords(var.k, disciplinary.basis, doc.disciplinary_type) > 0'), 'keywords(var.k, doc.disciplinary_basis, doc.disciplinary_liabilitytype) > 0');
@@ -718,7 +718,7 @@ test('condition tree: every builder expression round-trips through the row build
   assert.ok(T.treeFromExpression('rule.GIF-R2 == 0'));
 });
 
-test('derived (user-defined complex) variables are evaluated by their formula; cycles are not evaluated', () => {
+test('derived (user-defined complex) variables are evaluated by their formula; cycles are evaluation errors', () => {
   const st = { ...base,
     derivedVars: [
       { key: 'noncash_x3', direction: 'declarations', label: 'Եռապատիկ անկանխիկ', expression: 'var.cash_ratio * doc.noncash_end' },
@@ -734,7 +734,7 @@ test('derived (user-defined complex) variables are evaluated by their formula; c
   assert.equal(davit['DEC-C01'].status, 'fired');
   assert.ok(davit['DEC-C01'].values.some((v) => v.label.startsWith('doc.noncash_x3 — Եռապատիկ անկանխիկ')));
   assert.ok(davit['DEC-C01'].values.some((v) => v.label.startsWith('doc.noncash_end')));
-  assert.equal(davit['DEC-C02'].status, 'not_evaluated');
+  assert.equal(davit['DEC-C02'].status, 'error');
   const ani = R.declarations.find((u) => u.code === 'D-110-2025').scopes[0].results;
   assert.equal(ani['DEC-C01'].status, 'fired'); // 7 մլն կանխիկ ≥ 3 × 1.1 մլն
 });

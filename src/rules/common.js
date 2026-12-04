@@ -7,14 +7,17 @@
  *                     հաջորդ հաշվարկ), կամ կախված rule.X-ը «չի գնահատվել» (COM-17). փաստաթղթում կամ համակարգային փոփոխականում
  *                     տվյալի բացակայությունը դատարկ արժեք է, և կանոնը չի աշխատում
  *   not_applicable  — կիրառելի չէ (օր.՝ թեկնածուն հայտարարատու չէ)
+ *   error           — գնահատման սխալ. կանոնի սահմանման սխալ, որը չի բռնվել պահպանելիս (օր.՝ ջնջված փոփոխական). կանոնը
+ *                     ռիսկային նշում չի տալիս, սխալը գրանցվում է մատյանում
  */
-export const STATUS = { fired: 'fired', notFired: 'not_fired', notEvaluated: 'not_evaluated', notApplicable: 'not_applicable' };
+export const STATUS = { fired: 'fired', notFired: 'not_fired', notEvaluated: 'not_evaluated', notApplicable: 'not_applicable', error: 'error' };
 
 export const STATUS_LABEL = {
   fired: 'Աշխատել է',
   not_fired: 'Չի աշխատել',
   not_evaluated: 'Չի գնահատվել',
   not_applicable: 'Կիրառելի չէ',
+  error: 'Գնահատման սխալ',
 };
 
 export const DIRECTIONS = {

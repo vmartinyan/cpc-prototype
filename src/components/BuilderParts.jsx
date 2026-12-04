@@ -18,68 +18,13 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { METRICS } from '../engine/metrics.js';
 import { effectiveFormulas, FORMULA_INPUTS, DEFAULT_FORMULAS } from '../engine/annualExpense.js';
-import { allVariableDefs, variableAppliesTo, variableValue } from '../engine/variables.js';
 import { parse, dependencies } from '../engine/expression.js';
 import { isArithmetic, emptyCond } from '../engine/conditionTree.js';
 import { DIRECTIONS } from '../rules/common.js';
 import ExpressionEditor from './ExpressionEditor.jsx';
-import { fmtWithUnit } from '../format.js';
 
-// ───────────────────────── փոփոխականների խմբեր
-
-/**
- * Կառուցիչի փոփոխականների խմբեր տվյալ ուղղության (և կուսակցությունների դեպքում՝ մակարդակի) համար։
- * derived՝ մասնագետի սահմանած բարդ փոփոխականներ. rules՝ այլ կանոններ (null՝ առանց կանոնների խմբի)
- */
-export function builderGroups({ direction, level, state, rules = null, excludeRuleId, excludeDerivedKey }) {
-  const M = METRICS[direction];
-  const lvl = (m) => !level || !m.level || m.level === level;
-  const today = new Date().toISOString().slice(0, 10);
-  const formulas = effectiveFormulas(state);
-  const derived = (state.derivedVars || []).filter((d) => d.direction === direction && d.key !== excludeDerivedKey && lvl(d));
-  const groups = [
-    { key: 'simple', short: 'Պարզ', title: '(1ա) Պարզ փոփոխականներ՝ փաստաթղթի մեկ դաշտ (մեկ արժեք)', items: M.doc.filter(lvl).filter((m) => m.kind === 'simple' && !m.listKind).map((m) => ({ tok: `doc.${m.key}`, label: m.label, sub: m.source, note: m.note })) },
-    { key: 'table', short: 'Աղյուսակային', title: '(1բ) Աղյուսակային փոփոխականներ՝ բազմատող բաժնի (աղյուսակի) դաշտ, բոլոր տողերի արժեքների ցուցակ. օգտագործվում են ֆունկցիաներում՝ count(), keywords(), missing(), common(), թվային ցուցակի համար՝ sum(), min(), max(), avg()', items: M.doc.filter(lvl).filter((m) => m.kind === 'simple' && m.listKind).map((m) => ({ tok: `doc.${m.key}`, label: m.label, sub: m.source, list: true, hint: `ցուցակ՝ ${LIST_KIND_HY[m.listKind]}` })) },
-    { key: 'complex', short: 'Բարդ', title: '(1գ) Բարդ փոփոխականներ՝ հաշվարկվում են փաստաթղթի (փաստաթղթերի) տարբեր դաշտերից', items: [
-      ...M.doc.filter(lvl).filter((m) => m.kind !== 'simple').map((m) => ({ tok: `doc.${m.key}`, label: m.label, sub: m.editableFormula ? `= ${formulas[m.key]}` : null, note: m.note, list: m.type === 'list', hint: m.type === 'list' ? 'ցուցակ' : undefined })),
-      ...derived.map((d) => ({ tok: `doc.${d.key}`, label: d.label, sub: `= ${d.expression}`, derived: d })),
-    ] },
-    ...(M.decl?.length ? [{ key: 'decl', short: 'Հայտարարագրեր', title: direction === 'integrity' ? '(2ա) Թեկնածուի նախորդ տարիների հայտարարագրեր (decl.*)' : '(2ա) Ստացողի հայտարարագրեր (decl.*)', items: M.decl.map((m) => ({ tok: `decl.${m.key}`, label: m.label, note: m.note, color: 'info', list: m.type === 'list', hint: m.type === 'list' ? 'ցուցակ' : undefined })) }] : []),
-    { key: 'ext', short: 'Արտաքին', title: '(2) Արտաքին տվյալներ (պետական շտեմարաններ, արտաքին ֆայլեր)', items: M.ext.filter(lvl).map((m) => ({ tok: `ext.${m.key}`, label: m.label, color: 'info', note: m.note, list: m.type === 'list', hint: m.type === 'list' ? 'ցուցակ' : undefined })) },
-    { key: 'var', short: 'Համակարգային', title: '(3) Համակարգային փոփոխականներ (բաժին 9). արժեքը՝ այսօրվա դրությամբ', items: allVariableDefs(state).filter((v) => (v.type === 'number' || v.type === 'list') && variableAppliesTo(v, direction)).map((v) => {
-      const val = variableValue(state.variables || {}, v.key, today);
-      return { tok: `var.${v.key}`, label: v.label, note: v.note, color: 'secondary', list: v.type === 'list', hint: val == null ? 'սահմանված չէ' : v.type === 'list' ? `ցուցակ՝ ${val.length} բառ (keywords()-ի համար)` : fmtWithUnit(Number(val), v.unit) };
-    }) },
-  ];
-  if (rules) groups.push({ key: 'rule', short: 'Կանոններ', title: '(4) Այլ կանոնների արդյունքներ. ճիշտ է, եթե կանոնն աշխատել է', items: rules.filter((r) => r.direction === direction && r.id !== excludeRuleId && (!level || (r.level || 'person') === level)).map((r) => ({ tok: `rule.${r.id}`, label: r.title, color: 'error' })) });
-  return groups;
-}
-
-const LIST_KIND_HY = { text: 'տեքստ', money: 'ՀՀ դրամ', number: 'թիվ', classifier: 'դասակարգիչ' };
-
-/**
- * Ցուցակ տեսակի փոփոխականներ (բազմատող բաժնի դաշտ, տեքստերի ցուցակ), որոնք օգտագործված են ֆունկցիայից դուրս.
- * ցուցակը թվի է վերածվում sum(), count(), min(), max(), avg(), keywords(), missing(), common() ֆունկցիաներով
- */
-export function listMisuse(ast, groups) {
-  const lists = new Set(groups.flatMap((g) => g.items.filter((it) => it.list).map((it) => it.tok)));
-  const bad = new Set();
-  (function walk(n, inFn) {
-    if (!n) return;
-    if (n.k === 'ref' && !inFn && lists.has(`${n.ns}.${n.name}`)) bad.add(n.raw);
-    for (const key of ['l', 'r', 'e']) walk(n[key], false);
-    (n.args || []).forEach((a) => walk(a, n.fn !== 'abs'));
-  })(ast);
-  return bad.size ? `Ցուցակը (${[...bad].join(', ')}) կարելի է օգտագործել միայն ֆունկցիայի մեջ՝ sum(), count(), min(), max(), avg(), keywords(), missing(), common()` : null;
-}
-
-/** Արտահայտության մեջ անծանոթ բաղադրիչներ (ըստ խմբերի) */
-export function unknownRefs(deps, groups) {
-  const known = new Set(groups.flatMap((g) => g.items.map((it) => it.tok)));
-  const out = [];
-  for (const ns of ['doc', 'ext', 'var', 'rule', 'decl']) for (const d of deps[ns]) if (!known.has(`${ns}.${d}`)) out.push(`${ns}.${d}`);
-  return out;
-}
+export { builderGroups, listMisuse, unknownRefs, textArithmetic, ruleDefinitionError } from '../engine/validate.js';
+import { builderGroups, listMisuse, unknownRefs, textArithmetic } from '../engine/validate.js';
 
 // ───────────────────────── ընտրիչ և գործողություններ
 
@@ -315,7 +260,7 @@ export function DerivedVarDialog({ open, initial, direction: fixedDirection, lev
       deps = dependencies(ast);
       if (!isArithmetic(ast)) err = 'Բարդ փոփոխականը թվային բանաձև է. համեմատումները և ԵՎ/ԿԱՄ-ը գրվում են կանոնի պայմանում';
       else if (deps.rule.size) err = 'Բարդ փոփոխականում այլ կանոնների արդյունքները չեն օգտագործվում';
-      else { const u = unknownRefs(deps, groups); if (u.length) err = `Անծանոթ՝ ${u.join(', ')}`; else err = listMisuse(ast, groups); }
+      else { const u = unknownRefs(deps, groups); if (u.length) err = `Անծանոթ՝ ${u.join(', ')}`; else err = listMisuse(ast, groups) || textArithmetic(ast, groups); }
       // ցիկլ. բանաձևը (անուղղակիորեն) կախված է հենց այս փոփոխականից
       if (!err && f.key) {
         const byKey = core

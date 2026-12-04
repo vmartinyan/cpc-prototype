@@ -85,11 +85,17 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
   const finish = (rule, res, snaps) => {
     results[rule.id] = { ruleId: rule.id, ...res, snapshots: snaps, weight: rule.weight };
   };
+  // սահմանման սխալ (շարահյուսական, տիպի, անծանոթ փոփոխական կամ կանոն, ցիկլ). կառուցիչը այն բռնում է պահպանելիս, իսկ եթե
+  // այնուամենայնիվ հանդիպում է գնահատման ժամանակ՝ «Գնահատման սխալ» (ոչ թե «Չի գնահատվել») և գրառում մատյանում
+  const definitionError = (rule, message, snaps = []) => {
+    console.error(`Գնահատման սխալ. ${rule.id}: ${message}`);
+    return finish(rule, { status: STATUS.error, values: [], explanation: `Կանոնի սահմանման սխալ. ${message}`, error: true }, snaps);
+  };
   const fail = (rule, e, snaps) => {
     if (e instanceof ServiceUnavailableError) return finish(rule, { status: STATUS.notEvaluated, values: [], explanation: `${e.message}. Կանոնը կգնահատվի աղբյուրի վերականգնումից հետո` }, snaps);
     if (e instanceof NotApplicable) return finish(rule, { status: STATUS.notApplicable, values: [], explanation: e.reason }, snaps);
     if (e instanceof NotEvaluated) return finish(rule, { status: STATUS.notEvaluated, values: e.values || [], explanation: e.reason }, snaps);
-    return finish(rule, { status: STATUS.notEvaluated, values: [], explanation: `Սխալ. ${e.message}`, error: true }, snaps);
+    return definitionError(rule, e.message, snaps);
   };
 
   // կանոններ (շղթայավորում՝ COM-05)
@@ -97,7 +103,7 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
   const { order, cyclic } = topoOrder(custom);
   for (const id of cyclic) {
     const rule = custom.find((r) => r.id === id);
-    finish(rule, { status: STATUS.notEvaluated, values: [], explanation: 'Ցիկլային կախվածություն այլ կանոնների հետ', error: true }, []);
+    definitionError(rule, 'ցիկլային կախվածություն այլ կանոնների հետ');
   }
   const M = METRICS[direction];
   // մասնագետի սահմանած բարդ փոփոխականներ (doc.<key>). գնահատվում են իրենց բանաձևով՝ նույն փաստաթղթի համար
@@ -106,7 +112,7 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
   const formulas = direction === 'declarations' ? effectiveFormulas(state) : {};
   for (const rule of order) {
     const snaps = [];
-    if (rule.parseError) { finish(rule, { status: STATUS.notEvaluated, values: [], explanation: `Արտահայտության սխալ. ${rule.parseError}`, error: true }, snaps); continue; }
+    if (rule.parseError) { definitionError(rule, rule.parseError, snaps); continue; }
     const x = wrapExt(snaps);
     const inner = new Map();
     const stack = new Set();
@@ -141,7 +147,7 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
             }
             const dv = derived.get(name);
             if (!dv) throw new Error(`Անծանոթ դաշտ doc.${name}`);
-            if (stack.has(name)) throw new NotEvaluated(`Բարդ փոփոխականի ցիկլային սահմանում՝ doc.${name}`);
+            if (stack.has(name)) throw new Error(`Բարդ փոփոխականի ցիկլային սահմանում՝ doc.${name}`);
             stack.add(name);
             usedFormulas.set(`doc.${name}`, dv.expression);
             try {
@@ -171,6 +177,7 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
             const r = results[name];
             if (!r) { if (!rules.some((x) => x.id === name)) throw new Error(`Անծանոթ կանոն rule.${name}`); return 0; }
             if (r.status === STATUS.notEvaluated) throw new NotEvaluated(`Կախված կանոնը ${name} չի գնահատվել`);
+            if (r.status === STATUS.error) throw new Error(`կախված կանոնը ${name} ունի գնահատման սխալ`);
             return r.status === STATUS.fired ? 1 : 0;
           }
           throw new Error(ns);

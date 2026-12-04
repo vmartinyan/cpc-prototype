@@ -15,7 +15,7 @@ import WeightsDialog, { weightRows, applyWeights } from '../components/WeightsDi
 import { SERVICES } from '../adapters/transport.js';
 import { PageHeader, Section, SimpleTable, InfoNote, navigate } from '../components/common.jsx';
 import ExpressionEditor from '../components/ExpressionEditor.jsx';
-import { builderGroups, unknownRefs, listMisuse, VariablePicker, OperatorBar, ConditionBuilder, DerivedVarDialog, derivedUsage } from '../components/BuilderParts.jsx';
+import { builderGroups, unknownRefs, ruleDefinitionError, VariablePicker, OperatorBar, ConditionBuilder, DerivedVarDialog, derivedUsage } from '../components/BuilderParts.jsx';
 import { treeFromExpression, treeToExpression, emptyTree } from '../engine/conditionTree.js';
 
 /**
@@ -28,7 +28,7 @@ const DIRS = Object.keys(DIRECTIONS);
 /** Կանոնի կիրառման վիճակագրություն բոլոր փաստաթղթերի վրա */
 export function ruleStats(results) {
   const stats = {};
-  const add = (res) => { for (const r of Object.values(res || {})) { const s = (stats[r.ruleId] ||= { fired: 0, not_fired: 0, not_evaluated: 0, not_applicable: 0 }); s[r.status]++; } };
+  const add = (res) => { for (const r of Object.values(res || {})) { const s = (stats[r.ruleId] ||= { fired: 0, not_fired: 0, not_evaluated: 0, not_applicable: 0, error: 0 }); s[r.status]++; } };
   for (const u of results.declarations) for (const s of u.scopes || []) add(s.results);
   results.gifts.forEach((u) => add(u.results));
   results.parties.persons.forEach((u) => add(u.results));
@@ -134,7 +134,7 @@ function RuleList({ dir }) {
                 {r.description && <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{r.description}</Typography>}
                 <Typography variant="body2" sx={{ mt: 0.5, fontFamily: 'monospace' }}>{r.expression}</Typography>
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
-                  Արդյունքներ՝ աշխատել է {st.fired || 0}, չի աշխատել {st.not_fired || 0}, չի գնահատվել {st.not_evaluated || 0}
+                  Արդյունքներ՝ աշխատել է {st.fired || 0}, չի աշխատել {st.not_fired || 0}, չի գնահատվել {st.not_evaluated || 0}{st.error ? `, գնահատման սխալ ${st.error}` : ''}
                 </Typography>
               </Box>
               <Stack direction="row" spacing={1} sx={{ alignItems: 'flex-start' }}>
@@ -199,9 +199,11 @@ function RuleEditor({ ruleId: editId, newDirection = 'declarations' }) {
   let parseError = null;
   let deps = null;
   if (form.expression.trim()) {
-    try { const ast = parse(form.expression); deps = dependencies(ast); parseError = listMisuse(ast, groups); } catch (e) { parseError = e.message; }
+    try { deps = dependencies(parse(form.expression)); } catch (e) { parseError = e.message; }
   }
   const unknown = deps ? unknownRefs(deps, groups) : [];
+  // մնացած սահմանման սխալները (ցուցակ ֆունկցիայից դուրս, տեքստ թվաբանության մեջ, կանոնների ցիկլ). պահպանել չի թույլատրվում
+  if (deps && !unknown.length) parseError = ruleDefinitionError(form.expression, { groups, ruleId, rules: results.rules.filter((r) => r.direction === form.direction) });
   const treeIncomplete = mode === 'tree' && incomplete;
   const conditionOk = form.expression.trim() && !parseError && !unknown.length && !treeIncomplete;
   const valid = form.title.trim() && conditionOk && (editId || !results.rules.some((r) => r.id === ruleId));
@@ -317,6 +319,7 @@ function RuleEditor({ ruleId: editId, newDirection = 'declarations' }) {
             </>
           )}
           {mode === 'tree' && unknown.length > 0 && <Alert severity="error">Անծանոթ բաղադրիչներ՝ {unknown.join(', ')}</Alert>}
+          {mode === 'tree' && !unknown.length && parseError && !treeIncomplete && <Alert severity="error">{parseError}</Alert>}
           {deps && !parseError && (
             <Typography variant="caption" color="text.secondary">
               Օգտագործվում են՝ փաստաթղթի փոփոխականներ {deps.doc.size}, արտաքին տվյալներ {deps.ext.size}{deps.ext.size ? ` (${[...new Set([...deps.ext].map((k) => { const svc = M.ext.find((m) => m.key === k)?.service; return svc === 'penalties' ? 'Տույժեր (արտաքին ֆայլ)' : SERVICES[svc]?.short; }))].join(', ')}. հարցումը կկատարվի միայն այս կանոնի համար)` : ''}, համակարգային փոփոխականներ {deps.var.size}, այլ կանոններ {deps.rule.size}

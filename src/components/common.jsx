@@ -10,6 +10,7 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
 import FlagIcon from '@mui/icons-material/Flag';
+import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import { STATUS_LABEL } from '../rules/common.js';
 import { SERVICES } from '../adapters/transport.js';
 
@@ -39,10 +40,10 @@ export function PageHeader({ title, subtitle, actions, back }) {
   );
 }
 
-const STATUS_ICON = { fired: FlagIcon, not_fired: CheckCircleOutlineIcon, not_evaluated: HelpOutlineIcon, not_applicable: RemoveCircleOutlineIcon };
+const STATUS_ICON = { fired: FlagIcon, not_fired: CheckCircleOutlineIcon, not_evaluated: HelpOutlineIcon, not_applicable: RemoveCircleOutlineIcon, error: ErrorOutlineIcon };
 export function StatusChip({ status, size = 'small' }) {
   const theme = useTheme();
-  const color = { fired: theme.palette.status.fired, not_fired: theme.palette.status.notFired, not_evaluated: theme.palette.status.notEvaluated, not_applicable: theme.palette.text.disabled }[status];
+  const color = { fired: theme.palette.status.fired, not_fired: theme.palette.status.notFired, not_evaluated: theme.palette.status.notEvaluated, not_applicable: theme.palette.text.disabled, error: theme.palette.error.main }[status];
   const Icon = STATUS_ICON[status];
   return <Chip size={size} variant="outlined" icon={Icon ? <Icon style={{ color }} /> : undefined} label={STATUS_LABEL[status] || status} sx={{ borderColor: color, color }} />;
 }
@@ -50,7 +51,7 @@ export function StatusChip({ status, size = 'small' }) {
 /** Կանոնի համարը՝ արդյունքի գույնով և պատկերակով (կարմիր դրոշ՝ աշխատել է, կանաչ նշում՝ չի աշխատել, նարնջագույն՝ չի գնահատվել) */
 export function RuleIdChip({ ruleId, status, size = 'small' }) {
   const theme = useTheme();
-  const color = { fired: theme.palette.status.fired, not_fired: theme.palette.status.notFired, not_evaluated: theme.palette.status.notEvaluated }[status] || theme.palette.text.disabled;
+  const color = { fired: theme.palette.status.fired, not_fired: theme.palette.status.notFired, not_evaluated: theme.palette.status.notEvaluated, error: theme.palette.error.main }[status] || theme.palette.text.disabled;
   const Icon = STATUS_ICON[status];
   return (
     <Tooltip title={STATUS_LABEL[status] || status}>
@@ -240,11 +241,11 @@ export function ComparisonTable({ comparison }) {
 }
 
 /**
- * Կանոնների արդյունքների ցանկ (COM-19). ցուցադրվում են միայն աշխատած (ռիսկային նշում) և չգնահատված կանոնները.
+ * Կանոնների արդյունքների ցանկ (COM-19). ցուցադրվում են միայն աշխատած (ռիսկային նշում) և չգնահատված կանոնները, ինչպես նաև գնահատման սխալները.
  * չաշխատած և «կիրառելի չէ» արդյունքները չեն ցուցադրվում
  */
 export function RuleResults({ results, rules, showWeight, defaultExpandFired = true }) {
-  const order = { fired: 0, not_evaluated: 1 };
+  const order = { fired: 0, not_evaluated: 1, error: 2 };
   const list = Object.values(results || {}).filter((r) => r.status in order).sort((a, b) => order[a.status] - order[b.status] || a.ruleId.localeCompare(b.ruleId, undefined, { numeric: true }));
   const byId = Object.fromEntries(rules.map((r) => [r.id, r]));
   if (!list.length) return <Typography color="text.secondary">Ռիսկային նշումներ չկան։</Typography>;
