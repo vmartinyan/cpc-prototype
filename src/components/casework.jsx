@@ -4,7 +4,6 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { useStore, can, newId, ROLES, actorName } from '../engine/store.js';
 import { manualMaxWeight } from '../engine/evaluator.js';
 import { Section, navigate } from './common.jsx';
-import { STATUS } from '../rules/common.js';
 
 /**
  * Մասնագետի աշխատանքի կարգավիճակ (տեղեկատվական. միավորի և ռիսկայնության վրա չի ազդում)։
@@ -100,15 +99,19 @@ export function ManualFlagBox({ direction, unitId }) {
   );
 }
 
-/** Նշում այն կանոնների մասին, որոնք չեն գնահատվել չսահմանված փոփոխականների/պարամետրերի պատճառով */
+/**
+ * Նշում այն կանոնների մասին, որոնց պայմանում օգտագործված համակարգային փոփոխականը արժեք չունի. այն դատարկ արժեք է
+ * (թվաբանության մեջ 0, համեմատությունը՝ կեղծ), և կանոնը գնահատվում է այդպես
+ */
 export function UndefinedVarsBanner({ units, getResults }) {
   const counts = {};
-  for (const u of units) for (const r of getResults(u)) if (r.status === STATUS.notEvaluated && /սահմանված չէ/.test(r.explanation)) counts[r.ruleId] = (counts[r.ruleId] || 0) + 1;
+  const emptyVar = (r) => (r.values || []).some((x) => x.label?.startsWith('var.') && (x.value === null || x.value === undefined));
+  for (const u of units) for (const r of getResults(u)) if (emptyVar(r)) counts[r.ruleId] = (counts[r.ruleId] || 0) + 1;
   const ids = Object.keys(counts);
   if (!ids.length) return null;
   return (
     <Alert severity="warning" sx={{ mb: 2 }} action={<Button color="inherit" size="small" onClick={() => navigate('/variables')}>Փոփոխականներ</Button>}>
-      {ids.join(', ')} կանոն(ներ)ը չեն գնահատվել, քանի որ անհրաժեշտ փոփոխականի կամ պարամետրի արժեքը SRS-ում սահմանված չէ։ Արժեքը մուտքագրում է կանոնների պատասխանատուն։
+      {ids.join(', ')} կանոն(ներ)ում օգտագործված համակարգային փոփոխականը արժեք չունի. այն դատարկ արժեք է (թվաբանության մեջ 0, մեծ/փոքր համեմատությունը՝ կեղծ)։ Արժեքը մուտքագրում է կանոնների պատասխանատուն։
     </Alert>
   );
 }

@@ -37,14 +37,19 @@ export function snapshotOf(unit, { at, by, auto = false }) {
   };
 }
 
-/** Կենդանի միավոր + պահված արդյունք → ցուցադրվող միավոր */
+/**
+ * Կենդանի միավոր + պահված արդյունք → ցուցադրվող միավոր։
+ * stale-ը (պահված արդյունքը տարբերվում է ընթացիկ գնահատումից) օգտագործվում է միայն թեստերում. ինտերֆեյսում
+ * փաստաթղթերը առանձին չեն նշվում (DEC-14). փոփոխությունից հետո ցուցադրվում է ընդհանուր ծանուցում (store.changeNotice)։
+ * correctionsChanged՝ այս փաստաթղթի ճշգրտումները փոխվել են վերջին գնահատումից հետո (DEC-10)
+ */
 export function withStored(unit, ev) {
   if (!ev) return { ...unit, evaluation: null, stale: false };
   const scopes = (unit.scopes || []).map((s) => {
     const st = ev.scopes.find((x) => x.key === s.key);
     return st ? { ...s, results: st.results, score: st.score } : s;
   });
-  return { ...unit, scopes, score: ev.score, risky: ev.risky, indicators: ev.indicators || unit.indicators, evaluation: { at: ev.at, by: ev.by, auto: ev.auto }, stale: ev.sig !== resultSignature(unit) || (ev.corrSig !== undefined && ev.corrSig !== correctionsSignature(unit)), live: unit };
+  return { ...unit, scopes, score: ev.score, risky: ev.risky, indicators: ev.indicators || unit.indicators, evaluation: { at: ev.at, by: ev.by, auto: ev.auto }, stale: ev.sig !== resultSignature(unit) || (ev.corrSig !== undefined && ev.corrSig !== correctionsSignature(unit)), correctionsChanged: ev.corrSig !== undefined && ev.corrSig !== correctionsSignature(unit), live: unit };
 }
 
 /** Միավորներ, որոնք պետք է գնահատվեն ավտոմատ. պահված արդյունք չունեն կամ փոխվել են դրանց տեղական գործողությունները */

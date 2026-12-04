@@ -8,6 +8,7 @@ import { lk } from '../data/epd/classifiers.js';
 import { CURRENCY_CODE } from '../data/epd/exchangeRates.js';
 import { PageHeader, Section, RuleResults, RiskChip, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, navigate, InfoNote } from '../components/common.jsx';
 import { ConclusionBox, ManualFlagBox, UndefinedVarsBanner, conclusionLabel } from '../components/casework.jsx';
+import { ChangeNotice, EvaluationNote } from '../components/Reevaluation.jsx';
 import { applyFilters, firedIds } from './filters.js';
 
 const giverOf = (g) => g.giverlegalentityname || g.givername;
@@ -51,7 +52,7 @@ export function GiftsList() {
   const people = [...byPerson.values()].map((p) => {
     const list = [...p.gifts].sort((a, b) => b.gift.receiptdate.localeCompare(a.gift.receiptdate));
     const fired = [...new Set(list.flatMap((u) => firedIds(u.results)))].sort();
-    return { ...p, gifts: list, fired, riskyCount: list.filter((u) => u.risky).length, stale: list.some((u) => u.stale), total: list.reduce((t, u) => t + (u.gift.amount_amd || 0), 0) };
+    return { ...p, gifts: list, fired, riskyCount: list.filter((u) => u.risky).length, total: list.reduce((t, u) => t + (u.gift.amount_amd || 0), 0) };
   }).sort((a, b) => b.riskyCount - a.riskyCount || b.fired.length - a.fired.length || nameOf(a).localeCompare(nameOf(b), 'hy'));
   const toggle = (id) => setOpen((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const allOpen = people.length > 0 && people.every((p) => open.has(p.id));
@@ -69,11 +70,7 @@ export function GiftsList() {
         </Stack>
       )} />
       {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
-      {gifts.some((u) => u.stale) && (
-        <InfoNote severity="warning">
-          {gifts.filter((u) => u.stale).length} ձևաթղթի պահված արդյունքը տարբերվում է ընթացիկ գնահատումից (կանոնները, փոփոխականները կամ արտաքին տվյալները փոխվել են գնահատումից հետո)։ Արդյունքը թարմացնելու համար սեղմեք «Վերագնահատում»։
-        </InfoNote>
-      )}
+      <ChangeNotice />
       <Section>
         <Box sx={{ overflowX: 'auto' }}>
           <Table>
@@ -107,7 +104,6 @@ export function GiftsList() {
                       <TableCell>
                         <Typography variant="body2" sx={{ fontWeight: 600 }}>{p.recipient.firstname} {p.recipient.lastname}</Typography>
                         <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{lk('c_positiontype', p.positiontype)}</Typography>
-                        {p.stale && <Chip size="small" color="warning" variant="outlined" label="պահանջվում է վերագնահատում" sx={{ mt: 0.5 }} />}
                       </TableCell>
                       <TableCell align="right">{fmtAmd(p.total)}</TableCell>
                       <TableCell>{yrs.join(', ')}</TableCell>
@@ -136,7 +132,6 @@ export function GiftsList() {
                                   <TableRow key={u.id} hover onClick={() => navigate(`/gifts/${u.id}`)} sx={{ cursor: 'pointer' }}>
                                     <TableCell>
                                       <Typography variant="body2" color="text.secondary">{u.code}</Typography>
-                                      {u.stale && <Chip size="small" color="warning" variant="outlined" label="պահանջվում է վերագնահատում" sx={{ mt: 0.5 }} />}
                                     </TableCell>
                                     <TableCell>
                                       <Typography variant="body2">{u.gift.description}</Typography>
@@ -167,32 +162,20 @@ export function GiftsList() {
         <DialogTitle>Վերագնահատում</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            Աղյուսակում (ֆիլտրերով)՝ {gifts.length} ձևաթուղթ{gifts.some((u) => u.stale) ? `, որից ${gifts.filter((u) => u.stale).length}-ի արդյունքը կփոխվի` : ''}։ Կկիրառվեն ընթացիկ կանոնները, փոփոխականները և արտաքին տվյալները, պահված արդյունքները կփոխարինվեն։
+            Աղյուսակում (ֆիլտրերով)՝ {gifts.length} ձևաթուղթ։ Կկիրառվեն ընթացիկ կանոնները, փոփոխականները և արտաքին տվյալները, պահված արդյունքները կփոխարինվեն։
           </DialogContentText>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setConfirmReeval(false)}>Չեղարկել</Button>
           <Button variant="contained" onClick={() => {
-            const changed = gifts.filter((u) => u.stale).length;
             reevaluate(gifts.map((u) => u.id), 'gifts');
             setConfirmReeval(false);
-            setNotice(`Վերագնահատվել է ${gifts.length} ձևաթուղթ${changed ? `. արդյունքը փոխվել է ${changed}-ի համար` : '. արդյունքները չեն փոխվել'}։`);
+            setNotice(`Վերագնահատվել է ${gifts.length} ձևաթուղթ։`);
           }}>Վերագնահատել</Button>
         </DialogActions>
       </Dialog>
     </>
   );
-}
-
-/** Ձևաթղթի պահված գնահատման ամսաթիվը և վերագնահատումը (NFR-10) */
-function GiftEvaluationNote({ u }) {
-  const { state, reevaluate } = useStore();
-  const allowed = can(state.roles, 'correct') || can(state.roles, 'edit_rules');
-  if (!u.evaluation) return null;
-  const when = `Գնահատվել է ${new Date(u.evaluation.at).toLocaleString('hy-AM')}${u.evaluation.by ? ` · ${u.evaluation.by}` : ''}`;
-  return u.stale
-    ? <Alert severity="warning" sx={{ mb: 2 }} action={allowed && <Button color="inherit" size="small" startIcon={<RefreshIcon />} onClick={() => reevaluate([u.id], 'gifts')}>Վերագնահատել</Button>}>{when}։ Պահված արդյունքը տարբերվում է ընթացիկ գնահատումից (կանոնները, փոփոխականները կամ արտաքին տվյալները փոխվել են)։</Alert>
-    : <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>{when}</Typography>;
 }
 
 export function GiftDetail({ id }) {
@@ -208,7 +191,7 @@ export function GiftDetail({ id }) {
       <PageHeader back={{ to: '/gifts', label: 'Նվերների ձևաթղթեր' }} title={`${g.description}`} subtitle={`${u.code} · ${u.recipient.firstname} ${u.recipient.lastname} · ${fmtDate(g.receiptdate)}`} actions={<RiskChip risky={u.risky} />} />
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, lg: 8 }}>
-          <Section title="Ռիսկային նշումներ (GIF-02)"><GiftEvaluationNote u={u} /><RuleResults results={u.results} rules={results.rules} /></Section>
+          <Section title="Ռիսկային նշումներ (GIF-02)"><EvaluationNote evaluation={u.evaluation} direction="gifts" keys={[u.id]} /><RuleResults results={u.results} rules={results.rules} /></Section>
           <Section title="Ձևաթղթի տվյալներ">
             <KV items={[
               ['Ստացող (originalprofile)', `${u.recipient.firstname} ${u.recipient.lastname} (ՀԾՀ ${u.recipient.ssn}), ${g.positionatwork}, ${lk('c_institution', g.institution)}`],

@@ -4,7 +4,7 @@
  * ճշգրտումները (DEC-10), ձեռքով ռիսկային նշումները (COM-20), եզրակացությունները, արտաքին աղբյուրների
  * «անհասանելիության» սիմուլյացիան և ընտրված դերը։ EPD-ի տվյալները երբեք չեն փոխվում (NFR-04)։
  */
-import { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { createElement } from 'react';
 import { evaluateAll } from './evaluator.js';
 import { finalizeRecord, demoPenalties } from '../data/penalties.js';
@@ -53,6 +53,7 @@ export const INITIAL_STATE = {
   webSearches: {}, // հարցաթերթիկների համացանցային որոնումներ (INT-07, մասնագետի պահանջով). unitId → [{ at, by, request, results, error }]
   giftEvaluations: {}, // նվերների պահված գնահատումներ (վերագնահատում). unitId → { at, by, auto, sig, localSig, results, firedCount, risky }
   declEvaluations: {}, // հայտարարագրերի պահված գնահատումներ (վերագնահատում). unitId → { at, by, auto, sig, localSig, score, risky, scopes }
+  changeNotice: null, // { at }. կանոնները, փոփոխականները, տույժերը կամ արտաքին տվյալները փոխվել են (DEC-14). փակվում է օգտատիրոջ կողմից
 };
 
 /** Նախկին կոդով կանոնների պարամետրերը և դրանց լռելյայն համակարգային փոփոխականները (պահված վիճակի փոխանցման համար) */
@@ -189,18 +190,33 @@ export function partiesWithStored(p, stored) {
 
 const Ctx = createContext(null);
 
+/** Ընդհանուր (բոլոր փաստաթղթերի վրա ազդող) կարգավորումներ. դրանց փոփոխությունից հետո ցուցադրվում է changeNotice */
+const sharedOf = (s) => [s.variables, s.variableDefOverrides, s.customVariableDefs, s.ruleConfig, s.customRules, s.formulaOverrides, s.derivedVars, s.outages, s.penalties];
+
 export function StoreProvider({ children }) {
   const [state, setState] = useState(load);
+  const prevShared = useRef(sharedOf(state));
   useEffect(() => {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* պահոցը հասանելի չէ */ }
   }, [state]);
   const update = useCallback((fn) => setState((s) => ({ ...s, ...(typeof fn === 'function' ? fn(s) : fn) })), []);
   // նախնական վիճակ. մուտքը, օգտատերերը և մուտքի մատյանը պահպանվում են
-  const reset = useCallback(() => setState((s) => ({ ...INITIAL_STATE, roles: s.roles, session: s.session, users: s.users, authLog: s.authLog })), []);
+  const reset = useCallback(() => {
+    prevShared.current = sharedOf(INITIAL_STATE); // նախնական վիճակը փոփոխություն չի համարվում
+    setState((s) => ({ ...INITIAL_STATE, roles: s.roles, session: s.session, users: s.users, authLog: s.authLog }));
+  }, []);
   // «Կենդանի» գնահատում (ամեն փոփոխությունից հետո). նվերներ, կուսակցություններ, բարեվարքություն և կառուցիչի փորձարկում
   const actor = actorName(state);
   const { variables, variableDefOverrides, customVariableDefs, ruleConfig, customRules, formulaOverrides, derivedVars, corrections, manualFlags, outages, penalties } = state;
   const live = useMemo(() => evaluateAll({ variables, variableDefOverrides, customVariableDefs, ruleConfig, customRules, formulaOverrides, derivedVars, corrections, manualFlags, outages, penalties }), [variables, variableDefOverrides, customVariableDefs, ruleConfig, customRules, formulaOverrides, derivedVars, corrections, manualFlags, outages, penalties]);
+  // Կանոնների, փոփոխականների, տույժերի կամ արտաքին տվյալների փոփոխությունից հետո՝ ընդհանուր ծանուցում (DEC-14, PAR-06, GIF-05, INT-08).
+  // պահված արդյունքները չեն փոխվում, փաստաթղթերը առանձին չեն նշվում. ճշգրտումները և ձեռքով նշումները տեղական են և գնահատվում են ավտոմատ
+  const shared = sharedOf(state);
+  useEffect(() => {
+    const changed = shared.some((x, i) => x !== prevShared.current[i]);
+    prevShared.current = shared;
+    if (changed) setState((s) => ({ ...s, changeNotice: { at: new Date().toISOString() } }));
+  }, shared); // eslint-disable-line react-hooks/exhaustive-deps
   // Հայտարարագրեր. ցուցադրվում է պահված արդյունքը (վերագնահատում). նոր հայտարարագրերը և տեղական գործողությունները՝ ավտոմատ
   useEffect(() => {
     const patch = autoEvaluations(live.declarations, state.declEvaluations, { at: new Date().toISOString(), by: AUTO_ACTOR });

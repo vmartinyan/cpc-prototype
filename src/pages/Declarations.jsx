@@ -19,6 +19,7 @@ import { declarationsOfPerson, familyComposition, declarationWeightTotal, WEIGHT
 import { computeExpense, EXPENSE_LABELS, effectiveFormulas, readableFormula, DEFAULT_FORMULAS, manualItems } from '../engine/annualExpense.js';
 import { PageHeader, Section, RuleResults, ScoreChip, RiskChip, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, navigate, InfoNote, fmtNum } from '../components/common.jsx';
 import { ConclusionBox, ManualFlagBox, UndefinedVarsBanner, conclusionLabel } from '../components/casework.jsx';
+import { ChangeNotice } from '../components/Reevaluation.jsx';
 import { applyFilters, firedIds } from './filters.js';
 import { buildXlsx, downloadXlsx } from '../data/xlsxWriter.js';
 import { MANUAL_RULES } from '../rules/catalog.js';
@@ -89,11 +90,7 @@ export function DeclarationsList() {
         </Stack>
       )} />
       {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
-      {rows.some((u) => u.stale) && (
-        <InfoNote severity="warning">
-          {rows.filter((u) => u.stale).length} հայտարարագրի պահված արդյունքը տարբերվում է ընթացիկ գնահատումից (կանոնները, փոփոխականները կամ արտաքին տվյալները փոխվել են գնահատումից հետո)։ Արդյունքը թարմացնելու համար սեղմեք «Վերագնահատում»։
-        </InfoNote>
-      )}
+      <ChangeNotice />
       <Section>
         <SimpleTable
           onRowClick={(u) => navigate(`/declarations/${u.id}`)}
@@ -114,7 +111,6 @@ export function DeclarationsList() {
               <>
                 <RiskChip risky={u.risky} label={u.risky ? 'Այո' : 'Ոչ'} />
                 {u.evaluation && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25 }}>գնահատվել է {new Date(u.evaluation.at).toLocaleDateString('hy-AM')}</Typography>}
-                {u.stale && <Chip size="small" color="warning" variant="outlined" label="պահանջվում է վերագնահատում" sx={{ mt: 0.5 }} />}
               </>
             ) },
             { key: 'c', label: 'Եզրակացություն', render: (u) => <Typography variant="caption">{conclusionLabel(state, 'declarations', u.id)}</Typography> },
@@ -126,16 +122,15 @@ export function DeclarationsList() {
         <DialogContent>
           <Typography>Համոզվա՞ծ եք, որ ցանկանում եք վերագնահատել աղյուսակում եղած հայտարարագրերը։</Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-            Աղյուսակում՝ {rows.length} հայտարարագիր{rows.some((u) => u.stale) ? `, որից ${rows.filter((u) => u.stale).length}-ի արդյունքը կփոխվի` : ''}։ Կկիրառվեն ընթացիկ կանոնները, փոփոխականները և արտաքին տվյալները։
+            Աղյուսակում՝ {rows.length} հայտարարագիր։ Կկիրառվեն ընթացիկ կանոնները, փոփոխականները և արտաքին տվյալները։
           </Typography>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setConfirmReeval(false)}>Ոչ</Button>
           <Button variant="contained" onClick={() => {
-            const changed = rows.filter((u) => u.stale).length;
             reevaluate(rows.map((u) => u.id));
             setConfirmReeval(false);
-            setNotice(`Վերագնահատվել է ${rows.length} հայտարարագիր${changed ? `. արդյունքը փոխվել է ${changed}-ի համար` : '. արդյունքները չեն փոխվել'}։`);
+            setNotice(`Վերագնահատվել է ${rows.length} հայտարարագիր։`);
           }}>Այո</Button>
         </DialogActions>
       </Dialog>
@@ -239,15 +234,19 @@ function EvaluationNote({ u }) {
   const allowed = can(state.roles, 'correct') || can(state.roles, 'edit_rules');
   if (!u.evaluation) return null;
   const when = `Գնահատվել է ${new Date(u.evaluation.at).toLocaleString('hy-AM')}${u.evaluation.by ? ` · ${u.evaluation.by}` : ''}`;
-  return u.stale
-    ? <Alert severity="warning" sx={{ mb: 2 }} action={allowed && <Button color="inherit" size="small" onClick={() => reevaluate([u.id])}>Վերագնահատել</Button>}>{when}։ Պահված արդյունքը տարբերվում է ընթացիկ գնահատումից (կանոնները, փոփոխականները կամ արտաքին տվյալները փոխվել են)։</Alert>
-    : <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>{when}</Typography>;
+  // «Հայտարարագիր չկա (տույժ)» տողը առանձին չի վերագնահատվում (միայն գիշերային և խմբային վերագնահատմամբ)
+  return (
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1 }}>
+      <Typography variant="caption" color="text.secondary">{when}</Typography>
+      {allowed && !u.statusOnly && <Button size="small" startIcon={<RefreshIcon />} onClick={() => reevaluate([u.id])}>Վերագնահատել</Button>}
+    </Stack>
+  );
 }
 
 function RiskTab({ u, rules }) {
   return (
     <Grid container spacing={2}>
-      <Grid size={{ xs: 12, lg: 8 }}>
+      <Grid size={{ xs: 12, lg: u.statusOnly ? 12 : 8 }}>
         <EvaluationNote u={u} />
         <ScoreSummary u={u} rules={rules} />
         {u.scopes.map((s) => (
@@ -257,10 +256,13 @@ function RiskTab({ u, rules }) {
         ))}
         {u.original && <BeforeAfter u={u} />}
       </Grid>
-      <Grid size={{ xs: 12, lg: 4 }}>
-        <ManualFlagBox direction="declarations" unitId={u.id} />
-        <ConclusionBox direction="declarations" unitId={u.id} />
-      </Grid>
+      {/* «Հայտարարագիր չկա (տույժ)» տողը եզրակացություն և ձեռքով ռիսկային նշում չունի */}
+      {!u.statusOnly && (
+        <Grid size={{ xs: 12, lg: 4 }}>
+          <ManualFlagBox direction="declarations" unitId={u.id} />
+          <ConclusionBox direction="declarations" unitId={u.id} />
+        </Grid>
+      )}
     </Grid>
   );
 }
@@ -360,7 +362,8 @@ function MultiYearTab({ u }) {
       { key: 'e', label: 'Եկամուտ', align: 'right', render: (r) => fmtAmd(r.e.E) },
       { key: 'a', label: 'ԸՏԾ (ծախս)', align: 'right', render: (r) => <Box component="span" sx={{ color: r.e.annual < 0 ? 'error.main' : undefined }}>{fmtAmd(r.e.annual)}</Box> },
       { key: 'm', label: 'ՄԱԾ', align: 'right', render: (r) => fmtAmd(r.e.monthly) },
-      { key: 's', label: <Tooltip title="«Խնայողության» բանաձևը SRS-ում սահմանված չէ"><span>Խնայողություն*</span></Tooltip>, align: 'right', render: () => '—' },
+      // տարվա խնայողություն = Ե − ԸՏԾ (նույնը, ինչ նախորդ տարիների խնայողության հաշվարկում)
+      { key: 's', label: <Tooltip title="Տարվա եկամուտներ − ընթացիկ տարեկան ծախս (Ե − ԸՏԾ)"><span>Խնայողություն</span></Tooltip>, align: 'right', render: (r) => fmtAmd(r.e.E - r.e.annual) },
     ]} />
   );
   const ind = calc(false);
@@ -370,7 +373,6 @@ function MultiYearTab({ u }) {
     <>
       <Section title={`${profileName(pid)} — առանձին`} actions={<Chip size="small" label={`Միջին տարեկան ծախս՝ ${avg(ind)}`} />}><Tbl rows={ind} /></Section>
       {fam && <Section title="Ընտանիքի ընդհանուր կազմ" actions={<Chip size="small" label={`Միջին տարեկան ծախս՝ ${avg(fam)}`} />}><Tbl rows={fam} /></Section>}
-      <Typography variant="caption" color="text.secondary">* DEC-09-ը պահանջում է ցույց տալ «խնայողությունը», սակայն դրա բանաձևը SRS-ում տրված չէ. սյունը թողնված է դատարկ (տես հարցերի ցանկը)։</Typography>
     </>
   );
 }
@@ -455,13 +457,13 @@ function DataTab({ u }) {
       </InfoNote>
       {canReevaluate && (
         <Alert
-          severity={u.stale ? 'warning' : 'success'}
+          severity={u.correctionsChanged ? 'warning' : 'info'}
           sx={{ mb: 2 }}
-          action={<Button color="inherit" size="small" startIcon={<RefreshIcon />} disabled={!u.stale} onClick={() => reevaluate([u.id])}>Վերագնահատել</Button>}
+          action={<Button color="inherit" size="small" startIcon={<RefreshIcon />} onClick={() => reevaluate([u.id])}>Վերագնահատել</Button>}
         >
-          {u.stale
-            ? 'Տվյալները (ճշգրտումները) կամ կանոնները փոխվել են վերջին գնահատումից հետո։ Սեղմեք «Վերագնահատել»՝ այս հայտարարագիրը փոփոխություններով վերագնահատելու համար։'
-            : `Հայտարարագրի արդյունքը թարմ է${u.evaluation ? ` (գնահատվել է ${new Date(u.evaluation.at).toLocaleString('hy-AM')})` : ''}։`}
+          {u.correctionsChanged
+            ? 'Ճշգրտումները փոխվել են վերջին գնահատումից հետո։ Սեղմեք «Վերագնահատել»՝ այս հայտարարագիրը ճշգրտված արժեքներով վերագնահատելու համար։'
+            : `Վերջին գնահատումը ներառում է ընթացիկ ճշգրտումները${u.evaluation ? ` (գնահատվել է ${new Date(u.evaluation.at).toLocaleString('hy-AM')})` : ''}։`}
         </Alert>
       )}
       <Section title="Ընդհանուր տվյալներ">

@@ -3,7 +3,7 @@ import { Alert, Button, Chip, Grid, Link, Stack, Typography } from '@mui/materia
 import TravelExploreIcon from '@mui/icons-material/TravelExplore';
 import { useStore, can, actorName } from '../engine/store.js';
 import { adapters } from '../adapters/index.js';
-import { ReevaluateButton, StaleBanner, StaleChip, EvaluationNote } from '../components/Reevaluation.jsx';
+import { ReevaluateButton, ChangeNotice, EvaluationNote } from '../components/Reevaluation.jsx';
 import { current, isYes, amd } from '../data/epd/repository.js';
 import { lk, INTEGRITY_STUDY_STATE } from '../data/epd/classifiers.js';
 import { PageHeader, Section, RuleResults, RiskChip, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, navigate, InfoNote } from '../components/common.jsx';
@@ -29,13 +29,13 @@ export function IntegrityList() {
       <PageHeader title="Բարեվարքության հարցաթերթիկներ" subtitle={`Միայն «${lk('c_wfstate', INTEGRITY_STUDY_STATE)}» (wfstateid ${INTEGRITY_STUDY_STATE}) կարգավիճակ ստացածները (INT-01). ${skipped} հարցաթերթիկ այլ կարգավիճակով ցանկում չի ներառվում։ Կանոնները քաշ չունեն (INT-03)`} />
       <InfoNote>«Ուսումնասիրության ենթակա» կարգավիճակը (Q-36) նախատիպում համարվում է EPD-ի c_wfstate 60՝ «Ուսումնասիրության փուլ» (Integrity պրոցես)։ Պահանջում է ԿԿՀ-ի հաստատում։</InfoNote>
       <UndefinedVarsBanner units={units} getResults={(u) => Object.values(u.results)} />
-      <FilterBar filters={filters} setFilters={setFilters} years={[...new Set(units.map((u) => u.year))]} rules={rules} extra={<Stack direction="row" sx={{ flexShrink: 0 }}><ReevaluateButton direction="integrity" keys={rows.map((u) => u.id)} staleCount={rows.filter((u) => u.stale).length} noun="հարցաթերթիկ" onDone={setNotice} /></Stack>} />
+      <FilterBar filters={filters} setFilters={setFilters} years={[...new Set(units.map((u) => u.year))]} rules={rules} extra={<Stack direction="row" sx={{ flexShrink: 0 }}><ReevaluateButton direction="integrity" keys={rows.map((u) => u.id)} noun="հարցաթերթիկ" onDone={setNotice} /></Stack>} />
       {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
-      <StaleBanner count={rows.filter((u) => u.stale).length} noun="հարցաթերթիկի" />
+      <ChangeNotice />
       <Section>
         <SimpleTable onRowClick={(u) => navigate(`/integrity/${u.id}`)} rows={rows} columns={[
           { key: 'n', label: 'Թեկնածու', render: (u) => <><Typography variant="body2" sx={{ fontWeight: 600 }}>{u.profile.firstname} {u.profile.lastname}</Typography><Typography variant="caption" color="text.secondary">ՀԾՀ {u.profile.ssn}</Typography></> },
-          { key: 'p', label: 'Տարի', render: (u) => <>{u.integrity.year}<StaleChip stale={u.stale} /></> },
+          { key: 'p', label: 'Տարի', render: (u) => <>{u.integrity.year}</> },
           { key: 't', label: 'Տեսակ', render: (u) => lk('c_integritytype', u.integrity.integritytype) },
           { key: 'dc', label: 'Հայտարարատու', render: (u) => (u.declarations.length ? `Այո (${u.declarations.length})` : 'Ոչ') },
           { key: 'd', label: 'Ներկայացվել է', render: (u) => fmtDate(u.integrity.submissiondate) },
@@ -59,7 +59,7 @@ export function IntegrityDetail({ id }) {
       <PageHeader back={{ to: '/integrity', label: 'Բարեվարքություն' }} title={`${u.profile.firstname} ${u.profile.lastname}`} subtitle={`${u.code} · ${lk('c_integritytype', u.integrity.integritytype)} · ${lk('c_wfstate', u.integrity.wfstateid)} · ${fmtDate(u.integrity.submissiondate)}`} actions={<RiskChip risky={u.risky} />} />
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, lg: 8 }}>
-          <Section title="Ռիսկային նշումներ (INT-04)"><EvaluationNote evaluation={u.evaluation} stale={u.stale} direction="integrity" keys={[u.id]} /><RuleResults results={u.results} rules={results.rules} /></Section>
+          <Section title="Ռիսկային նշումներ (INT-04)"><EvaluationNote evaluation={u.evaluation} direction="integrity" keys={[u.id]} /><RuleResults results={u.results} rules={results.rules} /></Section>
           <Section title="Անձ և կապ հայտարարագրերի հետ (INT-05)">
             <KV items={[
               ['ՀԾՀ', `${u.profile.ssn} (կենդանի պրոֆիլ՝ originalprofile. profile-ը կլոնն է, Guide 4.2)`],

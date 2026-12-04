@@ -1,24 +1,21 @@
 /**
- * Պահված գնահատումների վերագնահատում (NFR-10, DEC-14, GIF-05)՝ կուսակցությունների և բարեվարքության էջերի համար.
+ * Պահված գնահատումների վերագնահատում (NFR-10, DEC-14, GIF-05, PAR-06, INT-08)՝ կուսակցությունների և բարեվարքության էջերի համար.
  *   • ReevaluateButton՝ ֆիլտրված ցանկի վերագնահատում հաստատումով
- *   • StaleBanner՝ «պահանջվում է վերագնահատում» ամփոփ նախազգուշացում
- *   • StaleChip՝ նշան տողում
+ *   • ChangeNotice՝ ընդհանուր ծանուցում կանոնների, փոփոխականների, տույժերի կամ արտաքին տվյալների փոփոխությունից հետո
  *   • EvaluationNote՝ փաստաթղթի էջում գնահատման ամսաթիվը և վերագնահատման կոճակը
  */
 import { useState } from 'react';
-import { Alert, Button, Chip, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Typography } from '@mui/material';
+import { Alert, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Stack, Typography } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { useStore, can } from '../engine/store.js';
-import { InfoNote } from './common.jsx';
 
 export const canReevaluate = (roles) => can(roles, 'correct') || can(roles, 'edit_rules');
 
 /**
- * @param keys       պահված գնահատումների բանալիներ (reevaluate-ի համար)
- * @param staleCount այն միավորների քանակը, որոնց արդյունքը կփոխվի
- * @param noun       ինչ է վերագնահատվում (օր.՝ «հարցաթերթիկ»)
+ * @param keys  պահված գնահատումների բանալիներ (reevaluate-ի համար)
+ * @param noun  ինչ է վերագնահատվում (օր.՝ «հարցաթերթիկ»)
  */
-export function ReevaluateButton({ direction, keys, staleCount, noun, onDone }) {
+export function ReevaluateButton({ direction, keys, noun, onDone }) {
   const { state, reevaluate } = useStore();
   const [open, setOpen] = useState(false);
   if (!canReevaluate(state.roles)) return null;
@@ -29,31 +26,41 @@ export function ReevaluateButton({ direction, keys, staleCount, noun, onDone }) 
         <DialogTitle>Վերագնահատում</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            Կվերագնահատվի {keys.length} {noun}{staleCount ? `, որից ${staleCount}-ի արդյունքը կփոխվի` : ''}։ Կկիրառվեն ընթացիկ կանոնները, փոփոխականները և արտաքին տվյալները, պահված արդյունքները կփոխարինվեն։
+            Կվերագնահատվի {keys.length} {noun}։ Կկիրառվեն ընթացիկ կանոնները, փոփոխականները և արտաքին տվյալները, պահված արդյունքները կփոխարինվեն։
           </DialogContentText>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpen(false)}>Չեղարկել</Button>
-          <Button variant="contained" onClick={() => { reevaluate(keys, direction); setOpen(false); onDone?.(`Վերագնահատվել է ${keys.length} ${noun}${staleCount ? `. արդյունքը փոխվել է ${staleCount}-ի համար` : '. արդյունքները չեն փոխվել'}։`); }}>Վերագնահատել</Button>
+          <Button variant="contained" onClick={() => { reevaluate(keys, direction); setOpen(false); onDone?.(`Վերագնահատվել է ${keys.length} ${noun}։`); }}>Վերագնահատել</Button>
         </DialogActions>
       </Dialog>
     </>
   );
 }
 
-export function StaleBanner({ count, noun }) {
-  if (!count) return null;
-  return <InfoNote severity="warning">{count} {noun} պահված արդյունքը տարբերվում է ընթացիկ գնահատումից (կանոնները, փոփոխականները կամ արտաքին տվյալները փոխվել են գնահատումից հետո)։ Արդյունքը թարմացնելու համար սեղմեք «Վերագնահատում»։</InfoNote>;
+/**
+ * Ընդհանուր ծանուցում. կանոնները, փոփոխականները, տույժերը կամ արտաքին տվյալները փոխվել են, իսկ պահված արդյունքները՝ ոչ։
+ * Փաստաթղթերը առանձին չեն նշվում. մասնագետը որոշում է, թե որ փաստաթղթերը վերագնահատել
+ */
+export function ChangeNotice() {
+  const { state, update } = useStore();
+  if (!state.changeNotice) return null;
+  return (
+    <Alert severity="warning" sx={{ mb: 2 }} onClose={() => update({ changeNotice: null })}>
+      Կանոնները, փոփոխականները, տույժերը կամ արտաքին տվյալները փոխվել են ({new Date(state.changeNotice.at).toLocaleString('hy-AM')})։ Փոփոխությունը կարող է ազդել արդեն գնահատված փաստաթղթերի վրա. պահված արդյունքները չեն փոխվել։ Արդյունքները թարմացնելու համար կատարեք վերագնահատում (ցանկի կամ առանձին փաստաթղթի համար)։
+    </Alert>
+  );
 }
 
-export const StaleChip = ({ stale }) => (stale ? <Chip size="small" color="warning" variant="outlined" label="պահանջվում է վերագնահատում" sx={{ mt: 0.5 }} /> : null);
-
-/** Փաստաթղթի էջում. գնահատման ամսաթիվը, իսկ արդյունքը հին լինելու դեպքում՝ նախազգուշացում և վերագնահատում */
-export function EvaluationNote({ evaluation, stale, direction, keys }) {
+/** Փաստաթղթի էջում. գնահատման ամսաթիվը և վերագնահատման կոճակը */
+export function EvaluationNote({ evaluation, direction, keys }) {
   const { state, reevaluate } = useStore();
   if (!evaluation) return null;
   const when = `Գնահատվել է ${new Date(evaluation.at).toLocaleString('hy-AM')}${evaluation.by ? ` · ${evaluation.by}` : ''}`;
-  return stale
-    ? <Alert severity="warning" sx={{ mb: 2 }} action={canReevaluate(state.roles) && <Button color="inherit" size="small" startIcon={<RefreshIcon />} onClick={() => reevaluate(keys, direction)}>Վերագնահատել</Button>}>{when}։ Պահված արդյունքը տարբերվում է ընթացիկ գնահատումից (կանոնները, փոփոխականները կամ արտաքին տվյալները փոխվել են)։</Alert>
-    : <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>{when}</Typography>;
+  return (
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1 }}>
+      <Typography variant="caption" color="text.secondary">{when}</Typography>
+      {canReevaluate(state.roles) && <Button size="small" startIcon={<RefreshIcon />} onClick={() => reevaluate(keys, direction)}>Վերագնահատել</Button>}
+    </Stack>
+  );
 }
