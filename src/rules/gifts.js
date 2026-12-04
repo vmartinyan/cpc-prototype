@@ -5,7 +5,7 @@
  */
 import { v } from './common.js';
 import { civilKinshipOf, civilKinList } from './declarations.js';
-import { NotEvaluated, NotApplicable } from '../engine/expression.js';
+import { NotApplicable } from '../engine/expression.js';
 import { lk } from '../data/epd/classifiers.js';
 import { CURRENCY_CODE } from '../data/epd/exchangeRates.js';
 
@@ -32,22 +32,23 @@ export function peerDetail(g) {
 
 /**
  * Նույն պաշտոնի տեսակի և ենթադասակարգման նվազագույն արժեք (doc.peer_min). ենթադասակարգումը սահմանված է միայն
- * 1 և 2 դասակարգումների համար (այլ նվերի համար՝ կիրառելի չէ), պաշտոնի տեսակը պարտադիր է (Q-20)
+ * 1 և 2 դասակարգումների համար (այլ նվերի համար՝ կիրառելի չէ). ստացողի պաշտոնի տեսակը դատարկ է՝ դատարկ արժեք (կանոնը չի աշխատում)
  */
 export function peerMin(g) {
-  checkPeerGroup(g);
+  if (!peerGroup(g)) return null;
   return g.agg.peerMin || 0;
 }
 
 /** Նույն պաշտոնի տեսակի և ենթադասակարգման մեդիան արժեք (doc.peer_median)՝ նույն խմբով, ինչ doc.peer_min-ը */
 export function peerMedian(g) {
-  checkPeerGroup(g);
+  if (!peerGroup(g)) return null;
   return g.agg.peerMedian || 0;
 }
 
-function checkPeerGroup(g) {
+/** Նույն մակարդակի խումբը որոշված է (պաշտոնի տեսակը լրացված է) */
+function peerGroup(g) {
   if (!g.gift.giftsubclassification) throw new NotApplicable('Նվերի ենթադասակարգումը նշված չէ (այն սահմանված է միայն 1 և 2 դասակարգումների համար)');
-  if (!g.positiontype) throw new NotEvaluated('Ստացողի պաշտոնի տեսակը լրացված չէ (Q-20)');
+  return !!g.positiontype;
 }
 
 // ───────────────────────────── ցուցակներ (missing()/common())
@@ -59,6 +60,7 @@ export const giverName = (g) => [g.gift.giverlegalentityname || g.gift.givername
  */
 const contractsInWindow = (g, env) => {
   const years = env.variable('gift_contract_years');
+  if (years === null) return []; // տարիների քանակը սահմանված չէ՝ դատարկ ցուցակ
   return g.recipientContracts.filter((c) => c.declYear >= g.year - years && c.declYear <= g.year);
 };
 /** Պայմանագրերի մյուս կողմերը՝ պետական մարմին, համայնք (counterpartname) (decl.contract_parties) */
@@ -67,7 +69,7 @@ export const contractsDetail = (g, env) => {
   const years = env.variable('gift_contract_years');
   const list = contractsInWindow(g, env);
   return {
-    title: `Ստացողի 5 մլն դրամից ավել պայմանագրեր (${g.year - years}–${g.year} թթ. հայտարարագրեր)`,
+    title: years === null ? 'Ստացողի 5 մլն դրամից ավել պայմանագրեր (տարիների քանակը սահմանված չէ)' : `Ստացողի 5 մլն դրամից ավել պայմանագրեր (${g.year - years}–${g.year} թթ. հայտարարագրեր)`,
     values: list.length ? list.map((c) => v.amd(`${c.counterpartname} — ${c.contractholder || '—'} (${c.declYear} թ. հայտարարագիր, կնքված ${c.contractsigndate})`, Number(c.cost))) : [v.text('Պայմանագրեր', 'Միջակայքում հայտարարագրեր կամ պայմանագրեր չկան')],
   };
 };
@@ -75,18 +77,18 @@ export const contractsDetail = (g, env) => {
  * Ստացողի ընտանիքի անդամները, մերձավոր ազգականները և խնամիները՝ ՔԿԱԳ-ից (ext.civil_kin_names), նույն սահմանումներով,
  * ինչ հայտարարագրերի DEC-R2-ում. ակտերը՝ մինչև նվերի ստացման օրը, մահը՝ ստացման օրվա դրությամբ։
  * Յուրաքանչյուր ազգական ցուցակում է երկու ձևով՝ «անուն ազգանուն» և «անուն հայրանուն ազգանուն» (ՔԿԱԳ-ի fathers_name), որպեսզի
- * նվիրատուն համընկնի՝ անկախ հայրանվան նշված լինելուց. ստացողի ՀԾՀ չկա՝ «չի գնահատվել»
+ * նվիրատուն համընկնի՝ անկախ հայրանվան նշված լինելուց. ստացողի ՀԾՀ չկա՝ դատարկ ցուցակ (հարցում չի կատարվում)
  */
 export function civilKin(g, x) {
   const ssn = g.recipient?.ssn;
-  if (!ssn) throw new NotEvaluated('Նվեր ստացողի ՀԾՀ-ն բացակայում է. ՔԿԱԳ-ի հարցումը հնարավոր չէ');
+  if (!ssn) return [];
   return civilKinList(civilKinshipOf(ssn, g.gift.receiptdate, g.gift.receiptdate, x));
 }
 const fullName = (p) => [p.firstName, p.middleName, p.lastName].filter(Boolean).join(' ');
 export const civilKinNames = (g, x) => civilKin(g, x).flatMap((p) => [...new Set([`${p.firstName} ${p.lastName}`, fullName(p)])]);
 export const civilKinDetail = (g, x) => {
   const list = civilKin(g, x);
-  return { title: `Ստացողի ընտանիքի անդամներ, մերձավոր ազգականներ և խնամիներ (ՔԿԱԳ, ${g.gift.receiptdate} դրությամբ)`, values: list.length ? list.map((p) => v.text(fullName(p), p.relation)) : [v.text('ՔԿԱԳ', 'Ազգականներ չեն գտնվել')] };
+  return { title: `Ստացողի ընտանիքի անդամներ, մերձավոր ազգականներ և խնամիներ (ՔԿԱԳ, ${g.gift.receiptdate} դրությամբ)`, values: list.length ? list.map((p) => v.text(fullName(p), p.relation)) : [v.text('ՔԿԱԳ', g.recipient?.ssn ? 'Ազգականներ չեն գտնվել' : 'Ստացողի ՀԾՀ-ն դատարկ է. ՔԿԱԳ-ի հարցում չի կատարվել')] };
 };
 
 // ───────────────────────────── AI գնահատական (EPD, de_giftpriceevaluation, GIF-04)

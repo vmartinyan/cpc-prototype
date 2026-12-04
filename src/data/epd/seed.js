@@ -205,6 +205,8 @@ const SPECS = [
     // ProfileOtherPositionsList-ում հաստատությունը միայն դասակարգիչ է (c_institution-ում բուհեր չկան), ուստի անվանումը լրացված է պաշտոնի դաշտում
     otherPositions: [{ institution: null, position: 'Դասախոս (Երևանի պետական համալսարան, համատեղությամբ)', assumptiondate: '2024-09-01' }],
     relatives: REL_SUREN, parties: [{ name: 'Միասնական առաջընթաց', status: 'Անդամ' }],
+    // 2025. de_declaration.ssn-ը դատարկ է (իրական EPD-ում լրացված է ~17%-ում). ՀԾՀ-ն վերցվում է պրոֆիլից
+    ...(year === 2025 ? { declSsn: null } : {}),
     cash: [{ start: { 2024: 800000, 2025: 900000 }[year], end: { 2024: 900000, 2025: 1100000 }[year], origin: 4 }],
     bank: [{ bank: 'ԱյԴի բանկ', start: { 2024: 700000, 2025: 900000 }[year], end: { 2024: 900000, 2025: 1000000 }[year], origin: 4 }],
     incomes: [{ type: 1, payer: 'Քաղաքաշինության կոմիտե', tin: '02500666', amount: { 2024: 5600000, 2025: 6000000 }[year], filling: 2, status: 1 }, ...(year === 2025 ? [{ type: 10, payer: 'Երևանի պետական համալսարան', tin: '02500099', amount: 900000, filling: 2, status: 1 }] : [])],
@@ -299,7 +301,7 @@ for (const s of SPECS) {
   const owner = cloneProfile(s.person, { family: s.family, relatives: s.relatives });
   const rootFields = {
     code: s.code, year: s.year, declarationtype: s.type ?? 1, declaranttype, date: s.date ?? `${s.year}-12-31`, law: 6, declarationkind: declaranttype === 1 ? 3 : 1,
-    declarant: owner.clone.instanceid, originaldeclarant: KEYS.person[s.person].instanceid, ssn: PEOPLE[s.person].ssn,
+    declarant: owner.clone.instanceid, originaldeclarant: KEYS.person[s.person].instanceid, ssn: 'declSsn' in s ? s.declSsn : PEOPLE[s.person].ssn,
     parentdeclaration: parent ? parent.instanceid : null, parentoriginaldeclarant: parent ? parent.originaldeclarant : null,
     // պաշտոնները՝ հայտարարագրում (EPD-ում պատճենի պրոֆիլում պաշտոնների ցանկ չկա)
     position: s.position ?? s.positions?.[0]?.position ?? null, institution: s.institution ?? s.positions?.[0]?.institution ?? null, positiontype: s.positiontype ?? null,
@@ -395,6 +397,8 @@ const GIFTS = [
   { recipient: 'PR-114', receiptdate: '2025-03-03', sub: 4, description: 'Հեռուստացույց', amount: 900000, giverlegal: '«Արարատ Ագրո» ՍՊԸ' },
   { recipient: 'PR-114', receiptdate: '2025-07-19', sub: 4, description: 'Ոսկե մանժետի կոճակներ', amount: 1000000, giver: 'Մանվել Ադամյան' },
   { recipient: 'PR-114', receiptdate: '2025-12-30', sub: 4, description: 'Սուրճի մեքենա', amount: 700000, giverlegal: '«Արարատ Ագրո» ՍՊԸ' },
+  // Անահիտ Սիմոնյան (PR-119). ստացողի պրոֆիլում պաշտոնի տեսակը դատարկ է (իրական EPD-ում՝ պրոֆիլների 58%-ում). GIF-R4-ը չի աշխատում
+  { recipient: 'PR-119', receiptdate: '2025-09-10', sub: 1, type: 2, description: 'Կրթաթոշակ լեզվական դասընթացի համար', amount: 300000, giverlegal: 'Կրթական զարգացման հիմնադրամ', activity: 'Կրթություն' },
 ];
 GIFTS.forEach(gift);
 
@@ -564,7 +568,7 @@ const QUESTIONNAIRES = [
     cash: [{ amount: 2000, cur: 'USD', origin: 8 }],
   },
   {
-    code: 'IQ-204', person: 'PR-117', type: 1, wf: WF.integrity.screening, submissiondate: '2026-10-11', family: [{ member: 'PR-119', type: FM.spouse }],
+    code: 'IQ-204', person: 'PR-117', type: 1, wf: WF.integrity.screening, submissiondate: '2026-10-11', consents: [{ member: 'PR-119', type: FM.spouse }],
     work: [{ institutionname: 'Քննչական կոմիտե', position: 'Ավագ քննիչ', startmonth: 9, startyear: 2012 }], interests: {},
     liability: { prosecutions: true },
     prosecutions: [{ basisarticle: '309 հոդվածի 1-ին մաս', startdate: '2018-03-12', enddate: '2018-11-30', prosecutingauthority: 'Հատուկ քննչական ծառայություն', prosecutiondecision: 'Քրեական հետապնդումը դադարեցվել է ոչ արդարացնող հիմքով՝ վաղեմության ժամկետն անցնելու պատճառով', prosecutiondecisiondocument: 'FILE-77812' }],
@@ -595,7 +599,12 @@ for (const q of QUESTIONNAIRES) {
     receiveddate: q.wf === WF.integrity.screening ? q.submissiondate : null, profile: clone.instanceid, originalprofile: KEYS.person[q.person].instanceid, wfstateid: q.wf,
   });
   KEYS.integrity[q.code] = root;
+  // համաձայնությունները կապված են հարցաթերթիկի արմատի entityid-ով (ոչ բաժնի). consents՝ անդամը նշված է միայն համաձայնություններում
   for (const f of q.family || []) db.detail('de_integrityfamilymemberconsents', root, { profile: members[f.member].instanceid, familymembertype: f.type, consentdocument: 'FILE-CONSENT' });
+  for (const f of q.consents || []) {
+    members[f.member] = cloneProfile(f.member).clone;
+    db.detail('de_integrityfamilymemberconsents', root, { profile: members[f.member].instanceid, familymembertype: f.type, consentdocument: 'FILE-CONSENT' });
+  }
   const work = db.section('de_integritywork', root, { ...meta, haveworkexperience: yn(q.work.length > 0) });
   for (const w of q.work) db.detail('de_integrityworkpositions', work, { institutionname: w.institutionname, position: w.position, startmonth: w.startmonth, startyear: w.startyear, endmonth: w.endmonth ?? null, endyear: w.endyear ?? null, terminationreason: null });
   const int = db.section('de_integrityinterests', root, { ...meta, haverelationshipwithpositionholders: yn(!!q.interests.relatives), havepartymembership: yn(!!q.interests.party), hadsocialmediaaccounts: yn(false) });

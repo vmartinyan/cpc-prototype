@@ -86,7 +86,7 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
     results[rule.id] = { ruleId: rule.id, ...res, snapshots: snaps, weight: rule.weight };
   };
   const fail = (rule, e, snaps) => {
-    if (e instanceof ServiceUnavailableError) return finish(rule, { status: STATUS.notEvaluated, values: [], explanation: `${e.message}. Կանոնը կգնահատվի աղբյուրի վերականգնումից հետո (COM-17)` }, snaps);
+    if (e instanceof ServiceUnavailableError) return finish(rule, { status: STATUS.notEvaluated, values: [], explanation: `${e.message}. Կանոնը կգնահատվի աղբյուրի վերականգնումից հետո` }, snaps);
     if (e instanceof NotApplicable) return finish(rule, { status: STATUS.notApplicable, values: [], explanation: e.reason }, snaps);
     if (e instanceof NotEvaluated) return finish(rule, { status: STATUS.notEvaluated, values: e.values || [], explanation: e.reason }, snaps);
     return finish(rule, { status: STATUS.notEvaluated, values: [], explanation: `Սխալ. ${e.message}`, error: true }, snaps);
@@ -121,7 +121,8 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
     const env = {
       variable(key) { return env.variableAt(key, refDate); },
       /** համակարգային փոփոխականի արժեքը տվյալ ամսաթվի դրությամբ (օր.՝ սպառողական զամբյուղը ըստ տարիների, PAR-R3) */
-      variableAt(key, date) { const val = variableValue(vars, key, date); if (val === null) throw new NotEvaluated(`Համակարգային փոփոխականը «${variableDefOf(state, key)?.label || key}» սահմանված չէ`); return val; },
+      // արժեք չունի՝ դատարկ (null). փոփոխականի հաշվարկը որոշում է, թե դա ինչ է նշանակում (դատարկ արժեք, դատարկ ցուցակ կամ «կիրառելի չէ»)
+      variableAt(key, date) { return variableValue(vars, key, date); },
     };
     const addDetail = (m, name) => { if (m.detail && !detailFns.has(m.detailKey || name)) detailFns.set(m.detailKey || name, () => m.detail(unit, x, env)); };
     try {
@@ -163,14 +164,12 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
             addDetail(m, name);
             return val;
           }
-          if (ns === 'var') {
-            const val = variableValue(vars, name, refDate);
-            if (val === null) throw new NotEvaluated(`Համակարգային փոփոխականը «${variableDefOf(state, name)?.label || name}» սահմանված չէ`);
-            return val;
-          }
+          // արժեք չունեցող համակարգային փոփոխական՝ դատարկ արժեք
+          if (ns === 'var') return variableValue(vars, name, refDate);
           if (ns === 'rule') {
+            // 1՝ աշխատել է, 0՝ չի աշխատել, կիրառելի չէ, անջատված է կամ այլ մակարդակի է. «չի գնահատվել»-ը փոխանցվում է
             const r = results[name];
-            if (!r) throw new NotEvaluated(`Կանոնը ${name} չկա, անջատված է կամ կիրառելի չէ այս մակարդակում`);
+            if (!r) { if (!rules.some((x) => x.id === name)) throw new Error(`Անծանոթ կանոն rule.${name}`); return 0; }
             if (r.status === STATUS.notEvaluated) throw new NotEvaluated(`Կախված կանոնը ${name} չի գնահատվել`);
             return r.status === STATUS.fired ? 1 : 0;
           }

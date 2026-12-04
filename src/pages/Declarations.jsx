@@ -79,7 +79,7 @@ export function DeclarationsList() {
       )}
       {!state.penalties && (
         <InfoNote severity="info">
-          Տույժերի տվյալները մուտքագրված չեն, ուստի DEC-R3 և DEC-R4 կանոնները «չի գնահատվել» կարգավիճակում են։ Դրանք մուտքագրվում կամ ներմուծվում են <Link component="button" onClick={() => navigate('/files/penalties')} sx={{ verticalAlign: 'baseline' }}>«Արտաքին ֆայլեր → Տույժեր»</Link> էջում (COM-11)։
+          Տույժերի տվյալները մուտքագրված չեն, ուստի տույժերի քանակը 0 է, և DEC-R3 և DEC-R4 կանոնները չեն աշխատում։ Դրանք մուտքագրվում կամ ներմուծվում են <Link component="button" onClick={() => navigate('/files/penalties')} sx={{ verticalAlign: 'baseline' }}>«Արտաքին ֆայլեր → Տույժեր»</Link> էջում։
         </InfoNote>
       )}
       <FilterBar filters={filters} setFilters={setFilters} years={years} rules={[...rules, ...MANUAL_RULES]} requireYear extra={(

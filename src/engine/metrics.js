@@ -4,7 +4,7 @@
  *   ext.* — արտաքին համակարգերի տվյալներ (միայն այն, ինչը SRS 11.1-ում «Կա» է). ադապտերով, քեշով (COM-13, COM-14)
  * EPD աղյուսակների դաշտերը պարզ փոփոխականներ են (fieldVars). ագրեգատները (sum/count/min/max/avg) կիրառվում են դրանց վրա։
  */
-import { NotEvaluated, NotApplicable } from './expression.js';
+import { NotApplicable } from './expression.js';
 import { byInstance, amd, isYes, profileChildren } from '../data/epd/repository.js';
 import { EPD_FIELDS } from '../data/epd/fields.generated.js';
 import { TABLE_ALIASES, tableVarDefs } from './tableVars.js';
@@ -24,11 +24,14 @@ function penaltyCheckOf(s) {
   if (!s.penaltyCheck) throw new NotApplicable('Ընտանիքի ընդհանուր կազմ. տույժերը կիրառվում են անձի առանձին հայտարարագրի վրա');
   return s.penaltyCheck;
 }
+/** Տույժերի տվյալներ չկան (ֆայլը մուտքագրված չէ)՝ տույժերի քանակը 0 */
 function penaltiesLoaded(s) {
   const pc = penaltyCheckOf(s);
-  if (!pc.loaded) throw new NotEvaluated('Տույժերի տվյալները մուտքագրված չեն (COM-11). «Արտաքին ֆայլեր → Տույժեր»');
-  return pc;
+  return pc.loaded ? pc : { ...pc, late: [], unsubmitted: [] };
 }
+
+/** ՔԿԱԳ-ի տվյալով քանակ (DEC-R2). հայտարարատուի ՀԾՀ-ն դատարկ է՝ դատարկ արժեք (հարցում չի կատարվում) */
+const civilCount = (s, x, f) => { const k = civilKinshipOfScope(s, x); return k.noSsn ? null : f(k); };
 
 /** Ընտանիքի ընդհանուր կազմի գումար (DEC-R6). անհատական հաշվարկում (եթե ընտանիքի կազմով հաշվարկ կա)՝ կիրառելի չէ */
 function familyTotal(s, f) {
@@ -38,13 +41,19 @@ function familyTotal(s, f) {
 /** Հայտարարագրում նշված մերձավոր ազգականների քանակ ըստ տեսակի (c_relativetype) */
 const relativesOf = (s, types) => profileChildren('de_profilerelatives', s.decls[0].declarant).filter((r) => types.includes(r.relativetype)).length;
 
+/**
+ * Արտաքին տվյալի գումար հաշվարկի անձանց համար (ՀԾՀ-ով հարցում)։ Որևէ անձի ՀԾՀ-ն դատարկ է՝ դատարկ արժեք, և հարցում չի
+ * կատարվում (մասնակի գումարը կթերագնահատեր արժեքը)
+ */
 function sumExt(ids, fn) {
-  return ids.reduce((s, id) => s + fn(id), 0);
+  const ssns = ids.map(ssnOf);
+  if (!ssns.length || ssns.some((x) => !x)) return null;
+  return ssns.reduce((s, ssn) => s + fn(ssn), 0);
 }
 
 /** Հաշվարկի ենթադրություններ՝ փոփոխականների նկարագրություններում (ՔԿԱԳ, տույժեր) */
 const CIVIL_NOTE = 'Հաշվի են առնվում միայն մինչև հաշվետու տարվա վերջը կատարված ակտերը։ Ամուսինը՝ ընթացիկ (նախկինը և նրա ծնողները հաշվի չեն առնվում), երեխաները՝ բոլորը՝ անկախ տարիքից, խորթ եղբայրները/քույրերը ներառվում են։ Ծնողները՝ հայտարարատուի ծննդյան ակտից, եղբայրները/քույրերը՝ ծնողների ՀԾՀ-ով լրացուցիչ հարցումներով, խնամիները՝ ամուսնու ՀԾՀ-ով. ծննդյան ակտը ՔԿԱԳ-ում չլինելու դեպքում համապատասխան քանակը 0 է։ Մահացածները հաշվի չեն առնվում. ստուգվում է ՔԿԱԳ-ի մահվան ակտով՝ հայտարարագրի ներկայացման (հրապարակման) օրվա դրությամբ, ՀԾՀ չունեցող անձի մահը չի ստուգվում։ ՔԿԱԳ-ի պատասխանում ակտի տեսակը և հարցվող անձի դերը նշված չեն (Q-49). ենթադրվում են լրացված դաշտերից։ Կիրառելի է միայն պաշտոնատար անձի առանձին հաշվարկում';
-const PENALTY_NOTE = 'Տույժերը վարվում են մոդուլում («Արտաքին ֆայլեր → Տույժեր», COM-11). առանց դրանց՝ «չի գնահատվել»։ Տույժը հայտարարագրի հետ կապվում է ՀԾՀ-ով (պրոֆիլից), տարով և հայտարարագրի տեսակով (և հայտարարատուի տեսակով, եթե նշված է)։ Հաշվվում են ցանկացած տեսակի հայտարարագրերը (տարեկան, ստանձնելու, դադարեցնելու). մեկ անգամ գրանցված դեպքը կիրառվում է այդ և հաջորդ բոլոր տարիների տարեկան հայտարարագրերի վրա։ Ներկայացված է համարվում միայն հրապարակված հայտարարագիրը։ Ընտանիքի անդամի տույժը կիրառվում է նրա առանձին հաշվարկում, ընտանիքի ընդհանուր կազմում կիրառելի չէ';
+const PENALTY_NOTE = 'Տույժերը վարվում են մոդուլում («Արտաքին ֆայլեր → Տույժեր», COM-11). առանց դրանց՝ տույժերի քանակը 0։ Տույժը հայտարարագրի հետ կապվում է ՀԾՀ-ով (պրոֆիլից), տարով և հայտարարագրի տեսակով (և հայտարարատուի տեսակով, եթե նշված է)։ Հաշվվում են ցանկացած տեսակի հայտարարագրերը (տարեկան, ստանձնելու, դադարեցնելու). մեկ անգամ գրանցված դեպքը կիրառվում է այդ և հաջորդ բոլոր տարիների տարեկան հայտարարագրերի վրա։ Ներկայացված է համարվում միայն հրապարակված հայտարարագիրը։ Ընտանիքի անդամի տույժը կիրառվում է նրա առանձին հաշվարկում, ընտանիքի ընդհանուր կազմում կիրառելի չէ';
 
 /** Աղյուսակային փոփոխականներ (tableVars.js). արժեքը՝ հաշվարկի շրջանակի տողերից */
 const fieldVars = (direction) => tableVarDefs(direction).map(({ values, ...d }) => ({ ...d, get: (u) => values((t) => (u.table ? u.table(t) : [])) }));
@@ -111,25 +120,25 @@ export const METRICS = {
     ],
     ext: [
       { key: 'pek_income_year', service: 'pek', label: 'ՊԵԿ. եկամուտ հաշվետու տարում', note: 'ՊԵԿ. աշխատավարձ և քաղաքացիաիրավական եկամուտ հաշվետու տարում (հաշվարկի անձանց գումար)',
-        get: (s, x) => sumExt(s.profiles, (pid) => { const ssn = ssnOf(pid); if (!ssn) return 0; const r = x.get('pekIncomeForYear', ssn, s.year); x.snap(r.snapshot); return r.value; }) },
+        get: (s, x) => sumExt(s.profiles, (ssn) => { const r = x.get('pekIncomeForYear', ssn, s.year); x.snap(r.snapshot); return r.value; }) },
       { key: 'cadastre_owned_count', service: 'cadastre', label: 'Կադաստր. գույքերի քանակ', note: 'Կադաստր. սեփականության իրավունքով գույքերի քանակ տարեվերջին',
-        get: (s, x) => sumExt(s.profiles, (pid) => { const ssn = ssnOf(pid); if (!ssn) return 0; const r = x.get('cadastreOwnedCount', ssn, `${s.year}-12-31`); x.snap(r.snapshot); return r.value; }) },
+        get: (s, x) => sumExt(s.profiles, (ssn) => { const r = x.get('cadastreOwnedCount', ssn, `${s.year}-12-31`); x.snap(r.snapshot); return r.value; }) },
       { key: 'vehicles_count', service: 'police', label: 'ՃՈ. տրանսպորտային միջոցների քանակ', note: 'ՃՈ. հաշվառված տրանսպորտային միջոցների քանակ տարեվերջին',
-        get: (s, x) => sumExt(s.profiles, (pid) => { const ssn = ssnOf(pid); if (!ssn) return 0; const r = x.get('policeVehiclesCount', ssn, `${s.year}-12-31`); x.snap(r.snapshot); return r.value; }) },
+        get: (s, x) => sumExt(s.profiles, (ssn) => { const r = x.get('policeVehiclesCount', ssn, `${s.year}-12-31`); x.snap(r.snapshot); return r.value; }) },
       { key: 'civil_spouse_count', service: 'civil', detailKey: 'civil', detail: civilDetail, label: 'ՔԿԱԳ. ամուսին/կին', note: `ՔԿԱԳ. ամուսին/կին (ընթացիկ, մինչև հաշվետու տարվա վերջը). ${CIVIL_NOTE}`,
-        get: (s, x) => civilKinshipOfScope(s, x).spouses.length },
+        get: (s, x) => civilCount(s, x, (k) => k.spouses.length) },
       { key: 'civil_children_count', service: 'civil', detailKey: 'civil', detail: civilDetail, label: 'ՔԿԱԳ. երեխաներ', note: `ՔԿԱԳ. երեխաների քանակ (ծննդյան ակտերով, մինչև հաշվետու տարվա վերջը). ${CIVIL_NOTE}`,
-        get: (s, x) => civilKinshipOfScope(s, x).children.length },
+        get: (s, x) => civilCount(s, x, (k) => k.children.length) },
       { key: 'civil_family_count', service: 'civil', detailKey: 'civil', detail: civilDetail, label: 'ՔԿԱԳ. ընտանիքի անդամներ', note: `ՔԿԱԳ. ընտանիքի անդամներ՝ ամուսին/կին + երեխաներ. ${CIVIL_NOTE}`,
-        get: (s, x) => civilKinshipOfScope(s, x).civil.family },
+        get: (s, x) => civilCount(s, x, (k) => k.civil.family) },
       { key: 'civil_parents_count', service: 'civil', detailKey: 'civil', detail: civilDetail, label: 'ՔԿԱԳ. ծնողներ', note: `ՔԿԱԳ. ծնողներ (հայտարարատուի ծննդյան ակտից). ${CIVIL_NOTE}`,
-        get: (s, x) => civilKinshipOfScope(s, x).civil.parents },
+        get: (s, x) => civilCount(s, x, (k) => k.civil.parents) },
       { key: 'civil_siblings_count', service: 'civil', detailKey: 'civil', detail: civilDetail, label: 'ՔԿԱԳ. եղբայրներ և քույրեր', note: `ՔԿԱԳ. եղբայրներ և քույրեր (ծնողների ծննդյան ակտերով). ${CIVIL_NOTE}`,
-        get: (s, x) => civilKinshipOfScope(s, x).civil.siblings },
+        get: (s, x) => civilCount(s, x, (k) => k.civil.siblings) },
       { key: 'civil_relatives_count', service: 'civil', detailKey: 'civil', detail: civilDetail, label: 'ՔԿԱԳ. մերձավոր ազգականներ', note: `ՔԿԱԳ. մերձավոր ազգականներ՝ ծնողներ + եղբայրներ/քույրեր. ${CIVIL_NOTE}`,
-        get: (s, x) => civilKinshipOfScope(s, x).civil.relatives },
+        get: (s, x) => civilCount(s, x, (k) => k.civil.relatives) },
       { key: 'civil_inlaws_count', service: 'civil', detailKey: 'civil', detail: civilDetail, label: 'ՔԿԱԳ. խնամիներ', note: `ՔԿԱԳ. խնամիներ՝ ամուսնու/կնոջ ծնողներ. ${CIVIL_NOTE}`,
-        get: (s, x) => civilKinshipOfScope(s, x).civil.inlaws },
+        get: (s, x) => civilCount(s, x, (k) => k.civil.inlaws) },
       { key: 'penalty_late_count', service: 'penalties', detailKey: 'penalties', detail: penaltyDetail, statusOnly: true, label: 'Տույժից հետո ներկայացված հայտարարագրեր', note: `Տույժեր. անձի հայտարարագրեր (ցանկացած տեսակի, այս և նախորդ տարիների), որոնք ներկայացվել են վարչական տույժից հետո. ${PENALTY_NOTE}։ Ուշացում՝ հրապարակման ամսաթիվը (publishedon) ուշ է ՎԻՎ Ա ամսաթվից`,
         get: (s) => penaltiesLoaded(s).late.length },
       { key: 'penalty_unsubmitted_count', service: 'penalties', detailKey: 'penalties', detail: penaltyDetail, statusOnly: true, label: 'Տույժից հետո էլ չներկայացված հայտարարագրեր', note: `Տույժեր. անձի հայտարարագրեր (ցանկացած տեսակի, այս և նախորդ տարիների), որոնք չեն ներկայացվել նույնիսկ վարչական տույժից հետո. ${PENALTY_NOTE}։ EPD-ից չստացված հայտարարագիրը (չկա, սևագիր է կամ ուղղման ընթացքում, DEC-13) համարվում է չներկայացված, ավելի ուշ հրապարակվելու դեպքում դառնում է ուշացում։ Չստացված տարեկան հայտարարագրի համար ցանկում ավելանում է «Հայտարարագիր չկա (տույժ)» տող`,
@@ -148,7 +157,7 @@ export const METRICS = {
       { key: 'giver_name', type: 'list', label: 'Նվիրատուի անվանում', note: 'Իրավաբանական անձի անվանումը կամ ֆիզիկական անձի անուն-ազգանունը (մեկ տարրով ցուցակ՝ missing()/common()-ի համար)', get: giverName },
       { key: 'peer_min', detailKey: 'peer', detail: peerDetail, label: 'Նույն մակարդակի նվազագույն արժեք', note: 'Նույն պաշտոնի տեսակի և ենթադասակարգման նվերների նվազագույն արժեք (տարում, 0 և դատարկ արժեքները բացառված)', get: peerMin },
       { key: 'peer_median', detailKey: 'peer', detail: peerDetail, label: 'Նույն մակարդակի մեդիան արժեք', note: 'Նույն պաշտոնի տեսակի և ենթադասակարգման նվերների մեդիան արժեք (տարում, 0 և դատարկ արժեքները բացառված). զույգ քանակի դեպքում՝ երկու միջին արժեքների միջինը', get: peerMedian },
-      { key: 'ai_value_min', detailKey: 'ai', detail: aiDetail, label: 'AI գնահատված արժեք՝ նվազագույն', note: 'EPD-ի AI գնահատականի նվազագույն արժեքը ՀՀ դրամով (de_giftpriceevaluation.estimatedvaluemin_amd). գնահատական չլինելու կամ արժեքը որոշել չհաջողվելու դեպքում՝ «չի գնահատվել»', get: aiValueMin },
+      { key: 'ai_value_min', detailKey: 'ai', detail: aiDetail, label: 'AI գնահատված արժեք՝ նվազագույն', note: 'EPD-ի AI գնահատականի նվազագույն արժեքը ՀՀ դրամով (de_giftpriceevaluation.estimatedvaluemin_amd). գնահատական չլինելու կամ արժեքը որոշել չհաջողվելու դեպքում՝ դատարկ արժեք (կանոնը չի աշխատում)', get: aiValueMin },
       { key: 'ai_value', detailKey: 'ai', detail: aiDetail, label: 'AI գնահատված արժեք՝ առավել հավանական', note: 'EPD-ի AI գնահատականի առավել հավանական արժեքը ՀՀ դրամով (de_giftpriceevaluation.estimatedvalue_amd)', get: aiValue },
       { key: 'ai_value_max', detailKey: 'ai', detail: aiDetail, label: 'AI գնահատված արժեք՝ առավելագույն', note: 'EPD-ի AI գնահատականի առավելագույն արժեքը ՀՀ դրամով (de_giftpriceevaluation.estimatedvaluemax_amd)', get: aiValueMax },
       { key: 'year', label: 'Ստացման տարի', get: (g) => g.gift.receiptyear },
@@ -191,19 +200,19 @@ export const METRICS = {
     ],
     ext: [
       { key: 'bpr_found', level: 'person', service: 'bpr', detailKey: 'bpr', detail: bprDetail, label: 'ԲՊՌ. անձը գտնվել է', note: 'ԲՊՌ-ում identitydocumentnumber-ով անձ գտնվել է՝ ՀԾՀ-ով կամ փաստաթղթի համարով (1), չի գտնվել կամ համարը դատարկ է (0)', get: bprFoundFlag },
-      { key: 'bpr_found_by_psn', level: 'person', service: 'bpr', detailKey: 'bpr', detail: bprDetail, label: 'ԲՊՌ. գտնվել է ՀԾՀ-ով', note: 'ԲՊՌ-ում անձը գտնվել է ՀԾՀ-ով (1), թե անձը հաստատող փաստաթղթի համարով (0). identitydocumentnumber-ի տեսակը որոշվում է որոնման արդյունքով (Q-44). դատարկ համարի կամ ոչ մի որոնմամբ չգտնվելու դեպքում՝ «չի գնահատվել»',
-        get: (p, x) => (bprFound(p, x).foundBy === 'psn' ? 1 : 0) },
+      { key: 'bpr_found_by_psn', level: 'person', service: 'bpr', detailKey: 'bpr', detail: bprDetail, label: 'ԲՊՌ. գտնվել է ՀԾՀ-ով', note: 'ԲՊՌ-ում անձը գտնվել է ՀԾՀ-ով (1), թե անձը հաստատող փաստաթղթի համարով (0). identitydocumentnumber-ի տեսակը որոշվում է որոնման արդյունքով (Q-44). ոչ մի որոնմամբ չգտնվելու դեպքում՝ 0, դատարկ համարի դեպքում՝ դատարկ արժեք',
+        get: (p, x) => { const b = bprFound(p, x); return b ? (b.foundBy === 'psn' ? 1 : 0) : null; } },
       { key: 'bpr_name_match', level: 'person', service: 'bpr', detailKey: 'bpr', detail: bprDetail, label: 'ԲՊՌ. անունը համընկնում է', note: 'ԲՊՌ. անուն-ազգանունը համընկնում է լրացվածի հետ (1/0). համեմատվում է անկախ հերթականությունից, մեծատառ/փոքրատառից և չակերտներից, հայրանունը չի համեմատվում (EPD-ում հայրանվան դաշտ չկա)',
-        get: (p, x) => { const b = bprFound(p, x); return p.names.every((n) => samePersonName(n, `${b.firstName} ${b.lastName}`)) ? 1 : 0; } },
+        get: (p, x) => { const b = bprFound(p, x); return b?.foundBy ? (p.names.every((n) => samePersonName(n, `${b.firstName} ${b.lastName}`)) ? 1 : 0) : null; } },
       { key: 'bpr_is_dead', level: 'person', service: 'bpr', detailKey: 'bpr', detail: bprDetail, label: 'ԲՊՌ. անձը մահացած է', note: 'ԲՊՌ. անձը մահացած է (1/0)',
-        get: (p, x) => (bprFound(p, x).isDead ? 1 : 0) },
+        get: (p, x) => { const b = bprFound(p, x); return b?.foundBy ? (b.isDead ? 1 : 0) : null; } },
       { key: 'family_net_income_period', level: 'person', service: 'pek', detailKey: 'familyperiod', detail: familyPeriodDetail, label: 'ՊԵԿ. ընտանիքի զուտ եկամուտներ (N տարի)', note: 'ՊԵԿ. վճարողի, ամուսնու և անչափահաս երեխաների (ՔԿԱԳ, ըստ տարիների) զուտ եկամուտները (աշխատավարձ և քաղաքացիաիրավական վարձատրություն − եկամտային հարկ − սոցիալական վճար) հաշվետու տարին ներառող վերջին var.party_income_years տարիների համար. գույքը չի ներառվում (Q-48, Q-52)', get: (p, x, env) => familyPeriod(p, x, env).income },
       { key: 'family_basket_period', level: 'person', service: 'civil', detailKey: 'familyperiod', detail: familyPeriodDetail, label: 'ՔԿԱԳ. ընտանիքի նվազագույն սպառողական զամբյուղ (N տարի)', note: 'Σ 12 × var.consumer_basket (տվյալ տարվա) × ընտանիքի անդամների թիվ (վճարող, ամուսին/կին, անչափահաս երեխաներ՝ ՔԿԱԳ, տարվա վերջի դրությամբ) հաշվետու տարին ներառող վերջին var.party_income_years տարիների համար. որևէ տարվա զամբյուղ սահմանված չէ՝ դատարկ (կանոնը չի աշխատում)', get: (p, x, env) => familyPeriod(p, x, env).need },
       { key: 'family_net_income_year', level: 'person', service: 'pek', detailKey: 'familyyear', detail: familyYearDetail, label: 'ՊԵԿ. ընտանիքի զուտ եկամուտներ (հաշվետու տարի)', note: 'ՊԵԿ. վճարողի, ամուսնու և անչափահաս երեխաների (ՔԿԱԳ) զուտ եկամուտները հաշվետու տարում (աշխատավարձ և քաղաքացիաիրավական վարձատրություն − եկամտային հարկ − սոցիալական վճար)', get: (p, x, env) => familyYear(p, x, env).income },
       { key: 'family_basket_year', level: 'person', service: 'civil', detailKey: 'familyyear', detail: familyYearDetail, label: 'ՔԿԱԳ. ընտանիքի նվազագույն սպառողական զամբյուղ (հաշվետու տարի)', note: '12 × var.consumer_basket (հաշվետու տարվա) × ընտանիքի անդամների թիվ (վճարող, ամուսին/կին, անչափահաս երեխաներ՝ ՔԿԱԳ, տարվա վերջի դրությամբ)', get: (p, x, env) => familyYear(p, x, env).need },
       { key: 'pek_income_year', level: 'person', service: 'pek', label: 'ՊԵԿ. եկամուտ հաշվետու տարում', note: 'ՊԵԿ. աշխատավարձ և քաղաքացիաիրավական եկամուտ հաշվետու տարում',
         get: (p, x) => {
-          if (!p.identifier) throw new NotEvaluated('identitydocumentnumber դատարկ է');
+          if (!p.identifier) return null; // համարը դատարկ է՝ դատարկ արժեք, հարցում չի կատարվում
           const r = x.get('pekIncomeForYear', p.identifier, p.year); x.snap(r.snapshot); return r.value;
         } },
     ],
@@ -247,11 +256,11 @@ export const METRICS = {
     ext: [
       { key: 'civil_family_ssns', type: 'list', service: 'civil', detailKey: 'family1', detail: familyCompareDetail, label: 'ՔԿԱԳ. ամուսնու/կնոջ և երեխաների ՀԾՀ-ներ', note: 'ՔԿԱԳ. թեկնածուի ընթացիկ ամուսնու/կնոջ և բոլոր երեխաների (կենդանի) ՀԾՀ-ները հարցաթերթիկի ներկայացման օրվա դրությամբ (DEC-R2-ի հաշվարկով)', get: (q, x) => civilFamilySsns(q, x) },
       { key: 'pek_income_prev_year', service: 'pek', label: 'ՊԵԿ. եկամուտ նախորդ տարում', note: 'ՊԵԿ. թեկնածուի եկամուտը ներկայացման նախորդ տարում',
-        get: (q, x) => { const ssn = ssnOf(q.integrity.originalprofile); const r = x.get('pekIncomeForYear', ssn, q.integrity.year - 1); x.snap(r.snapshot); return r.value; } },
+        get: (q, x) => { const ssn = ssnOf(q.integrity.originalprofile); if (!ssn) return null; const r = x.get('pekIncomeForYear', ssn, q.integrity.year - 1); x.snap(r.snapshot); return r.value; } },
       { key: 'cadastre_owned_count', service: 'cadastre', label: 'Կադաստր. գույքերի քանակ', note: 'Կադաստր. թեկնածուի սեփականության գույքերի քանակ',
-        get: (q, x) => { const ssn = ssnOf(q.integrity.originalprofile); const r = x.get('cadastreOwnedCount', ssn, q.integrity.submissiondate); x.snap(r.snapshot); return r.value; } },
+        get: (q, x) => { const ssn = ssnOf(q.integrity.originalprofile); if (!ssn) return null; const r = x.get('cadastreOwnedCount', ssn, q.integrity.submissiondate); x.snap(r.snapshot); return r.value; } },
       { key: 'vehicles_count', service: 'police', label: 'ՃՈ. տրանսպորտային միջոցների քանակ', note: 'ՃՈ. թեկնածուի հաշվառված տրանսպորտային միջոցների քանակ',
-        get: (q, x) => { const ssn = ssnOf(q.integrity.originalprofile); const r = x.get('policeVehiclesCount', ssn, q.integrity.submissiondate); x.snap(r.snapshot); return r.value; } },
+        get: (q, x) => { const ssn = ssnOf(q.integrity.originalprofile); if (!ssn) return null; const r = x.get('policeVehiclesCount', ssn, q.integrity.submissiondate); x.snap(r.snapshot); return r.value; } },
     ],
   },
 };

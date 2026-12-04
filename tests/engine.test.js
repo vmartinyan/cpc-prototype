@@ -32,7 +32,7 @@ test('expression parser', () => {
   assert.throws(() => evaluate(parse('sum(doc.t) > 0'), { resolve: () => ['ա'] }), /թվային/);
 });
 
-test('default state: all variables used by rules have values; an undefined variable → not evaluated', () => {
+test('default state: all variables used by rules have values; an undefined variable is an empty value (not «not evaluated»)', () => {
   const R = evaluateAll(base);
   const d = decl(R, 'D-105-2025');
   // կենսաապահովման նվազագույն բյուջեն նախասահմանված է
@@ -41,10 +41,71 @@ test('default state: all variables used by rules have values; an undefined varia
   assert.notEqual(st(ani, 'GIF-R4'), 'not_evaluated');
   const iq = R.integrity.find((q) => q.code === 'IQ-201');
   assert.notEqual(st(iq, 'INT-R2'), 'not_evaluated');
-  // արժեքը ջնջված է՝ «չի գնահատվել»
+  // արժեքը ջնջված է՝ դատարկ արժեք (թվաբանության մեջ 0), կանոնը գնահատվում է
   const R0 = evaluateAll({ ...base, variables: { gift_unusual_mult: [], int_decl_years: [] } });
-  assert.equal(st(R0.gifts.find((g) => g.id === ani.id), 'GIF-R4'), 'not_evaluated');
-  assert.equal(st(R0.integrity.find((q) => q.code === 'IQ-201'), 'INT-R2'), 'not_evaluated');
+  const g0 = R0.gifts.find((g) => g.id === ani.id).results['GIF-R4'];
+  assert.notEqual(g0.status, 'not_evaluated');
+  assert.ok(g0.values.some((v) => v.label.startsWith('var.gift_unusual_mult') && v.value === null));
+  // համեմատվող տարիների քանակը սահմանված չէ՝ «կիրառելի չէ» (համեմատվող հայտարարագրեր չկան)
+  const i0 = R0.integrity.find((q) => q.code === 'IQ-201').results['INT-R2'];
+  assert.equal(i0.status, 'not_applicable');
+  assert.equal(i0.explanation, 'Համեմատվող հայտարարագրերի տարիների քանակը սահմանված չէ');
+});
+
+test('«not evaluated» only for an unavailable external source; missing data → empty value, the rule does not fire', async () => {
+  const ev = (expr, vals = {}) => evaluate(parse(expr), { resolve: (ns, n) => vals[`${ns}.${n}`] ?? null }).value;
+  // բաժանում զրոյի վրա (դատարկը 0 է)՝ դատարկ արժեք. համեմատությունը կեղծ է, թվաբանության մեջ՝ 0
+  assert.equal(ev('5 / 0'), null);
+  assert.equal(ev('5 / doc.x'), null);
+  assert.equal(ev('5 / 0 > 0'), false);
+  assert.equal(ev('5 / 0 < 0'), false);
+  assert.equal(ev('5 / 0 + 1'), 1);
+  assert.equal(ev('doc.x / 5'), 0);
+  // դատարկ բանալի բառերի ցուցակ՝ 0 գտնված բառ
+  assert.equal(ev('keywords(var.kw, doc.t)', { 'doc.t': ['ոչ սթափ'] }), 0);
+  // rule.X. աշխատել է՝ 1, չի աշխատել կամ կիրառելի չէ՝ 0
+  const R = evaluateAll({ ...base, customRules: [...SEEDS, { id: 'DEC-C01', kind: 'expression', direction: 'declarations', title: 't', expression: 'rule.DEC-R2 == 0', weight: 0 }] });
+  assert.equal(scopeSt(decl(R, 'D-101-2025'), 'family', 'DEC-R2'), 'not_applicable');
+  assert.equal(scopeSt(decl(R, 'D-101-2025'), 'family', 'DEC-C01'), 'fired');
+  // տույժերի տվյալներ չկան՝ տույժերի քանակը 0
+  assert.equal(scopeSt(decl(R, 'D-111-2024'), ind('PR-111'), 'DEC-R3'), 'not_fired');
+  // ԲՊՌ-ում չգտնված անձը փաստ է. «չի գնահատվել» չէ
+  const Rp = evaluateAll({ ...base, customRules: [...SEEDS, { id: 'PAR-C01', kind: 'expression', direction: 'parties', level: 'person', title: 't', expression: 'ext.bpr_found_by_psn == 0' }] });
+  const liana = Rp.parties.persons.find((x) => x.names.includes('Լիանա Գասպարյան'));
+  assert.equal(liana.results['PAR-C01'].status, 'fired');
+  // ստացողի պաշտոնի տեսակը դատարկ է՝ GIF-R4-ը չի աշխատում (ոչ թե «չի գնահատվել»)
+  const noPos = R.gifts.filter((g) => g.gift.giftsubclassification && !g.positiontype);
+  assert.ok(noPos.length);
+  assert.ok(noPos.every((g) => g.results['GIF-R4'].status === 'not_fired'));
+  // ՀԾՀ չկա՝ ՔԿԱԳ-ի հարցում չի կատարվում, ազգականների քանակները դատարկ են
+  const { civilKinship } = await import('../src/rules/declarations.js');
+  const noCall = { get: () => { throw new Error('external call'); }, snap: () => {} };
+  const k = civilKinship({ declaranttype: 1, year: 2025, ssn: null, originaldeclarant: -1, declarant: -1 }, noCall);
+  assert.equal(k.civil.family, null);
+  const { civilFamilySsns, incomeMonths, recentAcquisitions, positionText } = await import('../src/rules/integrity.js');
+  assert.deepEqual(civilFamilySsns({ profile: { ssn: null }, integrity: { submissiondate: '2026-01-01' } }, noCall), []);
+  // ներկայացման օր չունեցող հարցաթերթիկ
+  const q0 = { integrity: { submissiondate: null }, rows: () => [] };
+  assert.equal(incomeMonths(q0), 0);
+  assert.deepEqual(recentAcquisitions(q0), []);
+  // հաստատություն չունեցող պաշտոն
+  assert.equal(positionText(null, 'Դասախոս', '09.2024', 'առ այսօր'), 'Դասախոս (09.2024–առ այսօր)');
+  assert.equal(positionText('ԵՊՀ', 'Դասախոս', '09.2024', 'առ այսօր'), 'ԵՊՀ — Դասախոս (09.2024–առ այսօր)');
+});
+
+test('DEC-R2 takes the SSN from the declarant profile (de_declaration.ssn is often empty)', () => {
+  // D-109-2025. de_declaration.ssn-ը դատարկ է, պրոֆիլում՝ լրացված
+  assert.equal(KEYS.declaration['D-109-2025'].ssn, null);
+  const R = evaluateAll(base);
+  assert.equal(scopeSt(decl(R, 'D-109-2025'), ind('PR-109'), 'DEC-R2'), 'fired');
+});
+
+test('arithmetic: malformed numbers are syntax errors, text in arithmetic is an error (no NaN or string concatenation)', () => {
+  assert.throws(() => parse('1.2.3 > 0'), SyntaxError);
+  assert.throws(() => parse('1. > 0'), SyntaxError);
+  assert.equal(evaluate(parse('1_000.5 + 1'), { resolve: () => null }).value, 1001.5);
+  assert.throws(() => evaluate(parse('doc.name + 1'), { resolve: () => 'Արմեն' }), TypeError);
+  assert.throws(() => evaluate(parse('-doc.name'), { resolve: () => 'Արմեն' }), TypeError);
 });
 
 test('declarations with demo values', () => {
@@ -304,8 +365,8 @@ test('DEC-R2: deceased relatives are excluded as of the submission date', async 
 test('DEC-R3/DEC-R4: penalties file (all declaration statuses, missing declarations)', async () => {
   const { demoPenalties, parsePenaltyRows } = await import('../src/data/penalties.js');
   const R0 = evaluateAll(base);
-  // առանց տույժերի ֆայլի՝ չի գնահատվել
-  assert.equal(scopeSt(decl(R0, 'D-111-2024'), ind('PR-111'), 'DEC-R3'), 'not_evaluated');
+  // առանց տույժերի ֆայլի՝ տույժերի քանակը 0
+  assert.equal(scopeSt(decl(R0, 'D-111-2024'), ind('PR-111'), 'DEC-R3'), 'not_fired');
   assert.equal(R0.declarations.some((u) => u.code === 'D-111-2025'), false); // սևագիրը չի ստացվում
 
   const R = evaluateAll({ ...base, penalties: { records: demoPenalties() } });
@@ -688,8 +749,8 @@ test('user-defined system variables: used in builder conditions, labelled, usage
   const r25 = R.declarations.find((u) => u.code === 'D-108-2025').scopes[0].results['DEC-C01'];
   assert.equal(r25.status, 'fired'); // 25 մլն − 2 մլն > 10 մլն
   assert.ok(r25.values.some((v) => v.label === 'var.cash_growth_limit — Կանխիկի աճի սահման'));
-  // 2024-ին արժեքը դեռ չէր գործում
-  assert.equal(R.declarations.find((u) => u.code === 'D-108-2024').scopes[0].results['DEC-C01'].status, 'not_evaluated');
+  // 2024-ին արժեքը դեռ չէր գործում՝ դատարկ արժեք, համեմատությունը կեղծ է
+  assert.equal(R.declarations.find((u) => u.code === 'D-108-2024').scopes[0].results['DEC-C01'].status, 'not_fired');
   assert.deepEqual(variableUsage(st, 'cash_growth_limit'), ['DEC-C01']);
   assert.deepEqual(variableUsage(st, 'cash_growth'), []);
   assert.ok(allVariableDefs(st).some((d) => d.key === 'cash_growth_limit' && d.custom));
@@ -910,10 +971,10 @@ test('builder: missing()/common() compare lists (names in any word order) and de
   const hit = R.integrity.map((u) => u.results['INT-R3']).find((x) => x?.status === 'fired');
   assert.ok(hit.details.some((d) => /Ցուցակների համադրում/.test(d.title) && d.values[0].value !== '—'));
   assert.ok(hit.details.some((d) => d.title === 'Համեմատված հայտարարագրեր'));
-  // տարիները սահմանված չեն՝ «չի գնահատվել», թեկնածուն հայտարարատու չէ՝ «կիրառելի չէ»
+  // տարիները սահմանված չեն կամ թեկնածուն հայտարարատու չէ՝ «կիրառելի չէ»
   const R0 = evaluateAll({ ...base, variables: { int_decl_years: [] } });
   const st0 = new Set(R0.integrity.map((u) => u.results['INT-R2']?.status));
-  assert.ok(st0.has('not_evaluated') && st0.has('not_applicable') && !st0.has('fired'));
+  assert.deepEqual([...st0], ['not_applicable']);
   // GIF-R7. ֆիզիկական անձ նվիրատուն՝ ստացողի ազգական
   assert.ok(R.gifts.some((g) => g.results['GIF-R7']?.status === 'fired'));
 });
@@ -1098,7 +1159,7 @@ test('INT-R1: spouse and all children from the civil registry (by SSN, as of sub
   // Գևորգ. ամուսնալուծված (կինը հաշվի չի առնվում), երեխան նշված չէ
   assert.equal(q('IQ-203').results['INT-R1'].status, 'fired');
   assert.deepEqual(q('IQ-203')._civilFamily.map((m) => m.relation), ['Երեխա']);
-  // Էդգար. կինը նշված է (համաձայնությունների աղյուսակում)
+  // Էդգար. կինը նշված է միայն համաձայնությունների աղյուսակում (հարցաթերթիկի արմատի entityid-ով)
   assert.equal(q('IQ-204').results['INT-R1'].status, 'not_fired');
   // ՔԿԱԳ-ն անհասանելի է → «չի գնահատվել» (COM-17)
   const Ro = evaluateAll({ ...base, outages: { civil: true } });

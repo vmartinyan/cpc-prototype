@@ -11,7 +11,6 @@
  */
 import { v } from './common.js';
 import { civilKinshipOf } from './declarations.js';
-import { NotEvaluated } from '../engine/expression.js';
 import { ANALYZED_STATES } from '../data/epd/classifiers.js';
 import { readableFormula } from '../engine/annualExpense.js';
 
@@ -79,7 +78,7 @@ export function bprDetail(p, x) {
 
 /**
  * ԲՊՌ-ում անձը գտնվել է identitydocumentnumber-ով՝ ՀԾՀ-ով կամ փաստաթղթի համարով (ext.bpr_found, 1/0)։ Դատարկ համարը՝ 0։
- * Ծառայությունն անհասանելի է՝ «չի գնահատվել» (COM-17)
+ * Ծառայությունն անհասանելի է՝ «չի գնահատվել»
  */
 export function bprFoundFlag(p, x) {
   if (!p.identifier) return 0;
@@ -88,12 +87,14 @@ export function bprFoundFlag(p, x) {
   return r.value.foundBy ? 1 : 0;
 }
 
-/** ԲՊՌ-ի որոնում identitydocumentnumber-ով (ext.bpr_found_by_psn, ext.bpr_name_match). դատարկ համարի կամ չգտնվելու դեպքում՝ «չի գնահատվել» */
+/**
+ * ԲՊՌ-ի որոնում identitydocumentnumber-ով (ext.bpr_found_by_psn, ext.bpr_name_match, ext.bpr_is_dead). դատարկ համար՝ null
+ * (հարցում չի կատարվում). անձը չի գտնվել՝ foundBy = null (փաստ է, ոչ թե աղբյուրի անհասանելիություն)
+ */
 export function bprFound(p, x) {
-  if (!p.identifier) throw new NotEvaluated('identitydocumentnumber դատարկ է');
+  if (!p.identifier) return null;
   const r = x.get('bprIdentify', p.identifier);
   x.snap(r.snapshot);
-  if (!r.value.foundBy) throw new NotEvaluated(`ԲՊՌ-ում «${p.identifier}» համարով անձ չի գտնվել ո՛չ ՀԾՀ-ով, ո՛չ փաստաթղթի համարով`);
   return r.value;
 }
 
@@ -109,6 +110,7 @@ export function bprFound(p, x) {
 export function realEstateUse(r, env) {
   const pct = env.variable('party_realestate_pct');
   const deviation = env.variable('party_rent_deviation');
+  if (pct === null || deviation === null) return []; // պարամետրը սահմանված չէ՝ տողեր չեն հաշվարկվում
   const daysInYear = (r.year % 4 === 0 && r.year % 100 !== 0) || r.year % 400 === 0 ? 366 : 365;
   return r.realEstateRows.map((row) => {
     const cadastral = Number(row.cadastralvalue) || 0;
@@ -169,18 +171,21 @@ export function declExpenseDetail(p) {
 export function familyPeriod(p, x, env) {
   return (p._familyPeriod ||= familyOverYears(p, x, env, env.variable('party_income_years')));
 }
+/** Հաշվարկը չի կատարվում (արտաքին հարցում չկա)՝ դատարկ արժեքներ */
+const noFamilyCalc = (reason) => ({ years: [], income: null, need: null, missing: [], reason });
 /** Նույն հաշվարկը միայն հաշվետու տարվա համար (կանոն 4) */
 export function familyYear(p, x, env) {
   return (p._familyYear ||= familyOverYears(p, x, env, 1));
 }
 function familyOverYears(p, x, env, n) {
-  if (!PARTY_POLICY.isSsn(p.identifier)) throw new NotEvaluated('Վճարողը ՀԾՀ-ով նույնականացված չէ');
+  if (!PARTY_POLICY.isSsn(p.identifier)) return noFamilyCalc('Վճարողը ՀԾՀ-ով նույնականացված չէ');
+  if (n === null) return noFamilyCalc('Եկամուտների դիտարկվող ժամանակահատվածը սահմանված չէ');
   const years = Array.from({ length: n }, (_, i) => p.year - n + 1 + i);
   const incomeOf = new Map();
   const income = (psn) => {
     if (!psn) return {};
     // ՊԵԿ-ի հարցումը միշտ կանոն 3-ի ամբողջ միջակայքի համար (var.party_income_years). կանոն 4-ը օգտագործում է նույն պատասխանը (COM-14)
-    const span = Math.max(n, env.variable('party_income_years'));
+    const span = Math.max(n, env.variable('party_income_years') ?? n);
     if (!incomeOf.has(psn)) { const r = x.get('pekNetIncomeByYear', psn, p.year - span + 1, p.year); x.snap(r.snapshot); incomeOf.set(psn, r.value); }
     return incomeOf.get(psn);
   };
@@ -191,8 +196,7 @@ function familyOverYears(p, x, env, n) {
     const members = [{ psn: p.identifier, role: 'Վճարող' }, ...k.spouses.map((s) => ({ psn: s.psn, role: 'Ամուսին/կին' })), ...minors.map((c) => ({ psn: c.psn, role: 'Անչափահաս երեխա' }))];
     const inc = members.reduce((s, m) => s + (income(m.psn)[y] || 0), 0);
     // զամբյուղի արժեքը տվյալ տարվա համար սահմանված չէ՝ դատարկ (կանոնը չի աշխատում)
-    let basket = null;
-    try { basket = env.variableAt('consumer_basket', end); } catch (e) { if (!(e instanceof NotEvaluated)) throw e; }
+    const basket = env.variableAt('consumer_basket', end);
     return { year: y, persons: members.length, roles: members.map((m) => m.role), income: inc, basket, need: basket === null ? null : 12 * basket * members.length };
   });
   const missing = rows.filter((r) => r.need === null).map((r) => r.year);
@@ -204,6 +208,7 @@ export const familyPeriodDetail = (p, x, env) => familyDetail(familyPeriod(p, x,
 /** Կանոն 4-ի հաշվարկը (հաշվետու տարի) */
 export const familyYearDetail = (p, x, env) => familyDetail(familyYear(p, x, env));
 function familyDetail(f) {
+  if (!f.years.length) return { title: 'Ընտանիքի զուտ եկամուտներ (ՊԵԿ) և նվազագույն սպառողական զամբյուղ', values: [v.text('Հաշվարկ', `չի կատարվում. ${f.reason}`)] };
   return {
     title: `Ընտանիքի զուտ եկամուտներ (ՊԵԿ) և նվազագույն սպառողական զամբյուղ (${f.years.length > 1 ? `${f.years[0].year}–${f.years[f.years.length - 1].year}` : `${f.years[0].year}`})`,
     values: [
@@ -227,6 +232,7 @@ const daysBetween = (a, b) => Math.round((new Date(`${b}T00:00:00Z`) - new Date(
 export function excessReturns(r, env) {
   const limit = env.variable('party_max_donation');
   const days = env.variable('party_return_days_excess');
+  if (limit === null || days === null) return []; // պարամետրը սահմանված չէ՝ ստուգում չի կատարվում
   return r.donors.map(({ person, payments }) => {
     const list = [...payments].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
     const total = list.reduce((s, x) => s + x.amount, 0);
@@ -243,6 +249,7 @@ export function excessReturns(r, env) {
 /** Չթույլատրված աղբյուրից նվիրատվություններ (1.2). չի վերադարձվել ամբողջությամբ կամ վերադարձվել է var.party_return_days_prohibited օրից ուշ */
 export function prohibitedReturns(r, env) {
   const days = env.variable('party_return_days_prohibited');
+  if (days === null) return []; // պարամետրը սահմանված չէ՝ ստուգում չի կատարվում
   return r.prohibitedRows.map((row) => {
     const amount = Number(row.amount_amd) || 0;
     const returned = Number(row.returnamount_amd) || 0;

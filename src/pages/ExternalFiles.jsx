@@ -98,7 +98,7 @@ export default function ExternalFilesPage() {
       </InfoNote>
       {!editable && <Alert severity="info" sx={{ mb: 2 }}>Տվյալները մշակում է մասնագետը կամ կանոնների պատասխանատուն։</Alert>}
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
-      {!state.penalties && <Alert severity="warning" sx={{ mb: 2 }}>Տույժերի տվյալներ չկան. DEC-R3 և DEC-R4 կանոնները «չի գնահատվել» կարգավիճակում են։ Ավելացրեք գրառում կամ ներմուծեք ֆայլ։</Alert>}
+      {!state.penalties && <Alert severity="warning" sx={{ mb: 2 }}>Տույժերի տվյալներ չկան. տույժերի քանակը 0 է, և DEC-R3 և DEC-R4 կանոնները չեն աշխատում։ Ավելացրեք գրառում կամ ներմուծեք ֆայլ։</Alert>}
       {state.penalties && (
         <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
           <Chip size="small" variant="outlined" label={`Ընդամենը՝ ${records.length} գրառում`} />
@@ -144,7 +144,7 @@ export default function ExternalFilesPage() {
       </Dialog>
       <Dialog open={clearAll} onClose={() => setClearAll(false)}>
         <DialogTitle>Ջնջել բոլոր տույժերը</DialogTitle>
-        <DialogContent><Typography>Կհեռացվեն բոլոր {records.length} գրառումները, և DEC-R3, DEC-R4 կանոնները կանցնեն «չի գնահատվել» կարգավիճակի։</Typography></DialogContent>
+        <DialogContent><Typography>Կհեռացվեն բոլոր {records.length} գրառումները, և տույժերի քանակը կդառնա 0 (DEC-R3, DEC-R4 կանոնները չեն աշխատի)։</Typography></DialogContent>
         <DialogActions><Button onClick={() => setClearAll(false)}>Չեղարկել</Button><Button color="error" variant="contained" onClick={() => { update(() => ({ penalties: null })); setClearAll(false); }}>Ջնջել</Button></DialogActions>
       </Dialog>
       <Dialog open={!!importing} onClose={() => setImporting(null)} maxWidth="sm" fullWidth>

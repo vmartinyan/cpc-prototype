@@ -4,7 +4,7 @@
  * ստեղծվում են կառուցիչով (սկզբնականները՝ ruleSeeds.js)։
  */
 import { v, normName } from './common.js';
-import { NotEvaluated, NotApplicable } from '../engine/expression.js';
+import { NotApplicable } from '../engine/expression.js';
 import { byInstance, profileChildren, amd } from '../data/epd/repository.js';
 import { DECLARANT_TYPE, lk } from '../data/epd/classifiers.js';
 
@@ -23,16 +23,18 @@ const REL = { adultChild: [2], parent: [1], sibling: [3, 4], inlaw: [5] };
  *     ամսաթիվը՝ cert_date)՝ հայտարարագրի ներկայացման (հրապարակման, publishedon) օրվա դրությամբ։
  *     ՀԾՀ չունեցող անձի մահը չի ստուգվում (հաշվվում է որպես կենդանի)
  * Հայտարարագրից՝ ընտանիքի անդամներ, «Չափահաս զավակ» (2), «Ծնող» (1), «Եղբայր»/«Քույր» (3, 4), «Ամուսնու ծնող» (5)։
+ * ՀԾՀ-ն՝ հայտարարատուի պրոֆիլից (originaldeclarant → de_profile.ssn). de_declaration.ssn-ը EPD-ում լրացված է հայտարարագրերի
+ * միայն ~17%-ում։ ՀԾՀ չկա՝ ՔԿԱԳ-ի հարցում չի կատարվում, noSsn = true (ՔԿԱԳ-ի քանակները դատարկ են, կանոնը չի աշխատում)
  * @param d    պաշտոնատար անձի հայտարարագիր (de_declaration)
  * @param ext  { get, snap }՝ արտաքին տվյալների հարցում և պատասխանի պահպանում (COM-14, COM-16)
  */
 export function civilKinship(d, ext) {
   if (d.declaranttype === DECLARANT_TYPE.family) throw new NotApplicable('Ընտանիքի անդամի առանձին հայտարարագիր. կանոնը կիրառվում է պաշտոնատար անձի հայտարարագրի նկատմամբ');
-  if (!d.ssn) throw new NotEvaluated('Հայտարարատուի ՀԾՀ-ն բացակայում է. ՔԿԱԳ-ի հարցումը հնարավոր չէ');
+  const ssn = byInstance('de_profile', d.originaldeclarant)?.ssn || d.ssn || null;
   const asOf = `${d.year}-12-31`;
   // մահը ստուգվում է ներկայացման (հրապարակման) օրվա դրությամբ. չհրապարակված հայտարարագրի դեպքում՝ տարվա վերջի
   const submitted = (d.publishedon || '').slice(0, 10) || asOf;
-  const { spouses, formerSpouses, children, parents, siblings, inlaws, deceased, unchecked } = civilKinshipOf(d.ssn, asOf, submitted, ext);
+  const { spouses, formerSpouses, children, parents, siblings, inlaws, deceased, unchecked } = ssn ? civilKinshipOf(ssn, asOf, submitted, ext) : NO_KIN;
 
   const relatives = profileChildren('de_profilerelatives', d.declarant);
   const relOf = (types) => relatives.filter((r) => types.includes(r.relativetype));
@@ -43,10 +45,13 @@ export function civilKinship(d, ext) {
     siblings: relOf(REL.sibling),
     inlaws: relOf(REL.inlaw),
   };
-  const civil = { family: spouses.length + children.length, parents: parents.length, siblings: siblings.length, relatives: parents.length + siblings.length, inlaws: inlaws.length };
+  // ՀԾՀ չկա՝ ՔԿԱԳ-ի քանակները դատարկ են (ոչ թե 0)
+  const civil = ssn ? { family: spouses.length + children.length, parents: parents.length, siblings: siblings.length, relatives: parents.length + siblings.length, inlaws: inlaws.length }
+    : { family: null, parents: null, siblings: null, relatives: null, inlaws: null };
   const decl = { family: declared.familyMembers.length + declared.adultChildren.length, parents: declared.parents.length, siblings: declared.siblings.length, relatives: declared.parents.length + declared.siblings.length, inlaws: declared.inlaws.length };
-  return { spouses, formerSpouses, children, parents, siblings, inlaws, deceased, unchecked, declared, civil, decl, asOf, submitted };
+  return { spouses, formerSpouses, children, parents, siblings, inlaws, deceased, unchecked, declared, civil, decl, asOf, submitted, noSsn: !ssn };
 }
+const NO_KIN = { spouses: [], formerSpouses: [], children: [], parents: [], siblings: [], inlaws: [], deceased: { spouses: [], children: [], parents: [], siblings: [], inlaws: [] }, unchecked: [] };
 
 /**
  * ՔԿԱԳ-ի տվյալով անձի ընտանիքի անդամներ, մերձավոր ազգականներ և խնամիներ (սահմանումները՝ civilKinship-ում)
@@ -157,7 +162,7 @@ export function civilDetail(scope, ext) {
   const dec = (list, note) => list.map((x) => ({ name: `${x.firstname} ${x.lastname}`, note: note(x) }));
   const row = (label, civilItems, declItems) => ({ label, left: civilItems, right: declItems, gap: civilItems.length > declItems.length });
   const relType = (x) => lk('c_relativetype', x.relativetype);
-  const values = [
+  const values = k.noSsn ? [v.text('ՔԿԱԳ', 'Հայտարարատուի ՀԾՀ-ն դատարկ է. ՔԿԱԳ-ի հարցում չի կատարվել')] : [
     ...(k.parents.length ? [] : [v.text('ՔԿԱԳ. հայտարարատուի ծննդյան ակտ', 'չի գտնվել. ծնողները և եղբայրները/քույրերը հնարավոր չէ որոշել')]),
     ...(k.formerSpouses.length ? [v.text('Հաշվի չի առնվել (ամուսնալուծություն)', k.formerSpouses.map(personText).join('; '))] : []),
   ];

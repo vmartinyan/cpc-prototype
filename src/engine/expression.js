@@ -16,7 +16,8 @@
  * Բանալի բառեր. keywords(var.<ցուցակ>, doc.<տեքստ>, ...)՝ տեքստային (ցուցակ) փոփոխականներում գտնված բառերի քանակ (բառի մաս,
  *   առանց մեծատառ/փոքրատառ տարբերության). գտնված բառերը վերադարձվում են found-ում (բացատրության համար)
  * Գործողություններ. + - * /  < <= > >= == !=  and/or/not (կամ ԵՎ/ԿԱՄ/ՈՉ), փակագծեր։
- * Դատարկ արժեք (null). մեծ/փոքր համեմատությունը (< <= > >=) կեղծ է՝ անկախ կողմից (COM-04)։
+ * Դատարկ արժեք (null). թվաբանության մեջ 0 է, մեծ/փոքր համեմատությունը (< <= > >=) կեղծ է՝ անկախ կողմից, == և != խիստ են։
+ * Բաժանում զրոյի վրա (նաև դատարկի վրա)՝ դատարկ արժեք։ Տեքստը թվաբանության մեջ՝ սխալ (TypeError)։
  * Օրինակ (COM-04). doc.cash_end + 12 * ext.pek_income_year < var.cash_threshold
  */
 
@@ -47,7 +48,10 @@ export function tokenize(src) {
     if (/[0-9]/.test(c)) {
       let j = i;
       while (j < src.length && /[0-9_.]/.test(src[j])) j++;
-      tokens.push({ t: 'num', v: Number(src.slice(i, j).replace(/_/g, '')), pos: i });
+      const raw = src.slice(i, j);
+      // թիվ՝ թվանշաններ (կարելի է «_» բաժանիչով) և ոչ պարտադիր տասնորդական մաս
+      if (!/^[0-9][0-9_]*(\.[0-9][0-9_]*)?$/.test(raw)) throw new SyntaxError(`Թվի սխալ գրառում «${raw}» (դիրք ${i + 1})`);
+      tokens.push({ t: 'num', v: Number(raw.replace(/_/g, '')), pos: i });
       i = j;
       continue;
     }
@@ -161,6 +165,14 @@ export function evaluate(ast, { resolve }) {
   const found = []; // keywords(). [{ keyword, arg, text }]՝ arg-ը որոնման վայրի հանգույցն է
   const lists = []; // missing()/common(). [{ fn, args: [A, B], items }]՝ բացակայող կամ համընկնող տարրերը
   const num = (v) => (typeof v === 'boolean' ? (v ? 1 : 0) : v);
+  // թվաբանության օպերանդ. դատարկը՝ 0, bool-ը՝ 1/0, տեքստը՝ սխալ (JS-ում «+»-ը կմիացներ տողերը)
+  const arith = (v) => {
+    const x = num(v);
+    if (x === null || x === undefined) return 0;
+    if (Array.isArray(x)) throw new SyntaxError('Ցուցակը (բազմատող բաժնի դաշտ) թվի է վերածվում ֆունկցիայով՝ sum(), count(), min(), max(), avg(), keywords(), missing()/common()');
+    if (typeof x !== 'number') throw new TypeError(`Տեքստը («${x}») թվաբանական գործողության մեջ`);
+    return x;
+  };
   // ԵՎ/ԿԱՄ/ՈՉ-ի օպերանդ, որը համեմատում չէ (օր.՝ rule.X կամ doc.flag)
   const operand = (n) => {
     const v = ev(n);
@@ -175,10 +187,10 @@ export function evaluate(ast, { resolve }) {
         trace.set(n.raw, v);
         return v;
       }
-      case 'neg': return -num(ev(n.e));
+      case 'neg': return -arith(ev(n.e));
       case 'not': return !truthy(operand(n.e));
       case 'call': {
-        if (n.fn === 'abs') return Math.abs(num(ev(n.args[0])));
+        if (n.fn === 'abs') return Math.abs(arith(ev(n.args[0])));
         if (n.fn === 'missing' || n.fn === 'common') {
           if (n.args.length !== 2) throw new SyntaxError(`${n.fn}()-ը ընդունում է երկու ցուցակ՝ ${n.fn}(A, B)`);
           const [a, b] = n.args.map(listOf);
@@ -192,7 +204,8 @@ export function evaluate(ast, { resolve }) {
           if (!list || list.k !== 'ref' || list.ns !== 'var') throw new SyntaxError('keywords()-ի առաջին արգումենտը բանալի բառերի ցուցակ է (var.…)');
           // որոնման վայրերը՝ տեքստային (ցուցակ) փոփոխականներ (doc.…)
           if (!cols.length || cols.some((c) => c.k !== 'ref')) throw new SyntaxError('keywords()-ում նշեք տեքստային փոփոխականները (doc.…), որոնցում փնտրվում են բառերը');
-          const words = resolve('var', list.name);
+          // արժեք չունեցող ցուցակ՝ դատարկ ցուցակ (0 գտնված բառ)
+          const words = resolve('var', list.name) ?? [];
           if (!Array.isArray(words)) throw new SyntaxError(`${list.raw}-ը բանալի բառերի ցուցակ չէ`);
           trace.set(list.raw, words);
           let count = 0;
@@ -224,10 +237,11 @@ export function evaluate(ast, { resolve }) {
         const b = num(ev(n.r));
         if (Array.isArray(a) || Array.isArray(b)) throw new SyntaxError('Ցուցակը (բազմատող բաժնի դաշտ) թվի է վերածվում ֆունկցիայով՝ sum(), count(), min(), max(), avg(), keywords(), missing()/common()');
         switch (n.op) {
-          case '+': return a + b;
-          case '-': return a - b;
-          case '*': return a * b;
-          case '/': if (b === 0) throw new NotEvaluated('Բաժանում զրոյի վրա'); return a / b;
+          case '+': return arith(a) + arith(b);
+          case '-': return arith(a) - arith(b);
+          case '*': return arith(a) * arith(b);
+          // բաժանում զրոյի (կամ դատարկի) վրա՝ դատարկ արժեք
+          case '/': { const d = arith(b); return d === 0 ? null : arith(a) / d; }
           default: {
             // դատարկ արժեքի (null) հետ մեծ/փոքր համեմատությունը կեղծ է՝ անկախ կողմից (JS-ում 5 > null ճշմարիտ է)
             const empty = a === null || a === undefined || b === null || b === undefined;

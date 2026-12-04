@@ -3,10 +3,10 @@
  * Այստեղ՝ կառուցիչի փոփոխականների հաշվարկներ և մանրամասներ, այդ թվում կապված հայտարարագրերի (decl.*, INT-05)։
  */
 import { v } from './common.js';
-import { NotApplicable, NotEvaluated, sameText } from '../engine/expression.js';
+import { NotApplicable, sameText } from '../engine/expression.js';
 import { civilKinshipOf } from './declarations.js';
 import { lk } from '../data/epd/classifiers.js';
-import { isYes, amd, byInstance, profileChildren } from '../data/epd/repository.js';
+import { isYes, amd, byInstance, profileChildren, children } from '../data/epd/repository.js';
 
 const ym = (m, y) => (y ? `${String(m || 1).padStart(2, '0')}.${y}` : 'առ այսօր');
 const ymFromDate = (d) => (d ? `${d.slice(5, 7)}.${d.slice(0, 4)}` : 'առ այսօր');
@@ -38,17 +38,19 @@ export function subcultureDetail(q) {
 /*
  * Հարցաթերթիկը համեմատվում է թեկնածուի նախորդ N տարվա տարեկան հայտարարագրերի հետ (N՝ var.int_decl_years, Q-32)։
  * Անձը կապվում է կենդանի պրոֆիլով (ՀԾՀ), համեմատվում է առանձին (ոչ ընտանիքի կազմով) հայտարարագիրը։
- * Թեկնածուն հայտարարատու չէ կամ պատուհանում հայտարարագիր չկա՝ «կիրառելի չէ», N-ը սահմանված չէ՝ «չի գնահատվել»
+ * Թեկնածուն հայտարարատու չէ, պատուհանում հայտարարագիր չկա կամ N-ը սահմանված չէ՝ «կիրառելի չէ» (համեմատվող հայտարարագրեր չկան)
  */
 export function declWindowOf(q, env) {
   if (!q.declarations.length) throw new NotApplicable('Թեկնածուն հայտարարատու չէ (ՀԾՀ-ով հայտարարագիր չկա)');
   const years = env.variable('int_decl_years');
+  if (years === null) throw new NotApplicable('Համեմատվող հայտարարագրերի տարիների քանակը սահմանված չէ');
   const decls = q.declarations.filter((d) => d.year >= q.integrity.year - years && d.year <= q.integrity.year - 1);
   if (!decls.length) throw new NotApplicable(`Նախորդ ${years} տարվա հայտարարագրեր չկան`);
   return decls;
 }
 const uniqText = (list) => list.filter((x, i) => x && list.findIndex((y) => sameText(x, y)) === i);
-const posKey = (inst, pos, start, end) => `${inst} — ${pos} (${start}–${end})`;
+/** Պաշտոնի տեքստ՝ «հաստատություն — պաշտոն (սկիզբ–ավարտ)». հաստատությունը նշված չէ՝ «պաշտոն (սկիզբ–ավարտ)» */
+export const positionText = (inst, pos, start, end) => `${inst ? `${inst} — ` : ''}${pos} (${start}–${end})`;
 
 /**
  * Հայտարարագրերի մերձավոր ազգականներ (decl.relatives). յուրաքանչյուրը երկու ձևով՝ «անուն ազգանուն» և «անուն հայրանուն ազգանուն»,
@@ -75,12 +77,12 @@ export function declPositions(q, env) {
     { institution: d.otherinstitution, position: d.otherposition, start: d.otherpositionassumptiondate, end: d.otherpositionterminationdate },
   ]
     .filter((x) => x.position && (yearOf(x.start) ?? from) <= to && (!x.end || yearOf(x.end) >= from))
-    .map((x) => posKey(lk('c_institution', x.institution) || '—', x.position, ymFromDate(x.start), ymFromDate(x.end)))));
+    .map((x) => positionText(lk('c_institution', x.institution), x.position, ymFromDate(x.start), ymFromDate(x.end)))));
 }
 /** Հարցաթերթիկի պաշտոններ, որոնք համընկնում են համեմատվող հայտարարագրերի տարիների հետ (doc.work_positions_in_window) */
 export function workPositionsInWindow(q, env) {
   const [from, to] = windowYears(q, env);
-  return q.rows('de_integrityworkpositions').filter((p) => p.startyear <= to && (!p.endyear || p.endyear >= from)).map((p) => posKey(p.institutionname, p.position, ym(p.startmonth, p.startyear), ym(p.endmonth, p.endyear)));
+  return q.rows('de_integrityworkpositions').filter((p) => p.startyear <= to && (!p.endyear || p.endyear >= from)).map((p) => positionText(p.institutionname, p.position, ym(p.startmonth, p.startyear), ym(p.endmonth, p.endyear)));
 }
 /** Հարցաթերթիկում՝ կուսակցական անդամակցություն (doc.has_party_membership) */
 export const hasPartyMembership = (q) => (isYes(q.interests?.havepartymembership) || q.rows('de_integrityinterestspartymembership').length > 0 ? 1 : 0);
@@ -102,12 +104,13 @@ export const declWindowDetail = (q, env) => ({ title: 'Համեմատված հա
 // ───────────────────────────── ընտանիքի անդամներ ընդդեմ ՔԿԱԳ-ի (կանոն 1)
 /**
  * Հարցաթերթիկում նշված ընտանիքի անդամները՝ համաձայնությունների աղյուսակից (de_integrityfamilymemberconsents) և հարցաթերթիկի
- * պրոֆիլի պատճենի ընտանիքի անդամներից (de_profilefamilymembers). անդամը նշված է, եթե կա որևէ մեկում (Q-37)
+ * պրոֆիլի պատճենի ընտանիքի անդամներից (de_profilefamilymembers). անդամը նշված է, եթե կա որևէ մեկում (Q-37)։
+ * Համաձայնությունները կապված են հարցաթերթիկի արմատին (parentid = de_integrity-ի ընթացիկ տարբերակի entityid), ոչ թե բաժնին
  */
 export function questionnaireFamily(q) {
   const out = new Map();
   const add = (profileId, type) => { const pr = byInstance('de_profile', profileId); if (pr && !out.has(pr.instanceid)) out.set(pr.instanceid, { ssn: pr.ssn || null, name: `${pr.firstname} ${pr.lastname}`, type }); };
-  for (const c of q.rows('de_integrityfamilymemberconsents')) add(c.profile, c.familymembertype);
+  for (const c of children('de_integrityfamilymemberconsents', q.integrity.entityid)) add(c.profile, c.familymembertype);
   for (const f of profileChildren('de_profilefamilymembers', q.integrity.profile)) add(f.profile, f.type);
   return [...out.values()];
 }
@@ -120,7 +123,7 @@ export const questionnaireFamilySsns = (q) => questionnaireFamily(q).map((m) => 
 export function civilFamily(q, x) {
   if (q._civilFamily) return q._civilFamily;
   const ssn = q.profile?.ssn;
-  if (!ssn) throw new NotEvaluated('Թեկնածուի ՀԾՀ-ն բացակայում է. ՔԿԱԳ-ի հարցումը հնարավոր չէ');
+  if (!ssn) return []; // ՀԾՀ չկա՝ դատարկ ցուցակ, հարցում չի կատարվում
   const date = String(q.integrity.submissiondate).slice(0, 10);
   const k = civilKinshipOf(ssn, date, date, x);
   q._civilFamily = [...k.spouses.map((s) => ({ ...s, relation: 'Ամուսին/կին' })), ...k.children.map((c) => ({ ...c, relation: 'Երեխա' }))];
@@ -135,7 +138,7 @@ export function familyCompareDetail(q, x) {
     title: `Ընտանիքի անդամներ. ՔԿԱԳ (${String(q.integrity.submissiondate).slice(0, 10)} դրությամբ) և հարցաթերթիկ`,
     values: [
       ...kin.map((m) => v.text(`${m.relation}՝ ${[m.firstName, m.middleName, m.lastName].filter(Boolean).join(' ')}`, !m.psn ? 'ՀԾՀ չկա ՔԿԱԳ-ում, չի համեմատվում' : listed.has(m.psn) ? `ՀԾՀ ${m.psn}. նշված է հարցաթերթիկում` : `ՀԾՀ ${m.psn}. նշված չէ հարցաթերթիկում`)),
-      ...(kin.length ? [] : [v.text('ՔԿԱԳ', 'Ամուսին/կին կամ երեխա չի գտնվել')]),
+      ...(kin.length ? [] : [v.text('ՔԿԱԳ', q.profile?.ssn ? 'Ամուսին/կին կամ երեխա չի գտնվել' : 'Թեկնածուի ՀԾՀ-ն դատարկ է. ՔԿԱԳ-ի հարցում չի կատարվել')]),
       v.text('Հարցաթերթիկում նշված', questionnaireFamily(q).map((m) => `${m.name} (${m.ssn || 'ՀԾՀ չկա'})`).join('; ') || '—'),
     ],
   };
@@ -156,6 +159,7 @@ export const noncashTotal = (q) => sumAmd(q.rows('de_integrityfinancialmeansbank
  */
 export function cashOriginMissing(q, env) {
   const limit = env.variable('cash_threshold');
+  if (limit === null) return []; // շեմը սահմանված չէ՝ ստուգում չի կատարվում
   const rows = q.rows('de_integrityfinancialmeanscash');
   const byPerson = {};
   for (const r of rows) byPerson[r.profile] = (byPerson[r.profile] || 0) + (amd(r, 'amount') || 0);
@@ -164,7 +168,8 @@ export function cashOriginMissing(q, env) {
 /** Ընթացիկ ժամանակահատվածի եկամուտներ (c_integrityrevenuesincomestype 2) */
 export const incomeCurrent = (q) => sumAmd(q.rows('de_integrityrevenuesincomes').filter((r) => r.type === 2));
 /** Ամիսների թիվը հունվարի 1-ից մինչև լրացման ամսվան նախորդող ամսվա վերջը (doc.income_months) */
-export const incomeMonths = (q) => Math.max(0, Number(String(q.integrity.submissiondate).slice(5, 7)) - 1);
+/** Ներկայացման օր չկա՝ 0 */
+export const incomeMonths = (q) => (q.integrity.submissiondate ? Math.max(0, Number(String(q.integrity.submissiondate).slice(5, 7)) - 1) : 0);
 /** Վերջին 3 տարվա և ընթացիկ ժամանակահատվածի եկամուտներ (c_integrityrevenuesincomestype 1 և 2) */
 /**
  * Ձեռքբերումների ժամանակահատված (տարի). ֆիքսված է, քանի որ հարցաթերթիկի ձևում եկամուտները տրված են վերջին 3 տարվա և
@@ -178,6 +183,7 @@ export const incomeRecent = (q) => sumAmd(q.rows('de_integrityrevenuesincomes'))
  * եղանակով ստացված և երրորդ անձի անունով (փաստացի տնօրինվող) գույքը չի հաշվվում. ամսաթիվը՝ dealdate, թանկարժեք գույքի համար՝ acquisitionyear
  */
 export function recentAcquisitions(q) {
+  if (!q.integrity.submissiondate) return []; // ներկայացման օր չկա՝ ժամանակահատվածը որոշված չէ
   const n = ACQUISITION_YEARS;
   const date = String(q.integrity.submissiondate).slice(0, 10);
   const from = `${Number(date.slice(0, 4)) - n}${date.slice(4)}`;
