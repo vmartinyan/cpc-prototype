@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Stack, Typography } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { useStore, can } from '../engine/store.js';
+import { fmtDateTime } from '../format.js';
 
 export const canReevaluate = (roles) => can(roles, 'correct') || can(roles, 'edit_rules');
 
@@ -47,7 +48,7 @@ export function ChangeNotice() {
   if (!state.changeNotice) return null;
   return (
     <Alert severity="warning" sx={{ mb: 2 }} onClose={() => update({ changeNotice: null })}>
-      Կանոնները, փոփոխականները, տույժերը կամ արտաքին տվյալները փոխվել են ({new Date(state.changeNotice.at).toLocaleString('hy-AM')})։ Փոփոխությունը կարող է ազդել արդեն գնահատված փաստաթղթերի վրա. պահված արդյունքները չեն փոխվել։ Արդյունքները թարմացնելու համար կատարեք վերագնահատում (ցանկի կամ առանձին փաստաթղթի համար)։
+      Կանոնները, փոփոխականները, տույժերը կամ արտաքին տվյալները փոխվել են ({fmtDateTime(state.changeNotice.at)})։ Փոփոխությունը կարող է ազդել արդեն գնահատված փաստաթղթերի վրա. պահված արդյունքները չեն փոխվել։ Արդյունքները թարմացնելու համար կատարեք վերագնահատում (ցանկի կամ առանձին փաստաթղթի համար)։
     </Alert>
   );
 }
@@ -56,7 +57,7 @@ export function ChangeNotice() {
 export function EvaluationNote({ evaluation, direction, keys }) {
   const { state, reevaluate } = useStore();
   if (!evaluation) return null;
-  const when = `Գնահատվել է ${new Date(evaluation.at).toLocaleString('hy-AM')}${evaluation.by ? ` · ${evaluation.by}` : ''}`;
+  const when = `Գնահատվել է ${fmtDateTime(evaluation.at)}${evaluation.by ? ` · ${evaluation.by}` : ''}`;
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1 }}>
       <Typography variant="caption" color="text.secondary">{when}</Typography>

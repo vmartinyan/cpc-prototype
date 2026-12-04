@@ -46,7 +46,7 @@ export default function RulesPage({ tab, editId }) {
     const dir = isNew ? (DIRS.includes(editId) ? editId : 'declarations') : rule?.direction || 'declarations';
     return (
       <>
-        <PageHeader title={isNew ? 'Նոր կանոն' : `Կանոնի խմբագրում՝ ${editId}`} subtitle={isNew ? `${DIRECTIONS[dir]}. պայմանը կազմվում է կառուցիչով (COM-01)` : rule ? `${DIRECTIONS[dir]} · ${rule.title}` : ''} back={{ to: `/rules/${dir}`, label: 'Կանոններ' }} />
+        <PageHeader title={isNew ? 'Նոր կանոն' : `Կանոնի խմբագրում՝ ${editId}`} subtitle={isNew ? `${DIRECTIONS[dir]}. պայմանը կազմվում է կառուցիչով` : rule ? `${DIRECTIONS[dir]} · ${rule.title}` : ''} back={{ to: `/rules/${dir}`, label: 'Կանոններ' }} />
         <RuleEditor key={`${tab}-${editId || ''}`} ruleId={isNew ? undefined : editId} newDirection={dir} />
       </>
     );
@@ -54,7 +54,7 @@ export default function RulesPage({ tab, editId }) {
   const dir = DIRS.includes(tab) ? tab : 'declarations';
   return (
     <>
-      <PageHeader title="Կանոններ" subtitle="Ռիսկի չափորոշիչների իրականացումը (կանոններ). յուրաքանչյուր կանոն պատկանում է մեկ ուղղության (COM-02)" />
+      <PageHeader title="Կանոններ" subtitle="Ռիսկի չափորոշիչների իրականացումը (կանոններ). յուրաքանչյուր կանոն պատկանում է մեկ ուղղության" />
       <Stack direction={{ xs: 'column', md: 'row' }} sx={{ mb: 2, borderBottom: 1, borderColor: 'divider', justifyContent: 'space-between', alignItems: { md: 'flex-end' } }}>
         <Tabs value={dir} onChange={(e, v) => navigate(`/rules/${v}`)} variant="scrollable">
           {DIRS.map((d) => <Tab key={d} value={d} label={DIRECTIONS[d]} />)}
@@ -119,7 +119,7 @@ function RuleList({ dir }) {
       )}
       {wd && <WeightsDialog state={state} rows={wd.rows} intro={wd.intro} onClose={() => setWd(null)} onSave={saveWeights} />}
       {!rules.length && <Typography color="text.secondary" sx={{ mb: 2 }}>Այս ուղղության համար իրականացված կանոններ չկան։</Typography>}
-      {!editable && <InfoNote>Կանոնները փոփոխում է կանոնների պատասխանատուն (NFR-02)։ Նախատիպում մուտք գործեք կանոնների պատասխանատուի դերով օգտատիրոջով (Ելք → Մուտք ԵՍ ԵՄ-ով)։</InfoNote>}
+      {!editable && <InfoNote>Կանոնները փոփոխում է կանոնների պատասխանատուն։ Նախատիպում մուտք գործեք կանոնների պատասխանատուի դերով օգտատիրոջով (Ելք → Մուտք ԵՍ ԵՄ-ով)։</InfoNote>}
       {rules.map((r) => {
         const st = stats[r.id] || {};
         return (
@@ -264,13 +264,13 @@ function RuleEditor({ ruleId: editId, newDirection = 'declarations' }) {
 
   return (
     <Box sx={{ maxWidth: 1100 }}>
-      {!editable && <Alert severity="info" sx={{ mb: 2 }}>Կանոնները փոփոխում է կանոնների պատասխանատուն (NFR-02)։</Alert>}
+      {!editable && <Alert severity="info" sx={{ mb: 2 }}>Կանոնները փոփոխում է կանոնների պատասխանատուն։</Alert>}
 
       <Section title="Ընդհանուր տվյալներ">
         <Stack spacing={2}>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ alignItems: { sm: 'center' } }}>
             <TextField size="small" label="ID" value={ruleId} disabled={!!editId} onChange={(e) => setForm({ ...form, id: e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, '') })} sx={{ width: 150 }} />
-            <TextField size="small" select label="Ուղղություն (COM-02)" value={form.direction} disabled={!!editId} onChange={(e) => { setForm({ ...form, direction: e.target.value, expression: '' }); setTree(emptyTree()); }} sx={{ minWidth: 200 }}>
+            <TextField size="small" select label="Ուղղություն" value={form.direction} disabled={!!editId} onChange={(e) => { setForm({ ...form, direction: e.target.value, expression: '' }); setTree(emptyTree()); }} sx={{ minWidth: 200 }}>
               {Object.entries(DIRECTIONS).map(([k, l]) => <MenuItem key={k} value={k}>{l}</MenuItem>)}
             </TextField>
             {form.direction === 'parties' && (
@@ -319,7 +319,7 @@ function RuleEditor({ ruleId: editId, newDirection = 'declarations' }) {
           {mode === 'tree' && unknown.length > 0 && <Alert severity="error">Անծանոթ բաղադրիչներ՝ {unknown.join(', ')}</Alert>}
           {deps && !parseError && (
             <Typography variant="caption" color="text.secondary">
-              Օգտագործվում են՝ փաստաթղթի փոփոխականներ {deps.doc.size}, արտաքին տվյալներ {deps.ext.size}{deps.ext.size ? ` (${[...new Set([...deps.ext].map((k) => { const svc = M.ext.find((m) => m.key === k)?.service; return svc === 'penalties' ? 'Տույժեր (արտաքին ֆայլ)' : SERVICES[svc]?.short; }))].join(', ')}. հարցումը կկատարվի միայն այս կանոնի համար, COM-14)` : ''}, համակարգային փոփոխականներ {deps.var.size}, այլ կանոններ {deps.rule.size}
+              Օգտագործվում են՝ փաստաթղթի փոփոխականներ {deps.doc.size}, արտաքին տվյալներ {deps.ext.size}{deps.ext.size ? ` (${[...new Set([...deps.ext].map((k) => { const svc = M.ext.find((m) => m.key === k)?.service; return svc === 'penalties' ? 'Տույժեր (արտաքին ֆայլ)' : SERVICES[svc]?.short; }))].join(', ')}. հարցումը կկատարվի միայն այս կանոնի համար)` : ''}, համակարգային փոփոխականներ {deps.var.size}, այլ կանոններ {deps.rule.size}
             </Typography>
           )}
         </Stack>

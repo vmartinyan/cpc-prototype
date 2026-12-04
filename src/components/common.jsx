@@ -13,9 +13,10 @@ import FlagIcon from '@mui/icons-material/Flag';
 import { STATUS_LABEL } from '../rules/common.js';
 import { SERVICES } from '../adapters/transport.js';
 
-export const fmtAmd = (n) => (n === null || n === undefined || Number.isNaN(n) ? '—' : `${Math.round(n).toLocaleString('hy-AM')} ֏`);
-export const fmtNum = (n) => (n === null || n === undefined ? '—' : Number(n).toLocaleString('hy-AM'));
-export const fmtDate = (d) => (d ? d.split('-').reverse().join('.') : '—');
+import { fmtAmd, fmtNumber, fmtDate, fmtDateTime, fmtWithUnit, fmtList, EMPTY } from '../format.js';
+
+export { fmtAmd, fmtDate, fmtDateTime };
+export const fmtNum = fmtNumber;
 
 export function navigate(path) {
   window.location.hash = path;
@@ -68,11 +69,13 @@ export function ScoreChip({ score, threshold }) {
   return <Chip size="small" color={risky ? 'error' : score > 0 ? 'warning' : 'default'} variant={risky ? 'filled' : 'outlined'} label={`${score}${threshold != null ? ` / ${threshold}` : ''}`} />;
 }
 
+/** Բացատրության արժեք. գումար, թիվ (միավորով), Այո/Ոչ, տեքստ. ցուցակը՝ ամեն տարր առանձին տողում, դատարկը՝ «—» */
 export function ValueCell({ item }) {
   if (item.kind === 'amd') return fmtAmd(item.value);
   if (item.kind === 'bool') return item.value ? 'Այո' : 'Ոչ';
-  if (item.kind === 'num') return `${typeof item.value === 'number' ? fmtNum(Math.round(item.value * 100) / 100) : item.value ?? '—'}${item.unit ? ` ${item.unit}` : ''}`;
-  return item.value ?? '—';
+  if (Array.isArray(item.value)) return item.value.length ? <Box component="span" sx={{ whiteSpace: 'pre-line' }}>{fmtList(item.value)}</Box> : EMPTY;
+  if (item.kind === 'num' && typeof item.value === 'number') return fmtWithUnit(item.value, item.unit);
+  return item.value === null || item.value === undefined || item.value === '' ? EMPTY : String(item.value);
 }
 
 export function ValuesTable({ values }) {
@@ -166,7 +169,7 @@ export function Snapshots({ snapshots }) {
   if (!snapshots?.length) return null;
   return (
     <Box sx={{ mt: 1 }}>
-      <Typography variant="caption" color="text.secondary">Արտաքին տվյալներ, որոնց հիման վրա գնահատվել է (snapshot, COM-16).</Typography>
+      <Typography variant="caption" color="text.secondary">Արտաքին տվյալներ, որոնց հիման վրա գնահատվել է (snapshot).</Typography>
       <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 0.5, flexWrap: 'wrap', gap: 1 }}>
         {snapshots.map((s, i) => (
           <Chip key={i} size="small" label={`${SERVICES[s.service]?.short} · ${s.endpoint}`} onClick={() => setOpen(s)} />
@@ -177,7 +180,7 @@ export function Snapshots({ snapshots }) {
         <DialogContent>
           {open && (
             <>
-              <Typography variant="caption" color="text.secondary">{SERVICES[open.service].endpoints[open.endpoint].url} · {new Date(open.at).toLocaleString('hy-AM')}</Typography>
+              <Typography variant="caption" color="text.secondary">{SERVICES[open.service].endpoints[open.endpoint].url} · {fmtDateTime(open.at)}</Typography>
               <Typography variant="subtitle2" sx={{ mt: 1 }}>Հարցում</Typography>
               <JsonView data={open.request} />
               <Typography variant="subtitle2" sx={{ mt: 1 }}>Պատասխան</Typography>

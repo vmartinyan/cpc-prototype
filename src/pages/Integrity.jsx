@@ -9,6 +9,7 @@ import { lk, INTEGRITY_STUDY_STATE } from '../data/epd/classifiers.js';
 import { PageHeader, Section, RuleResults, RiskChip, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, navigate, InfoNote } from '../components/common.jsx';
 import { ConclusionBox, ManualFlagBox, UndefinedVarsBanner, conclusionLabel } from '../components/casework.jsx';
 import { applyFilters, firedIds } from './filters.js';
+import { fmtDateTime } from '../format.js';
 
 export function IntegrityList() {
   const { results, state } = useStore();
@@ -26,8 +27,8 @@ export function IntegrityList() {
   }).sort((a, b) => b.firedCount - a.firedCount);
   return (
     <>
-      <PageHeader title="Բարեվարքության հարցաթերթիկներ" subtitle={`Միայն «${lk('c_wfstate', INTEGRITY_STUDY_STATE)}» (wfstateid ${INTEGRITY_STUDY_STATE}) կարգավիճակ ստացածները (INT-01). ${skipped} հարցաթերթիկ այլ կարգավիճակով ցանկում չի ներառվում։ Կանոնները քաշ չունեն (INT-03)`} />
-      <InfoNote>«Ուսումնասիրության ենթակա» կարգավիճակը (Q-36) նախատիպում համարվում է EPD-ի c_wfstate 60՝ «Ուսումնասիրության փուլ» (Integrity պրոցես)։ Պահանջում է ԿԿՀ-ի հաստատում։</InfoNote>
+      <PageHeader title="Բարեվարքության հարցաթերթիկներ" subtitle={`Միայն «${lk('c_wfstate', INTEGRITY_STUDY_STATE)}» (wfstateid ${INTEGRITY_STUDY_STATE}) կարգավիճակ ստացածները. ${skipped} հարցաթերթիկ այլ կարգավիճակով ցանկում չի ներառվում։ Կանոնները քաշ չունեն`} />
+      <InfoNote>«Ուսումնասիրության ենթակա» կարգավիճակը նախատիպում համարվում է EPD-ի c_wfstate 60՝ «Ուսումնասիրության փուլ» (Integrity պրոցես)։ Պահանջում է ԿԿՀ-ի հաստատում։</InfoNote>
       <UndefinedVarsBanner units={units} getResults={(u) => Object.values(u.results)} />
       <FilterBar filters={filters} setFilters={setFilters} years={[...new Set(units.map((u) => u.year))]} rules={rules} extra={<Stack direction="row" sx={{ flexShrink: 0 }}><ReevaluateButton direction="integrity" keys={rows.map((u) => u.id)} noun="հարցաթերթիկ" onDone={setNotice} /></Stack>} />
       {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
@@ -59,8 +60,8 @@ export function IntegrityDetail({ id }) {
       <PageHeader back={{ to: '/integrity', label: 'Բարեվարքություն' }} title={`${u.profile.firstname} ${u.profile.lastname}`} subtitle={`${u.code} · ${lk('c_integritytype', u.integrity.integritytype)} · ${lk('c_wfstate', u.integrity.wfstateid)} · ${fmtDate(u.integrity.submissiondate)}`} actions={<RiskChip risky={u.risky} />} />
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, lg: 8 }}>
-          <Section title="Ռիսկային նշումներ (INT-04)"><EvaluationNote evaluation={u.evaluation} direction="integrity" keys={[u.id]} /><RuleResults results={u.results} rules={results.rules} /></Section>
-          <Section title="Անձ և կապ հայտարարագրերի հետ (INT-05)">
+          <Section title="Ռիսկային նշումներ"><EvaluationNote evaluation={u.evaluation} direction="integrity" keys={[u.id]} /><RuleResults results={u.results} rules={results.rules} /></Section>
+          <Section title="Անձ և կապ հայտարարագրերի հետ">
             <KV items={[
               ['ՀԾՀ', `${u.profile.ssn} (կենդանի պրոֆիլ՝ originalprofile. profile-ը կլոնն է, Guide 4.2)`],
               ['Հայտարարագրեր', u.declarations.length ? u.declarations.map((d) => `${d.year} (${d.code})`).join(', ') : 'Թեկնածուն հայտարարատու չէ'],
@@ -82,7 +83,7 @@ export function IntegrityDetail({ id }) {
               ['Կարգապահական', yn(L.havedisciplinaryliabilities)], ['Քրեական', yn(L.havecriminalliabilities)], ['Դատվածություն', yn(L.haveconviction)], ['Հանված դատվածություն', yn(L.isconvictionrevoked)],
               ['Քրեական հետապնդման դադարեցում', yn(L.haveunfulfilledterminatedprosecutions)], ['Վարչական', `${yn(L.haveadministrativeliabilities)} (${u.rows('de_integrityliabilityadministrative').length} տող)`], ['Քաղաքացիական գործեր', `${yn(L.havecivilcaseparticipation)} (${u.rows('de_integrityliabilitycivilcaseparticipation').length} տող)`],
             ]} />
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>Կցված ֆայլերը (օր.՝ prosecutiondecisiondocument) տեքստային որոնման չեն ենթարկվում (INT-06)։</Typography>
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>Կցված ֆայլերը (օր.՝ prosecutiondecisiondocument) տեքստային որոնման չեն ենթարկվում։</Typography>
           </Section>
           <Section title="Կանխիկ դրամական միջոցներ">
             <SimpleTable dense rows={u.rows('de_integrityfinancialmeanscash')} columns={[
@@ -127,13 +128,13 @@ function WebSearchSection({ u }) {
     update((st) => ({ webSearches: { ...(st.webSearches || {}), [u.id]: [...((st.webSearches || {})[u.id] || []), entry] } }));
   };
   return (
-    <Section title="Համացանցում գտնված նյութեր (INT-07)" actions={allowed && <Button size="small" variant="outlined" startIcon={<TravelExploreIcon />} onClick={run}>{history.length ? 'Որոնել կրկին' : 'Որոնել համացանցում'}</Button>}>
-      <InfoNote>Ռիսկի կանոն չէ (չափորոշիչ 12)։ Որոնումը կատարվում է միայն մասնագետի պահանջով արտաքին AI ծառայությամբ (Q-35). փոխանցվում են անունը, ազգանունը, հայրանունը, պաշտոնը և աշխատավայրը։ Նախատիպում ծառայությունը mock է, հղումները՝ հորինված։</InfoNote>
+    <Section title="Համացանցում գտնված նյութեր" actions={allowed && <Button size="small" variant="outlined" startIcon={<TravelExploreIcon />} onClick={run}>{history.length ? 'Որոնել կրկին' : 'Որոնել համացանցում'}</Button>}>
+      <InfoNote>Ռիսկի կանոն չէ (չափորոշիչ 12)։ Որոնումը կատարվում է միայն մասնագետի պահանջով արտաքին AI ծառայությամբ. փոխանցվում են անունը, ազգանունը, հայրանունը, պաշտոնը և աշխատավայրը։ Նախատիպում ծառայությունը mock է, հղումները՝ հորինված։</InfoNote>
       {!last && <Typography color="text.secondary">Որոնում դեռ չի կատարվել։</Typography>}
-      {last?.error && <Alert severity="warning" sx={{ mb: 1 }}>{new Date(last.at).toLocaleString('hy-AM')}. {last.error}</Alert>}
+      {last?.error && <Alert severity="warning" sx={{ mb: 1 }}>{fmtDateTime(last.at)}. {last.error}</Alert>}
       {last && !last.error && (
         <>
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>Վերջին որոնում՝ {new Date(last.at).toLocaleString('hy-AM')} · {last.by} · գտնվել է {last.results.length} նյութ</Typography>
+          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>Վերջին որոնում՝ {fmtDateTime(last.at)} · {last.by} · գտնվել է {last.results.length} նյութ</Typography>
           {last.results.length ? (
             <SimpleTable dense rows={last.results.map((r, i) => ({ ...r, id: i }))} columns={[
               { key: 't', label: 'Նյութ', render: (r) => <><Link href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</Link><Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{r.snippet}</Typography></> },
@@ -145,7 +146,7 @@ function WebSearchSection({ u }) {
       )}
       {history.length > 1 && (
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
-          Նախորդ որոնումներ՝ {history.slice(0, -1).map((h) => `${new Date(h.at).toLocaleString('hy-AM')} (${h.by}, ${h.error ? 'ծառայությունն անհասանելի էր' : `${h.results.length} նյութ`})`).join('; ')}
+          Նախորդ որոնումներ՝ {history.slice(0, -1).map((h) => `${fmtDateTime(h.at)} (${h.by}, ${h.error ? 'ծառայությունն անհասանելի էր' : `${h.results.length} նյութ`})`).join('; ')}
         </Typography>
       )}
     </Section>

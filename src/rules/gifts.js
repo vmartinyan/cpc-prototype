@@ -4,6 +4,7 @@
  * ըստ տարվա) հաշվարկվում են նույն ստացողի (originalprofile) բոլոր ձևաթղթերով (GIF-01)։
  */
 import { v } from './common.js';
+import { fmtDate } from '../format.js';
 import { civilKinshipOf, civilKinList } from './declarations.js';
 import { NotApplicable } from '../engine/expression.js';
 import { lk } from '../data/epd/classifiers.js';
@@ -70,7 +71,7 @@ export const contractsDetail = (g, env) => {
   const list = contractsInWindow(g, env);
   return {
     title: years === null ? 'Ստացողի 5 մլն դրամից ավել պայմանագրեր (տարիների քանակը սահմանված չէ)' : `Ստացողի 5 մլն դրամից ավել պայմանագրեր (${g.year - years}–${g.year} թթ. հայտարարագրեր)`,
-    values: list.length ? list.map((c) => v.amd(`${c.counterpartname} — ${c.contractholder || '—'} (${c.declYear} թ. հայտարարագիր, կնքված ${c.contractsigndate})`, Number(c.cost))) : [v.text('Պայմանագրեր', 'Միջակայքում հայտարարագրեր կամ պայմանագրեր չկան')],
+    values: list.length ? list.map((c) => v.amd(`${c.counterpartname} — ${c.contractholder || '—'} (${c.declYear} թ. հայտարարագիր, կնքված ${fmtDate(c.contractsigndate)})`, Number(c.cost))) : [v.text('Պայմանագրեր', 'Միջակայքում հայտարարագրեր կամ պայմանագրեր չկան')],
   };
 };
 /**

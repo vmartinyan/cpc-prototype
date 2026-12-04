@@ -1178,7 +1178,7 @@ test('INT-R2: full-line position comparison ignores punctuation; both sides filt
   assert.equal(r.status, 'fired');
   // միայն իրական անհամապատասխանությունը. տեղակալի պաշտոնը (04.2019–02.2024) հարցաթերթիկում բաց է թողնված
   const missing = r.details.find((d) => /Ցուցակների համադրում/.test(d.title)).values[0].value;
-  assert.equal(missing, 'Քաղաքաշինության կոմիտե — Վարչության պետի տեղակալ (04.2019–02.2024)');
+  assert.deepEqual(missing, ['Քաղաքաշինության կոմիտե — Վարչության պետի տեղակալ (04.2019–02.2024)']);
   assert.equal(R.integrity.find((u) => u.code === 'IQ-205').results['INT-R2'].status, 'not_fired');
 });
 
@@ -1188,7 +1188,7 @@ test('INT-R3: questionnaire relatives match declaration relatives by name+surnam
   assert.equal(r.status, 'fired');
   // «Արթուր Կարենի Վարդանյան» (հայրանունով) համընկնում է հայտարարագրի «Արթուր Վարդանյան»-ի հետ. բացակայում է միայն «Կարինե Մելիքյան»-ը
   const missing = r.details.find((d) => /Ցուցակների համադրում/.test(d.title)).values[0].value;
-  assert.equal(missing, 'Կարինե Մելիքյան');
+  assert.deepEqual(missing, ['Կարինե Մելիքյան']);
 });
 
 test('INT-R4: only questionnaire party memberships active in the compared declaration years are compared', () => {

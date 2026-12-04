@@ -31,12 +31,12 @@ export function PartiesList() {
   }).sort((a, b) => b.firedCount - a.firedCount || b.total - a.total);
   return (
     <>
-      <PageHeader title="Կուսակցությունների հաշվետվություններ" subtitle="Բաժին 5-ը նախնական է։ Վերլուծվում են ֆիզիկական անձինք (կանոններ 1, 6) և հաշվետվությունը. ռիսկային է կուսակցությունը, որի ցանկում կա ռիսկային ֆիզիկական անձ կամ որի հաշվետվության վրա աշխատել է կանոն (PAR-04)" />
-      <InfoNote>Հաշվետվության մակարդակում իրականացված են կանոններ 5, 7 և 8-ը։ Հաշվետվության մակարդակի կանոն կարելի է ավելացնել կառուցիչով (COM-01)։ Ֆիզիկական անձանց բոլոր կանոնները (1, 2, 3, 4, 6) իրականացված են, կանոն 3-ը՝ մասնակի (առանց գույքի)։ </InfoNote>
+      <PageHeader title="Կուսակցությունների հաշվետվություններ" subtitle="Բաժին 5-ը նախնական է։ Վերլուծվում են ֆիզիկական անձինք (կանոններ 1, 6) և հաշվետվությունը. ռիսկային է կուսակցությունը, որի ցանկում կա ռիսկային ֆիզիկական անձ կամ որի հաշվետվության վրա աշխատել է կանոն" />
+      <InfoNote>Հաշվետվության մակարդակում իրականացված են կանոններ 5, 7 և 8-ը։ Հաշվետվության մակարդակի կանոն կարելի է ավելացնել կառուցիչով։ Ֆիզիկական անձանց բոլոր կանոնները (1, 2, 3, 4, 6) իրականացված են, կանոն 3-ը՝ մասնակի (առանց գույքի)։ </InfoNote>
       <Stack direction="row" spacing={1.5} sx={{ mb: 2 }}>
         <TextField size="small" select label="Տեսք" value={view} onChange={(e) => setView(e.target.value)} sx={{ minWidth: 220 }}>
           <MenuItem value="parties">Կուսակցություններ</MenuItem>
-          <MenuItem value="persons">Ֆիզիկական անձինք (PAR-02)</MenuItem>
+          <MenuItem value="persons">Ֆիզիկական անձինք</MenuItem>
         </TextField>
         {view === 'parties' && (
           <TextField size="small" select label="Տարի" value={year} onChange={(e) => setYear(e.target.value)} sx={{ minWidth: 120 }}>
@@ -147,7 +147,7 @@ export function PartyPersonDetail({ id }) {
       {p.declarantProfile && <InfoNote>Անձը EPD-ում հայտարարատու է ({p.declarantProfile.firstname} {p.declarantProfile.lastname})։ {p.declaration ? `Կանոն 2-ը համեմատում է վճարումները ${p.declaration.code} հայտարարագրի ընթացիկ տարեկան ծախսի հետ։` : `${p.year} թ. տարեկան հայտարարագիր չկա, կանոն 2-ը չի կիրառվում։`}</InfoNote>}
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, lg: 8 }}>
-          <Section title="Ռիսկային նշումներ (PAR-05)"><EvaluationNote evaluation={p.evaluation} direction="parties" keys={[partyKey('p', p.id)]} /><RuleResults results={p.results} rules={results.rules} /></Section>
+          <Section title="Ռիսկային նշումներ"><EvaluationNote evaluation={p.evaluation} direction="parties" keys={[partyKey('p', p.id)]} /><RuleResults results={p.results} rules={results.rules} /></Section>
           <Section title={`Վճարումներ (${p.payments.length}) — ${fmtAmd(p.total)}`}>
             <SimpleTable dense rows={p.payments.map((x, i) => ({ ...x, id: i }))} columns={[
               { key: 'partyName', label: 'Կուսակցություն' },

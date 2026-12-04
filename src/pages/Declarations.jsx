@@ -23,6 +23,7 @@ import { ChangeNotice } from '../components/Reevaluation.jsx';
 import { applyFilters, firedIds } from './filters.js';
 import { buildXlsx, downloadXlsx } from '../data/xlsxWriter.js';
 import { MANUAL_RULES } from '../rules/catalog.js';
+import { fmtDateTime, fmtDay } from '../format.js';
 
 const allScopeResults = (u) => (u.scopes || []).flatMap((s) => Object.values(s.results || {}));
 const unitFired = (u) => [...new Set((u.scopes || []).flatMap((s) => firedIds(s.results)))];
@@ -70,7 +71,7 @@ export function DeclarationsList() {
     <>
       <PageHeader
         title="Տարեկան հայտարարագրեր"
-        subtitle={`Տարեկան հայտարարագրեր EPD-ից՝ բոլոր կարգավիճակներով (ընթացիկ տարբերակ, DEC-06). բովանդակային կանոններով գնահատվում են հրապարակված տարեկան հայտարարագրերը, մնացածը՝ միայն տույժերի կանոններով (DEC-R3, DEC-R4). համախառն միավորի շեմ՝ ${threshold ?? '—'} (DEC-04)`}
+        subtitle={`Տարեկան հայտարարագրեր EPD-ից՝ բոլոր կարգավիճակներով (ընթացիկ տարբերակ). բովանդակային կանոններով գնահատվում են հրապարակված տարեկան հայտարարագրերը, մնացածը՝ միայն տույժերի կանոններով (DEC-R3, DEC-R4). համախառն միավորի շեմ՝ ${threshold ?? '—'}`}
       />
       <UndefinedVarsBanner units={units} getResults={allScopeResults} />
       {weightTotal !== WEIGHT_TOTAL && (
@@ -110,7 +111,7 @@ export function DeclarationsList() {
             { key: 'risk', label: 'Ռիսկային', render: (u) => (
               <>
                 <RiskChip risky={u.risky} label={u.risky ? 'Այո' : 'Ոչ'} />
-                {u.evaluation && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25 }}>գնահատվել է {new Date(u.evaluation.at).toLocaleDateString('hy-AM')}</Typography>}
+                {u.evaluation && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25 }}>գնահատվել է {fmtDay(u.evaluation.at)}</Typography>}
               </>
             ) },
             { key: 'c', label: 'Եզրակացություն', render: (u) => <Typography variant="caption">{conclusionLabel(state, 'declarations', u.id)}</Typography> },
@@ -159,7 +160,7 @@ function exportList(rows, state, filters) {
   const filterText = [`տարի ${filters.year}`, filters.q && `որոնում «${filters.q}»`, filters.risk && { risky: 'ռիսկային', flagged: 'առնվազն մեկ նշում', clean: 'առանց նշման' }[filters.risk], filters.rule.length && `կանոններ ${filters.rule.join(', ')}`].filter(Boolean).join(', ');
   downloadXlsx(`tarekan-haytararagrer-${filters.year}-${new Date().toISOString().slice(0, 10)}.xlsx`, buildXlsx([
     { name: 'Հայտարարագրեր', freezeHeader: true, columns, rows: data },
-    { name: 'Ֆիլտրեր', columns: [{ header: 'Պարամետր', width: 22 }, { header: 'Արժեք', width: 60, style: 'wrap' }], rows: [['Ֆիլտրեր', filterText], ['Տողեր', rows.length], ['Արտահանվել է', new Date().toLocaleString('hy-AM')]] },
+    { name: 'Ֆիլտրեր', columns: [{ header: 'Պարամետր', width: 22 }, { header: 'Արժեք', width: 60, style: 'wrap' }], rows: [['Ֆիլտրեր', filterText], ['Տողեր', rows.length], ['Արտահանվել է', fmtDateTime(new Date().toISOString())]] },
   ]));
 }
 
@@ -233,7 +234,7 @@ function EvaluationNote({ u }) {
   const { state, reevaluate } = useStore();
   const allowed = can(state.roles, 'correct') || can(state.roles, 'edit_rules');
   if (!u.evaluation) return null;
-  const when = `Գնահատվել է ${new Date(u.evaluation.at).toLocaleString('hy-AM')}${u.evaluation.by ? ` · ${u.evaluation.by}` : ''}`;
+  const when = `Գնահատվել է ${fmtDateTime(u.evaluation.at)}${u.evaluation.by ? ` · ${u.evaluation.by}` : ''}`;
   // «Հայտարարագիր չկա (տույժ)» տողը առանձին չի վերագնահատվում (միայն գիշերային և խմբային վերագնահատմամբ)
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1 }}>
@@ -276,7 +277,7 @@ function ScoreSummary({ u, rules }) {
   return (
     <Section title="Համախառն միավոր" actions={<ScoreChip score={u.score} threshold={u.threshold} />}>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-        DEC-04. միավորը կազմվում է բոլոր հաշվարկներում ({u.scopes.map((s) => s.label).join('; ')}) աշխատած ցուցանիշների քաշերից. յուրաքանչյուր ցուցանիշ հաշվվում է մեկ անգամ, անկախ նրանից, թե քանի հաշվարկում է աշխատել։ Ռիսկային է, եթե միավորը ≥ {u.threshold ?? '—'}։
+        միավորը կազմվում է բոլոր հաշվարկներում ({u.scopes.map((s) => s.label).join('; ')}) աշխատած ցուցանիշների քաշերից. յուրաքանչյուր ցուցանիշ հաշվվում է մեկ անգամ, անկախ նրանից, թե քանի հաշվարկում է աշխատել։ Ռիսկային է, եթե միավորը ≥ {u.threshold ?? '—'}։
       </Typography>
       {!u.indicators?.length ? <Typography color="text.secondary">Ռիսկային ցուցանիշներ չկան։</Typography> : (
         <SimpleTable dense rows={u.indicators.map((x) => ({ ...x, id: x.ruleId }))} columns={[
@@ -291,7 +292,7 @@ function ScoreSummary({ u, rules }) {
 
 function BeforeAfter({ u }) {
   return (
-    <Section title="Ճշգրտումից առաջ և հետո (DEC-10)" actions={<Typography variant="body2">Համախառն միավոր՝ <b>{u.original.score} → {u.score}</b></Typography>}>
+    <Section title="Ճշգրտումից առաջ և հետո" actions={<Typography variant="body2">Համախառն միավոր՝ <b>{u.original.score} → {u.score}</b></Typography>}>
       <SimpleTable dense rows={u.scopes.map((s, i) => ({ id: s.key, s, o: u.original.scopes[i] }))} columns={[
         { key: 'l', label: 'Հաշվարկ', render: (r) => r.s.label },
         { key: 'm0', label: 'ՄԱԾ առաջ', align: 'right', render: (r) => fmtAmd(r.o.exp.monthly) },
@@ -314,7 +315,7 @@ function ExpenseTab({ u }) {
         {changed.length
           ? <>Բանաձևը փոխված է մասնագետի կողմից («Փոփոխականներ → Բարդ փոփոխականներ»)՝ ԸՏԾ = {readableFormula(f.expense_annual)}; ՄԱԾ = {readableFormula(f.expense_monthly)}։ </>
           : 'Բանաձևը (SRS 4.1). Ծ = Դս + Ե − Գ − Դվ;  ԸՏԾ = Ծ + (Փս − Փվ) − Հծ;  ՄԱԾ = ԸՏԾ / 12։ '}
-        Ներառվում են միայն հաստատված տողերը (DEC-06), արտարժույթը փոխարկվում է տողի հետ պահված փոխարժեքով (DEC-11)։
+        Ներառվում են միայն հաստատված տողերը, արտարժույթը փոխարկվում է տողի հետ պահված փոխարժեքով։
         «Ե»-ի կազմի վերաբերյալ տես հարցերի ցանկը (docs/QUESTIONS.md)։
       </InfoNote>
       <Section>
@@ -330,8 +331,8 @@ function ExpenseTab({ u }) {
               ))}
               <TableRow><TableCell>Անձանց թիվ</TableCell>{u.scopes.map((s) => <TableCell key={s.key} align="right">{s.persons}</TableCell>)}</TableRow>
               {u.scopes.some((s) => s.exp.manualAlienations || s.exp.manualAcquisitions) && <>
-                <TableRow><TableCell sx={{ color: 'info.main' }}>այդ թվում Ե-ում՝ մասնագետի ավելացրած օտարումներ (DEC-10)</TableCell>{u.scopes.map((s) => <TableCell key={s.key} align="right" sx={{ color: 'info.main' }}>{fmtAmd(s.exp.manualAlienations)}</TableCell>)}</TableRow>
-                <TableRow><TableCell sx={{ color: 'info.main' }}>այդ թվում Գ-ում՝ մասնագետի ավելացրած ձեռքբերումներ (DEC-10)</TableCell>{u.scopes.map((s) => <TableCell key={s.key} align="right" sx={{ color: 'info.main' }}>{fmtAmd(s.exp.manualAcquisitions)}</TableCell>)}</TableRow>
+                <TableRow><TableCell sx={{ color: 'info.main' }}>այդ թվում Ե-ում՝ մասնագետի ավելացրած օտարումներ</TableCell>{u.scopes.map((s) => <TableCell key={s.key} align="right" sx={{ color: 'info.main' }}>{fmtAmd(s.exp.manualAlienations)}</TableCell>)}</TableRow>
+                <TableRow><TableCell sx={{ color: 'info.main' }}>այդ թվում Գ-ում՝ մասնագետի ավելացրած ձեռքբերումներ</TableCell>{u.scopes.map((s) => <TableCell key={s.key} align="right" sx={{ color: 'info.main' }}>{fmtAmd(s.exp.manualAcquisitions)}</TableCell>)}</TableRow>
               </>}
               <TableRow><TableCell sx={{ color: 'text.secondary' }}>Տեղեկատվական. օտարված գույքի գումար (եկամուտների մեջ պետք է լինի հայտարարագրված)</TableCell>{u.scopes.map((s) => <TableCell key={s.key} align="right" sx={{ color: 'text.secondary' }}>{fmtAmd(s.exp.alienations)}</TableCell>)}</TableRow>
             </TableBody>
@@ -421,7 +422,7 @@ function DataTab({ u }) {
             <Typography variant="body2" sx={{ color: isCorr ? 'info.main' : undefined, fontWeight: isCorr ? 600 : undefined }}>{fmtNum(val)} {cur}</Typography>
             {cur !== 'AMD' && <Typography variant="caption" color="text.secondary">× {rate} ({fmtDate(r[`${c.f}_timestamp`]?.slice(0, 10))}) = {fmtAmd(val * rate)}</Typography>}
           </Box>
-          {allowed && c.editable && r.status !== 2 && <Tooltip title="Ճշգրտել (DEC-10)"><IconButton size="small" onClick={() => setEdit({ r, c, key, value: val, table: r._table, declInstance: r._decl.instanceid })}><EditOutlinedIcon fontSize="inherit" /></IconButton></Tooltip>}
+          {allowed && c.editable && r.status !== 2 && <Tooltip title="Ճշգրտել"><IconButton size="small" onClick={() => setEdit({ r, c, key, value: val, table: r._table, declInstance: r._decl.instanceid })}><EditOutlinedIcon fontSize="inherit" /></IconButton></Tooltip>}
         </Stack>
       );
     }
@@ -452,8 +453,8 @@ function DataTab({ u }) {
   return (
     <>
       <InfoNote>
-        DEC-07. տվյալները կարդացվում են EPD-ից (միայն կարդալու, NFR-04)՝ ընթացիկ տարբերակով (de_declarationpublisheditem), բաժիններով և մանրամասն տողերով։ Սյուների անունները՝ ինչպես EPD-ում։
-        DEC-10. տեխնիկական վրիպման դեպքում մասնագետը կարող է ճշգրտել գումարը. ճշգրտված արժեքը պահվում է մոդուլում, EPD-ի սկզբնական արժեքը պահպանվում է։ Ճշգրտումներից հետո սեղմեք «Վերագնահատել»՝ հայտարարագրի արդյունքը թարմացնելու համար։ Մերժված տողերը (status = 2) վերլուծության մեջ չեն ներառվում (DEC-06)։
+        տվյալները կարդացվում են EPD-ից (միայն կարդալու)՝ ընթացիկ տարբերակով (de_declarationpublisheditem), բաժիններով և մանրամասն տողերով։ Սյուների անունները՝ ինչպես EPD-ում։
+        տեխնիկական վրիպման դեպքում մասնագետը կարող է ճշգրտել գումարը. ճշգրտված արժեքը պահվում է մոդուլում, EPD-ի սկզբնական արժեքը պահպանվում է։ Ճշգրտումներից հետո սեղմեք «Վերագնահատել»՝ հայտարարագրի արդյունքը թարմացնելու համար։ Մերժված տողերը (status = 2) վերլուծության մեջ չեն ներառվում։
       </InfoNote>
       {canReevaluate && (
         <Alert
@@ -463,7 +464,7 @@ function DataTab({ u }) {
         >
           {u.correctionsChanged
             ? 'Ճշգրտումները փոխվել են վերջին գնահատումից հետո։ Սեղմեք «Վերագնահատել»՝ այս հայտարարագիրը ճշգրտված արժեքներով վերագնահատելու համար։'
-            : `Վերջին գնահատումը ներառում է ընթացիկ ճշգրտումները${u.evaluation ? ` (գնահատվել է ${new Date(u.evaluation.at).toLocaleString('hy-AM')})` : ''}։`}
+            : `Վերջին գնահատումը ներառում է ընթացիկ ճշգրտումները${u.evaluation ? ` (գնահատվել է ${fmtDateTime(u.evaluation.at)})` : ''}։`}
         </Alert>
       )}
       <Section title="Ընդհանուր տվյալներ">
@@ -546,14 +547,14 @@ function ManualItemsSection({ u, kind }) {
   const amountOk = edit && /^\d+(\.\d+)?$/.test(String(edit.form.amount).trim()) && Number(edit.form.amount) > 0;
   return (
     <Section title={ITEM_KIND[kind].title} actions={allowed && <Button size="small" variant="outlined" startIcon={<AddIcon />} onClick={() => setEdit({ key: null, form: { owner: owners[0].value, name: '', amount: '', description: '' } })}>Ավելացնել</Button>}>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{ITEM_KIND[kind].note} Տողը մտնում է նշված անձի առանձին հաշվարկի և ընտանիքի ընդհանուր կազմի մեջ (DEC-10). փոփոխությունից հետո սեղմեք «Վերագնահատել»։</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{ITEM_KIND[kind].note} Տողը մտնում է նշված անձի առանձին հաշվարկի և ընտանիքի ընդհանուր կազմի մեջ. փոփոխությունից հետո սեղմեք «Վերագնահատել»։</Typography>
       {!items.length ? <Typography variant="body2" color="text.secondary">Չկան։</Typography> : (
         <SimpleTable dense rows={items.map((it) => ({ ...it, id: it.key }))} columns={[
           { key: 'owner', label: 'Անձ', render: (it) => owners.find((o) => o.value === ownerKey(it))?.label || profileName(it.profile) },
           { key: 'name', label: 'Անվանում', render: (it) => it.name },
           { key: 'amount', label: 'Գումար', align: 'right', render: (it) => fmtAmd(it.amount) },
           { key: 'desc', label: 'Նկարագրություն', render: (it) => <Typography variant="body2" sx={{ maxWidth: 360 }}>{it.description || '—'}</Typography> },
-          { key: 'by', label: 'Ավելացրել է', render: (it) => <Typography variant="caption" color="text.secondary">{it._by || '—'}{it._at ? ` · ${new Date(it._at).toLocaleDateString('hy-AM')}` : ''}</Typography> },
+          { key: 'by', label: 'Ավելացրել է', render: (it) => <Typography variant="caption" color="text.secondary">{it._by || '—'}{it._at ? ` · ${fmtDay(it._at)}` : ''}</Typography> },
           ...(allowed ? [{ key: 'act', label: '', render: (it) => (
             <Stack direction="row">
               <Tooltip title="Խմբագրել"><IconButton size="small" onClick={() => setEdit({ key: it.key, form: { owner: ownerKey(it), name: it.name, amount: String(it.amount), description: it.description || '' } })}><EditOutlinedIcon fontSize="small" /></IconButton></Tooltip>
@@ -598,7 +599,7 @@ function CorrectionDialog({ edit, onClose, onSave, onRevert }) {
   return (
     <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle sx={{ pr: 6 }}>
-        Ճշգրտում (DEC-10)
+        Ճշգրտում
         <IconButton aria-label="Փակել" onClick={onClose} sx={{ position: 'absolute', right: 8, top: 8 }}><CloseIcon /></IconButton>
       </DialogTitle>
       <DialogContent>

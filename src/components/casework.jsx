@@ -4,6 +4,7 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { useStore, can, newId, ROLES, actorName } from '../engine/store.js';
 import { manualMaxWeight } from '../engine/evaluator.js';
 import { Section, navigate } from './common.jsx';
+import { fmtDateTime, fmtDay } from '../format.js';
 
 /**
  * Մասնագետի աշխատանքի կարգավիճակ (տեղեկատվական. միավորի և ռիսկայնության վրա չի ազդում)։
@@ -29,7 +30,7 @@ export function ConclusionBox({ direction, unitId }) {
     <Section title="Մասնագետի եզրակացություն">
       {existing && (
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
-          Վերջին գրառում՝ {new Date(existing.at).toLocaleString('hy-AM')} ({ROLES[existing.by] || existing.by})
+          Վերջին գրառում՝ {fmtDateTime(existing.at)} ({ROLES[existing.by] || existing.by})
         </Typography>
       )}
       <Stack spacing={1.5}>
@@ -46,7 +47,7 @@ export function ConclusionBox({ direction, unitId }) {
           })}>
             Պահպանել
           </Button>
-          {!allowed && <Typography variant="caption" color="text.secondary" sx={{ ml: 2 }}>Եզրակացություն գրանցում է վերլուծաբանը (NFR-02)</Typography>}
+          {!allowed && <Typography variant="caption" color="text.secondary" sx={{ ml: 2 }}>Եզրակացություն գրանցում է վերլուծաբանը</Typography>}
         </Box>
       </Stack>
     </Section>
@@ -69,10 +70,10 @@ export function ManualFlagBox({ direction, unitId }) {
   const canAddMore = !isDecl || !flags.length;
   const canAdd = allowed && note.trim() && canAddMore;
   return (
-    <Section title={isDecl ? 'Ձեռքով ռիսկային նշում (DEC-R7)' : 'Ձեռքով ռիսկային նշում (COM-20)'}>
+    <Section title={isDecl ? 'Ձեռքով ռիսկային նշում (DEC-R7)' : 'Ձեռքով ռիսկային նշում'}>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
         {isDecl
-          ? `Նշման քաշը (մինչև ${maxW}) գումարվում է հայտարարագրի համախառն միավորին (չափորոշիչ 7, DEC-04)։ Մեկ նշում հայտարարագրի համար։`
+          ? `Նշման քաշը (մինչև ${maxW}) գումարվում է հայտարարագրի համախառն միավորին (չափորոշիչ 7)։ Մեկ նշում հայտարարագրի համար։`
           : 'Առանց քաշի. փաստաթուղթը դառնում է ռիսկային։'}
       </Typography>
       {flags.map((f) => (
@@ -80,7 +81,7 @@ export function ManualFlagBox({ direction, unitId }) {
           <Tooltip title="Հեռացնել"><IconButton size="small" onClick={() => update((s) => ({ manualFlags: s.manualFlags.filter((x) => x.id !== f.id) }))}><DeleteOutlineIcon fontSize="small" /></IconButton></Tooltip>
         )}>
           {isDecl && <Chip size="small" label={`քաշ ${Math.min(Number(f.weight) || 0, maxW)}`} sx={{ mr: 1 }} />}
-          {f.note} <Typography component="span" variant="caption" color="text.secondary">({new Date(f.at).toLocaleDateString('hy-AM')})</Typography>
+          {f.note} <Typography component="span" variant="caption" color="text.secondary">({fmtDay(f.at)})</Typography>
         </Alert>
       ))}
       {isDecl && flags.length > 1 && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>Նախկինում դրված մի քանի նշում. հաշվարկում կիրառվում է ամենամեծ քաշը (մեկ անգամ)։</Typography>}
@@ -94,7 +95,7 @@ export function ManualFlagBox({ direction, unitId }) {
           }}>Ավելացնել նշում</Button>
         </Stack>
       )}
-      {!allowed && <Typography variant="caption" color="text.secondary">Ձեռքով նշում դնում է վերլուծաբանը (NFR-02)</Typography>}
+      {!allowed && <Typography variant="caption" color="text.secondary">Ձեռքով նշում դնում է վերլուծաբանը</Typography>}
     </Section>
   );
 }

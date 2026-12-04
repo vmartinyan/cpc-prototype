@@ -46,4 +46,4 @@ export function samePersonName(a, b) {
   return ta && ta === tb;
 }
 
-export const fmtAmd = (n) => (n === null || n === undefined || Number.isNaN(n) ? '—' : `${Math.round(n).toLocaleString('hy-AM')} ֏`);
+export { fmtAmd } from '../format.js';

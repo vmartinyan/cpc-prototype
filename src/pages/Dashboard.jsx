@@ -85,7 +85,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHeader title="Վահանակ" subtitle="Ռիսկային փաստաթղթերի քանակ, բաշխում ըստ մակարդակների և ժամանակահատվածների (COM-21)" />
+      <PageHeader title="Վահանակ" subtitle="Ռիսկային փաստաթղթերի քանակ, բաշխում ըստ մակարդակների և ժամանակահատվածների" />
       {notEval > 0 && (
         <Alert severity="warning" sx={{ mb: 2 }} action={<Button color="inherit" size="small" onClick={() => navigate('/variables')}>Փոփոխականներ</Button>}>
           Որոշ կանոններ չեն գնահատվել ({notEval} արդյունք). փոփոխականի արժեքը սահմանված չէ, արտաքին աղբյուրն անհասանելի է կամ անհրաժեշտ տվյալները չկան։ Պատճառը նշված է կանոնի արդյունքում։
@@ -103,7 +103,7 @@ export default function Dashboard() {
         <Grid size={{ xs: 12, md: 6 }}><BarChart title="Ռիսկային փաստաթղթեր՝ ըստ տարվա" data={byYear} /></Grid>
         <Grid size={{ xs: 12, md: 6 }}><BarChart title="Ամենահաճախ աշխատած կանոններ" data={topRules} unitLabel="Աշխատել է" /></Grid>
       </Grid>
-      <Typography variant="caption" color="text.secondary">Հայտարարագրերի բաշխումը ցույց է տրված համախառն միավորի միջակայքերով. ռիսկային է համարվում շեմին (60) հասնող կամ այն գերազանցող միավորը (DEC-04)։</Typography>
+      <Typography variant="caption" color="text.secondary">Հայտարարագրերի բաշխումը ցույց է տրված համախառն միավորի միջակայքերով. ռիսկային է համարվում շեմին (60) հասնող կամ այն գերազանցող միավորը։</Typography>
     </>
   );
 }

@@ -10,6 +10,7 @@
  * Կանոնները քաշ չունեն (PAR-03)։
  */
 import { v } from './common.js';
+import { fmtAmd, fmtDate, fmtNumber, fmtPercent } from '../format.js';
 import { civilKinshipOf } from './declarations.js';
 import { ANALYZED_STATES } from '../data/epd/classifiers.js';
 import { readableFormula } from '../engine/annualExpense.js';
@@ -56,7 +57,7 @@ export function paymentsDetail(p) {
   const sum = (key) => { const o = {}; for (const pay of p.payments) o[pay[key]] = (o[pay[key]] || 0) + pay.amount; return Object.entries(o); };
   return {
     title: 'Վճարումներ (միավորված ըստ identitydocumentnumber-ի, իսկ դրա բացակայության դեպքում՝ անուն-ազգանվան)',
-    values: [...sum('label').map(([k, s]) => v.amd(k, s)), v.text('Ըստ կուսակցությունների', sum('partyName').map(([k, s]) => `${k}՝ ${Math.round(s).toLocaleString('hy-AM')} ֏`).join('; '))],
+    values: [...sum('label').map(([k, s]) => v.amd(k, s)), v.text('Ըստ կուսակցությունների', sum('partyName').map(([k, s]) => `${k}՝ ${fmtAmd(s)}`))],
   };
 }
 
@@ -70,8 +71,8 @@ export function bprDetail(p, x) {
     values: [
       v.text('identitydocumentnumber', p.identifier),
       v.text('Որոնման արդյունք', b.foundBy === 'psn' ? 'Գտնվել է ՀԾՀ-ով (search_by_psn)' : 'Գտնվել է փաստաթղթի համարով (search_by_doc_num)'),
-      v.text('Լրացված անուն (EPD)', p.names.join('; ')),
-      v.text('ԲՊՌ. անուն, ազգանուն, հայրանուն', `${b.firstName} ${b.lastName} ${b.patronymic}`),
+      v.text('Լրացված անուն (EPD)', p.names),
+      v.text('ԲՊՌ. անուն, ազգանուն, հայրանուն', [b.firstName, b.lastName, b.patronymic].filter(Boolean).join(' ') || '—'),
     ],
   };
 }
@@ -124,12 +125,12 @@ export function realEstateUse(r, env) {
     return { row, computable: true, market, paid, gap, donation, reported: Number(row.nonmonetaryincome) || 0, daysInYear };
   });
 }
-const fmt = (x) => `${Math.round(x).toLocaleString('hy-AM')} ֏`;
+const fmt = fmtAmd;
 /** Կանոն 7-ի հաշվարկի մանրամասները՝ ըստ տողերի */
 export function realEstateUseDetail(r, env) {
   const list = realEstateUse(r, env);
   return {
-    title: `Անշարժ գույքի օգտագործում (2.4)՝ ${env.variable('party_realestate_pct')}% կադաստրային արժեքից, շեղման շեմ ${env.variable('party_rent_deviation')}%`,
+    title: `Անշարժ գույքի օգտագործում (2.4)՝ ${fmtPercent(env.variable('party_realestate_pct'))} կադաստրային արժեքից, շեղման շեմ ${fmtPercent(env.variable('party_rent_deviation'))}`,
     values: list.length ? list.map((x) => v.text(
       `${x.row.cadastralnumber || '—'}, ${x.row.renterfullname || '—'}`,
       x.computable
@@ -202,7 +203,7 @@ function familyOverYears(p, x, env, n) {
   const missing = rows.filter((r) => r.need === null).map((r) => r.year);
   return { years: rows, income: rows.reduce((s, r) => s + r.income, 0), need: missing.length ? null : rows.reduce((s, r) => s + r.need, 0), missing };
 }
-const fmtD = (x) => `${Math.round(x).toLocaleString('hy-AM')} ֏`;
+const fmtD = fmtAmd;
 /** Կանոն 3-ի հաշվարկը՝ ըստ տարիների */
 export const familyPeriodDetail = (p, x, env) => familyDetail(familyPeriod(p, x, env));
 /** Կանոն 4-ի հաշվարկը (հաշվետու տարի) */
@@ -257,19 +258,19 @@ export function prohibitedReturns(r, env) {
     return { row, amount, returned, late, violation: returned < amount || !row.returndate || late > days };
   });
 }
-const fmtR = (x) => `${Math.round(x).toLocaleString('hy-AM')} ֏`;
+const fmtR = fmtAmd;
 export function excessReturnsDetail(r, env) {
   const list = excessReturns(r, env);
   return {
-    title: `Գերազանցում ըստ կուսակցության (> ${fmtR(env.variable('party_max_donation'))}) և վերադարձ ${env.variable('party_return_days_excess')} օրում`,
-    values: list.length ? list.map((x) => v.text(x.person.names[0], `այս կուսակցությանը ${fmtR(x.total)}, գերազանցում ${fmtR(x.excess)} (${x.crossedOn}-ից), ժամկետ ${x.deadline}, ժամկետում վերադարձված ${fmtR(x.returnedInTime)}${x.violation ? ' — խախտում' : ''}`)) : [v.text('Գերազանցում', 'Չկա')],
+    title: `Գերազանցում ըստ կուսակցության (> ${fmtR(env.variable('party_max_donation'))}) և վերադարձ ${fmtNumber(env.variable('party_return_days_excess'))} օրում`,
+    values: list.length ? list.map((x) => v.text(x.person.names[0], `այս կուսակցությանը ${fmtR(x.total)}, գերազանցում ${fmtR(x.excess)} (${fmtDate(x.crossedOn)}-ից), ժամկետ ${fmtDate(x.deadline)}, ժամկետում վերադարձված ${fmtR(x.returnedInTime)}${x.violation ? ' — խախտում' : ''}`)) : [v.text('Գերազանցում', 'Չկա')],
   };
 }
 export function prohibitedReturnsDetail(r, env) {
   const list = prohibitedReturns(r, env);
   return {
-    title: `Չթույլատրված աղբյուրներ (1.2). վերադարձ ${env.variable('party_return_days_prohibited')} օրում`,
-    values: list.length ? list.map((x) => v.text(x.row.fullname || '—', `${fmtR(x.amount)} (${x.row.date}), վերադարձված ${fmtR(x.returned)}${x.row.returndate ? ` (${x.row.returndate}, ${x.late} օր)` : ''}${x.violation ? ' — խախտում' : ''}`)) : [v.text('1.2', 'Տողեր չկան')],
+    title: `Չթույլատրված աղբյուրներ (1.2). վերադարձ ${fmtNumber(env.variable('party_return_days_prohibited'))} օրում`,
+    values: list.length ? list.map((x) => v.text(x.row.fullname || '—', `${fmtR(x.amount)} (${fmtDate(x.row.date)}), վերադարձված ${fmtR(x.returned)}${x.row.returndate ? ` (${fmtDate(x.row.returndate)}, ${x.late} օր)` : ''}${x.violation ? ' — խախտում' : ''}`)) : [v.text('1.2', 'Տողեր չկան')],
   };
 }
 export const noncompliantDetail = (r) => ({

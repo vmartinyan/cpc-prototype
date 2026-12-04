@@ -10,6 +10,7 @@ import { PageHeader, Section, RuleResults, RiskChip, SimpleTable, FilterBar, EMP
 import { ConclusionBox, ManualFlagBox, UndefinedVarsBanner, conclusionLabel } from '../components/casework.jsx';
 import { ChangeNotice, EvaluationNote } from '../components/Reevaluation.jsx';
 import { applyFilters, firedIds } from './filters.js';
+import { fmtNumber } from '../format.js';
 
 const giverOf = (g) => g.giverlegalentityname || g.givername;
 
@@ -62,7 +63,7 @@ export function GiftsList() {
   const arrow = (isOpen) => (isOpen ? <KeyboardArrowDownIcon fontSize="small" /> : <KeyboardArrowRightIcon fontSize="small" />);
   return (
     <>
-      <PageHeader title="Նվերների ձևաթղթեր" subtitle={`Յուրաքանչյուր նվեր՝ առանձին ձևաթուղթ. ձևաթղթերը խմբավորված են ըստ ստացողի (GIF-01)։ Ձևաթուղթը ռիսկային է, եթե աշխատել է առնվազն մեկ կանոն, անձը՝ եթե ռիսկային է նրա ձևաթղթերից առնվազն մեկը (GIF-03)։ Ռիսկային անձինք՝ ${riskyPersons} / ${personCount}, ձևաթղթեր՝ ${units.filter((u) => u.risky).length} / ${units.length}`} />
+      <PageHeader title="Նվերների ձևաթղթեր" subtitle={`Յուրաքանչյուր նվեր՝ առանձին ձևաթուղթ. ձևաթղթերը խմբավորված են ըստ ստացողի։ Ձևաթուղթը ռիսկային է, եթե աշխատել է առնվազն մեկ կանոն, անձը՝ եթե ռիսկային է նրա ձևաթղթերից առնվազն մեկը։ Ռիսկային անձինք՝ ${riskyPersons} / ${personCount}, ձևաթղթեր՝ ${units.filter((u) => u.risky).length} / ${units.length}`} />
       <UndefinedVarsBanner units={units} getResults={(u) => Object.values(u.results)} />
       <FilterBar filters={filters} setFilters={setFilters} years={years} rules={rules} extra={canReevaluate && (
         <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
@@ -191,7 +192,7 @@ export function GiftDetail({ id }) {
       <PageHeader back={{ to: '/gifts', label: 'Նվերների ձևաթղթեր' }} title={`${g.description}`} subtitle={`${u.code} · ${u.recipient.firstname} ${u.recipient.lastname} · ${fmtDate(g.receiptdate)}`} actions={<RiskChip risky={u.risky} />} />
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, lg: 8 }}>
-          <Section title="Ռիսկային նշումներ (GIF-02)"><EvaluationNote evaluation={u.evaluation} direction="gifts" keys={[u.id]} /><RuleResults results={u.results} rules={results.rules} /></Section>
+          <Section title="Ռիսկային նշումներ"><EvaluationNote evaluation={u.evaluation} direction="gifts" keys={[u.id]} /><RuleResults results={u.results} rules={results.rules} /></Section>
           <Section title="Ձևաթղթի տվյալներ">
             <KV items={[
               ['Ստացող (originalprofile)', `${u.recipient.firstname} ${u.recipient.lastname} (ՀԾՀ ${u.recipient.ssn}), ${g.positionatwork}, ${lk('c_institution', g.institution)}`],
@@ -200,12 +201,12 @@ export function GiftDetail({ id }) {
               ['Գործունեության ոլորտ', g.giverlegalentityactivityfield || '—'],
               ['Դասակարգում', lk('c_giftclassification', g.classification)],
               ['Ենթադասակարգում / տեսակ', `${lk('c_giftsubclassification', g.giftsubclassification) || '—'} / ${lk('c_gifttype', g.type)}`],
-              ['Արժեք', g.amount_currencyid === 2 ? fmtAmd(g.amount_amd) : `${g.amount_amount.toLocaleString('hy-AM')} ${CURRENCY_CODE[g.amount_currencyid]} × ${g.amount_ratetodefault} = ${fmtAmd(g.amount_amd)}`],
+              ['Արժեք', g.amount_currencyid === 2 ? fmtAmd(g.amount_amd) : `${fmtNumber(g.amount_amount)} ${CURRENCY_CODE[g.amount_currencyid]} × ${g.amount_ratetodefault} = ${fmtAmd(g.amount_amd)}`],
               ['Ստացման հանգամանք', g.receiptcircumstance],
               ['Կարգավիճակ', `${lk('c_wfstate', g.wfstateid)}${g.publishgift === 1 ? ' (հրապարակվում է)' : ''}`],
             ]} />
           </Section>
-          <Section title="EPD-ում AI-ով գնահատված արժեք (GIF-04)">
+          <Section title="EPD-ում AI-ով գնահատված արժեք">
             <InfoNote>«Արտաքին արժեքի համեմատում» կանոնը (GIF-R5) նվերի արժեքը համեմատում է այս գնահատականի նվազագույն և առավելագույն արժեքների հետ։ Եթե գնահատական չկա, կանոնը չի աշխատում։</InfoNote>
             {ev ? (ev.unabletodeterminevalue ? <Typography>AI գործիքը չի կարողացել որոշել արժեքը (unabletodeterminevalue)։</Typography> : (
               <KV items={[

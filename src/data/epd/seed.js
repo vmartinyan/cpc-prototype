@@ -93,7 +93,7 @@ const SPECS = [
     family: [{ member: 'PR-102', type: FM.spouse }, { member: 'PR-103', type: FM.minor }], relatives: REL_ARMEN,
     positions: [{ institution: 30, position: 'Նախարարի տեղակալ', assumptiondate: '2021-09-01' }],
     cash: year === 2025
-      ? [{ start: 2000000, end: 8000000, origin: 8 }, { start: 0, end: 5000000, origin: 8, filling: 3, status: 2 /* մերժված պատճենված տող (DEC-06) */ }]
+      ? [{ start: 2000000, end: 8000000, origin: 8 }, { start: 0, end: 5000000, origin: 8, filling: 3, status: 2 /* մերժված պատճենված տող */ }]
       : [{ start: { 2023: 1000000, 2024: 1500000 }[year], end: { 2023: 1500000, 2024: 2000000 }[year], origin: 4 }],
     bank: [{ bank: 'Ամերիաբանկ', start: { 2023: 800000, 2024: 1200000, 2025: 1500000 }[year], end: { 2023: 1200000, 2024: 1500000, 2025: 2940000 }[year], origin: 4 }],
     incomes: [{ type: 1, payer: 'ՀՀ էկոնոմիկայի նախարարություն', tin: '02500011', amount: { 2023: 7200000, 2024: 7500000, 2025: 7800000 }[year], filling: 2, status: 1 }],

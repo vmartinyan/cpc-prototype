@@ -97,7 +97,7 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
   const { order, cyclic } = topoOrder(custom);
   for (const id of cyclic) {
     const rule = custom.find((r) => r.id === id);
-    finish(rule, { status: STATUS.notEvaluated, values: [], explanation: 'Ցիկլային կախվածություն այլ կանոնների հետ (COM-05)', error: true }, []);
+    finish(rule, { status: STATUS.notEvaluated, values: [], explanation: 'Ցիկլային կախվածություն այլ կանոնների հետ', error: true }, []);
   }
   const M = METRICS[direction];
   // մասնագետի սահմանած բարդ փոփոխականներ (doc.<key>). գնահատվում են իրենց բանաձևով՝ նույն փաստաթղթի համար
@@ -188,7 +188,7 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
       };
       for (const k of trace.keys()) add(k, 0);
       for (const k of all.keys()) add(k, 0);
-      const values = order.map(({ k, depth }) => { const val = all.get(k); return { label: labelFor(direction, k, derived, state), value: typeof val === 'boolean' ? (val ? 1 : 0) : Array.isArray(val) ? (val.join('; ') || '— (դատարկ)') : val, kind: Array.isArray(val) ? 'text' : 'num', depth, ...(usedFormulas.has(k) ? { formula: usedFormulas.get(k) } : {}) }; });
+      const values = order.map(({ k, depth }) => { const val = all.get(k); return { label: labelFor(direction, k, derived, state), value: typeof val === 'boolean' ? (val ? 1 : 0) : val, kind: Array.isArray(val) ? 'list' : 'num', depth, ...(usedFormulas.has(k) ? { formula: usedFormulas.get(k) } : {}) }; });
       const conditions = conditionSteps(rule.ast, checks, (n) => refName(direction, n, derived, state), trace);
       const details = [...detailFns.values()].map((f) => { try { return f(); } catch { return null; } }).filter(Boolean);
       // keywords(). գտնված բառերը, դաշտը և տեքստը
@@ -196,7 +196,7 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
       // missing()/common(). որ տարրերն են բացակայում մյուս ցուցակում կամ համընկնում
       if (lists.length) details.push({ title: 'Ցուցակների համադրում (անկախ բառերի հերթականությունից, մեծատառից, չակերտներից և կետադրությունից)', values: lists.map((l) => {
         const [a, b] = l.args.map((n) => `«${refName(direction, n, derived, state)}»`);
-        return { label: l.fn === 'missing' ? `${a}-ից չկան ${b}-ում` : `${a}-ից կան ${b}-ում`, value: l.items.join('; ') || '—', kind: 'text' };
+        return { label: l.fn === 'missing' ? `${a}-ից չկան ${b}-ում` : `${a}-ից կան ${b}-ում`, value: l.items, kind: 'list' };
       }) });
       const ok = truthy(value);
       finish(rule, { status: ok ? STATUS.fired : STATUS.notFired, values, conditions, details, explanation: conditionSummary(ok, conditions) }, snaps);

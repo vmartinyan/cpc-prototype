@@ -23,6 +23,7 @@ import { parse, dependencies } from '../engine/expression.js';
 import { isArithmetic, emptyCond } from '../engine/conditionTree.js';
 import { DIRECTIONS } from '../rules/common.js';
 import ExpressionEditor from './ExpressionEditor.jsx';
+import { fmtWithUnit } from '../format.js';
 
 // ───────────────────────── փոփոխականների խմբեր
 
@@ -39,7 +40,7 @@ export function builderGroups({ direction, level, state, rules = null, excludeRu
   const groups = [
     { key: 'simple', short: 'Պարզ', title: '(1ա) Պարզ փոփոխականներ՝ փաստաթղթի մեկ դաշտ (մեկ արժեք)', items: M.doc.filter(lvl).filter((m) => m.kind === 'simple' && !m.listKind).map((m) => ({ tok: `doc.${m.key}`, label: m.label, sub: m.source, note: m.note })) },
     { key: 'table', short: 'Աղյուսակային', title: '(1բ) Աղյուսակային փոփոխականներ՝ բազմատող բաժնի (աղյուսակի) դաշտ, բոլոր տողերի արժեքների ցուցակ. օգտագործվում են ֆունկցիաներում՝ count(), keywords(), missing(), common(), թվային ցուցակի համար՝ sum(), min(), max(), avg()', items: M.doc.filter(lvl).filter((m) => m.kind === 'simple' && m.listKind).map((m) => ({ tok: `doc.${m.key}`, label: m.label, sub: m.source, list: true, hint: `ցուցակ՝ ${LIST_KIND_HY[m.listKind]}` })) },
-    { key: 'complex', short: 'Բարդ', title: '(1գ) Բարդ փոփոխականներ՝ հաշվարկվում են փաստաթղթի (փաստաթղթերի) տարբեր դաշտերից (COM-04)', items: [
+    { key: 'complex', short: 'Բարդ', title: '(1գ) Բարդ փոփոխականներ՝ հաշվարկվում են փաստաթղթի (փաստաթղթերի) տարբեր դաշտերից', items: [
       ...M.doc.filter(lvl).filter((m) => m.kind !== 'simple').map((m) => ({ tok: `doc.${m.key}`, label: m.label, sub: m.editableFormula ? `= ${formulas[m.key]}` : null, note: m.note, list: m.type === 'list', hint: m.type === 'list' ? 'ցուցակ' : undefined })),
       ...derived.map((d) => ({ tok: `doc.${d.key}`, label: d.label, sub: `= ${d.expression}`, derived: d })),
     ] },
@@ -47,10 +48,10 @@ export function builderGroups({ direction, level, state, rules = null, excludeRu
     { key: 'ext', short: 'Արտաքին', title: '(2) Արտաքին տվյալներ (պետական շտեմարաններ, արտաքին ֆայլեր)', items: M.ext.filter(lvl).map((m) => ({ tok: `ext.${m.key}`, label: m.label, color: 'info', note: m.note, list: m.type === 'list', hint: m.type === 'list' ? 'ցուցակ' : undefined })) },
     { key: 'var', short: 'Համակարգային', title: '(3) Համակարգային փոփոխականներ (բաժին 9). արժեքը՝ այսօրվա դրությամբ', items: allVariableDefs(state).filter((v) => (v.type === 'number' || v.type === 'list') && variableAppliesTo(v, direction)).map((v) => {
       const val = variableValue(state.variables || {}, v.key, today);
-      return { tok: `var.${v.key}`, label: v.label, note: v.note, color: 'secondary', list: v.type === 'list', hint: val == null ? 'սահմանված չէ' : v.type === 'list' ? `ցուցակ՝ ${val.length} բառ (keywords()-ի համար)` : `${Number(val).toLocaleString('hy-AM')}${v.unit ? ` ${v.unit}` : ''}` };
+      return { tok: `var.${v.key}`, label: v.label, note: v.note, color: 'secondary', list: v.type === 'list', hint: val == null ? 'սահմանված չէ' : v.type === 'list' ? `ցուցակ՝ ${val.length} բառ (keywords()-ի համար)` : fmtWithUnit(Number(val), v.unit) };
     }) },
   ];
-  if (rules) groups.push({ key: 'rule', short: 'Կանոններ', title: '(4) Այլ կանոնների արդյունքներ (COM-05). ճիշտ է, եթե կանոնն աշխատել է', items: rules.filter((r) => r.direction === direction && r.id !== excludeRuleId && (!level || (r.level || 'person') === level)).map((r) => ({ tok: `rule.${r.id}`, label: r.title, color: 'error' })) });
+  if (rules) groups.push({ key: 'rule', short: 'Կանոններ', title: '(4) Այլ կանոնների արդյունքներ. ճիշտ է, եթե կանոնն աշխատել է', items: rules.filter((r) => r.direction === direction && r.id !== excludeRuleId && (!level || (r.level || 'person') === level)).map((r) => ({ tok: `rule.${r.id}`, label: r.title, color: 'error' })) });
   return groups;
 }
 

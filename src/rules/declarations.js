@@ -4,6 +4,7 @@
  * ստեղծվում են կառուցիչով (սկզբնականները՝ ruleSeeds.js)։
  */
 import { v, normName } from './common.js';
+import { fmtAmd, fmtDate } from '../format.js';
 import { NotApplicable } from '../engine/expression.js';
 import { byInstance, profileChildren, amd } from '../data/epd/repository.js';
 import { DECLARANT_TYPE, lk } from '../data/epd/classifiers.js';
@@ -140,7 +141,7 @@ export const MANUAL_RULE = {
   direction: 'declarations',
   title: 'Լրացուցիչ ռիսկի գործոն (մասնագետի ձեռքով դրվող ռիսկային նշում)',
   criterion: 'Մասնագետն ինքն է գնահատում կոնկրետ դեպքը (օր.՝ գույքի գործարքի գինը էապես տարբերվում է կադաստրային շուկայական արժեքից)',
-  srsRef: 'Բաժին 4, չափորոշիչ 7 (քաշ մինչև 25); COM-20',
+  srsRef: 'Բաժին 4, չափորոշիչ 7 (քաշ մինչև 25)',
   requirements: ['COM-20'],
   weight: 25,
   manual: true,
@@ -152,7 +153,6 @@ export const MANUAL_RULE = {
  * օգտագործում է այդ փոփոխականը, այնպես որ բացատրությունը կախված է պայմանից, ոչ թե կանոնից։
  * Վերադարձնում են { title, values?, comparison? } (comparison՝ components/common.jsx ComparisonTable)
  */
-const fmtDate = (iso) => (iso ? iso.split('-').reverse().join('.') : '');
 const personText = (x) => `${x.firstName} ${x.lastName}${x.birthDate ? ` (ծնվ. ${fmtDate(x.birthDate)})` : ''}`;
 
 /** ՔԿԱԳ-ի տվյալով և հայտարարագրում նշված անձինք (ext.civil_*) */
@@ -164,7 +164,7 @@ export function civilDetail(scope, ext) {
   const relType = (x) => lk('c_relativetype', x.relativetype);
   const values = k.noSsn ? [v.text('ՔԿԱԳ', 'Հայտարարատուի ՀԾՀ-ն դատարկ է. ՔԿԱԳ-ի հարցում չի կատարվել')] : [
     ...(k.parents.length ? [] : [v.text('ՔԿԱԳ. հայտարարատուի ծննդյան ակտ', 'չի գտնվել. ծնողները և եղբայրները/քույրերը հնարավոր չէ որոշել')]),
-    ...(k.formerSpouses.length ? [v.text('Հաշվի չի առնվել (ամուսնալուծություն)', k.formerSpouses.map(personText).join('; '))] : []),
+    ...(k.formerSpouses.length ? [v.text('Հաշվի չի առնվել (ամուսնալուծություն)', k.formerSpouses.map(personText))] : []),
   ];
   return {
     title: 'ՔԿԱԳ և հայտարարագիր. ընտանիքի անդամներ, մերձավոր ազգականներ, խնամիներ (մահացածները հաշվի չեն առնվում)',
@@ -209,6 +209,6 @@ export function savingsDetail(scope) {
   const p = scope.prevSavings;
   return {
     title: 'Նախորդ տարիների խնայողություն՝ եկամուտ − ընթացիկ տարեկան ծախս',
-    values: p.years.length ? p.years.map((y) => v.amd(`${y.year} (${y.code})՝ եկամուտ ${Math.round(y.income).toLocaleString('hy-AM')} − ծախս ${Math.round(y.expense).toLocaleString('hy-AM')}`, y.savings)) : [v.text('Նախորդ հայտարարագրեր', 'չկան')],
+    values: p.years.length ? p.years.map((y) => v.amd(`${y.year} (${y.code})՝ եկամուտ ${fmtAmd(y.income)} − ծախս ${fmtAmd(y.expense)}`, y.savings)) : [v.text('Նախորդ հայտարարագրեր', 'չկան')],
   };
 }

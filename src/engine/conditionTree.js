@@ -7,6 +7,7 @@
  * Ցանկացած արտահայտություն ներկայացվում է ծառով. բարդ (թվաբանական) կողմերը՝ «բանաձև» տեսքով։
  */
 import { parse } from './expression.js';
+import { fmtNumber as fmtNum } from '../format.js';
 
 export const CMP = ['<', '<=', '>', '>=', '==', '!='];
 const PREC = { or: 1, and: 2, '<': 3, '<=': 3, '>': 3, '>=': 3, '==': 3, '!=': 3, '+': 4, '-': 4, '*': 5, '/': 5 };
@@ -38,7 +39,7 @@ const FN_HY = { sum: 'գումար', count: 'քանակ', min: 'նվազագու
 export function printHuman(n, nameOf, parent = 0, right = false) {
   const rec = (x, p, r) => printHuman(x, nameOf, p, r);
   switch (n.k) {
-    case 'num': return n.v.toLocaleString('hy-AM');
+    case 'num': return fmtNum(n.v, 6);
     case 'ref': return `«${nameOf(n)}»`;
     case 'call': return `${FN_HY[n.fn] || n.fn}(${n.args.map((a) => rec(a)).join(', ')})`;
     case 'neg': return `−${rec(n.e, 6)}`;
@@ -52,7 +53,8 @@ export function printHuman(n, nameOf, parent = 0, right = false) {
   }
 }
 
-const fmtNumber = (v) => (typeof v === 'number' ? (Math.round(v * 100) / 100).toLocaleString('hy-AM').replace('-', '−') : String(v ?? '—'));
+// թիվ՝ մինչև 2 տասնորդական նիշ, ցուցակ՝ {տարր; տարր}, դատարկ՝ «—»
+const fmtNumber = (v) => (Array.isArray(v) ? `{${v.join('; ')}}` : typeof v === 'number' || v === null || v === undefined ? fmtNum(v) : String(v));
 /**
  * AST → թվային տեքստ՝ փոփոխականների փոխարեն նրանց արժեքները (կանոնի բացատրության համար), օր.՝ «12 × 78 836 × 1».
  * valueOf(ref|call հանգույց) → արժեք (գնահատման trace-ից)

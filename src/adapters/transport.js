@@ -63,7 +63,7 @@ export const SERVICES = {
     name: 'AI ծառայություն (համացանցային որոնում)',
     short: 'AI',
     srs: 'INT-07',
-    docs: 'Արտաքին AI ծառայություն (Q-35, տարբերակ ա). նախատիպում՝ mock',
+    docs: 'Արտաքին AI ծառայություն (տարբերակ ա). նախատիպում՝ mock',
     endpoints: { web_search: { url: 'https://ai.example.am/web_search', handler: webSearch, sample: { ai_web_search_request: { first_name: 'Սուրեն', last_name: 'Վարդանյան', patronymic: 'Կարենի', position: 'Վարչության պետ', workplace: 'Քաղաքաշինության կոմիտե' } } } },
   },
 };

@@ -3,6 +3,7 @@
  * Այստեղ՝ կառուցիչի փոփոխականների հաշվարկներ և մանրամասներ, այդ թվում կապված հայտարարագրերի (decl.*, INT-05)։
  */
 import { v } from './common.js';
+import { fmtAmd, fmtDate } from '../format.js';
 import { NotApplicable, sameText } from '../engine/expression.js';
 import { civilKinshipOf } from './declarations.js';
 import { lk } from '../data/epd/classifiers.js';
@@ -18,7 +19,7 @@ export function cashDetail(q) {
   const rows = q.rows('de_integrityfinancialmeanscash');
   if (!rows.length) return null;
   return {
-    title: 'Կանխիկ դրամական միջոցներ (մերժված տողերը չեն հաշվվում, Q-40)',
+    title: 'Կանխիկ դրամական միջոցներ (մերժված տողերը չեն հաշվվում)',
     values: rows.map((r) => v.amd(`${q.profileName(r.profile)}${r.familymembertype ? ` (${lk('c_familymembertype', r.familymembertype)})` : ''}${r.amount_currencyid !== 2 ? ` [${r.amount_amount} × ${r.amount_ratetodefault}]` : ''}`, amd(r, 'amount'))),
   };
 }
@@ -99,7 +100,7 @@ export const partyMembershipInWindow = (q, env) => (partyMembershipsInWindow(q, 
 /** Համեմատվող տարիներին գործող անդամակցությունների կուսակցությունները (doc.party_names_in_window) */
 export const partyNamesInWindow = (q, env) => uniqText(partyMembershipsInWindow(q, env).map((m) => m.partyname));
 /** Համեմատված հայտարարագրերը (decl.* փոփոխականների մանրամասներ) */
-export const declWindowDetail = (q, env) => ({ title: 'Համեմատված հայտարարագրեր', values: [v.text('Տարիներ', declWindowOf(q, env).map((d) => `${d.year} (${d.code})`).sort().join(', '))] });
+export const declWindowDetail = (q, env) => ({ title: 'Համեմատված հայտարարագրեր', values: [v.text('Տարիներ', declWindowOf(q, env).map((d) => `${d.year} (${d.code})`).sort())] });
 
 // ───────────────────────────── ընտանիքի անդամներ ընդդեմ ՔԿԱԳ-ի (կանոն 1)
 /**
@@ -139,7 +140,7 @@ export function familyCompareDetail(q, x) {
     values: [
       ...kin.map((m) => v.text(`${m.relation}՝ ${[m.firstName, m.middleName, m.lastName].filter(Boolean).join(' ')}`, !m.psn ? 'ՀԾՀ չկա ՔԿԱԳ-ում, չի համեմատվում' : listed.has(m.psn) ? `ՀԾՀ ${m.psn}. նշված է հարցաթերթիկում` : `ՀԾՀ ${m.psn}. նշված չէ հարցաթերթիկում`)),
       ...(kin.length ? [] : [v.text('ՔԿԱԳ', q.profile?.ssn ? 'Ամուսին/կին կամ երեխա չի գտնվել' : 'Թեկնածուի ՀԾՀ-ն դատարկ է. ՔԿԱԳ-ի հարցում չի կատարվել')]),
-      v.text('Հարցաթերթիկում նշված', questionnaireFamily(q).map((m) => `${m.name} (${m.ssn || 'ՀԾՀ չկա'})`).join('; ') || '—'),
+      v.text('Հարցաթերթիկում նշված', questionnaireFamily(q).map((m) => `${m.name} (${m.ssn || 'ՀԾՀ չկա'})`)),
     ],
   };
 }
@@ -218,7 +219,7 @@ export function thirdPartyAssets(q) {
   ];
   return items.map(([label, flag, table, types, pricedOnly]) => ({ label, flag, rows: q.rows(table).filter((r) => types.includes(r.type) && (!pricedOnly || (amd(r, 'dealamount') || 0) > 0)).length })).filter((x) => x.flag || x.rows > 0);
 }
-const fmtI = (x) => `${Math.round(x).toLocaleString('hy-AM')} ֏`;
+const fmtI = fmtAmd;
 export const propertyDetail = (q, x, env) => {
   const acq = recentAcquisitions(q, env);
   const tp = thirdPartyAssets(q);
@@ -227,11 +228,11 @@ export const propertyDetail = (q, x, env) => {
     values: [
       v.amd('Կանխիկ', q.rows('de_integrityfinancialmeanscash').reduce((s, r) => s + (amd(r, 'amount') || 0), 0)),
       v.amd('Անկանխիկ (բանկային մնացորդներ, էլեկտրոնային հաշիվներ, կրիպտոարժույթ, ավանդներ)', noncashTotal(q)),
-      v.text('Կանխիկ (տողը կամ անձը > շեմ)՝ ծագումը նշված չէ կամ «փոքր է 5 մլն-ից»', cashOriginMissing(q, env).map((r) => fmtI(amd(r, 'amount') || 0)).join('; ') || '—'),
+      v.text('Կանխիկ (տողը կամ անձը > շեմ)՝ ծագումը նշված չէ կամ «փոքր է 5 մլն-ից»', cashOriginMissing(q, env).map((r) => fmtI(amd(r, 'amount') || 0))),
       v.amd(`Ընթացիկ ժամանակահատվածի եկամուտներ (${incomeMonths(q)} ամիս)`, incomeCurrent(q)),
       v.amd('Եկամուտներ՝ վերջին 3 տարի և ընթացիկ ժամանակահատված', incomeRecent(q)),
-      v.text(`Գնումներ (սեփական) վերջին ${ACQUISITION_YEARS} տարում`, acq.map((a) => `${a.label} (${a.date})՝ ${fmtI(a.amount)}`).join('; ') || '—'),
-      v.text('Երրորդ անձի անունով գույք', tp.map((t) => `${t.label}${t.rows ? ` (${t.rows} տող)` : ' («Այո» պատասխան)'}`).join('; ') || '—'),
+      v.text(`Գնումներ (սեփական) վերջին ${ACQUISITION_YEARS} տարում`, acq.map((a) => `${a.label} (${fmtDate(a.date)})՝ ${fmtI(a.amount)}`)),
+      v.text('Երրորդ անձի անունով գույք', tp.map((t) => `${t.label}${t.rows ? ` (${t.rows} տող)` : ' («Այո» պատասխան)'}`)),
     ],
   };
 };

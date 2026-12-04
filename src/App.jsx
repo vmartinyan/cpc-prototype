@@ -206,7 +206,7 @@ export default function App() {
       <Box component="main" sx={{ flex: 1, minWidth: 0, p: { xs: 2, md: layout.pagePadding } }}>
         <Toolbar sx={{ minHeight: { xs: layout.appBarHeight } }} />
         <Box sx={{ maxWidth: layout.contentMaxWidth, mx: 'auto' }}>
-          {allowed ? el : <Typography color="text.secondary">Ձեր դերերը («{roleLabels(state.roles)}») այս էջի հասանելիություն չեն տալիս (NFR-02)։</Typography>}
+          {allowed ? el : <Typography color="text.secondary">Ձեր դերերը («{roleLabels(state.roles)}») այս էջի հասանելիություն չեն տալիս։</Typography>}
         </Box>
       </Box>
       <Dialog open={confirmReset} onClose={() => setConfirmReset(false)}>

@@ -20,6 +20,7 @@ import { parsePenaltyRows, demoPenalties, finalizeRecord, isLinkable, duplicateK
 import { DECLARATION_TYPE } from '../data/epd/classifiers.js';
 import { checkPenaltyRecord } from '../engine/evaluator.js';
 import { PageHeader, Section, SimpleTable, InfoNote, fmtDate } from '../components/common.jsx';
+import { fmtDateTime } from '../format.js';
 
 const TABS = [
   { type: DECLARATION_TYPE.yearly, label: 'Տարեկան' },
@@ -89,7 +90,7 @@ export default function ExternalFilesPage() {
     <>
       <PageHeader
         title="Տույժեր"
-        subtitle="Արտաքին ֆայլեր (COM-11). վարչական տույժեր, որոնք օգտագործվում են DEC-R3 և DEC-R4 կանոններում (Q-17)"
+        subtitle="Արտաքին ֆայլեր. վարչական տույժեր, որոնք օգտագործվում են DEC-R3 և DEC-R4 կանոններում"
       />
       <InfoNote>
         Վարչական տույժերը (ԿԿՀ-ի կիրառած վարչական իրավախախտման վարույթներ) մուտքագրվում են այստեղ կամ ներմուծվում են Excel ֆայլից։ Ճիշտ ձևաչափը ստանալու համար ներբեռնեք նմուշը. սյունակները ճանաչվում են ըստ վերնագրի։
@@ -103,7 +104,7 @@ export default function ExternalFilesPage() {
         <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
           <Chip size="small" variant="outlined" label={`Ընդամենը՝ ${records.length} գրառում`} />
           <Chip size="small" variant="outlined" color="success" label={`Կապակցվող՝ ${records.filter(isLinkable).length}`} />
-          {lastImport && <Chip size="small" variant="outlined" label={`Վերջին ներմուծում՝ ${lastImport.fileName}${lastImport.at ? `, ${new Date(lastImport.at).toLocaleString('hy-AM')}` : ''}${lastImport.by ? ` · ${lastImport.by}` : ''}`} />}
+          {lastImport && <Chip size="small" variant="outlined" label={`Վերջին ներմուծում՝ ${lastImport.fileName}${lastImport.at ? `, ${fmtDateTime(lastImport.at)}` : ''}${lastImport.by ? ` · ${lastImport.by}` : ''}`} />}
         </Stack>
       )}
       {untyped.length > 0 && (
@@ -207,7 +208,7 @@ function PenaltyTable({ rows, editable, onEdit, onDelete, empty }) {
       { key: 'b', label: 'ՎԻՎ հիմք', render: (r) => r.basis || '—' },
       { key: 'a', label: 'Վարչական ակտ', render: (r) => <><Typography variant="body2">{r.act || '—'}</Typography>{r.decisionDate && <Typography variant="caption" color="text.secondary">որոշում {fmtDate(r.decisionDate)}</Typography>}</> },
       ...(rows.some((r) => r.issues.length) ? [{ key: 'l', label: 'Լրացում', render: (r) => (r.issues.length ? <Chip size="small" color="warning" variant="outlined" label={`Չի կապակցվում՝ ${r.issues.join(', ')}`} /> : '') }] : []),
-      { key: 'src', label: 'Աղբյուր', render: (r) => <Tooltip title={[r.createdAt && `Ավելացվել է ${new Date(r.createdAt).toLocaleString('hy-AM')}${r.createdBy ? ` · ${r.createdBy}` : ''}`, r.updatedAt && `Խմբագրվել է ${new Date(r.updatedAt).toLocaleString('hy-AM')}${r.updatedBy ? ` · ${r.updatedBy}` : ''}`].filter(Boolean).join('\n') || ''}><Typography variant="caption" color="text.secondary">{r.source || '—'}{r.updatedAt ? ' · խմբագրված' : ''}</Typography></Tooltip> },
+      { key: 'src', label: 'Աղբյուր', render: (r) => <Tooltip title={[r.createdAt && `Ավելացվել է ${fmtDateTime(r.createdAt)}${r.createdBy ? ` · ${r.createdBy}` : ''}`, r.updatedAt && `Խմբագրվել է ${fmtDateTime(r.updatedAt)}${r.updatedBy ? ` · ${r.updatedBy}` : ''}`].filter(Boolean).join('\n') || ''}><Typography variant="caption" color="text.secondary">{r.source || '—'}{r.updatedAt ? ' · խմբագրված' : ''}</Typography></Tooltip> },
       ...(editable ? [{ key: 'act', label: '', render: (r) => (
         <Stack direction="row">
           <Tooltip title="Խմբագրել"><IconButton size="small" onClick={() => onEdit(r)}><EditOutlinedIcon fontSize="small" /></IconButton></Tooltip>

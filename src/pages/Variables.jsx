@@ -65,11 +65,11 @@ export default function VariablesPage({ tab: tabParam }) {
 
   return (
     <>
-      <PageHeader title="Մոդուլի փոփոխականներ" subtitle="SRS բաժին 9. համակարգային փոփոխականներ (կանոնի 3-րդ տեսակի փոփոխական). ունեն գործողության սկզբի ամսաթիվ (COM-03)" />
+      <PageHeader title="Մոդուլի փոփոխականներ" subtitle="SRS բաժին 9. համակարգային փոփոխականներ (կանոնի 3-րդ տեսակի փոփոխական). ունեն գործողության սկզբի ամսաթիվ" />
       <InfoNote>
         Արժեքները վերցված են SRS-ից և օրինակ են։ Այն փոփոխականների համար, որոնց արժեքը SRS-ում տրված չէ, նախատիպում դրված են օրինակային արժեքներ, իսկ դրանց աղբյուրը նշված է փոփոխականի նկարագրության մեջ (օր.՝ նվերի անսովոր արժեքի բազմապատկիչ՝ 5, համեմատվող հայտարարագրերի տարիներ՝ 3)։ Կենսաապահովման նվազագույն բյուջեն նախասահմանված է նվազագույն սպառողական զամբյուղի արժեքներով։ Արժեք չունեցող փոփոխականը դատարկ արժեք է. թվաբանության մեջ այն 0 է, իսկ մեծ/փոքր համեմատությունը դրա հետ կեղծ է։
       </InfoNote>
-      {!editable && <InfoNote severity="warning">Փոփոխականները սահմանում և թարմացնում է կանոնների պատասխանատուն (COM-03, NFR-02)։</InfoNote>}
+      {!editable && <InfoNote severity="warning">Փոփոխականները սահմանում և թարմացնում է կանոնների պատասխանատուն։</InfoNote>}
       {msg && <Alert severity="warning" sx={{ mb: 2 }} onClose={() => setMsg(null)}>{msg}</Alert>}
       {(() => {
         const all = allVariableDefs(state);
@@ -361,7 +361,7 @@ function DeclVarsSection({ direction }) {
   return (
     <Section title="Կապված հայտարարագրերի փոփոխականներ (decl.*)">
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-        {direction === 'integrity' ? 'Թեկնածուի նախորդ տարիների տարեկան հայտարարագրերի տվյալներ (տարիների քանակը՝ «Համեմատվող հայտարարագրերի տարիներ» փոփոխականով, Q-32)։' : 'Նվեր ստացողի հայտարարագրերի տվյալներ։'} Հաշվարկվում են կոդով։
+        {direction === 'integrity' ? 'Թեկնածուի նախորդ տարիների տարեկան հայտարարագրերի տվյալներ (տարիների քանակը՝ «Համեմատվող հայտարարագրերի տարիներ» փոփոխականով)։' : 'Նվեր ստացողի հայտարարագրերի տվյալներ։'} Հաշվարկվում են կոդով։
       </Typography>
       <InfoVarTable rows={rows} ns="decl" sourceLabel="Տեսակ" direction={direction} />
     </Section>
@@ -400,7 +400,7 @@ function CustomVarDialog({ initial, defaultDirections, state, onClose, onSave, o
   return (
     <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>{editing ? `Համակարգային փոփոխական՝ var.${initial.key}` : 'Նոր համակարգային փոփոխական'}</DialogTitle>
-      {code && <Alert severity="info" sx={{ mx: 3 }}>Նախասահմանված փոփոխական{variableDefByKey[initial.key].srsValue ? ` (SRS՝ ${variableDefByKey[initial.key].srsValue})` : ''}։ Նշանը և տեսակը չեն փոխվում, քանի որ դրանցից կախված են կանոնները։</Alert>}
+      {code && <Alert severity="info" sx={{ mx: 3 }}>Նախասահմանված փոփոխական։ Նշանը և տեսակը չեն փոխվում, քանի որ դրանցից կախված են կանոնները։</Alert>}
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>
           <Typography variant="body2" color="text.secondary">Համակարգային փոփոխականը (օր.՝ շեմ, գործակից, բառերի ցանկ) ունի արժեքների պատմություն՝ գործողության սկզբի ամսաթվով։ Կանոնը օգտագործում է փաստաթղթի հաշվետու ամսաթվին գործող արժեքը։</Typography>

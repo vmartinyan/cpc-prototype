@@ -45,7 +45,7 @@ export default function WeightsDialog({ state, rows, intro, onSave, onClose }) {
       <DialogContent>
         {intro && <Alert severity="info" sx={{ mb: 1.5 }}>{intro}</Alert>}
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-          Միացված կանոնների քաշերի և ձեռքով նշման (DEC-R7) առավելագույն քաշի գումարը պետք է լինի {WEIGHT_TOTAL}։ Հայտարարագրի համախառն միավորում յուրաքանչյուր ցուցանիշ հաշվվում է մեկ անգամ, ուստի միավորը {WEIGHT_TOTAL}-ից չի անցնում (DEC-04)։
+          Միացված կանոնների քաշերի և ձեռքով նշման (DEC-R7) առավելագույն քաշի գումարը պետք է լինի {WEIGHT_TOTAL}։ Հայտարարագրի համախառն միավորում յուրաքանչյուր ցուցանիշ հաշվվում է մեկ անգամ, ուստի միավորը {WEIGHT_TOTAL}-ից չի անցնում։
         </Typography>
         <Box sx={{ overflowX: 'auto' }}>
           <Table size="small">
