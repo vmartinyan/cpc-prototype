@@ -17,11 +17,11 @@ import { lk, WF } from '../data/epd/classifiers.js';
 import { CURRENCY_CODE } from '../data/epd/exchangeRates.js';
 import { declarationsOfPerson, familyComposition, declarationWeightTotal, WEIGHT_TOTAL } from '../engine/evaluator.js';
 import { computeExpense, EXPENSE_LABELS, effectiveFormulas, readableFormula, DEFAULT_FORMULAS, manualItems } from '../engine/annualExpense.js';
-import { PageHeader, Section, RuleResults, ScoreChip, RiskChip, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, navigate, InfoNote, fmtNum, Abbr, MONTHLY_EXPENSE_HINT, CopyValue } from '../components/common.jsx';
+import { PageHeader, Section, RuleResults, ScoreChip, RiskChip, RiskCell, ListPagination, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, navigate, InfoNote, fmtNum, Abbr, MONTHLY_EXPENSE_HINT, CopyValue } from '../components/common.jsx';
 import { ConclusionBox, ManualFlagBox, UndefinedVarsBanner, conclusionLabel } from '../components/casework.jsx';
 import { ChangeNotice } from '../components/Reevaluation.jsx';
 import { applyFilters, firedIds } from './filters.js';
-import { useListFilters } from './listFilters.js';
+import { useListFilters, latestYear, paginate } from './listFilters.js';
 import { buildXlsx, downloadXlsx } from '../data/xlsxWriter.js';
 import { MANUAL_RULES } from '../rules/catalog.js';
 import { fmtDateTime, fmtDay } from '../format.js';
@@ -53,8 +53,7 @@ export function DeclarationsList() {
   const [notice, setNotice] = useState(null);
   const canReevaluate = can(state.roles, 'correct') || can(state.roles, 'edit_rules');
   // Տարին պարտադիր է. լռելյայն՝ ամենամեծ տարին, որի համար EPD-ում հայտարարագրեր կան
-  const latestYear = () => Math.max(...results.declarations.filter((u) => u.decl).map((u) => u.year));
-  const [filters, setFilters] = useListFilters('/declarations', () => ({ ...EMPTY_FILTERS, year: String(latestYear()) }));
+  const [filters, setFilters, setPage] = useListFilters('/declarations', () => ({ ...EMPTY_FILTERS, year: latestYear(results.declarations.filter((u) => u.decl)) }));
   const units = results.declarations;
   const rules = results.rules.filter((r) => r.direction === 'declarations');
   const years = [...new Set(units.map((u) => u.year))].sort((a, b) => b - a);
@@ -65,6 +64,7 @@ export function DeclarationsList() {
     flagged: (u) => unitFired(u).length > 0 || u.manual.length > 0,
     hasRule: (u, id) => unitRuleIds(u).includes(id),
   }).sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+  const paged = paginate(rows, filters.page);
   const threshold = units.find((u) => u.threshold != null)?.threshold;
   const weightTotal = declarationWeightTotal(state, results.rules);
 
@@ -96,7 +96,7 @@ export function DeclarationsList() {
       <Section>
         <SimpleTable
           onRowClick={(u) => navigate(`/declarations/${u.id}`)}
-          rows={rows}
+          rows={paged.items}
           columns={[
             { key: 'p', label: 'Հայտարարատու', render: (u) => <><Typography variant="body2" sx={{ fontWeight: 600 }}>{u.profile.firstname} {u.profile.lastname}</Typography><Typography variant="caption" color="text.secondary">ՀԾՀ {u.profile.ssn}</Typography>{linkedInfo(u).map((x) => <Tooltip key={x.code} title={x.official ? `${x.name} (${x.relation}). պաշտոնատար անձ է, նրա հայտարարագիրը գնահատվում է առանձին և ներառվում է ընտանիքի կազմով հաշվարկում` : `Կապված հայտարարագիր՝ ${x.name} (${x.relation})`}><Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>+ {x.code} · {x.relation}{x.official ? ' · պաշտոնատար անձ' : ''}</Typography></Tooltip>)}</> },
             { key: 'pos', label: 'Պաշտոն', render: (u) => { const pos = unitPosition(u); return <><Typography variant="body2">{pos.title}</Typography><Typography variant="caption" color="text.secondary">{pos.org}</Typography></>; } },
@@ -109,22 +109,18 @@ export function DeclarationsList() {
             ) },
             { key: 'score', label: 'Համախառն միավոր', align: 'center', render: (u) => <ScoreChip score={u.score} threshold={u.threshold} /> },
             { key: 'rules', label: 'Աշխատած կանոններ', render: (u) => (<Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap', gap: 0.5 }}>{unitRuleIds(u).map((id) => <Chip key={id} size="small" color="error" variant="outlined" label={id} />)}{Object.keys(u.corrections || {}).length > 0 && <Chip size="small" color="info" variant="outlined" label="ճշգրտված" />}</Stack>) },
-            { key: 'risk', label: 'Ռիսկային', render: (u) => (
-              <>
-                <RiskChip risky={u.risky} label={u.risky ? 'Այո' : 'Ոչ'} />
-                {u.evaluation && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25 }}>գնահատվել է {fmtDay(u.evaluation.at)}</Typography>}
-              </>
-            ) },
+            { key: 'risk', label: 'Ռիսկային', render: (u) => <RiskCell risky={u.risky} evaluation={u.evaluation} /> },
             { key: 'c', label: 'Եզրակացություն', render: (u) => <Typography variant="caption">{conclusionLabel(state, 'declarations', u.id)}</Typography> },
           ]}
         />
+        <ListPagination paged={paged} onChange={setPage} />
       </Section>
       <Dialog open={confirmReeval} onClose={() => setConfirmReeval(false)}>
         <DialogTitle>Վերագնահատում</DialogTitle>
         <DialogContent>
           <Typography>Համոզվա՞ծ եք, որ ցանկանում եք վերագնահատել աղյուսակում եղած հայտարարագրերը։</Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-            Աղյուսակում՝ {rows.length} հայտարարագիր։ Կկիրառվեն ընթացիկ կանոնները, փոփոխականները և արտաքին տվյալները։
+            Աղյուսակում՝ {rows.length} հայտարարագիր (բոլոր էջերը)։ Կկիրառվեն ընթացիկ կանոնները, փոփոխականները և արտաքին տվյալները։
           </Typography>
         </DialogContent>
         <DialogActions>

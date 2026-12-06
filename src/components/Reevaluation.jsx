@@ -14,9 +14,10 @@ export const canReevaluate = (roles) => can(roles, 'correct') || can(roles, 'edi
 
 /**
  * @param keys  պահված գնահատումների բանալիներ (reevaluate-ի համար)
+ * @param count ցանկի տողերի քանակը (բոլոր էջերը). կուսակցության դեպքում բանալիներն ավելի շատ են (նաև վճարողները)
  * @param noun  ինչ է վերագնահատվում (օր.՝ «հարցաթերթիկ»)
  */
-export function ReevaluateButton({ direction, keys, noun, onDone }) {
+export function ReevaluateButton({ direction, keys, count = keys.length, noun, onDone }) {
   const { state, reevaluate } = useStore();
   const [open, setOpen] = useState(false);
   if (!canReevaluate(state.roles)) return null;
@@ -27,12 +28,12 @@ export function ReevaluateButton({ direction, keys, noun, onDone }) {
         <DialogTitle>Վերագնահատում</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            Կվերագնահատվի {keys.length} {noun}։ Կկիրառվեն ընթացիկ կանոնները, փոփոխականները և արտաքին տվյալները, պահված արդյունքները կփոխարինվեն։
+            Կվերագնահատվի ամբողջ ցանկը (բոլոր էջերը)՝ {count} {noun}։ Կկիրառվեն ընթացիկ կանոնները, փոփոխականները և արտաքին տվյալները, պահված արդյունքները կփոխարինվեն։
           </DialogContentText>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpen(false)}>Չեղարկել</Button>
-          <Button variant="contained" onClick={() => { reevaluate(keys, direction); setOpen(false); onDone?.(`Վերագնահատվել է ${keys.length} ${noun}։`); }}>Վերագնահատել</Button>
+          <Button variant="contained" onClick={() => { reevaluate(keys, direction); setOpen(false); onDone?.(`Վերագնահատվել է ${count} ${noun}։`); }}>Վերագնահատել</Button>
         </DialogActions>
       </Dialog>
     </>

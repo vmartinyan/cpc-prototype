@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { splitLabel, withAggregates } from '../src/components/explanation.js';
-import { filtersToQuery, queryToFilters, withRemembered } from '../src/pages/listFilters.js';
+import { filtersToQuery, queryToFilters, withRemembered, paginate, latestYear } from '../src/pages/listFilters.js';
 import { demoPenalties, splitRepeated } from '../src/data/penalties.js';
 
 test('explanation: variable label is split into the Armenian title and the name', () => {
@@ -36,6 +36,17 @@ test('list filters: round-trip through the address, remembered only for the same
   assert.equal(withRemembered('/parties?view=persons', 'reportYear=2024'), '/parties?view=persons');
   assert.equal(withRemembered('/parties?view=persons', 'q=a&view=persons'), '/parties?q=a&view=persons');
   assert.equal(withRemembered('/parties', 'q=a&view=persons'), '/parties');
+});
+
+test('lists: 10 rows per page, latest year by default, «all years» survives the address', () => {
+  const rows = Array.from({ length: 23 }, (_, i) => i);
+  assert.deepEqual(paginate(rows, 0), { items: rows.slice(0, 10), page: 0, total: 23 });
+  assert.deepEqual(paginate(rows, '2').items, [20, 21, 22]);
+  assert.equal(paginate(rows.slice(0, 5), 2).page, 0); // տողերը պակասել են
+  assert.deepEqual(paginate([], 0), { items: [], page: 0, total: 0 });
+  const defaults = { year: latestYear([{ year: 2024 }, { year: 2025 }]), page: 0 };
+  assert.equal(defaults.year, '2025');
+  assert.equal(queryToFilters(filtersToQuery({ year: '', page: 0 }, defaults), defaults).year, '');
 });
 
 test('penalties import: a record repeated in the file is kept once (first row)', () => {

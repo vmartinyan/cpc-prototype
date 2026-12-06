@@ -6,26 +6,29 @@ import { adapters } from '../adapters/index.js';
 import { ReevaluateButton, ChangeNotice, EvaluationNote } from '../components/Reevaluation.jsx';
 import { current, isYes, amd } from '../data/epd/repository.js';
 import { lk, INTEGRITY_STUDY_STATE } from '../data/epd/classifiers.js';
-import { PageHeader, Section, RuleResults, RiskChip, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, navigate, InfoNote } from '../components/common.jsx';
+import { PageHeader, Section, RuleResults, RiskChip, RiskCell, ListPagination, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, navigate, InfoNote } from '../components/common.jsx';
 import { ConclusionBox, ManualFlagBox, UndefinedVarsBanner, conclusionLabel } from '../components/casework.jsx';
 import { applyFilters, firedIds } from './filters.js';
-import { useListFilters } from './listFilters.js';
+import { useListFilters, latestYear, paginate } from './listFilters.js';
 import { fmtDateTime } from '../format.js';
+
+const nameOf = (u) => `${u.profile.firstname} ${u.profile.lastname}`;
 
 export function IntegrityList() {
   const { results, state } = useStore();
-  const [filters, setFilters] = useListFilters('/integrity', EMPTY_FILTERS);
+  const [filters, setFilters, setPage] = useListFilters('/integrity', () => ({ ...EMPTY_FILTERS, year: latestYear(results.integrity) }));
   const [notice, setNotice] = useState(null);
   const units = results.integrity;
   const rules = results.rules.filter((r) => r.direction === 'integrity');
-  const skipped = current('de_integrity').filter((q) => q.wfstateid !== INTEGRITY_STUDY_STATE).length;
+  const skipped = current('de_integrity').filter((q) => q.wfstateid !== INTEGRITY_STUDY_STATE && (!filters.year || String(q.year) === String(filters.year))).length;
   const rows = applyFilters(units, filters, {
     text: (u) => `${u.profile.firstname} ${u.profile.lastname} ${u.profile.ssn} ${u.code}`,
     year: (u) => u.year,
     risky: (u) => u.risky,
     flagged: (u) => u.risky,
     hasRule: (u, id) => firedIds(u.results).includes(id),
-  }).sort((a, b) => b.firedCount - a.firedCount);
+  }).sort((a, b) => b.firedCount - a.firedCount || nameOf(a).localeCompare(nameOf(b), 'hy') || a.id - b.id);
+  const paged = paginate(rows, filters.page);
   return (
     <>
       <PageHeader title="Բարեվարքության հարցաթերթիկներ" subtitle={`Միայն «${lk('c_wfstate', INTEGRITY_STUDY_STATE)}» (wfstateid ${INTEGRITY_STUDY_STATE}) կարգավիճակ ստացածները. ${skipped} հարցաթերթիկ այլ կարգավիճակով ցանկում չի ներառվում։ Կանոնները քաշ չունեն`} />
@@ -35,16 +38,17 @@ export function IntegrityList() {
       {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
       <ChangeNotice />
       <Section>
-        <SimpleTable onRowClick={(u) => navigate(`/integrity/${u.id}`)} rows={rows} columns={[
+        <SimpleTable onRowClick={(u) => navigate(`/integrity/${u.id}`)} rows={paged.items} columns={[
           { key: 'n', label: 'Թեկնածու', render: (u) => <><Typography variant="body2" sx={{ fontWeight: 600 }}>{u.profile.firstname} {u.profile.lastname}</Typography><Typography variant="caption" color="text.secondary">ՀԾՀ {u.profile.ssn}</Typography></> },
           { key: 'p', label: 'Տարի', render: (u) => <>{u.integrity.year}</> },
           { key: 't', label: 'Տեսակ', render: (u) => lk('c_integritytype', u.integrity.integritytype) },
           { key: 'dc', label: 'Հայտարարատու', render: (u) => (u.declarations.length ? `Այո (${u.declarations.length})` : 'Ոչ') },
           { key: 'd', label: 'Ներկայացվել է', render: (u) => fmtDate(u.integrity.submissiondate) },
           { key: 'f', label: 'Աշխատած կանոններ', render: (u) => <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 0.5 }}>{firedIds(u.results).map((id) => <Chip key={id} size="small" color="error" variant="outlined" label={id} />)}{u.manual.length > 0 && <Chip size="small" color="secondary" variant="outlined" label="ձեռքով" />}</Stack> },
-          { key: 'r', label: 'Ռիսկ', render: (u) => <RiskChip risky={u.risky} /> },
+          { key: 'r', label: 'Ռիսկային', render: (u) => <RiskCell risky={u.risky} evaluation={u.evaluation} /> },
           { key: 'c', label: 'Եզրակացություն', render: (u) => <Typography variant="caption">{conclusionLabel(state, 'integrity', u.id)}</Typography> },
         ]} />
+        <ListPagination paged={paged} onChange={setPage} />
       </Section>
     </>
   );

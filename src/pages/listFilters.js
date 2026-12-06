@@ -32,14 +32,28 @@ export function withRemembered(to, remembered) {
 
 export const listLink = (to) => withRemembered(to, sessionStorage.getItem(storageKey(to.split('?')[0])));
 
-/** useState ցանկի ֆիլտրերի համար. սկզբնական արժեքը՝ հասցեից, յուրաքանչյուր փոփոխություն գրվում է հասցեում և հիշվում է */
+/** Վերջին տարին, որի համար տվյալներ կան (ցանկի լռելյայն տարին) */
+export const latestYear = (units) => String(Math.max(...units.map((u) => u.year)));
+
+export const PAGE_SIZE = 10;
+
+/** Ցանկի մեկ էջը. եթե տողերը պակասել են (օր.՝ վերագնահատումից հետո), ցուցադրվում է վերջին առկա էջը */
+export function paginate(rows, page) {
+  const p = Math.min(Number(page) || 0, Math.max(0, Math.ceil(rows.length / PAGE_SIZE) - 1));
+  return { items: rows.slice(p * PAGE_SIZE, (p + 1) * PAGE_SIZE), page: p, total: rows.length };
+}
+
+/**
+ * Ցանկի ֆիլտրեր և էջի համար (filters.page). սկզբնական արժեքը՝ հասցեից, յուրաքանչյուր փոփոխություն գրվում է հասցեում և
+ * հիշվում է։ setFilters-ը վերադարձնում է առաջին էջ
+ */
 export function useListFilters(path, initial) {
-  const [defaults] = useState(initial);
+  const [defaults] = useState(() => ({ ...initial(), page: 0 }));
   const [filters, setFilters] = useState(() => queryToFilters(window.location.hash.split('?')[1], defaults));
   useEffect(() => {
     const query = filtersToQuery(filters, defaults);
     sessionStorage.setItem(storageKey(path), query);
     window.history.replaceState(null, '', `#${path}${query ? `?${query}` : ''}`); // hashchange չի առաջացնում
   }, [path, filters, defaults]);
-  return [filters, setFilters];
+  return [filters, (f) => setFilters({ ...f, page: 0 }), (page) => setFilters({ ...filters, page })];
 }

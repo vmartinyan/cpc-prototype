@@ -6,11 +6,11 @@ import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 import { useStore, can } from '../engine/store.js';
 import { lk } from '../data/epd/classifiers.js';
 import { CURRENCY_CODE } from '../data/epd/exchangeRates.js';
-import { PageHeader, Section, RuleResults, RiskChip, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, navigate, InfoNote } from '../components/common.jsx';
+import { PageHeader, Section, RuleResults, RiskChip, RiskCell, ListPagination, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, navigate, InfoNote } from '../components/common.jsx';
 import { ConclusionBox, ManualFlagBox, UndefinedVarsBanner, conclusionLabel } from '../components/casework.jsx';
 import { ChangeNotice, EvaluationNote } from '../components/Reevaluation.jsx';
 import { applyFilters, firedIds } from './filters.js';
-import { useListFilters } from './listFilters.js';
+import { useListFilters, latestYear, paginate } from './listFilters.js';
 import { fmtNumber } from '../format.js';
 
 const giverOf = (g) => g.giverlegalentityname || g.givername;
@@ -29,7 +29,7 @@ const firedChips = (ids, manual) => (
  */
 export function GiftsList() {
   const { results, state, reevaluate } = useStore();
-  const [filters, setFilters] = useListFilters('/gifts', EMPTY_FILTERS);
+  const [filters, setFilters, setPage] = useListFilters('/gifts', () => ({ ...EMPTY_FILTERS, year: latestYear(results.gifts) }));
   const [open, setOpen] = useState(() => new Set());
   const [confirmReeval, setConfirmReeval] = useState(false);
   const [notice, setNotice] = useState(null);
@@ -57,14 +57,17 @@ export function GiftsList() {
     return { ...p, gifts: list, fired, riskyCount: list.filter((u) => u.risky).length, total: list.reduce((t, u) => t + (u.gift.amount_amd || 0), 0) };
   }).sort((a, b) => b.riskyCount - a.riskyCount || b.fired.length - a.fired.length || nameOf(a).localeCompare(nameOf(b), 'hy'));
   const toggle = (id) => setOpen((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const allOpen = people.length > 0 && people.every((p) => open.has(p.id));
-  const personCount = new Set(units.map((u) => u.gift.originalprofile)).size;
-  const riskyPersons = new Set(units.filter((u) => u.risky).map((u) => u.gift.originalprofile)).size;
+  const paged = paginate(people, filters.page);
+  const allOpen = people.length > 0 && paged.items.every((p) => open.has(p.id));
+  // վերնագրի քանակները՝ ցուցադրված տարվա համար
+  const ofYear = units.filter((u) => !filters.year || String(u.year) === String(filters.year));
+  const personCount = new Set(ofYear.map((u) => u.gift.originalprofile)).size;
+  const riskyPersons = new Set(ofYear.filter((u) => u.risky).map((u) => u.gift.originalprofile)).size;
   const cols = 6;
   const arrow = (isOpen) => (isOpen ? <KeyboardArrowDownIcon fontSize="small" /> : <KeyboardArrowRightIcon fontSize="small" />);
   return (
     <>
-      <PageHeader title="Նվերների ձևաթղթեր" subtitle={`Յուրաքանչյուր նվեր՝ առանձին ձևաթուղթ. ձևաթղթերը խմբավորված են ըստ ստացողի։ Ձևաթուղթը ռիսկային է, եթե աշխատել է առնվազն մեկ կանոն, անձը՝ եթե ռիսկային է նրա ձևաթղթերից առնվազն մեկը։ Ռիսկային անձինք՝ ${riskyPersons} / ${personCount}, ձևաթղթեր՝ ${units.filter((u) => u.risky).length} / ${units.length}`} />
+      <PageHeader title="Նվերների ձևաթղթեր" subtitle={`Յուրաքանչյուր նվեր՝ առանձին ձևաթուղթ. ձևաթղթերը խմբավորված են ըստ ստացողի։ Ձևաթուղթը ռիսկային է, եթե աշխատել է առնվազն մեկ կանոն, անձը՝ եթե ռիսկային է նրա ձևաթղթերից առնվազն մեկը։ Ռիսկային անձինք՝ ${riskyPersons} / ${personCount}, ձևաթղթեր՝ ${ofYear.filter((u) => u.risky).length} / ${ofYear.length}`} />
       <UndefinedVarsBanner units={units} getResults={(u) => Object.values(u.results)} />
       <FilterBar filters={filters} setFilters={setFilters} years={years} rules={rules} extra={canReevaluate && (
         <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
@@ -79,20 +82,20 @@ export function GiftsList() {
             <TableHead>
               <TableRow>
                 <TableCell padding="checkbox">
-                  <IconButton size="small" aria-label={allOpen ? 'Փակել բոլորը' : 'Բացել բոլորը'} title={allOpen ? 'Փակել բոլորը' : 'Բացել բոլորը'} onClick={() => setOpen(allOpen ? new Set() : new Set(people.map((p) => p.id)))}>
+                  <IconButton size="small" aria-label={allOpen ? 'Փակել բոլորը' : 'Բացել բոլորը'} title={allOpen ? 'Փակել բոլորը' : 'Բացել բոլորը'} onClick={() => setOpen(allOpen ? new Set() : new Set(paged.items.map((p) => p.id)))}>
                     {arrow(allOpen)}
                   </IconButton>
                 </TableCell>
                 <TableCell>Ստացող</TableCell>
                 <TableCell align="right">Ընդհանուր արժեք</TableCell>
                 <TableCell>Տարիներ</TableCell>
-                <TableCell>Ռիսկ</TableCell>
+                <TableCell>Ռիսկային</TableCell>
                 <TableCell align="right">Ռիսկային ձևաթղթեր</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {people.length === 0 && <TableRow><TableCell colSpan={cols}><Typography color="text.secondary">Տվյալներ չկան</Typography></TableCell></TableRow>}
-              {people.map((p) => {
+              {paged.items.map((p) => {
                 const isOpen = open.has(p.id);
                 const yrs = [...new Set(p.gifts.map((u) => u.year))].sort();
                 return (
@@ -109,7 +112,7 @@ export function GiftsList() {
                       </TableCell>
                       <TableCell align="right">{fmtAmd(p.total)}</TableCell>
                       <TableCell>{yrs.join(', ')}</TableCell>
-                      <TableCell><RiskChip risky={p.riskyCount > 0} /></TableCell>
+                      <TableCell><RiskCell risky={p.riskyCount > 0} /></TableCell>
                       <TableCell align="right">{p.riskyCount} / {p.gifts.length}</TableCell>
                     </TableRow>
                     <TableRow>
@@ -125,7 +128,7 @@ export function GiftsList() {
                                   <TableCell align="right">Արժեք</TableCell>
                                   <TableCell>Ստացման օր</TableCell>
                                   <TableCell>Աշխատած կանոններ</TableCell>
-                                  <TableCell>Ռիսկ</TableCell>
+                                  <TableCell>Ռիսկային</TableCell>
                                   <TableCell>Եզրակացություն</TableCell>
                                 </TableRow>
                               </TableHead>
@@ -143,7 +146,7 @@ export function GiftsList() {
                                     <TableCell align="right">{fmtAmd(u.gift.amount_amd)}</TableCell>
                                     <TableCell>{fmtDate(u.gift.receiptdate)}</TableCell>
                                     <TableCell>{firedChips(firedIds(u.results), u.manual.length > 0)}</TableCell>
-                                    <TableCell><RiskChip risky={u.risky} /></TableCell>
+                                    <TableCell><RiskCell risky={u.risky} evaluation={u.evaluation} /></TableCell>
                                     <TableCell><Typography variant="caption">{conclusionLabel(state, 'gifts', u.id)}</Typography></TableCell>
                                   </TableRow>
                                 ))}
@@ -159,12 +162,13 @@ export function GiftsList() {
             </TableBody>
           </Table>
         </Box>
+        <ListPagination paged={paged} onChange={setPage} />
       </Section>
       <Dialog open={confirmReeval} onClose={() => setConfirmReeval(false)}>
         <DialogTitle>Վերագնահատում</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            Աղյուսակում (ֆիլտրերով)՝ {gifts.length} ձևաթուղթ։ Կկիրառվեն ընթացիկ կանոնները, փոփոխականները և արտաքին տվյալները, պահված արդյունքները կփոխարինվեն։
+            Աղյուսակում (ֆիլտրերով)՝ {gifts.length} ձևաթուղթ (բոլոր էջերը)։ Կկիրառվեն ընթացիկ կանոնները, փոփոխականները և արտաքին տվյալները, պահված արդյունքները կփոխարինվեն։
           </DialogContentText>
         </DialogContent>
         <DialogActions>

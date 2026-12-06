@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   Box, Chip, Typography, Paper, Table, TableBody, TableCell, TableHead, TableRow, Accordion, AccordionSummary, AccordionDetails,
-  Stack, Tooltip, Alert, Button, TextField, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Link, Checkbox, IconButton,
+  TablePagination, Stack, Tooltip, Alert, Button, TextField, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Link, Checkbox, IconButton,
 } from '@mui/material';
 import { useTheme, alpha } from '@mui/material/styles';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -14,10 +14,10 @@ import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { STATUS_LABEL } from '../rules/common.js';
 import { SERVICES } from '../adapters/transport.js';
-import { listLink } from '../pages/listFilters.js';
+import { listLink, PAGE_SIZE } from '../pages/listFilters.js';
 import { splitLabel, withAggregates } from './explanation.js';
 
-import { fmtAmd, fmtNumber, fmtDate, fmtDateTime, fmtWithUnit, fmtList, EMPTY } from '../format.js';
+import { fmtAmd, fmtNumber, fmtDate, fmtDateTime, fmtDay, fmtWithUnit, fmtList, EMPTY } from '../format.js';
 
 export { fmtAmd, fmtDate, fmtDateTime };
 export const fmtNum = fmtNumber;
@@ -65,6 +65,16 @@ export function RuleIdChip({ ruleId, status, size = 'small' }) {
 
 export function RiskChip({ risky, label }) {
   return risky ? <Chip size="small" color="error" icon={<WarningAmberIcon />} label={label || 'Ռիսկային'} /> : <Chip size="small" variant="outlined" label={label || 'Ռիսկային չէ'} />;
+}
+
+/** Ցանկերի «Ռիսկային» սյունակ. Այո / Ոչ, տակը՝ գնահատման ամսաթիվը */
+export function RiskCell({ risky, evaluation }) {
+  return (
+    <>
+      <RiskChip risky={risky} label={risky ? 'Այո' : 'Ոչ'} />
+      {evaluation && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25 }}>գնահատվել է {fmtDay(evaluation.at)}</Typography>}
+    </>
+  );
 }
 
 export function ScoreChip({ score, threshold }) {
@@ -350,13 +360,22 @@ export function SimpleTable({ columns, rows, onRowClick, empty = 'Տվյալնե
   );
 }
 
+/** Ցանկի էջերի կոճակներ. paged՝ paginate()-ի արդյունքը. երևում են, երբ տողերը մեկ էջից ավելի են */
+export function ListPagination({ paged, onChange }) {
+  if (paged.total <= PAGE_SIZE) return null;
+  return (
+    <TablePagination component="div" count={paged.total} page={paged.page} rowsPerPage={PAGE_SIZE} rowsPerPageOptions={[PAGE_SIZE]} onPageChange={(e, n) => onChange(n)}
+      labelDisplayedRows={({ from, to, count }) => `${fmtNum(from)}–${fmtNum(to)} / ${fmtNum(count)}`} getItemAriaLabel={(t) => (t === 'next' ? 'Հաջորդ էջ' : 'Նախորդ էջ')} />
+  );
+}
+
 /** Զտիչներ (COM-22). անձ, ժամանակահատված, ռիսկի մակարդակ, կանոն */
 export function FilterBar({ filters, setFilters, years, rules, extra, requireYear = false }) {
   return (
     // տեղը չբավականացնելու դեպքում տարրերը (այդ թվում՝ կոճակները) անցնում են հաջորդ տող
     <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} useFlexGap sx={{ mb: 2, alignItems: { md: 'center' }, flexWrap: { md: 'wrap' } }}>
       <TextField size="small" label="Որոնում (անուն, ՀԾՀ, ID)" value={filters.q} onChange={(e) => setFilters({ ...filters, q: e.target.value })} sx={{ minWidth: 240 }} />
-      <TextField size="small" select label="Տարի" value={filters.year} onChange={(e) => setFilters({ ...filters, year: e.target.value })} sx={{ minWidth: 120 }}>
+      <TextField size="small" select label="Տարի" value={filters.year} onChange={(e) => setFilters({ ...filters, year: e.target.value })} sx={{ minWidth: 120 }} slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}>
         {!requireYear && <MenuItem value="">Բոլորը</MenuItem>}
         {years.map((y) => <MenuItem key={y} value={y}>{y}</MenuItem>)}
       </TextField>
