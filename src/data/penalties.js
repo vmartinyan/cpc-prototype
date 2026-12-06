@@ -104,6 +104,18 @@ export function finalizeRecord(rec) {
 /** Կրկնօրինակի բանալի ներմուծման ժամանակ (նույն ՎԻՎ Ա, ամսաթիվ, ՀԾՀ) */
 export const duplicateKey = (r) => `${r.vivNumber}|${r.vivDate}|${r.ssn}`;
 
+/** Ֆայլում կրկնվող գրառումներ. պահվում է առաջին տողը (unique), հաջորդները՝ repeated՝ առաջինի հղումով */
+export function splitRepeated(records) {
+  const first = new Map();
+  const repeated = [];
+  for (const r of records) {
+    const k = duplicateKey(r);
+    if (first.has(k)) repeated.push({ record: r, first: first.get(k) });
+    else first.set(k, r);
+  }
+  return { unique: [...first.values()], repeated };
+}
+
 /** Գրառումը կարելի՞ է կապել կոնկրետ հայտարարագրի հետ (ՀԾՀ + տարի + տեսակ + ամսաթիվ) */
 export const isLinkable = (rec) => rec.issues.length === 0;
 export const penaltyKey = (ssn, year, type) => `${ssn}|${year}|${type}`;

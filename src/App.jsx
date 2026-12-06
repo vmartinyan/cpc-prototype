@@ -78,28 +78,29 @@ function navChildSelected(parent, child, path) {
   return best?.path === child.path;
 }
 
+/** Էջի հասցեն առանց պարամետրերի (ցանկերի ֆիլտրեր) և անցման համարը. ցանկը յուրաքանչյուր անցման ժամանակ կարդում է ֆիլտրերը հասցեից */
 function useHashPath() {
-  const get = () => (window.location.hash.replace(/^#/, '') || '/');
-  const [path, setPath] = useState(get);
+  const get = () => (window.location.hash.replace(/^#/, '').split('?')[0] || '/');
+  const [loc, setLoc] = useState(() => ({ path: get(), visit: 0 }));
   useEffect(() => {
-    const on = () => { setPath(get()); window.scrollTo(0, 0); };
+    const on = () => { setLoc((l) => ({ path: get(), visit: l.visit + 1 })); window.scrollTo(0, 0); };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
-  return path;
+  return loc;
 }
 
-function route(path) {
+function route(path, visit) {
   const seg = path.split('/').filter(Boolean).map(decodeURIComponent);
   switch (seg[0]) {
     case undefined: return { el: <Dashboard />, perm: 'dashboard' };
     case 'declarations':
-      return { el: seg[1] ? <DeclarationDetail key={seg[1]} id={seg[1]} tab={seg[2]} /> : <DeclarationsList />, perm: 'view_docs' };
+      return { el: seg[1] ? <DeclarationDetail key={seg[1]} id={seg[1]} tab={seg[2]} /> : <DeclarationsList key={visit} />, perm: 'view_docs' };
     case 'parties':
       if (seg[1] === 'person') return { el: <PartyPersonDetail id={seg.slice(2).join('/')} />, perm: 'view_docs' };
-      return { el: seg[1] ? <PartyDetail id={seg[1]} /> : <PartiesList />, perm: 'view_docs' };
-    case 'gifts': return { el: seg[1] ? <GiftDetail id={seg[1]} /> : <GiftsList />, perm: 'view_docs' };
-    case 'integrity': return { el: seg[1] ? <IntegrityDetail id={seg[1]} /> : <IntegrityList />, perm: 'view_docs' };
+      return { el: seg[1] ? <PartyDetail id={seg[1]} /> : <PartiesList key={visit} />, perm: 'view_docs' };
+    case 'gifts': return { el: seg[1] ? <GiftDetail id={seg[1]} /> : <GiftsList key={visit} />, perm: 'view_docs' };
+    case 'integrity': return { el: seg[1] ? <IntegrityDetail id={seg[1]} /> : <IntegrityList key={visit} />, perm: 'view_docs' };
     case 'rules': return { el: <RulesPage tab={seg[1]} editId={seg[2]} />, perm: 'view_rules' };
     case 'variables': return { el: <VariablesPage tab={seg[1]} />, perm: 'view_rules' };
     case 'external': return { el: <ExternalPage />, perm: 'view_rules' };
@@ -117,8 +118,8 @@ export default function App() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const { state, update, reset } = useStore();
-  const path = useHashPath();
-  const { el, perm } = route(path);
+  const { path, visit } = useHashPath();
+  const { el, perm } = route(path, visit);
   const allowed = !perm || can(state.roles, perm);
   const outages = Object.entries(state.outages).filter(([, v]) => v).length;
   // ենթամենյուներ. բացվում են մայր կետը սեղմելիս, իսկ ենթակետի էջը բաց լինելու դեպքում մնում են բաց

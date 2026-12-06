@@ -17,10 +17,11 @@ import { lk, WF } from '../data/epd/classifiers.js';
 import { CURRENCY_CODE } from '../data/epd/exchangeRates.js';
 import { declarationsOfPerson, familyComposition, declarationWeightTotal, WEIGHT_TOTAL } from '../engine/evaluator.js';
 import { computeExpense, EXPENSE_LABELS, effectiveFormulas, readableFormula, DEFAULT_FORMULAS, manualItems } from '../engine/annualExpense.js';
-import { PageHeader, Section, RuleResults, ScoreChip, RiskChip, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, navigate, InfoNote, fmtNum } from '../components/common.jsx';
+import { PageHeader, Section, RuleResults, ScoreChip, RiskChip, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, navigate, InfoNote, fmtNum, Abbr, MONTHLY_EXPENSE_HINT, CopyValue } from '../components/common.jsx';
 import { ConclusionBox, ManualFlagBox, UndefinedVarsBanner, conclusionLabel } from '../components/casework.jsx';
 import { ChangeNotice } from '../components/Reevaluation.jsx';
 import { applyFilters, firedIds } from './filters.js';
+import { useListFilters } from './listFilters.js';
 import { buildXlsx, downloadXlsx } from '../data/xlsxWriter.js';
 import { MANUAL_RULES } from '../rules/catalog.js';
 import { fmtDateTime, fmtDay } from '../format.js';
@@ -53,7 +54,7 @@ export function DeclarationsList() {
   const canReevaluate = can(state.roles, 'correct') || can(state.roles, 'edit_rules');
   // Տարին պարտադիր է. լռելյայն՝ ամենամեծ տարին, որի համար EPD-ում հայտարարագրեր կան
   const latestYear = () => Math.max(...results.declarations.filter((u) => u.decl).map((u) => u.year));
-  const [filters, setFilters] = useState(() => ({ ...EMPTY_FILTERS, year: String(latestYear()) }));
+  const [filters, setFilters] = useListFilters('/declarations', () => ({ ...EMPTY_FILTERS, year: String(latestYear()) }));
   const units = results.declarations;
   const rules = results.rules.filter((r) => r.direction === 'declarations');
   const years = [...new Set(units.map((u) => u.year))].sort((a, b) => b - a);
@@ -164,6 +165,9 @@ function exportList(rows, state, filters) {
   ]));
 }
 
+/** Էջի վերնագիր. անունը, կողքին՝ ՀԾՀ-ն պատճենելու կոճակով, հայտարարագրի տեսակը և տարին */
+const DeclarationTitle = ({ u }) => <>{u.profile.firstname} {u.profile.lastname} <CopyValue label="ՀԾՀ" value={u.profile.ssn} /> — {unitType(u)} հայտարարագիր {u.year}</>;
+
 const DETAIL_TABS = ['risk', 'expense', 'multiyear', 'data'];
 export function DeclarationDetail({ id, tab: tabName }) {
   const { results } = useStore();
@@ -177,12 +181,12 @@ export function DeclarationDetail({ id, tab: tabName }) {
     <>
       <PageHeader
         back={{ to: '/declarations', label: 'Տարեկան հայտարարագրեր' }}
-        title={`${u.profile.firstname} ${u.profile.lastname} — ${lk('c_declarationtype', d.declarationtype)} հայտարարագիր ${d.year}`}
+        title={<DeclarationTitle u={u} />}
         subtitle={`${d.position}, ${lk('c_institution', d.institution)} · ${d.code} (instanceid ${d.instanceid}) · ${lk('c_wfstate', d.wfstateid)}${d.publishedon ? ` · ներկայացվել (հրապարակվել) է ${fmtDate(d.publishedon.slice(0, 10))}` : ''}`}
         actions={<RiskChip risky={u.risky} label={u.risky ? 'Ռիսկային' : 'Ռիսկային չէ'} />}
       />
       {linkedInfo(u).length > 0 && (
-        <Stack direction="row" spacing={1} useFlexGap sx={{ mt: -1.5, mb: 2, alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+        <Stack sx={{ mt: -1.5, mb: 2, alignItems: 'flex-start', gap: 0.75 }}>
           <Typography variant="body2" color="text.secondary">Կապված հայտարարագրեր՝</Typography>
           {linkedInfo(u).map((x) => {
             const label = `${x.code} · ${x.name} (${x.relation}${x.official ? ', պաշտոնատար անձ' : ''})${x.publishedon ? ` · հրապարակվել է ${fmtDate(x.publishedon.slice(0, 10))}` : ''}`;
@@ -209,15 +213,14 @@ export function DeclarationDetail({ id, tab: tabName }) {
 /** Չհրապարակված կամ EPD-ում բացակայող հայտարարագիր. գնահատվում է միայն տույժերի կանոններով (DEC-R3, DEC-R4) */
 function StatusUnitDetail({ u, rules }) {
   const d = u.decl;
-  const name = `${u.profile.firstname} ${u.profile.lastname}`;
   return (
     <>
       <PageHeader
         back={{ to: '/declarations', label: 'Տարեկան հայտարարագրեր' }}
-        title={`${name} — ${unitType(u)} հայտարարագիր ${u.year}`}
+        title={<DeclarationTitle u={u} />}
         subtitle={d
           ? `${d.position || ''}${d.institution ? `, ${lk('c_institution', d.institution)}` : ''} · ${d.code} (instanceid ${d.instanceid}) · ${unitStatus(u)}`
-          : `ՀԾՀ ${u.profile.ssn} · ${unitStatus(u)}`}
+          : unitStatus(u)}
         actions={<RiskChip risky={u.risky} label={u.risky ? 'Ռիսկային' : 'Ռիսկային չէ'} />}
       />
       <InfoNote severity="warning">
@@ -295,8 +298,8 @@ function BeforeAfter({ u }) {
     <Section title="Ճշգրտումից առաջ և հետո" actions={<Typography variant="body2">Համախառն միավոր՝ <b>{u.original.score} → {u.score}</b></Typography>}>
       <SimpleTable dense rows={u.scopes.map((s, i) => ({ id: s.key, s, o: u.original.scopes[i] }))} columns={[
         { key: 'l', label: 'Հաշվարկ', render: (r) => r.s.label },
-        { key: 'm0', label: 'ՄԱԾ առաջ', align: 'right', render: (r) => fmtAmd(r.o.exp.monthly) },
-        { key: 'm1', label: 'ՄԱԾ հետո', align: 'right', render: (r) => fmtAmd(r.s.exp.monthly) },
+        { key: 'm0', label: <><Abbr title={MONTHLY_EXPENSE_HINT}>ՄԱԾ</Abbr> առաջ</>, align: 'right', render: (r) => fmtAmd(r.o.exp.monthly) },
+        { key: 'm1', label: <><Abbr title={MONTHLY_EXPENSE_HINT}>ՄԱԾ</Abbr> հետո</>, align: 'right', render: (r) => fmtAmd(r.s.exp.monthly) },
         { key: 'f0', label: 'Կանոններ առաջ', render: (r) => firedIds(r.o.results).join(', ') || '—' },
         { key: 'f1', label: 'Կանոններ հետո', render: (r) => firedIds(r.s.results).join(', ') || '—' },
       ]} />
@@ -362,7 +365,7 @@ function MultiYearTab({ u }) {
       { key: 'pv', label: 'Փվ', align: 'right', render: (r) => fmtAmd(r.e.Pv) },
       { key: 'e', label: 'Եկամուտ', align: 'right', render: (r) => fmtAmd(r.e.E) },
       { key: 'a', label: 'ԸՏԾ (ծախս)', align: 'right', render: (r) => <Box component="span" sx={{ color: r.e.annual < 0 ? 'error.main' : undefined }}>{fmtAmd(r.e.annual)}</Box> },
-      { key: 'm', label: 'ՄԱԾ', align: 'right', render: (r) => fmtAmd(r.e.monthly) },
+      { key: 'm', label: <Abbr title={MONTHLY_EXPENSE_HINT}>ՄԱԾ</Abbr>, align: 'right', render: (r) => fmtAmd(r.e.monthly) },
       // տարվա խնայողություն = Ե − ԸՏԾ (նույնը, ինչ նախորդ տարիների խնայողության հաշվարկում)
       { key: 's', label: <Tooltip title="Տարվա եկամուտներ − ընթացիկ տարեկան ծախս (Ե − ԸՏԾ)"><span>Խնայողություն</span></Tooltip>, align: 'right', render: (r) => fmtAmd(r.e.E - r.e.annual) },
     ]} />

@@ -7,16 +7,19 @@ import { lk } from '../data/epd/classifiers.js';
 import { PageHeader, Section, RuleResults, RiskChip, SimpleTable, KV, fmtAmd, fmtDate, navigate, InfoNote, EMPTY_FILTERS, FilterBar } from '../components/common.jsx';
 import { ConclusionBox, ManualFlagBox, conclusionLabel } from '../components/casework.jsx';
 import { applyFilters, firedIds } from './filters.js';
+import { useListFilters } from './listFilters.js';
 
 const personPath = (p) => `/parties/person/${encodeURIComponent(p.id)}`;
 /** Կուսակցության հաշվետվության և նրա վճարողների պահված գնահատումների բանալիները */
 const partyKeys = (list) => [...new Set(list.flatMap((x) => [partyKey('r', x.reportUnit.id), ...x.persons.map((y) => partyKey('p', y.id))]))];
 
+/** view՝ ցանկի տեսքը, reportYear՝ կուսակցությունների տեսքի տարին, մնացածը՝ ֆիզիկական անձանց տեսքի ֆիլտրերը */
+const LIST_FILTERS = { ...EMPTY_FILTERS, view: 'parties', reportYear: '' };
+
 export function PartiesList() {
   const { results, state } = useStore();
-  const [year, setYear] = useState('');
-  const [view, setView] = useState('parties');
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [filters, setFilters] = useListFilters('/parties', LIST_FILTERS);
+  const { view, reportYear: year } = filters;
   const [notice, setNotice] = useState(null);
   const { parties, persons } = results.parties;
   const years = [...new Set(parties.map((p) => p.year))].sort();
@@ -34,12 +37,12 @@ export function PartiesList() {
       <PageHeader title="Կուսակցությունների հաշվետվություններ" subtitle="Բաժին 5-ը նախնական է։ Վերլուծվում են ֆիզիկական անձինք (կանոններ 1, 6) և հաշվետվությունը. ռիսկային է կուսակցությունը, որի ցանկում կա ռիսկային ֆիզիկական անձ կամ որի հաշվետվության վրա աշխատել է կանոն" />
       <InfoNote>Հաշվետվության մակարդակում իրականացված են կանոններ 5, 7 և 8-ը։ Հաշվետվության մակարդակի կանոն կարելի է ավելացնել կառուցիչով։ Ֆիզիկական անձանց բոլոր կանոնները (1, 2, 3, 4, 6) իրականացված են, կանոն 3-ը՝ մասնակի (առանց գույքի)։ </InfoNote>
       <Stack direction="row" spacing={1.5} sx={{ mb: 2 }}>
-        <TextField size="small" select label="Տեսք" value={view} onChange={(e) => setView(e.target.value)} sx={{ minWidth: 220 }}>
+        <TextField size="small" select label="Տեսք" value={view} onChange={(e) => setFilters({ ...filters, view: e.target.value })} sx={{ minWidth: 220 }}>
           <MenuItem value="parties">Կուսակցություններ</MenuItem>
           <MenuItem value="persons">Ֆիզիկական անձինք</MenuItem>
         </TextField>
         {view === 'parties' && (
-          <TextField size="small" select label="Տարի" value={year} onChange={(e) => setYear(e.target.value)} sx={{ minWidth: 120 }}>
+          <TextField size="small" select label="Տարի" value={year} onChange={(e) => setFilters({ ...filters, reportYear: e.target.value })} sx={{ minWidth: 120 }}>
             <MenuItem value="">Բոլորը</MenuItem>{years.map((y) => <MenuItem key={y} value={y}>{y}</MenuItem>)}
           </TextField>
         )}
@@ -143,7 +146,7 @@ export function PartyPersonDetail({ id }) {
   if (!p) return <Typography>Անձը չի գտնվել</Typography>;
   return (
     <>
-      <PageHeader back={{ to: '/parties', label: 'Կուսակցություններ' }} title={p.names.join(' / ')} subtitle={`Ֆիզիկական անձ · ${p.year} · ${p.identifier ? `identitydocumentnumber՝ ${p.identifier}` : 'նույնականացնող տվյալ չկա'}`} actions={<RiskChip risky={p.risky} />} />
+      <PageHeader back={{ to: '/parties?view=persons', label: 'Կուսակցություններ' }} title={p.names.join(' / ')} subtitle={`Ֆիզիկական անձ · ${p.year} · ${p.identifier ? `identitydocumentnumber՝ ${p.identifier}` : 'նույնականացնող տվյալ չկա'}`} actions={<RiskChip risky={p.risky} />} />
       {p.declarantProfile && <InfoNote>Անձը EPD-ում հայտարարատու է ({p.declarantProfile.firstname} {p.declarantProfile.lastname})։ {p.declaration ? `Կանոն 2-ը համեմատում է վճարումները ${p.declaration.code} հայտարարագրի ընթացիկ տարեկան ծախսի հետ։` : `${p.year} թ. տարեկան հայտարարագիր չկա, կանոն 2-ը չի կիրառվում։`}</InfoNote>}
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, lg: 8 }}>

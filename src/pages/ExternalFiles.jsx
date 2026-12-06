@@ -16,7 +16,7 @@ import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import { buildXlsx, downloadXlsx } from '../data/xlsxWriter.js';
 import { useStore, can, actorName } from '../engine/store.js';
 import { readXlsx } from '../data/xlsx.js';
-import { parsePenaltyRows, demoPenalties, finalizeRecord, isLinkable, duplicateKey, KIND_LABEL, penaltyTemplateSheets } from '../data/penalties.js';
+import { parsePenaltyRows, demoPenalties, finalizeRecord, isLinkable, duplicateKey, splitRepeated, KIND_LABEL, penaltyTemplateSheets } from '../data/penalties.js';
 import { DECLARATION_TYPE } from '../data/epd/classifiers.js';
 import { checkPenaltyRecord } from '../engine/evaluator.js';
 import { PageHeader, Section, SimpleTable, InfoNote, fmtDate } from '../components/common.jsx';
@@ -61,18 +61,19 @@ export default function ExternalFilesPage() {
       const { records: parsed, missingColumns } = parsePenaltyRows(await readXlsx(await file.arrayBuffer()));
       if (!parsed.length) throw new Error('Ֆայլում գրառումներ չկան');
       const existing = new Set(records.map(duplicateKey));
-      const fresh = parsed.filter((r) => !existing.has(duplicateKey(r)));
+      const { unique, repeated } = splitRepeated(parsed);
+      const fresh = unique.filter((r) => !existing.has(duplicateKey(r)));
       const checked = parsed.map((r) => ({ r, c: checkPenaltyRecord(r) }));
       const by = (w) => checked.filter((x) => x.c?.warning === w).map((x) => x.r);
-      setImporting({ fileName: file.name, parsed, fresh, missingColumns, notFound: by('not_found'), before: by('before') });
+      setImporting({ fileName: file.name, parsed, unique, repeated, fresh, missingColumns, notFound: by('not_found'), before: by('before') });
     } catch (err) {
       setError(`Ֆայլը հնարավոր չէ կարդալ. ${err.message}`);
     }
   };
   const doImport = (mode) => {
-    const { fileName, parsed, fresh } = importing;
+    const { fileName, unique, fresh } = importing;
     const stamp = (r) => ({ ...r, source: `Ֆայլ՝ ${fileName}`, createdAt: new Date().toISOString(), createdBy: who });
-    const added = mode === 'replace' ? parsed : fresh;
+    const added = mode === 'replace' ? unique : fresh;
     setRecords((prev) => (mode === 'replace' ? added.map(stamp) : [...prev, ...added.map(stamp)]), { fileName, at: new Date().toISOString(), by: who, added: added.length, replaced: mode === 'replace' });
     setImporting(null);
   };
@@ -159,7 +160,8 @@ export default function ExternalFilesPage() {
             <Typography variant="body2" sx={{ mb: 1 }}>Կապակցվող (ՀԾՀ, տարի, տեսակ, ամսաթիվ)՝ {importing.parsed.filter(isLinkable).length}։</Typography>
             {importing.notFound.length > 0 && <Alert severity="warning" sx={{ mb: 1 }}>EPD-ում հրապարակված հայտարարագիր չի գտնվել՝ {importing.notFound.length} գրառում ({importing.notFound.slice(0, 5).map(rowRef).join('; ')}{importing.notFound.length > 5 ? '; …' : ''})։ Ստուգեք ՀԾՀ-ն, տարին և տեսակը. այդ տույժերը կհամարվեն չներկայացում (DEC-R4)։</Alert>}
             {importing.before.length > 0 && <Alert severity="info" sx={{ mb: 1 }}>Հայտարարագիրը հրապարակվել է մինչև տույժը՝ {importing.before.length} գրառում ({importing.before.slice(0, 5).map(rowRef).join('; ')}{importing.before.length > 5 ? '; …' : ''})։ Դրանք ուշացում չեն համարվի (DEC-R3 չի աշխատի)։</Alert>}
-            {records.length > 0 && <Typography variant="body2" sx={{ mb: 1 }}>Արդեն առկա (նույն ՎԻՎ Ա, ամսաթիվ, ՀԾՀ)՝ {importing.parsed.length - importing.fresh.length}. «Ավելացնել» ռեժիմում դրանք կանտեսվեն։</Typography>}
+            {importing.repeated.length > 0 && <Alert severity="info" sx={{ mb: 1 }}>Ֆայլում կրկնվող (նույն ՎԻՎ Ա, ամսաթիվ, ՀԾՀ)՝ {importing.repeated.length} գրառում ({importing.repeated.slice(0, 5).map((x) => `${rowRef(x.record)} (նույնն է, ինչ տող ${x.first.row})`).join('; ')}{importing.repeated.length > 5 ? '; …' : ''})։ Կներմուծվի միայն առաջինը։</Alert>}
+            {records.length > 0 && <Typography variant="body2" sx={{ mb: 1 }}>Արդեն առկա (նույն ՎԻՎ Ա, ամսաթիվ, ՀԾՀ)՝ {importing.unique.length - importing.fresh.length}. «Ավելացնել» ռեժիմում դրանք կանտեսվեն։</Typography>}
             {importing.missingColumns.length > 0 && <Alert severity="warning">Ֆայլում չեն գտնվել սյունակներ՝ {importing.missingColumns.join(', ')}։</Alert>}
           </DialogContent>
         )}

@@ -16,7 +16,7 @@ test('UI texts contain no SRS requirement IDs (rule codes are allowed)', () => {
   const ID = /\b(COM|DEC|PAR|GIF|INT|NFR|EPD|EXT|Q)-\d+\b/;
   const hits = [];
   for (const f of files('src')) {
-    readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
+    readFileSync(f, 'utf8').split(/\r?\n/).forEach((line, i) => {
       if (/^\s*(\/\/|\*|\/\*)/.test(line)) return; // մեկնաբանություն
       if (/^\s*(srs|requirements):/.test(line)) return; // կոդի կապը SRS-ի հետ (չի ցուցադրվում)
       if (/\\\(Q-\d+/.test(line)) return; // նախորդ տարբերակի նկարագրության ճանաչում (regex)

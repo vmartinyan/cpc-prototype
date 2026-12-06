@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   Box, Chip, Typography, Paper, Table, TableBody, TableCell, TableHead, TableRow, Accordion, AccordionSummary, AccordionDetails,
-  Stack, Tooltip, Alert, Button, TextField, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Link, Checkbox,
+  Stack, Tooltip, Alert, Button, TextField, MenuItem, Dialog, DialogTitle, DialogContent, DialogActions, Link, Checkbox, IconButton,
 } from '@mui/material';
 import { useTheme, alpha } from '@mui/material/styles';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -11,8 +11,11 @@ import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
 import FlagIcon from '@mui/icons-material/Flag';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { STATUS_LABEL } from '../rules/common.js';
 import { SERVICES } from '../adapters/transport.js';
+import { listLink } from '../pages/listFilters.js';
+import { splitLabel, withAggregates } from './explanation.js';
 
 import { fmtAmd, fmtNumber, fmtDate, fmtDateTime, fmtWithUnit, fmtList, EMPTY } from '../format.js';
 
@@ -28,7 +31,7 @@ export function PageHeader({ title, subtitle, actions, back }) {
     <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ mb: 3, alignItems: { md: 'flex-end' }, justifyContent: 'space-between' }}>
       <Box>
         {back && (
-          <Link component="button" onClick={() => navigate(back.to)} underline="hover" sx={{ mb: 0.5, display: 'block' }}>
+          <Link component="button" onClick={() => navigate(listLink(back.to))} underline="hover" sx={{ mb: 0.5, display: 'block' }}>
             ← {back.label}
           </Link>
         )}
@@ -79,22 +82,43 @@ export function ValueCell({ item }) {
   return item.value === null || item.value === undefined || item.value === '' ? EMPTY : String(item.value);
 }
 
-export function ValuesTable({ values }) {
+/** Փոփոխականի պիտակ. հայերեն անվանումը՝ թավ, տակը՝ անունը և բանաձևը */
+function VariableLabel({ item }) {
+  const { title, name, text } = splitLabel(item.label);
+  const mono = { fontFamily: 'monospace', wordBreak: 'break-word' };
+  return (
+    <>
+      {title && <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary' }}>{title}</Typography>}
+      {name && <Typography variant="caption" component="div" sx={mono}>{name}</Typography>}
+      {text}
+      {item.formula && <Typography variant="caption" component="div" sx={mono}>= {item.formula}</Typography>}
+    </>
+  );
+}
+
+export function ValuesTable({ values, title }) {
   if (!values?.length) return null;
   return (
-    <Table size="small" sx={{ mt: 1 }}>
-      <TableBody>
-        {values.map((it, i) => (
-          <TableRow key={i}>
-            <TableCell sx={{ color: 'text.secondary', width: '45%', pl: it.depth ? 2 + it.depth * 2.5 : undefined }}>
-              {it.label}
-              {it.formula && <Typography variant="caption" component="div" sx={{ fontFamily: 'monospace', wordBreak: 'break-word' }}>= {it.formula}</Typography>}
-            </TableCell>
-            <TableCell sx={{ fontVariantNumeric: 'tabular-nums' }}><ValueCell item={it} /></TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <Box sx={{ mt: title ? 3 : 1 }}>
+      {title && <Typography variant="subtitle2">{title}</Typography>}
+      <Table size="small">
+        <TableBody>
+          {withAggregates(values).map((it, i) => (
+            <TableRow key={i}>
+              <TableCell sx={{ color: 'text.secondary', width: '45%', pl: it.depth ? 2 + it.depth * 2.5 : undefined }}><VariableLabel item={it} /></TableCell>
+              <TableCell sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                <ValueCell item={it} />
+                {it.aggregates && (
+                  <Box sx={{ mt: 0.5, pt: 0.5, borderTop: 1, borderColor: 'divider', fontWeight: 600 }}>
+                    {it.aggregates.map((a) => <div key={a.label}>{a.label}՝ <ValueCell item={a.item} /></div>)}
+                  </Box>
+                )}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Box>
   );
 }
 
@@ -107,8 +131,8 @@ export function ConditionsTable({ conditions }) {
   if (!conditions?.length) return null;
   const res = (r) => (r === null ? <Typography variant="body2" color="text.disabled">չի ստուգվել</Typography> : <Typography variant="body2" sx={{ fontWeight: 600, color: r ? 'error.main' : 'success.main' }}>{r ? 'այո' : 'ոչ'}</Typography>);
   return (
-    <Box sx={{ overflowX: 'auto', mt: 1 }}>
-      <Table size="small">
+    <Box sx={{ overflowX: 'auto', mt: 1, bgcolor: 'action.hover', border: 1, borderColor: 'divider', borderRadius: 1 }}>
+      <Table size="small" sx={{ '& tbody tr:last-of-type td': { borderBottom: 0 } }}>
         <TableHead>
           <TableRow>
             <TableCell sx={{ fontWeight: 700 }}>Պայման</TableCell>
@@ -143,9 +167,9 @@ export function RuleExplanation({ result: r }) {
   return (
     <>
       <ConditionsTable conditions={r.conditions} />
-      {r.comparison ? <><ComparisonTable comparison={r.comparison} /><ValuesTable values={r.notes} /></> : <ValuesTable values={r.values} />}
+      {r.comparison ? <><ComparisonTable comparison={r.comparison} /><ValuesTable values={r.notes} /></> : <ValuesTable title="Փոփոխականներ" values={r.values} />}
       {r.details?.map((d, i) => (
-        <Box key={i} sx={{ mt: 2 }}>
+        <Box key={i} sx={{ mt: 3 }}>
           <Typography variant="subtitle2">{d.title}</Typography>
           <ComparisonTable comparison={d.comparison} />
           <ValuesTable values={d.values} />
@@ -242,9 +266,9 @@ export function ComparisonTable({ comparison }) {
 
 /**
  * Կանոնների արդյունքների ցանկ (COM-19). ցուցադրվում են միայն աշխատած (ռիսկային նշում) և չգնահատված կանոնները, ինչպես նաև գնահատման սխալները.
- * չաշխատած և «կիրառելի չէ» արդյունքները չեն ցուցադրվում
+ * չաշխատած և «կիրառելի չէ» արդյունքները չեն ցուցադրվում։ Բլոկները սկզբում փակ են
  */
-export function RuleResults({ results, rules, showWeight, defaultExpandFired = true }) {
+export function RuleResults({ results, rules, showWeight }) {
   const order = { fired: 0, not_evaluated: 1, error: 2 };
   const list = Object.values(results || {}).filter((r) => r.status in order).sort((a, b) => order[a.status] - order[b.status] || a.ruleId.localeCompare(b.ruleId, undefined, { numeric: true }));
   const byId = Object.fromEntries(rules.map((r) => [r.id, r]));
@@ -254,7 +278,7 @@ export function RuleResults({ results, rules, showWeight, defaultExpandFired = t
       {list.map((r) => {
         const rule = byId[r.ruleId] || { title: r.ruleId };
         return (
-          <Accordion key={r.ruleId} disableGutters defaultExpanded={defaultExpandFired && r.status === 'fired'} sx={{ '&:before': { display: 'none' }, mb: 1 }}>
+          <Accordion key={r.ruleId} disableGutters sx={{ '&:before': { display: 'none' }, mb: 1 }}>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ alignItems: { sm: 'center' }, width: '100%', pr: 1 }}>
                 <RuleIdChip ruleId={r.ruleId} status={r.status} />
@@ -366,5 +390,43 @@ export function Hint({ title, children }) {
     <Tooltip title={title}>
       <Box component="span" sx={{ borderBottom: '1px dotted', cursor: 'help' }}>{children}</Box>
     </Tooltip>
+  );
+}
+
+/** Հապավում՝ բացատրող հուշումով */
+export function Abbr({ title, children }) {
+  return (
+    <Tooltip title={title}>
+      <Box component="abbr" sx={{ textDecoration: 'underline dotted', textUnderlineOffset: '3px', cursor: 'help' }}>{children}</Box>
+    </Tooltip>
+  );
+}
+/** Բանաձևը չի գրվում. մասնագետը կարող է այն փոխել */
+export const MONTHLY_EXPENSE_HINT = 'ՄԱԾ — միջին ամսական ծախս։ Հաշվարկը՝ «Ընթացիկ ծախսի հաշվարկ» ներդիրում';
+
+async function copyText(text) {
+  if (navigator.clipboard) return navigator.clipboard.writeText(text);
+  // ոչ անվտանգ (http) էջում սեղմատախտակի API-ն հասանելի չէ
+  const el = document.createElement('textarea');
+  el.value = text;
+  el.style.position = 'fixed';
+  el.style.opacity = '0';
+  document.body.appendChild(el);
+  el.select();
+  document.execCommand('copy');
+  el.remove();
+}
+
+/** Արժեք՝ պիտակով և պատճենելու կոճակով (պատճենվում է միայն արժեքը) */
+export function CopyValue({ label, value }) {
+  const [copied, setCopied] = useState(false);
+  if (!value) return null;
+  return (
+    <Typography variant="body2" component="span" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
+      {label} {value}
+      <Tooltip title={copied ? 'Պատճենված է' : 'Պատճենել'} onOpen={() => setCopied(false)}>
+        <IconButton size="small" aria-label="Պատճենել" onClick={() => copyText(value).then(() => setCopied(true))} sx={{ ml: 0.5 }}><ContentCopyIcon sx={{ fontSize: 16 }} /></IconButton>
+      </Tooltip>
+    </Typography>
   );
 }

@@ -10,6 +10,7 @@ import { PageHeader, Section, RuleResults, RiskChip, SimpleTable, FilterBar, EMP
 import { ConclusionBox, ManualFlagBox, UndefinedVarsBanner, conclusionLabel } from '../components/casework.jsx';
 import { ChangeNotice, EvaluationNote } from '../components/Reevaluation.jsx';
 import { applyFilters, firedIds } from './filters.js';
+import { useListFilters } from './listFilters.js';
 import { fmtNumber } from '../format.js';
 
 const giverOf = (g) => g.giverlegalentityname || g.givername;
@@ -28,7 +29,7 @@ const firedChips = (ids, manual) => (
  */
 export function GiftsList() {
   const { results, state, reevaluate } = useStore();
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [filters, setFilters] = useListFilters('/gifts', EMPTY_FILTERS);
   const [open, setOpen] = useState(() => new Set());
   const [confirmReeval, setConfirmReeval] = useState(false);
   const [notice, setNotice] = useState(null);

@@ -9,11 +9,12 @@ import { lk, INTEGRITY_STUDY_STATE } from '../data/epd/classifiers.js';
 import { PageHeader, Section, RuleResults, RiskChip, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, navigate, InfoNote } from '../components/common.jsx';
 import { ConclusionBox, ManualFlagBox, UndefinedVarsBanner, conclusionLabel } from '../components/casework.jsx';
 import { applyFilters, firedIds } from './filters.js';
+import { useListFilters } from './listFilters.js';
 import { fmtDateTime } from '../format.js';
 
 export function IntegrityList() {
   const { results, state } = useStore();
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [filters, setFilters] = useListFilters('/integrity', EMPTY_FILTERS);
   const [notice, setNotice] = useState(null);
   const units = results.integrity;
   const rules = results.rules.filter((r) => r.direction === 'integrity');
