@@ -20,6 +20,7 @@ import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlin
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import LogoutIcon from '@mui/icons-material/Logout';
 import LoginPage from './pages/Login.jsx';
+import { YesEmNotice } from './components/YesEm.jsx';
 import { layout, henaket } from './theme/tokens.js';
 import { useStore, roleLabels, can } from './engine/store.js';
 import Dashboard from './pages/Dashboard.jsx';
@@ -125,9 +126,10 @@ export default function App() {
   // ենթամենյուներ. բացվում են մայր կետը սեղմելիս, իսկ ենթակետի էջը բաց լինելու դեպքում մնում են բաց
   const [openNav, setOpenNav] = useState({});
   useEffect(() => { setOpenNav({}); }, [path]);
-  // մուտք ԵՍ ԵՄ-ով (NFR-05…NFR-09). մուտք գործած չլինելու կամ հաշիվը ապաակտիվացված լինելու դեպքում՝ մուտքի էջ
+  const [yesEmNotice, setYesEmNotice] = useState(false);
+  // մուտք ԵՍ ԵՄ-ով կամ գաղտնաբառով (NFR-05…NFR-09). մուտք գործած չլինելու կամ հաշիվը ապաակտիվացված լինելու դեպքում՝ մուտքի էջ
   const me = state.session && (state.users || []).find((u) => u.id === state.session.userId);
-  if (!me || !me.active) return <LoginPage />;
+  if (!me || !me.active) return <LoginPage onSignedIn={(viaYesEm) => setYesEmNotice(viaYesEm)} />;
 
   const drawer = (
     <Box>
@@ -178,6 +180,7 @@ export default function App() {
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh' }}>
+      <YesEmNotice open={yesEmNotice} onClose={() => setYesEmNotice(false)} />
       {/* Henaket Header. կապույտ գոտի՝ մարմնի անվանումով (ձախում) և օգտատիրոջ տվյալներով ու «Ելք» կոճակով (աջում) */}
       <AppBar position="fixed" sx={{ zIndex: (t) => t.zIndex.drawer + 1 }}>
         <Toolbar sx={{ gap: 2, minHeight: { xs: layout.appBarHeight }, px: { xs: 2, md: 4 } }}>

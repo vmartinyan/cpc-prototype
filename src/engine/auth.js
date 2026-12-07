@@ -2,18 +2,22 @@
  * Մոդուլի մուտք և օգտատերեր (NFR-05…NFR-09).
  *   1. Ադմինիստրատորը ավելացնում է օգտատիրոջը ՀԾՀ-ով. անուն-ազգանունը և ծննդյան ամսաթիվը ստացվում են ԲՊՌ-ից (search_by_psn)
  *   2. Ադմինիստրատորը տրամադրում է մեկ կամ մի քանի դեր (իրավունքները՝ դերերի իրավունքների միավորումը)
- *   3. Մուտքի ժամանակ օգտատերը ուղղորդվում է ԵՍ ԵՄ ազգային նույնականացման հարթակ (NAP, OpenID Connect + PKCE,
- *      docs/external_web_services/nap/nap.pdf). նույնականացումից հետո մոդուլի սերվերը փոխանակում է կոդը ID token-ի հետ
- *      և ստուգում այն (ստորագրություն, iss, aud, exp, nonce, state)
- *   4. Մոդուլը ստուգում է նույնականացման եղանակը (միայն eid, mid), ՀԾՀ-ն (profile.psn) և օգտատիրոջ առկայությունն ու
- *      կարգավիճակը, և թույլ է տալիս մուտքը օգտատիրոջ դերերով
- * Նախատիպում NAP-ը և token-ի ստուգումը մոդելավորված են (ID token-ը կազմվում է մուտքի էջի ցուցադրական պատուհանում)
+ *   3. Մուտքի ժամանակ օգտատերը ուղղորդվում է ԵՍ ԵՄ (YesEm, OpenID Connect + PKCE, docs/external_web_services/Yes_Em).
+ *      մոդուլի սերվերը կոդը փոխանակում է ID token-ի հետ և ստուգում այն (SRS 11.5.7)
+ *   4. Մոդուլը ստուգում է եղանակը (identification_type), ՀԾՀ-ն (ssn) և օգտատիրոջ առկայությունն ու կարգավիճակը
+ *   5. Մինչև ԵՍ ԵՄ-ի ամբողջական ինտեգրացիան կա նաև պահուստային մուտք՝ օգտանունով և գաղտնաբառով
+ * Նախատիպում ԵՍ ԵՄ-ն և token-ի ստուգումը մոդելավորված են, գաղտնաբառը բոլորի համար մեկն է (DEMO_PASSWORD)
  */
 import { searchByPsn } from '../data/external/bpr.js';
 
-export const NAP = { url: 'https://nid.e-gov.am', authorize: 'https://nid.e-gov.am/hy/auth', token: 'https://nid.e-gov.am/auth/token', discovery: 'https://nid.e-gov.am/.well-known/openid-configuration' };
-/** Թույլատրված նույնականացման եղանակներ (acm). ԵՍ ԵՄ-ում՝ միայն նույնականացման քարտ և բջջային ID */
-export const ALLOWED_ACM = { eid: 'Նույնականացման քարտ (eID)', mid: 'Բջջային ID (mID)' };
+export const YESEM_ISSUER = 'https://sso.yesem.am/realms/yesem';
+/** Թույլատրված նույնականացման եղանակներ (ID token-ի identification_type) */
+export const YESEM_METHODS = { ID_CARD_CHIP: 'նույնականացման քարտ', MOBILE_ID: 'բջջային նույնականացման քարտ', MOBILE_APP: 'բջջային հավելված' };
+/** Մուտքի եղանակի անվանումը մատյանում. yesem՝ ԵՍ ԵՄ-ի պատասխանից եղանակը հայտնի չէ */
+export const methodLabel = (m) => (m === 'password' ? 'Գաղտնաբառ' : m === 'yesem' ? 'ԵՍ ԵՄ' : YESEM_METHODS[m] ? `ԵՍ ԵՄ · ${YESEM_METHODS[m]}` : m || '—');
+/** Ցուցադրական գաղտնաբառ (միայն նախատիպում) */
+export const DEMO_PASSWORD = 'demo1234';
+export const normalizeUsername = (x) => String(x || '').trim().toLowerCase();
 
 /** ԲՊՌ-ից անձի տվյալներ ըստ ՀԾՀ-ի (օգտատիրոջ ավելացում) */
 export function bprPerson(ssn) {
@@ -25,29 +29,52 @@ export function bprPerson(ssn) {
   return { ok: true, name: `${cap(person.First_Name)} ${cap(person.Last_Name)}`, patronymic: cap(person.Patronymic_Name), birthDate: person.Birth_Date || '' };
 }
 
-const user = (id, ssn, unit, roles) => ({ id, ssn, ...(({ name, patronymic, birthDate }) => ({ name, patronymic, birthDate }))(bprPerson(ssn)), unit, roles, active: true, addedAt: '2026-11-01T09:00:00.000Z', addedBy: 'Տեղակայում' });
+const user = (id, username, ssn, unit, roles) => ({ id, username, ssn, ...(({ name, patronymic, birthDate }) => ({ name, patronymic, birthDate }))(bprPerson(ssn)), unit, roles, active: true, addedAt: '2026-11-01T09:00:00.000Z', addedBy: 'Տեղակայում' });
 /**
  * Նախնական օգտատերեր. առաջին ադմինիստրատորը սահմանվում է տեղակայման ժամանակ (կարգավորմամբ), մյուսներին ավելացնում է նա
  */
 export const DEFAULT_USERS = [
-  user('U5', '0000102110', 'Տեղեկատվական տեխնոլոգիաների բաժին', ['admin']),
-  user('U1', '0000100741', 'Հայտարարագրերի վերլուծության վարչություն', ['analyst']),
-  user('U2', '0000101814', 'Հայտարարագրերի վերլուծության վարչություն', ['analyst', 'rules_officer']), // ուղղության մասնագետ՝ փոփոխականներից մինչև ուսումնասիրություն
-  user('U3', '0000100408', 'Մեթոդաբանության բաժին', ['rules_officer']),
-  user('U4', '0000101222', 'Ղեկավարություն', ['manager']),
+  user('U5', 'admin', '0000102110', 'Տեղեկատվական տեխնոլոգիաների բաժին', ['admin']),
+  user('U1', 'analyst', '0000100741', 'Հայտարարագրերի վերլուծության վարչություն', ['analyst']),
+  user('U2', 'specialist', '0000101814', 'Հայտարարագրերի վերլուծության վարչություն', ['analyst', 'rules_officer']), // ուղղության մասնագետ՝ փոփոխականներից մինչև ուսումնասիրություն
+  user('U3', 'rules', '0000100408', 'Մեթոդաբանության բաժին', ['rules_officer']),
+  user('U4', 'manager', '0000101222', 'Ղեկավարություն', ['manager']),
 ];
 
+/** ԵՍ ԵՄ-ով մուտքի մերժումները. text՝ մուտքի էջում, log՝ մատյանում (unavailable-ը մոդուլին չի հասնում և չի գրանցվում) */
+const YESEM_REFUSALS = {
+  method: { text: 'Նույնականացման այս եղանակը թույլատրված չէ. օգտագործեք բջջային հավելվածը, բջջային նույնականացման քարտը կամ նույնականացման քարտը (ընթերցող սարքով)', log: 'Նույնականացման եղանակը թույլատրված չէ' },
+  noSsn: { text: 'Նույնականացման պատասխանում ՀԾՀ չկա. մուտքը հնարավոր չէ', log: 'Նույնականացման պատասխանում ՀԾՀ չկա' },
+  unknown: { text: 'Այս ՀԾՀ-ով օգտատեր գրանցված չէ. դիմեք ադմինիստրատորին', log: 'Այս ՀԾՀ-ով օգտատեր գրանցված չէ' },
+  inactive: { text: 'Օգտատիրոջ հաշիվը ապաակտիվ է. դիմեք ադմինիստրատորին', log: 'Օգտատիրոջ հաշիվը ապաակտիվ է' },
+  unavailable: { text: 'ԵՍ ԵՄ հարթակը հասանելի չէ. փորձեք ավելի ուշ', log: null },
+  failed: { text: 'ԵՍ ԵՄ-ով մուտքը չհաջողվեց. փորձեք նորից', log: 'ԵՍ ԵՄ-ի պատասխանը սխալ է կամ չի անցել ստուգումը' },
+};
+
 /**
- * ID token-ի (արդեն ստուգված ստորագրությամբ, iss/aud/exp/nonce) ստուգում մոդուլում.
- * @param idToken { acm, sub, profile: { given_name, family_name, psn?, document_number? } }
- * @returns { ok: true, user } | { ok: false, reason }
+ * Մուտք ԵՍ ԵՄ-ով (NFR-05, NFR-08). օգտատերը գտնվում է միայն ՀԾՀ-ով, token-ի անունն ու ազգանունը չեն օգտագործվում
+ * @param answer { idToken: { identification_type, ssn? } } | { error: 'unavailable' | 'failed' }
+ * @returns { user, error, log }. user՝ հաջող մուտքի դեպքում, error՝ մերժման տեքստը, log՝ մատյանի գրառումը (կամ null)
  */
-export function authenticate(users, idToken) {
-  if (!ALLOWED_ACM[idToken?.acm]) return { ok: false, reason: `Նույնականացման եղանակը («${idToken?.acm || '—'}») թույլատրված չէ. թույլատրված են միայն նույնականացման քարտը (eID) և բջջային ID-ն (mID)` };
-  const ssn = idToken.profile?.psn;
-  if (!ssn) return { ok: false, reason: 'Նույնականացման պատասխանում ՀԾՀ չկա (միայն փաստաթղթի համար). մուտքը հնարավոր չէ' };
-  const u = (users || []).find((x) => x.ssn === ssn);
-  if (!u) return { ok: false, reason: 'Այս ՀԾՀ-ով օգտատեր գրանցված չէ. դիմեք ադմինիստրատորին' };
-  if (!u.active) return { ok: false, reason: 'Օգտատիրոջ հաշիվը ապաակտիվ է. դիմեք ադմինիստրատորին' };
-  return { ok: true, user: u };
+export function signInYesEm(users, { idToken, error }) {
+  const method = idToken?.identification_type;
+  const ssn = idToken?.ssn || null;
+  const user = ssn ? (users || []).find((u) => u.ssn === ssn) : null;
+  const refusal = error || (!YESEM_METHODS[method] ? 'method' : !ssn ? 'noSsn' : !user ? 'unknown' : !user.active ? 'inactive' : null);
+  const entry = { username: null, ssn, method: method || 'yesem' };
+  if (!refusal) return { user, error: null, log: { ...entry, ok: true, reason: null } };
+  const { text, log } = YESEM_REFUSALS[refusal];
+  return { user: null, error: text, log: log && { ...entry, ok: false, reason: log } };
+}
+
+/** Պահուստային մուտք օգտանունով և գաղտնաբառով (NFR-05). էջում չի նշվում՝ օգտանունն է սխալ, թե գաղտնաբառը, մատյանում՝ նշվում է */
+export function signInPassword(users, username, password) {
+  const name = normalizeUsername(username);
+  const user = (users || []).find((u) => u.username === name);
+  const entry = { username: name, ssn: user?.ssn || null, method: 'password' };
+  const refuse = (error, reason = error) => ({ user: null, error, log: { ...entry, ok: false, reason } });
+  if (!user) return refuse('Սխալ օգտանուն կամ գաղտնաբառ', 'Այս օգտանունով օգտատեր գրանցված չէ');
+  if (password !== DEMO_PASSWORD) return refuse('Սխալ օգտանուն կամ գաղտնաբառ', 'Սխալ գաղտնաբառ');
+  if (!user.active) return refuse(YESEM_REFUSALS.inactive.text);
+  return { user, error: null, log: { ...entry, ok: true, reason: null } };
 }

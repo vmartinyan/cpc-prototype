@@ -613,22 +613,50 @@ test('DEC-10: specialist-added alienations count as income (Ե), acquisitions as
   assert.equal(ind(u.original).E, ind(u0).E);
 });
 
-test('login via NAP (NFR-05…NFR-09): only eID/mID, PSN required, registered and active user', async () => {
-  const { authenticate, bprPerson, DEFAULT_USERS } = await import('../src/engine/auth.js');
-  const token = (acm, profile) => ({ iss: 'https://nid.e-gov.am', aud: 'cpc', acm, sub: profile.psn || profile.document_number, profile });
+test('sign-in via YesEm (NFR-05, NFR-08, NFR-09): three methods, SSN required, registered and active user, log entry', async () => {
+  const { signInYesEm, bprPerson, DEFAULT_USERS } = await import('../src/engine/auth.js');
+  const go = (identification_type, ssn, users = DEFAULT_USERS) => signInYesEm(users, { idToken: { identification_type, ...(ssn ? { ssn } : {}) } });
   const admin = DEFAULT_USERS.find((u) => u.roles.includes('admin'));
   assert.ok(admin && admin.name); // առաջին ադմինիստրատորը՝ տեղակայման ժամանակ, անունը՝ ԲՊՌ-ից
-  assert.equal(authenticate(DEFAULT_USERS, token('eid', { psn: admin.ssn })).user.id, admin.id);
-  assert.equal(authenticate(DEFAULT_USERS, token('mid', { psn: admin.ssn })).ok, true);
-  assert.match(authenticate(DEFAULT_USERS, token('email', { psn: admin.ssn })).reason, /թույլատրված չէ/);
-  assert.match(authenticate(DEFAULT_USERS, token('eid', { document_number: 'AH1234567' })).reason, /ՀԾՀ չկա/);
-  assert.match(authenticate(DEFAULT_USERS, token('eid', { psn: '0000100519' })).reason, /գրանցված չէ/);
-  const off = DEFAULT_USERS.map((u) => (u.id === admin.id ? { ...u, active: false } : u));
-  assert.match(authenticate(off, token('eid', { psn: admin.ssn })).reason, /ապաակտիվ/);
+  for (const m of ['ID_CARD_CHIP', 'MOBILE_ID', 'MOBILE_APP']) {
+    const r = go(m, admin.ssn);
+    assert.equal(r.user.id, admin.id);
+    assert.deepEqual(r.log, { username: null, ssn: admin.ssn, method: m, ok: true, reason: null });
+  }
+  const refused = (r, text) => { assert.equal(r.user, null); assert.match(r.error, text); assert.equal(r.log.ok, false); assert.ok(r.log.reason); };
+  refused(go('ID_CARD_NFC', admin.ssn), /եղանակը թույլատրված չէ/);
+  refused(go('ID_CARD_CHIP', null), /ՀԾՀ չկա/);
+  refused(go('ID_CARD_CHIP', '0000100519'), /գրանցված չէ/);
+  refused(go('ID_CARD_CHIP', admin.ssn, DEFAULT_USERS.map((u) => ({ ...u, active: false }))), /ապաակտիվ/);
+  const failed = signInYesEm(DEFAULT_USERS, { error: 'failed' });
+  refused(failed, /չհաջողվեց/);
+  assert.equal(failed.log.method, 'yesem');
+  // հարթակն անհասանելի է. փորձը մոդուլին չի հասնում և չի գրանցվում
+  const down = signInYesEm(DEFAULT_USERS, { error: 'unavailable' });
+  assert.match(down.error, /հասանելի չէ/);
+  assert.equal(down.log, null);
   // օգտատիրոջ ավելացում ՀԾՀ-ով. տվյալները ԲՊՌ-ից
   assert.equal(bprPerson('0000100519').name, 'Մարիամ Կիրակոսյան');
   assert.equal(bprPerson('0000000000').ok, false);
   assert.match(bprPerson('0000101518').reason, /մահացած/);
+});
+
+test('fallback sign-in with username and password (NFR-05); method labels of the log; old log entries migrate', async () => {
+  const { signInPassword, DEFAULT_USERS, DEMO_PASSWORD, methodLabel } = await import('../src/engine/auth.js');
+  const { migrateState } = await import('../src/engine/store.js');
+  const u = DEFAULT_USERS[0];
+  const ok = signInPassword(DEFAULT_USERS, ` ${u.username.toUpperCase()} `, DEMO_PASSWORD);
+  assert.equal(ok.user.id, u.id);
+  assert.deepEqual(ok.log, { username: u.username, ssn: u.ssn, method: 'password', ok: true, reason: null });
+  const wrong = signInPassword(DEFAULT_USERS, u.username, 'x');
+  const unknown = signInPassword(DEFAULT_USERS, 'nobody', DEMO_PASSWORD);
+  assert.equal(wrong.error, unknown.error); // էջում չի երևում՝ օգտանունը գոյություն ունի, թե ոչ
+  assert.notEqual(wrong.log.reason, unknown.log.reason);
+  assert.match(signInPassword([{ ...u, active: false }], u.username, DEMO_PASSWORD).error, /ապաակտիվ/);
+  assert.deepEqual(['password', 'ID_CARD_CHIP', 'MOBILE_ID', 'MOBILE_APP', 'yesem'].map(methodLabel), ['Գաղտնաբառ', 'ԵՍ ԵՄ · նույնականացման քարտ', 'ԵՍ ԵՄ · բջջային նույնականացման քարտ', 'ԵՍ ԵՄ · բջջային հավելված', 'ԵՍ ԵՄ']);
+  const st = migrateState({ users: [{ id: u.id, ssn: u.ssn, roles: ['admin'], active: true }, { id: 'U9', ssn: '0000100519', roles: ['analyst'], active: true }], authLog: [{ at: 't', ssn: u.ssn, doc: null, name: 'Ա Բ', acm: 'mid', ok: true, reason: null }] });
+  assert.deepEqual(st.users.map((x) => x.username), [u.username, '0000100519']);
+  assert.deepEqual(st.authLog, [{ at: 't', username: null, ssn: u.ssn, method: 'MOBILE_ID', ok: true, reason: null }]);
 });
 
 test('multiple roles per user (NFR-07): permissions are the union of the roles; old single-role state migrates', async () => {

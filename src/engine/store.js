@@ -18,9 +18,9 @@ const KEY = 'cpc-risk-prototype-state-v1';
 
 export const INITIAL_STATE = {
   roles: [], // մուտք գործած օգտատիրոջ դերերը (NFR-02, NFR-07). իրավունքները՝ բոլոր դերերի իրավունքների միավորումը
-  users: DEFAULT_USERS, // մոդուլի օգտատերեր. { id, ssn, name, patronymic, birthDate, unit, roles[], active, addedAt, addedBy, lastLogin }
-  session: null, // { userId, ssn, acm, at }. null՝ մուտք գործած չէ
-  authLog: [], // մուտքի փորձեր. { at, ssn, acm, ok, reason }
+  users: DEFAULT_USERS, // մոդուլի օգտատերեր. { id, username, ssn, name, patronymic, birthDate, unit, roles[], active, addedAt, addedBy, lastLogin }
+  session: null, // { userId, ssn, method, at }. null՝ մուտք գործած չէ
+  authLog: [], // մուտքի փորձեր. { at, username, ssn, method, ok, reason }. method՝ password, yesem կամ identification_type (NFR-09)
   variables: {}, // key → history[] (վերագրում է VARIABLE_DEFS-ի լռելյայն արժեքները)
   variableDefOverrides: {}, // նախասահմանված փոփոխականների փոխված բնութագրեր. key → { label, unit, note, directions, hidden }
   customVariableDefs: [], // մասնագետի ստեղծած համակարգային փոփոխականներ. { key, direction, label, type, unit, note }
@@ -178,6 +178,12 @@ export function migrateState(saved) {
   // ցուցադրական օգտատերերը (DEFAULT_USERS) ստանում են նոր տարբերակի դերերը, մյուսները՝ իրենց մեկ դերը
   const defaultRoles = Object.fromEntries(DEFAULT_USERS.map((u) => [u.id, u.roles]));
   st.users = (st.users || []).map(({ role, ...u }) => (u.roles ? u : { ...u, roles: defaultRoles[u.id] || (role ? [role] : []) }));
+  // պահուստային մուտքի օգտանուն (NFR-05). նախորդ տարբերակում ավելացված օգտատերերինը՝ ՀԾՀ-ն
+  const defaultNames = Object.fromEntries(DEFAULT_USERS.map((u) => [u.id, u.username]));
+  st.users = st.users.map((u) => (u.username ? u : { ...u, username: defaultNames[u.id] || u.ssn }));
+  // մուտքի մատյան. նախորդ ուղեցույցի եղանակները (acm) → identification_type, անձի անունը և փաստաթղթի համարը չեն պահվում
+  const oldMethods = { eid: 'ID_CARD_CHIP', mid: 'MOBILE_ID' };
+  st.authLog = (st.authLog || []).map((x) => (x.method ? x : { at: x.at, username: null, ssn: x.ssn || null, method: oldMethods[x.acm] || x.acm || 'yesem', ok: x.ok, reason: x.reason }));
   if (!saved.roles) st.roles = saved.role ? [saved.role] : [];
   delete st.role;
   if (st.penalties?.records?.some((r) => r.id?.startsWith('PN-DEMO-') && oldSsn(r.ssn))) st.penalties = { ...st.penalties, records: [...demoPenalties(), ...st.penalties.records.filter((r) => !r.id?.startsWith('PN-DEMO-'))] };

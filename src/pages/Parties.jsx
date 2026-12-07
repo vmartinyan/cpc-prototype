@@ -16,13 +16,14 @@ const partyKeys = (list) => [...new Set(list.flatMap((x) => [partyKey('r', x.rep
 export function PartiesList() {
   const { results, state } = useStore();
   const { parties, persons } = results.parties;
-  // view՝ ցանկի տեսքը, reportYear՝ կուսակցությունների տեսքի տարին, մնացածը՝ ֆիզիկական անձանց տեսքի ֆիլտրերը
+  // view՝ ցանկի տեսքը, reportYear՝ կուսակցությունների տեսքի տարին, risk՝ ցուցադրված տեսքինը (տեսքը փոխելիս մաքրվում է),
+  // մնացածը՝ ֆիզիկական անձանց տեսքի ֆիլտրերը
   const [filters, setFilters, setPage] = useListFilters('/parties', () => ({ ...EMPTY_FILTERS, year: latestYear(persons), view: 'parties', reportYear: latestYear(parties) }));
-  const { view, reportYear: year } = filters;
+  const { view, reportYear: year, risk } = filters;
   const [notice, setNotice] = useState(null);
   const years = [...new Set(parties.map((p) => p.year))].sort();
   const rules = results.rules.filter((r) => r.direction === 'parties');
-  const list = parties.filter((p) => !year || String(p.year) === String(year)).sort((a, b) => b.year - a.year || a.name.localeCompare(b.name, 'hy'));
+  const list = parties.filter((p) => (!year || String(p.year) === String(year)) && (!risk || p.risky === (risk === 'risky'))).sort((a, b) => b.year - a.year || a.name.localeCompare(b.name, 'hy'));
   const personRows = applyFilters(persons, filters, {
     text: (p) => `${p.names.join(' ')} ${p.identifier || ''}`,
     year: (p) => p.year,
@@ -36,14 +37,21 @@ export function PartiesList() {
       <PageHeader title="Կուսակցությունների հաշվետվություններ" subtitle="Բաժին 5-ը նախնական է։ Վերլուծվում են ֆիզիկական անձինք (կանոններ 1, 6) և հաշվետվությունը. ռիսկային է կուսակցությունը, որի ցանկում կա ռիսկային ֆիզիկական անձ կամ որի հաշվետվության վրա աշխատել է կանոն" />
       <InfoNote>Հաշվետվության մակարդակում իրականացված են կանոններ 5, 7 և 8-ը։ Հաշվետվության մակարդակի կանոն կարելի է ավելացնել կառուցիչով։ Ֆիզիկական անձանց բոլոր կանոնները (1, 2, 3, 4, 6) իրականացված են, կանոն 3-ը՝ մասնակի (առանց գույքի)։ </InfoNote>
       <Stack direction="row" spacing={1.5} sx={{ mb: 2 }}>
-        <TextField size="small" select label="Տեսք" value={view} onChange={(e) => setFilters({ ...filters, view: e.target.value })} sx={{ minWidth: 220 }}>
+        <TextField size="small" select label="Տեսք" value={view} onChange={(e) => setFilters({ ...filters, view: e.target.value, risk: '' })} sx={{ minWidth: 220 }}>
           <MenuItem value="parties">Կուսակցություններ</MenuItem>
           <MenuItem value="persons">Ֆիզիկական անձինք</MenuItem>
         </TextField>
         {view === 'parties' && (
+          <>
           <TextField size="small" select label="Տարի" value={year} onChange={(e) => setFilters({ ...filters, reportYear: e.target.value })} sx={{ minWidth: 120 }} slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}>
             <MenuItem value="">Բոլորը</MenuItem>{years.map((y) => <MenuItem key={y} value={y}>{y}</MenuItem>)}
           </TextField>
+          <TextField size="small" select label="Ռիսկ" value={risk} onChange={(e) => setFilters({ ...filters, risk: e.target.value })} sx={{ minWidth: 160 }} slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}>
+            <MenuItem value="">Բոլորը</MenuItem>
+            <MenuItem value="risky">Ռիսկային</MenuItem>
+            <MenuItem value="clean">Ռիսկային չէ</MenuItem>
+          </TextField>
+          </>
         )}
         <Stack direction="row" sx={{ ml: 'auto !important' }}>
           {view === 'parties'
