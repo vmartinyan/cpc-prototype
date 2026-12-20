@@ -415,6 +415,7 @@ for (const e of EVALS) {
   const ev = db.versioned('de_giftpriceevaluation', {
     gift: g.instanceid, status: 2, model: 'mock', identifieditem: e.item ?? null, estimatedvalue_amd: e.value ?? null, estimatedvaluemin_amd: e.min ?? null, estimatedvaluemax_amd: e.max ?? null,
     estimationconfidence: e.conf, identificationconfidence: e.conf, unabletodeterminevalue: !!e.unable, officialdatafound: !!e.official, requestedon: g.submittedon,
+    reasoning_arm: e.unable ? null : 'Արժեքը գնահատվել է նույն կամ համանման ապրանքի շուկայական գներով։',
   });
   for (const s of e.sources) db.detail('de_giftpriceevaluationsource', ev, { url: s.url, sourcetype: s.name, isofficial: s.official, price: s.price, currency: 'AMD', priceinamd: s.price, foundinsearch: true });
 }

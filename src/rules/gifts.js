@@ -4,7 +4,7 @@
  * ըստ տարվա) հաշվարկվում են նույն ստացողի (originalprofile) բոլոր ձևաթղթերով (GIF-01)։
  */
 import { v } from './common.js';
-import { fmtDate } from '../format.js';
+import { fmtDate, fmtNumber } from '../format.js';
 import { civilKinshipOf, civilKinList } from './declarations.js';
 import { NotApplicable } from '../engine/expression.js';
 import { lk } from '../data/epd/classifiers.js';
@@ -15,18 +15,20 @@ import { CURRENCY_CODE } from '../data/epd/exchangeRates.js';
 /** Նվերի արժեքը սկզբնական արժույթով (doc.amount_amd). ՀՀ դրամով նվերի համար՝ չկա */
 export function giftAmountDetail(g) {
   if (g.gift.amount_currencyid === 2) return null;
-  return { title: 'Նվերի արժեքը', values: [v.text('Սկզբնական արժույթ (amount_*)', `${g.gift.amount_amount} ${CURRENCY_CODE[g.gift.amount_currencyid]} × ${g.gift.amount_ratetodefault}`)] };
+  return { title: 'Նվերի արժեքը', values: [v.text('Սկզբնական արժույթ (amount_*)', `${fmtNumber(g.gift.amount_amount)} ${CURRENCY_CODE[g.gift.amount_currencyid]} × ${fmtNumber(g.gift.amount_ratetodefault)}`)] };
 }
 
 /** Նույն մակարդակի նվերներ (doc.peer_min, doc.peer_median). պաշտոնի տեսակ, ենթադասակարգում, համեմատվող նվերների քանակ */
 export function peerDetail(g) {
+  // խումբը որոշված չէ (պաշտոնի տեսակը դատարկ է)՝ համեմատվող նվերներ չկան
+  const count = g.positiontype ? g.agg.peerCount : 0;
   return {
     title: 'Նույն մակարդակի պաշտոնյաների նվերներ',
     values: [
       v.text('Պաշտոնի տեսակ (profile.positiontype)', lk('c_positiontype', g.positiontype)),
       v.text('Ենթադասակարգում', lk('c_giftsubclassification', g.gift.giftsubclassification)),
-      v.num('Համեմատվող նվերների քանակ (0-ից տարբեր արժեքով)', g.agg.peerCount),
-      ...(g.agg.peerCount ? [v.amd('Նվազագույն արժեք', g.agg.peerMin), v.amd('Մեդիան արժեք', g.agg.peerMedian)] : []),
+      v.num('Համեմատվող նվերների քանակ (0-ից տարբեր արժեքով)', count),
+      ...(count ? [v.amd('Նվազագույն արժեք', g.agg.peerMin), v.amd('Մեդիան արժեք', g.agg.peerMedian)] : []),
     ],
   };
 }
@@ -98,7 +100,7 @@ export const civilKinDetail = (g, x) => {
  * (ինչպես փաստաթղթի դատարկ դաշտը), և դրա հետ համեմատությունը կեղծ է, այսինքն՝ կանոնը (GIF-R5) չի աշխատում
  */
 function aiField(g, field) {
-  const e = g.evaluation;
+  const e = g.priceEvaluation;
   if (!e || e.status !== 2 || e.unabletodeterminevalue) return null;
   return e[field] ?? null;
 }
@@ -107,7 +109,7 @@ export const aiValueMin = (g) => aiField(g, 'estimatedvaluemin_amd');
 export const aiValueMax = (g) => aiField(g, 'estimatedvaluemax_amd');
 /** AI գնահատականի մանրամասներ (doc.ai_value*). արժեքներ, վստահություն, գնահատված առարկա */
 export function aiDetail(g) {
-  const e = g.evaluation;
+  const e = g.priceEvaluation;
   if (!e) return null;
   return {
     title: 'EPD-ի AI գնահատական',

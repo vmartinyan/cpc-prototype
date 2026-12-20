@@ -118,3 +118,32 @@ test('web search: queries carry only name, position and workplace; materials are
   const m = searchMaterials([page('https://www.x.am/a/', 0.1), page('https://x.am/a', 0.5), page('ftp://x.am/b', 0.9), page('https://x.am/c', 0.8), page('https://x.am/d', 1, 'Այլ')], personMentions('Ա', 'Բ'));
   assert.deepEqual(m.map((x) => [x.url, x.source]), [['https://x.am/c', 'x.am'], ['https://x.am/a', 'x.am']]);
 });
+
+test('years summary uses the sums of the stored evaluation, not the live ones', () => {
+  const id = KEYS.declaration['D-104-2025'].instanceid;
+  const live = unit(evaluateAll(base), 'D-104-2025');
+  const ctx = { at: '2026-12-02T10:00:00Z', by: 't' };
+  const stored = JSON.parse(JSON.stringify(snapshotOf(live, ctx)));
+  stored.scopes[0].exp.E = 1;
+  assert.equal(withStored(live, stored).scopes[0].savedExp.E, 1);
+  assert.deepEqual(Object.keys(stored.scopes[0].exp), ['Ds', 'Dv', 'Ps', 'Pv', 'E', 'annual', 'monthly']);
+  assert.equal(live.id, id);
+});
+
+test('gift of a recipient without a position type: no compared gifts in the explanation', async () => {
+  const { peerDetail } = await import('../src/rules/gifts.js');
+  const g = evaluateAll(base).gifts.find((u) => u.agg.peerCount > 0);
+  const count = (d) => d.values.find((x) => x.label.includes('արժեքով)')).value;
+  assert.equal(count(peerDetail(g)), g.agg.peerCount);
+  const none = peerDetail({ ...g, positiontype: null });
+  assert.equal(count(none), 0);
+  assert.ok(none.values.length < peerDetail(g).values.length);
+});
+
+test('gift: the AI price evaluation is kept beside the stored evaluation of the rules', async () => {
+  const { giftSnapshotOf, giftWithStored } = await import('../src/engine/evaluations.js');
+  const g = evaluateAll(base).gifts.find((u) => u.priceEvaluation?.estimatedvalue_amd);
+  const stored = giftWithStored(g, giftSnapshotOf(g, { at: '2026-12-02T10:00:00Z', by: 't', rulesVersion: 1 }));
+  assert.equal(stored.priceEvaluation.estimatedvalue_amd, g.priceEvaluation.estimatedvalue_amd);
+  assert.equal(stored.evaluation.by, 't');
+});

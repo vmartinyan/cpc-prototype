@@ -7,10 +7,10 @@ import { demoPenalties } from '../src/data/penalties.js';
 
 const NB = ' ';
 
-test('numbers: NBSP thousands from 5 digits, decimal comma, U+2212 minus, half away from zero, up to 2 decimals', () => {
+test('numbers: NBSP thousands from 5 digits, decimal comma, U+2212 minus, half away from zero, up to 3 decimals', () => {
   const cases = [
-    [0, '0'], [1234, '1234'], [12345, `12${NB}345`], [1234567.891, `1${NB}234${NB}567,89`],
-    [-5000.5, '−5000,5'], [-12345, `−12${NB}345`], [2.5, '2,5'], [1.005, '1,01'], [0.333, '0,33'], [1.5, '1,5'], [-0.004, '0'],
+    [0, '0'], [1234, '1234'], [12345, `12${NB}345`], [1234567.891, `1${NB}234${NB}567,891`],
+    [-5000.5, '−5000,5'], [-12345, `−12${NB}345`], [2.5, '2,5'], [1.0005, '1,001'], [0.3333, '0,333'], [1.5, '1,5'], [-0.0004, '0'],
     [null, '—'], [undefined, '—'], [NaN, '—'],
   ];
   for (const [n, s] of cases) assert.equal(fmtNumber(n), s, `fmtNumber(${n})`);
@@ -21,7 +21,7 @@ test('amounts are integers with ֏; percent, range, dates, lists', () => {
   assert.equal(fmtAmd(1234567.5), `1${NB}234${NB}568 ֏`);
   assert.equal(fmtAmd(-2.5), '−3 ֏');
   assert.equal(fmtAmd(null), '—');
-  assert.equal(fmtPercent(12.345), '12,35%');
+  assert.equal(fmtPercent(12.345), '12,345%');
   assert.equal(fmtRange(1, 50, 40181), `1–50 / 40${NB}181`);
   assert.equal(fmtDate('2025-03-14'), '14.03.2025');
   assert.equal(fmtDate('2025-03-14T22:10:00Z'), '14.03.2025');

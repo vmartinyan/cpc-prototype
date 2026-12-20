@@ -23,6 +23,9 @@ export function localSignature(unit) {
 /** Հայտարարագրի ճշգրտումներ (DEC-10). փոխվելու դեպքում պահանջվում է վերագնահատում, նույնիսկ եթե արդյունքը չի փոխվում */
 export const correctionsSignature = (unit) => JSON.stringify(Object.fromEntries(Object.entries(unit.corrections || {}).map(([k, c]) => [k, Object.fromEntries(Object.entries(c).filter(([f]) => !f.startsWith('_')))])));
 
+/** Ծախսի հաշվարկի գումարները, որոնք օգտագործում է «Ամփոփում՝ ըստ տարիների» բաժինը */
+const yearSums = ({ Ds, Dv, Ps, Pv, E, annual, monthly }) => ({ Ds, Dv, Ps, Pv, E, annual, monthly });
+
 /** Պահվող արդյունք (JSON-ով պահվող տվյալներ միայն). rulesVersion՝ ուղղության կանոնների տարբերակը (ruleVersions.js) */
 export function snapshotOf(unit, { at, by, rulesVersion, auto = false }) {
   return {
@@ -33,21 +36,21 @@ export function snapshotOf(unit, { at, by, rulesVersion, auto = false }) {
     score: unit.score,
     risky: unit.risky,
     indicators: unit.indicators,
-    scopes: (unit.scopes || []).map((s) => ({ key: s.key, results: s.results, score: s.score })),
+    scopes: (unit.scopes || []).map((s) => ({ key: s.key, results: s.results, score: s.score, ...(s.exp && { exp: yearSums(s.exp) }) })),
   };
 }
 
 /**
  * Կենդանի միավոր + պահված արդյունք → ցուցադրվող միավոր։
  * stale-ը (պահված արդյունքը տարբերվում է ընթացիկ գնահատումից) օգտագործվում է միայն թեստերում. ինտերֆեյսում
- * փաստաթղթերը առանձին չեն նշվում (DEC-14). փոփոխությունից հետո ցուցադրվում է ընդհանուր ծանուցում (store.changeNotice)։
+ * փաստաթղթերը առանձին չեն նշվում (DEC-14). փոփոխությունից հետո ցուցադրվում է ծանուցում (configChanges.js)։
  * correctionsChanged՝ այս փաստաթղթի ճշգրտումները փոխվել են վերջին գնահատումից հետո (DEC-10)
  */
 export function withStored(unit, ev) {
   if (!ev) return { ...unit, evaluation: null, stale: false };
   const scopes = (unit.scopes || []).map((s) => {
     const st = ev.scopes.find((x) => x.key === s.key);
-    return st ? { ...s, results: st.results, score: st.score } : s;
+    return st ? { ...s, results: st.results, score: st.score, savedExp: st.exp } : s;
   });
   return { ...unit, scopes, score: ev.score, risky: ev.risky, indicators: ev.indicators || unit.indicators, evaluation: { at: ev.at, by: ev.by, rulesVersion: ev.rulesVersion, auto: ev.auto }, stale: ev.sig !== resultSignature(unit) || (ev.corrSig !== undefined && ev.corrSig !== correctionsSignature(unit)), correctionsChanged: ev.corrSig !== undefined && ev.corrSig !== correctionsSignature(unit), live: unit };
 }

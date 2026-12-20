@@ -23,7 +23,7 @@ test('rules version grows per direction with each change of its rules, weights o
   s = change(s, { ruleConfig: { 'DEC-R7': { weight: 10 } } });
   s = change(s, { variables: { gift_large_threshold: [{ value: 1, effectiveFrom: '2020-01-01' }] } });
   assert.deepEqual([rulesVersion(s, 'declarations'), rulesVersion(s, 'gifts'), rulesVersion(s, 'parties')], [2, 3, 1]);
-  const same = change(s, { customRules: [...s.customRules], changeNotice: null }); // բովանդակությունը նույնն է
+  const same = change(s, { customRules: [...s.customRules], configChanges: [] }); // բովանդակությունը նույնն է
   assert.equal(same.ruleVersions, s.ruleVersions);
 });
 

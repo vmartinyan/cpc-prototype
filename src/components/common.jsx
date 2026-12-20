@@ -80,8 +80,8 @@ export function ScoreChip({ score, threshold }) {
 export function ValueCell({ item }) {
   if (item.kind === 'amd') return fmtAmd(item.value);
   if (item.kind === 'bool') return item.value ? 'Այո' : 'Ոչ';
-  if (Array.isArray(item.value)) return item.value.length ? <Box component="span" sx={{ whiteSpace: 'pre-line' }}>{fmtList(item.value)}</Box> : EMPTY;
-  if (item.kind === 'num' && typeof item.value === 'number') return fmtWithUnit(item.value, item.unit);
+  if (Array.isArray(item.value)) return item.value.length ? <Box component="span" sx={{ whiteSpace: 'pre-line' }}>{fmtList(item.value, 2)}</Box> : EMPTY;
+  if (item.kind === 'num' && typeof item.value === 'number') return fmtWithUnit(item.value, item.unit, 2);
   return item.value === null || item.value === undefined || item.value === '' ? EMPTY : String(item.value);
 }
 
@@ -291,7 +291,6 @@ export function RuleResults({ results, rules, showWeight }) {
             </AccordionSummary>
             <AccordionDetails>
               <Typography variant="body2" sx={{ mb: 1 }}>{r.explanation}</Typography>
-              {rule.srsRef && <Typography variant="caption" color="text.secondary">Աղբյուր՝ {rule.srsRef}</Typography>}
               <RuleExplanation result={r} />
               <Snapshots snapshots={r.snapshots} />
             </AccordionDetails>
@@ -301,6 +300,9 @@ export function RuleResults({ results, rules, showWeight }) {
     </Box>
   );
 }
+
+/** Փաստաթղթի գործող ձեռքով նշումները՝ կանոնների արդյունքներից առաջ */
+export const ManualNotes = ({ manual }) => (manual || []).map((m) => <InfoNote key={m.id} severity="warning">Ձեռքով նշում՝ {m.note}</InfoNote>);
 
 /** Մեկ կանոնի արդյունքը՝ ցանկացած կարգավիճակով և բացատրությամբ (կանոնի նախադիտում) */
 export function RuleOutcome({ result: r }) {
@@ -423,7 +425,7 @@ export function FilterBar({ filters, setFilters, years, rules, extra, lead, requ
     // տեղը չբավականացնելու դեպքում տարրերը (այդ թվում՝ կոճակները) անցնում են հաջորդ տող
     <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} useFlexGap sx={{ mb: 2, alignItems: { md: 'center' }, flexWrap: { md: 'wrap' } }}>
       {lead}
-      <TextField size="small" label={searchLabel} value={filters.q} onChange={(e) => setFilters({ ...filters, q: e.target.value })} sx={{ minWidth: searchWidth }} />
+      <SearchField label={searchLabel} value={filters.q} onSearch={(q) => setFilters({ ...filters, q })} sx={{ minWidth: searchWidth }} />
       <TextField size="small" select label="Տարի" value={filters[yearKey]} onChange={(e) => setFilters({ ...filters, [yearKey]: e.target.value })} sx={{ minWidth: 120 }} slotProps={all}>
         {!requireYear && <MenuItem value="">Բոլորը</MenuItem>}
         {years.map((y) => <MenuItem key={y} value={y}>{y}</MenuItem>)}
@@ -443,6 +445,14 @@ export function FilterBar({ filters, setFilters, years, rules, extra, lead, requ
       {extra && <Box sx={{ ml: { md: 'auto' } }}>{extra}</Box>}
     </Stack>
   );
+}
+/** Որոնման դաշտ. տեքստը կիրառվում է Enter-ով կամ դաշտից դուրս գալիս */
+function SearchField({ label, value, onSearch, sx }) {
+  const [draft, setDraft] = useState(value);
+  const [applied, setApplied] = useState(value);
+  if (value !== applied) { setApplied(value); setDraft(value); } // ֆիլտրը փոխվել է դրսից (օր.՝ տեսքը փոխելիս)
+  const apply = () => { if (draft.trim() !== value) onSearch(draft.trim()); };
+  return <TextField size="small" label={label} value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={apply} onKeyDown={(e) => { if (e.key === 'Enter') apply(); }} sx={sx} />;
 }
 export const EMPTY_FILTERS = { q: '', year: '', risk: '', rule: [] };
 

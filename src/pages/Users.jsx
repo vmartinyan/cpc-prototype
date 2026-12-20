@@ -7,7 +7,7 @@ import AddIcon from '@mui/icons-material/Add';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import KeyOutlinedIcon from '@mui/icons-material/KeyOutlined';
 import { useStore, ROLES, actorName, newId, roleLabels, roleOrder } from '../engine/store.js';
-import { MIN_PASSWORD, MISMATCH, bprPerson, emailOk, newUserError, normalizeUsername, shortPassword, userFields } from '../engine/auth.js';
+import { MIN_PASSWORD, MISMATCH, emailOk, newUserError, normalizeUsername, shortPassword, userFields } from '../engine/auth.js';
 import { InfoNote, PageHeader, Section, SimpleTable, fmtDate, fmtDateTime } from '../components/common.jsx';
 
 /** Դերերի ընտրություն (մեկ կամ մի քանի). առնվազն մեկ դեր պարտադիր է */
@@ -45,12 +45,6 @@ export default function UsersPage() {
     if (refusal) return setError(refusal);
     update((s) => ({ users: [...s.users, { id: newId('U'), ssn: n.ssn, username: normalizeUsername(n.username), birthDate: n.birthDate, unit: n.unit.trim(), password: n.password, ...userFields(n), active: true, addedAt: new Date().toISOString(), addedBy: actorName(s) }] }));
     setAdd(null);
-  };
-  // ԲՊՌ-ից (մոդելավորված) լրացվում են անունը, ազգանունը, հայրանունը և ծննդյան ամսաթիվը
-  const lookup = () => {
-    const p = bprPerson(add.ssn);
-    setError(p.ok ? null : p.reason);
-    if (p.ok) setAdd({ ...add, firstName: p.firstName, lastName: p.lastName, patronymic: p.patronymic, birthDate: p.birthDate });
   };
   const addReady = add && /^\d{10}$/.test(add.ssn) && add.firstName.trim() && add.lastName.trim() && add.username.trim() && add.password.length >= MIN_PASSWORD && emailOk(add.email) && add.roles.length > 0;
   const editReady = edit && edit.value.firstName.trim() && edit.value.lastName.trim() && emailOk(edit.value.email) && edit.value.roles.length > 0;
@@ -101,10 +95,7 @@ export default function UsersPage() {
           <DialogContent>
             <Stack spacing={1.5} sx={{ mt: 1 }}>
               {error && <Alert severity="error">{error}</Alert>}
-              <Stack direction="row" spacing={1}>
-                <TextField size="small" label="ՀԾՀ" value={add.ssn} required onChange={(e) => setAdd({ ...add, ssn: e.target.value.replace(/\D/g, '').slice(0, 10) })} helperText="10 նիշ. օրինակ՝ 0000100519 (ԲՊՌ-ի ցուցադրական տվյալներում)" sx={{ flex: 1 }} />
-                <Button variant="outlined" disabled={add.ssn.length !== 10} onClick={lookup} sx={{ alignSelf: 'flex-start', height: 40 }}>Ստանալ ԲՊՌ-ից</Button>
-              </Stack>
+              <TextField size="small" label="ՀԾՀ" value={add.ssn} required onChange={(e) => setAdd({ ...add, ssn: e.target.value.replace(/\D/g, '').slice(0, 10) })} helperText="10 նիշ" />
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
                 <TextField size="small" label="Ազգանուն" value={add.lastName} required onChange={(e) => setAdd({ ...add, lastName: e.target.value })} sx={{ flex: 1 }} />
                 <TextField size="small" label="Անուն" value={add.firstName} required onChange={(e) => setAdd({ ...add, firstName: e.target.value })} sx={{ flex: 1 }} />
