@@ -139,9 +139,7 @@ export function receivedLoans(scope) {
 export const MANUAL_RULE = {
   id: 'DEC-R7',
   direction: 'declarations',
-  title: 'Լրացուցիչ ռիսկի գործոն (մասնագետի ձեռքով դրվող ռիսկային նշում)',
-  criterion: 'Մասնագետն ինքն է գնահատում կոնկրետ դեպքը (օր.՝ գույքի գործարքի գինը էապես տարբերվում է կադաստրային շուկայական արժեքից)',
-  srsRef: 'Բաժին 4, չափորոշիչ 7 (քաշ մինչև 25)',
+  title: 'Մասնագետի ռիսկային նշում',
   requirements: ['COM-20'],
   weight: 25,
   manual: true,
@@ -191,7 +189,7 @@ export function penaltyDetail(scope) {
     ? pc.events.map((e, i) => { const r = e.record; return v.text(`Վարչական տույժ${pc.events.length > 1 ? ` ${i + 1}` : ''}`,
       [`${e.year} թ. ${kindName(e.type)}`, `ՎԻՎ Ա ${r.vivNumber || '—'} ${fmtDate(r.vivDate)}`, e.decl?.code, `${EVENT_TEXT[e.kind]}${e.publishedOn ? ` (${fmtDate(e.publishedOn)})` : ''}`, r.basis && `հիմք ${r.basis}`].filter(Boolean).join(' · ')); })
     : [v.text('Վարչական տույժեր', `Մինչև ${pc.year} թ. ներառյալ չկան`)];
-  return { title: 'Վարչական տույժեր (տույժերի ֆայլ)', values };
+  return { title: 'Վարչական տույժեր', values };
 }
 
 /** Տարվա ընթացքում ստացված վարկերի տողերը՝ հիփոթեքայինների նշումով (doc.loans_received, doc.loans_received_nonmortgage) */

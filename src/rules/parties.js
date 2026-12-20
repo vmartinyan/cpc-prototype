@@ -58,7 +58,7 @@ export function paymentsDetail(p) {
   const sum = (key) => { const o = {}; for (const pay of p.payments) o[pay[key]] = (o[pay[key]] || 0) + pay.amount; return Object.entries(o); };
   return {
     title: 'Վճարումներ (միավորված ըստ identitydocumentnumber-ի, իսկ դրա բացակայության դեպքում՝ անուն-ազգանվան)',
-    values: [...sum('label').map(([k, s]) => v.amd(k, s)), v.text('Ըստ կուսակցությունների', sum('partyName').map(([k, s]) => `${k}՝ ${fmtAmd(s)}`))],
+    values: [...sum('label').map(([k, s]) => v.amd(k, s)), v.text('Ըստ կուսակցությունների', sum('partyName').map(([k, s]) => `${k}՝ ${fmtAmd(s)}`).join('; '))],
   };
 }
 
@@ -276,5 +276,5 @@ export function prohibitedReturnsDetail(r, env) {
 }
 export const noncompliantDetail = (r) => ({
   title: 'Ժամկետում չվերադարձված կամ բյուջե չփոխանցված նվիրատվություններ (1.3)',
-  values: r.noncompliantRows.length ? r.noncompliantRows.map((row) => v.text(row.fullname || '—', `${fmtR(Number(row.amount_amd) || 0)} (${row.date || '—'})${row.otherdata ? `, ${row.otherdata}` : ''}`)) : [v.text('1.3', 'Տողեր չկան')],
+  values: r.noncompliantRows.length ? r.noncompliantRows.map((row) => v.text(row.fullname || '—', `${fmtR(Number(row.amount_amd) || 0)} (${fmtDate(row.date)})${row.otherdata ? `, ${row.otherdata}` : ''}`)) : [v.text('1.3', 'Տողեր չկան')],
 });

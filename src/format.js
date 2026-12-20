@@ -6,7 +6,7 @@
  *   • բացասական նշան՝ «−» (U+2212). −5 000
  *   • կլորացում՝ կեսը զրոյից հեռու (2,5 → 3, −2,5 → −3). վերջի զրոները չեն ցուցադրվում (1,50 → 1,5)
  *   • դատարկ արժեք (null, undefined, NaN)՝ «—»
- *   • գումարներ (֏)՝ ամբողջ թիվ, մյուս թվերը՝ մինչև 2 տասնորդական նիշ
+ *   • գումարներ (֏)՝ ամբողջ թիվ, մյուս թվերը՝ մինչև 3 տասնորդական նիշ
  *   • ամսաթիվ՝ dd.mm.yyyy, ամսաթիվ և ժամ՝ dd.mm.yyyy hh:mm (տեղական ժամ)
  *   • ցուցակ՝ ամեն տարր առանձին տողում, դատարկ ցուցակ՝ «—»
  */
@@ -25,8 +25,8 @@ export function roundHalfAway(n, decimals = 0) {
   return n < 0 && r !== 0 ? -r : r;
 }
 
-/** Թիվ → տեքստ. decimals՝ տասնորդական նիշերի առավելագույն քանակը (լռելյայն 2) */
-export function fmtNumber(n, decimals = 2) {
+/** Թիվ → տեքստ. decimals՝ տասնորդական նիշերի առավելագույն քանակը (լռելյայն 3) */
+export function fmtNumber(n, decimals = 3) {
   if (isEmpty(n)) return EMPTY;
   if (typeof n !== 'number') return String(n);
   if (!Number.isFinite(n)) return n > 0 ? '∞' : `${MINUS}∞`;
@@ -47,7 +47,7 @@ export const fmtAmd = (n) => (isEmpty(n) ? EMPTY : `${fmtNumber(n, 0)} ֏`);
 export const fmtPercent = (n) => (isEmpty(n) ? EMPTY : `${fmtNumber(n)}%`);
 
 /** Թիվ՝ միավորով. 12 ամիս */
-export const fmtWithUnit = (n, unit) => (isEmpty(n) ? EMPTY : `${fmtNumber(n)}${unit ? ` ${unit}` : ''}`);
+export const fmtWithUnit = (n, unit, decimals) => (isEmpty(n) ? EMPTY : `${fmtNumber(n, decimals)}${unit ? ` ${unit}` : ''}`);
 
 /** Միջակայք. 1–50 / 40 181 (from–to / total) */
 export const fmtRange = (from, to, total) => `${fmtInt(from)}–${fmtInt(to)}${total === undefined ? '' : ` / ${fmtInt(total)}`}`;
@@ -81,7 +81,7 @@ export function fmtDay(iso) {
 }
 
 /** Ցուցակ → տողեր (ամեն տարր առանձին տողում). դատարկ ցուցակ՝ «—» */
-export const fmtList = (items) => (items?.length ? items.map((x) => (typeof x === 'number' ? fmtNumber(x) : isEmpty(x) ? EMPTY : String(x))).join('\n') : EMPTY);
+export const fmtList = (items, decimals) => (items?.length ? items.map((x) => (typeof x === 'number' ? fmtNumber(x, decimals) : isEmpty(x) ? EMPTY : String(x))).join('\n') : EMPTY);
 
 /** Ցանկացած արժեք → տեքստ. թիվ, ցուցակ, բուլյան (Այո/Ոչ), դատարկ */
 export function fmtValue(v) {

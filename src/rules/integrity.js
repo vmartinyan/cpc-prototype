@@ -3,7 +3,7 @@
  * Այստեղ՝ կառուցիչի փոփոխականների հաշվարկներ և մանրամասներ, այդ թվում կապված հայտարարագրերի (decl.*, INT-05)։
  */
 import { v } from './common.js';
-import { fmtAmd, fmtDate } from '../format.js';
+import { fmtAmd, fmtDate, fmtNumber } from '../format.js';
 import { NotApplicable, sameText } from '../engine/expression.js';
 import { civilKinshipOf } from './declarations.js';
 import { lk } from '../data/epd/classifiers.js';
@@ -21,7 +21,7 @@ export function cashDetail(q) {
   if (!rows.length) return null;
   return {
     title: 'Կանխիկ դրամական միջոցներ (մերժված տողերը չեն հաշվվում)',
-    values: rows.map((r) => v.amd(`${q.profileName(r.profile)}${r.familymembertype ? ` (${lk('c_familymembertype', r.familymembertype)})` : ''}${r.amount_currencyid !== 2 ? ` [${r.amount_amount} × ${r.amount_ratetodefault}]` : ''}`, amd(r, 'amount'))),
+    values: rows.map((r) => v.amd(`${q.profileName(r.profile)}${r.familymembertype ? ` (${lk('c_familymembertype', r.familymembertype)})` : ''}${r.amount_currencyid !== 2 ? ` [${fmtNumber(r.amount_amount)} × ${fmtNumber(r.amount_ratetodefault)}]` : ''}`, amd(r, 'amount'))),
   };
 }
 

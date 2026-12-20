@@ -7,8 +7,9 @@ import { ReevaluateButton, ChangeNotice, EvaluationNote } from '../components/Re
 import { searchQueries, searchMaterials, personMentions } from '../engine/candidateSearch.js';
 import { ServiceUnavailableError } from '../adapters/transport.js';
 import { current, isYes, amd, detailRows } from '../data/epd/repository.js';
+import { CURRENCY_CODE } from '../data/epd/exchangeRates.js';
 import { lk, INTEGRATION_STATUS, INTEGRITY_STUDY_STATE } from '../data/epd/classifiers.js';
-import { PageHeader, Section, RuleResults, RiskChip, RiskCell, ListFooter, FiredChips, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, fmtNum, navigate, InfoNote } from '../components/common.jsx';
+import { PageHeader, Section, RuleResults, RiskChip, RiskCell, ListFooter, FiredChips, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, fmtNum, navigate, InfoNote, ManualNotes } from '../components/common.jsx';
 import { ConclusionBox, ManualFlagBox } from '../components/casework.jsx';
 import ListWarnings from '../components/ListWarnings.jsx';
 import { conclusionFilters, conclusionLabel } from '../engine/conclusions.js';
@@ -37,9 +38,9 @@ export function IntegrityList() {
   return (
     <>
       <PageHeader title="Բարեվարքության հարցաթերթիկներ" subtitle={`Վերլուծվում են ուսումնասիրության փուլում գտնվող հարցաթերթիկները։ Կանոնները քաշ չունեն. հարցաթերթիկը ռիսկային է, եթե աշխատել է առնվազն մեկ կանոն կամ կա ձեռքով նշում։ Ռիսկային՝ ${fmtNum(ofYear.filter((u) => u.risky).length)} / ${fmtNum(ofYear.length)}։`} />
-      <ChangeNotice />
+      <ChangeNotice direction="integrity" />
       <ListWarnings direction="integrity" />
-      <FilterBar filters={filters} setFilters={setFilters} years={[...new Set(units.map((u) => u.year))].sort((a, b) => b - a)} rules={rules} searchLabel="Որոնում (թեկնածու, ՀԾՀ, ID)" extra={<ReevaluateButton direction="integrity" keys={rows.map((u) => u.id)} noun="հարցաթերթիկ" onDone={setNotice} />} />
+      <FilterBar filters={filters} setFilters={setFilters} years={[...new Set(units.map((u) => u.year))].sort((a, b) => b - a)} rules={rules} searchLabel="Որոնում (թեկնածու, ՀԾՀ, ID)" extra={<ReevaluateButton kind="integrity" keys={rows.map((u) => u.id)} onDone={setNotice} />} />
       {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
       <Section>
         <SimpleTable onRowClick={(u) => navigate(`/integrity/${u.id}`)} rows={paged.items} columns={[
@@ -69,22 +70,22 @@ export function IntegrityDetail({ id }) {
       <PageHeader back={{ to: '/integrity', label: 'Բարեվարքություն' }} title={`${u.profile.firstname} ${u.profile.lastname}`} subtitle={`${u.code} · ${lk('c_integritytype', u.integrity.integritytype)} · ${lk('c_wfstate', u.integrity.wfstateid)} · ${fmtDate(u.integrity.submissiondate)}`} actions={<RiskChip risky={u.risky} />} />
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, lg: 8 }}>
-          <Section title="Ռիսկային նշումներ"><EvaluationNote evaluation={u.evaluation} direction="integrity" keys={[u.id]} /><RuleResults results={u.results} rules={results.rules} /></Section>
+          <Section title="Ռիսկային նշումներ"><EvaluationNote evaluation={u.evaluation} direction="integrity" keys={[u.id]} /><ManualNotes manual={u.manual} /><RuleResults results={u.results} rules={results.rules} /></Section>
           <Section title="Անձ և կապ հայտարարագրերի հետ">
             <KV items={[
-              ['ՀԾՀ', `${u.profile.ssn} (կենդանի պրոֆիլ՝ originalprofile. profile-ը կլոնն է, Guide 4.2)`],
-              ['Հայտարարագրեր', u.declarations.length ? u.declarations.map((d) => `${d.year} (${d.code})`).join(', ') : 'Թեկնածուն հայտարարատու չէ'],
+              ['ՀԾՀ', u.profile.ssn || '—'],
+              ['Հայտարարագրեր', u.declarations.length ? u.declarations.map((d, i) => <span key={d.instanceid}>{i > 0 && ', '}<Link href={`#/declarations/${d.instanceid}`}>{d.year} ({d.code})</Link></span>) : 'Թեկնածուն հայտարարատու չէ'],
             ]} />
           </Section>
           <Section title="Աշխատանքային փորձ">
             <SimpleTable dense rows={u.rows('de_integrityworkpositions')} columns={[
-              { key: 'institutionname', label: 'Հաստատություն (institutionname)' }, { key: 'position', label: 'Պաշտոն' },
+              { key: 'institutionname', label: 'Հաստատություն' }, { key: 'position', label: 'Պաշտոն' },
               { key: 's', label: 'Սկիզբ', render: (r) => `${String(r.startmonth).padStart(2, '0')}.${r.startyear}` },
               { key: 'e', label: 'Ավարտ', render: (r) => (r.endyear ? `${String(r.endmonth).padStart(2, '0')}.${r.endyear}` : 'առ այսօր') },
-            ]} />
+            ]} empty="Պաշտոններ նշված չեն" />
           </Section>
           <Section title="Շահեր">
-            <KV items={[['Կապ պաշտոնատար անձանց հետ (haverelationshipwithpositionholders)', yn(u.interests?.haverelationshipwithpositionholders)], ['Կուսակցական անդամակցություն', yn(u.interests?.havepartymembership)]]} />
+            <KV items={[['Կապ պաշտոնատար անձանց հետ', yn(u.interests?.haverelationshipwithpositionholders)], ['Կուսակցական անդամակցություն', yn(u.interests?.havepartymembership)]]} />
             <SimpleTable dense rows={u.rows('de_integrityinterestspublicofficerelatives')} columns={[{ key: 'r', label: 'Կապ', render: (r) => lk('c_relationwithnominee', r.relationwithnominee) }, { key: 'relativefullname', label: 'Անուն' }, { key: 'employername', label: 'Գործատու' }, { key: 'position', label: 'Պաշտոն' }, { key: 's', label: 'Սկիզբ', render: (r) => fmtDate(r.startdate) }]} empty="Ազգականներ նշված չեն" />
             {u.rows('de_integrityinterestspartymembership').length > 0 && (
               <Box sx={{ mt: 2 }}>
@@ -107,9 +108,9 @@ export function IntegrityDetail({ id }) {
           <Section title="Կանխիկ դրամական միջոցներ">
             <SimpleTable dense rows={detailRows(u.integrity, 'de_integrityfinancialmeanscash', { includeRejected: true })} columns={[
               { key: 'p', label: 'Անձ', render: (r) => `${u.profileName(r.profile)}${r.familymembertype ? ` (${lk('c_familymembertype', r.familymembertype)})` : ''}` },
-              { key: 'a', label: 'Գումար', align: 'right', render: (r) => (r.amount_currencyid === 2 ? fmtAmd(r.amount_amount) : `${r.amount_amount} × ${r.amount_ratetodefault} = ${fmtAmd(amd(r, 'amount'))}`) },
+              { key: 'a', label: 'Գումար', align: 'right', render: (r) => (r.amount_currencyid === 2 ? fmtAmd(r.amount_amount) : `${fmtNum(r.amount_amount)} ${CURRENCY_CODE[r.amount_currencyid]} × ${fmtNum(r.amount_ratetodefault)} = ${fmtAmd(amd(r, 'amount'))}`) },
               { key: 'status', label: 'Կարգավիճակ', render: (r) => (r.status === INTEGRATION_STATUS.rejected ? <Chip size="small" color="error" label={lk('c_integrationstatus', r.status)} /> : lk('c_integrationstatus', r.status) || '—') },
-            ]} />
+            ]} empty="Կանխիկ միջոցներ նշված չեն" />
           </Section>
           <WebSearchSection u={u} />
         </Grid>

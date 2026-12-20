@@ -9,25 +9,25 @@ import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { useStore, can, actorName } from '../engine/store.js';
-import { detailRows, sectionOf, profileChildren, profileName, byInstance, versionsOf, liveProfileOf } from '../data/epd/repository.js';
+import { detailRows, sectionOf, profileChildren, profileName, byInstance, liveProfileOf } from '../data/epd/repository.js';
 import { lk, WF } from '../data/epd/classifiers.js';
 import { CURRENCY_CODE } from '../data/epd/exchangeRates.js';
 import { correctionList, historyOf, setCorrection } from '../engine/corrections.js';
 import { crossYear } from '../engine/crossYear.js';
 import { CorrectionDialog, HistorySection, NotAppliedSection } from '../components/Corrections.jsx';
-import { declarationsOfPerson, refName, familyComposition, declarationWeightTotal, WEIGHT_TOTAL } from '../engine/evaluator.js';
-import { computeExpense, EXPENSE_LABELS, EXPENSE_FORMULA, effectiveFormulas, formulaText, DEFAULT_FORMULAS, manualItems } from '../engine/annualExpense.js';
+import { refName, declarationWeightTotal, WEIGHT_TOTAL } from '../engine/evaluator.js';
+import { EXPENSE_LABELS, EXPENSE_FORMULA, effectiveFormulas, formulaText, DEFAULT_FORMULAS, manualItems } from '../engine/annualExpense.js';
 import { PageHeader, Section, RuleResults, ScoreChip, RiskChip, RiskCell, ListFooter, SimpleTable, FilterBar, DECLARATION_RISK_OPTIONS, EMPTY_FILTERS, KV, fmtAmd, fmtDate, navigate, InfoNote, fmtNum, Abbr, MONTHLY_EXPENSE_HINT, CopyValue } from '../components/common.jsx';
 import { ConclusionBox, ManualFlagBox } from '../components/casework.jsx';
 import ListWarnings from '../components/ListWarnings.jsx';
 import { conclusionFilters, conclusionLabel } from '../engine/conclusions.js';
-import { ChangeNotice, evaluationText } from '../components/Reevaluation.jsx';
+import { ChangeNotice, EvaluationNote, ReevaluateButton } from '../components/Reevaluation.jsx';
 import { applyFilters, firedIds } from './filters.js';
 import { useListFilters, latestYear, paginate } from './listFilters.js';
 import { PenaltyTable } from './ExternalFiles.jsx';
 import { buildXlsx, downloadXlsx } from '../data/xlsxWriter.js';
 import { MANUAL_RULES } from '../rules/catalog.js';
-import { fmtDateTime, fmtDay } from '../format.js';
+import { fmtDateTime, fmtNumber } from '../format.js';
 
 const unitFired = (u) => [...new Set((u.scopes || []).flatMap((s) => firedIds(s.results)))];
 /** Աշխատած կանոններ՝ ներառյալ DEC-R7 (մասնագետի ձեռքով ռիսկային նշում, COM-20) */
@@ -50,10 +50,8 @@ const linkedInfo = (u) => {
 const linkedText = (u) => linkedInfo(u).map((x) => `${x.code} (${x.name}, ${x.relation}${x.official ? ', պաշտոնատար անձ' : ''})`).join('; ');
 
 export function DeclarationsList() {
-  const { results, state, reevaluate } = useStore();
-  const [confirmReeval, setConfirmReeval] = useState(false);
+  const { results, state } = useStore();
   const [notice, setNotice] = useState(null);
-  const canReevaluate = can(state.roles, 'reevaluate');
   // Տարին պարտադիր է. լռելյայն՝ ամենամեծ տարին, որի համար EPD-ում հայտարարագրեր կան
   const [filters, setFilters, setPage] = useListFilters('/declarations', () => ({ ...EMPTY_FILTERS, year: latestYear(results.declarations.filter((u) => u.decl)) }));
   const units = results.declarations;
@@ -73,16 +71,16 @@ export function DeclarationsList() {
   return (
     <>
       <PageHeader title="Հայտարարագրեր" subtitle="Հրապարակված տարեկան հայտարարագրեր" />
-      <ChangeNotice />
+      <ChangeNotice direction="declarations" />
       <ListWarnings direction="declarations" />
       {weightTotal !== WEIGHT_TOTAL && (
         <InfoNote severity="warning">
           Միացված կանոնների քաշերի գումարը՝ մասնագետի նշման առավելագույն քաշով, {fmtNum(weightTotal)} է, պետք է լինի {WEIGHT_TOTAL}։ Համախառն միավորը ճիշտ չի արտացոլում ռիսկը, քանի դեռ քաշերը վերաբաշխված չեն։
         </InfoNote>
       )}
-      <FilterBar filters={filters} setFilters={setFilters} years={years} rules={[...rules, ...MANUAL_RULES]} requireYear searchWidth={240} riskOptions={DECLARATION_RISK_OPTIONS} extra={(
+      <FilterBar filters={filters} setFilters={setFilters} years={years} rules={rules} requireYear searchWidth={240} riskOptions={DECLARATION_RISK_OPTIONS} extra={(
         <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
-          {canReevaluate && <Button startIcon={<RefreshIcon />} variant="outlined" disabled={!rows.length} onClick={() => setConfirmReeval(true)}>Վերագնահատում</Button>}
+          <ReevaluateButton kind="declarations" keys={rows.map((u) => u.id)} onDone={setNotice} />
           {can(state.roles, 'export') && <Button startIcon={<FileDownloadOutlinedIcon />} variant="outlined" disabled={!rows.length} onClick={() => exportList(rows, state, filters)}>Արտահանել ցանկը</Button>}
         </Stack>
       )} />
@@ -103,30 +101,13 @@ export function DeclarationsList() {
               </>
             ) },
             { key: 'score', label: 'Համախառն միավոր', align: 'center', render: (u) => <ScoreChip score={u.score} threshold={u.threshold} /> },
-            { key: 'rules', label: 'Աշխատած կանոններ', render: (u) => (<Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap', gap: 0.5 }}>{unitRuleIds(u).map((id) => <Chip key={id} size="small" color="error" variant="outlined" label={id} />)}{Object.keys(u.corrections || {}).length > 0 && <Chip size="small" color="info" variant="outlined" label="ճշգրտված" />}</Stack>) },
+            { key: 'rules', label: 'Աշխատած կանոններ', render: (u) => (<Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap', gap: 0.5 }}>{unitRuleIds(u).map((id) => <Chip key={id} size="small" color="error" variant="outlined" label={id} />)}</Stack>) },
             { key: 'risk', label: 'Ռիսկային', render: (u) => <RiskCell risky={u.risky} evaluation={u.evaluation} /> },
             { key: 'c', label: 'Եզրակացություն', render: (u) => <Typography variant="caption">{conclusionLabel(state, 'declarations', u.id)}</Typography> },
           ]}
         />
         <ListFooter total={paged.total} page={paged.page} onPage={setPage} />
       </Section>
-      <Dialog open={confirmReeval} onClose={() => setConfirmReeval(false)}>
-        <DialogTitle>Վերագնահատում</DialogTitle>
-        <DialogContent>
-          <Typography>Համոզվա՞ծ եք, որ ցանկանում եք վերագնահատել աղյուսակում եղած հայտարարագրերը։</Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-            Աղյուսակում՝ {rows.length} հայտարարագիր (բոլոր էջերը)։ Կկիրառվեն ընթացիկ կանոնները, փոփոխականները և արտաքին տվյալները։
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setConfirmReeval(false)}>Ոչ</Button>
-          <Button variant="contained" onClick={() => {
-            reevaluate(rows.map((u) => u.id));
-            setConfirmReeval(false);
-            setNotice(`Վերագնահատվել է ${rows.length} հայտարարագիր։`);
-          }}>Այո</Button>
-        </DialogActions>
-      </Dialog>
     </>
   );
 }
@@ -159,10 +140,10 @@ function exportList(rows, state, filters) {
 /** Էջի վերնագիր. անունը, կողքին՝ ՀԾՀ-ն պատճենելու կոճակով, հայտարարագրի տեսակը և տարին */
 const DeclarationTitle = ({ u }) => <>{u.profile.firstname} {u.profile.lastname} <CopyValue label="ՀԾՀ" value={u.profile.ssn} /> — {unitType(u)} հայտարարագիր {u.year}</>;
 
-const DETAIL_TABS = ['risk', 'expense', 'multiyear', 'data'];
+const DETAIL_TABS = ['risk', 'expense', 'years', 'data'];
 export function DeclarationDetail({ id, tab: tabName }) {
   const { results } = useStore();
-  const [tab, setTab] = useState(Math.max(0, DETAIL_TABS.indexOf(tabName)));
+  const tab = Math.max(0, DETAIL_TABS.indexOf(tabName));
   const u = results.declarations.find((x) => String(x.id) === String(id));
   if (!u) return <Typography>Հայտարարագիրը չի գտնվել</Typography>;
   const rules = [...results.rules, ...MANUAL_RULES];
@@ -187,7 +168,7 @@ export function DeclarationDetail({ id, tab: tabName }) {
           })}
         </Stack>
       )}
-      <Tabs value={tab} onChange={(e, v) => setTab(v)} variant="scrollable" sx={{ mb: 2, borderBottom: 1, borderColor: 'divider' }}>
+      <Tabs value={tab} onChange={(e, v) => window.location.replace(`#/declarations/${u.id}/${DETAIL_TABS[v]}`)} variant="scrollable" sx={{ mb: 2, borderBottom: 1, borderColor: 'divider' }}>
             <Tab label="Ռիսկային նշումներ" />
             <Tab label="Ընթացիկ ծախսի հաշվարկ" />
             <Tab label="Ամփոփում՝ ըստ տարիների" />
@@ -221,24 +202,12 @@ function StatusUnitDetail({ u, rules }) {
   );
 }
 
-function EvaluationNote({ u }) {
-  const { state, reevaluate } = useStore();
-  const allowed = can(state.roles, 'reevaluate');
-  if (!u.evaluation) return null;
-  // «Հայտարարագիր չկա (տույժ)» տողը առանձին չի վերագնահատվում (միայն գիշերային և խմբային վերագնահատմամբ)
-  return (
-    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1 }}>
-      <Typography variant="caption" color="text.secondary">{evaluationText(u.evaluation)}</Typography>
-      {allowed && !u.statusOnly && <Button size="small" startIcon={<RefreshIcon />} onClick={() => reevaluate([u.id])}>Վերագնահատել</Button>}
-    </Stack>
-  );
-}
-
 function RiskTab({ u, rules }) {
   return (
     <Grid container spacing={2}>
       <Grid size={{ xs: 12, lg: u.statusOnly ? 12 : 8 }}>
-        <EvaluationNote u={u} />
+        {/* «Հայտարարագիր չկա (տույժ)» տողը առանձին չի վերագնահատվում (միայն գիշերային և խմբային վերագնահատմամբ) */}
+        <EvaluationNote evaluation={u.evaluation} direction="declarations" keys={u.statusOnly ? null : [u.id]} />
         <ScoreSummary u={u} rules={rules} />
         {u.scopes.map((s) => (
           <Section key={s.key} title={s.label}>
@@ -267,7 +236,7 @@ function ScoreSummary({ u, rules }) {
   return (
     <Section title="Համախառն միավոր" actions={<ScoreChip score={u.score} threshold={u.threshold} />}>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-        միավորը կազմվում է բոլոր հաշվարկներում ({u.scopes.map((s) => s.label).join('; ')}) աշխատած ցուցանիշների քաշերից. յուրաքանչյուր ցուցանիշ հաշվվում է մեկ անգամ, անկախ նրանից, թե քանի հաշվարկում է աշխատել։ Ռիսկային է, եթե միավորը ≥ {u.threshold ?? '—'}։
+        Միավորը կազմվում է բոլոր հաշվարկներում ({u.scopes.map((s) => s.label).join('; ')}) աշխատած ցուցանիշների քաշերից. յուրաքանչյուր ցուցանիշ հաշվվում է մեկ անգամ, անկախ նրանից, թե քանի հաշվարկում է աշխատել։ Ռիսկային է, եթե միավորը ≥ {u.threshold ?? '—'}։
       </Typography>
       {!u.indicators?.length ? <Typography color="text.secondary">Ռիսկային ցուցանիշներ չկան։</Typography> : (
         <SimpleTable dense rows={u.indicators.map((x) => ({ ...x, id: x.ruleId }))} columns={[
@@ -362,15 +331,15 @@ function CrossYear({ rows }) {
 }
 
 function MultiYearTab({ u }) {
-  const { state } = useStore();
+  const { results } = useStore();
   const pid = u.decl.originaldeclarant;
-  const roots = declarationsOfPerson(pid).filter((d) => d.declaranttype !== 2).sort((a, b) => a.year - b.year);
-  const calc = (family) => roots.map((d) => {
-    const fc = family ? familyComposition(d) : null;
-    const e = computeExpense(fc ? fc.decls : [d], fc ? fc.filter : (r) => r.familymembertype === null, state.corrections, effectiveFormulas(state));
-    return { id: d.instanceid, code: d.code, year: d.year, e };
+  const isFamily = (s) => s.kind === 'family';
+  // անձի հրապարակված տարեկան հայտարարագրերի պահված գնահատումներից. առանց ընտանիքի կազմի տարում՝ առանձին հաշվարկը
+  const units = results.declarations.filter((x) => x.decl?.originaldeclarant === pid && !x.statusOnly).sort((a, b) => a.year - b.year);
+  const calc = (pick) => units.map((x) => {
+    const s = x.scopes.find(pick) || x.scopes[0];
+    return { id: x.id, code: x.code, year: x.year, e: s.savedExp || s.exp };
   });
-  const hasFamily = profileChildren('de_profilefamilymembers', u.decl.declarant).length > 0;
   const Tbl = ({ rows }) => (
     <SimpleTable dense rows={rows} columns={[
       { key: 'year', label: 'Տարի' },
@@ -382,16 +351,17 @@ function MultiYearTab({ u }) {
       { key: 'a', label: 'ԸՏԾ (ծախս)', align: 'right', render: (r) => <Box component="span" sx={{ color: r.e.annual < 0 ? 'error.main' : undefined }}>{fmtAmd(r.e.annual)}</Box> },
       { key: 'm', label: <Abbr title={MONTHLY_EXPENSE_HINT}>ՄԱԾ</Abbr>, align: 'right', render: (r) => fmtAmd(r.e.monthly) },
       // տարվա խնայողություն = Ե − ԸՏԾ (նույնը, ինչ նախորդ տարիների խնայողության հաշվարկում)
-      { key: 's', label: <Tooltip title="Տարվա եկամուտներ − ընթացիկ տարեկան ծախս (Ե − ԸՏԾ)"><span>Խնայողություն</span></Tooltip>, align: 'right', render: (r) => fmtAmd(r.e.E - r.e.annual) },
+      { key: 's', label: <Tooltip title="Ե − ԸՏԾ. տարվա եկամուտը՝ առանց ընթացիկ տարեկան ծախսի"><span>Խնայողություն</span></Tooltip>, align: 'right', render: (r) => fmtAmd(r.e.E - r.e.annual) },
     ]} />
   );
-  const ind = calc(false);
-  const fam = hasFamily ? calc(true) : null;
+  const ind = calc(() => false);
+  const fam = u.scopes.some(isFamily) ? calc(isFamily) : null;
   const avg = (rows) => fmtAmd(rows.reduce((s, r) => s + r.e.annual, 0) / (rows.length || 1));
   return (
     <>
       <Section title={`${profileName(pid)} — առանձին`} actions={<Chip size="small" label={`Միջին տարեկան ծախս՝ ${avg(ind)}`} />}><Tbl rows={ind} /><CrossYear rows={ind} /></Section>
       {fam && <Section title="Ընտանիքի ընդհանուր կազմ" actions={<Chip size="small" label={`Միջին տարեկան ծախս՝ ${avg(fam)}`} />}><Tbl rows={fam} /><CrossYear rows={fam} /></Section>}
+      <Typography variant="caption" color="text.secondary">Տարիները՝ անձի հրապարակված տարեկան հայտարարագրերի պահված գնահատումներից։ Խնայողություն = Ե − ԸՏԾ։</Typography>
     </>
   );
 }
@@ -406,11 +376,11 @@ const SECTIONS = [
   { table: 'de_loansanddepositsloandetails', title: 'Փոխառություններ (հանձնված և վերադարձված)', cols: [{ f: 'debtorname', label: 'Պարտապան' }, money('amountatbeginningofyear', 'Տարեսկզբին'), money('amountatendofyear', 'Տարեվերջին')] },
   { table: 'de_loansanddepositsdepositdetails', title: 'Բանկային ավանդներ', cols: [{ f: 'bankname', label: 'Բանկ' }, money('amountatbeginningofyear', 'Տարեսկզբին'), money('amountatendofyear', 'Տարեվերջին')] },
   { table: 'de_revenuesincomes', title: 'Եկամուտներ', cols: [L('incometype', 'Եկամտի տեսակ', 'c_incometype'), { f: 'incomepayerfullname', label: 'Վճարող' }, money('amount', 'Գումար')] },
-  { table: 'de_revenuesremainingprincipals', title: 'Ստացված վարկերի և փոխառությունների մայր գումարի մնացորդ (բանաձևում չի մասնակցում)', cols: [L('type', 'Տեսակ', 'c_revenuesremainingprincipalstype'), { f: 'lenderfullname', label: 'Վարկատու' }, money('creditprincipalbalance', 'Վարկի մնացորդ', false), money('loanbalance', 'Փոխառության մնացորդ', false), L('hasmortgage', 'Հիփոթեք', 'c_yesno'), { f: 'mortgageaddress', label: 'Հիփոթեքի առարկա' }] },
+  { table: 'de_revenuesremainingprincipals', title: 'Ստացված վարկերի և փոխառությունների մայր գումարի մնացորդ (ընթացիկ ծախսի հաշվարկում չի մասնակցում)', cols: [L('type', 'Տեսակ', 'c_revenuesremainingprincipalstype'), { f: 'lenderfullname', label: 'Վարկատու' }, money('creditprincipalbalance', 'Վարկի մնացորդ', false), money('loanbalance', 'Փոխառության մնացորդ', false), L('hasmortgage', 'Հիփոթեք', 'c_yesno'), { f: 'mortgageaddress', label: 'Հիփոթեքի առարկա' }] },
   { table: 'de_realestatedetails', title: 'Անշարժ գույք', cols: [L('tabtype', 'Ցանկ', 'c_realestatedetailstype'), L('realestatetype', 'Տեսակ', 'c_realestatetype'), { f: 'area', label: 'Մակերես' }, { f: 'code', label: 'Ծածկագիր' }, { f: 'dealdate', label: 'Գործարքի օր', date: true }, money('dealamount', 'Գործարքի գումար')] },
   { table: 'de_vehicledetails', title: 'Տրանսպորտային միջոցներ', cols: [L('tabtype', 'Ցանկ', 'c_vehicledetailstype'), { f: 'vehiclemakestring', label: 'Մակնիշ' }, { f: 'vehiclemodelstring', label: 'Մոդել' }, { f: 'releaseyear', label: 'Թող. տարի' }, { f: 'dealdate', label: 'Գործարքի օր', date: true }, money('dealamount', 'Գործարքի գումար')] },
   { table: 'de_expensesdetails', title: 'Ծախսեր (Հծ)', cols: [L('expensetype', 'Տեսակ', 'c_expensetype'), { f: 'expensesummary', label: 'Նկարագրություն' }, money('amount', 'Գումար', false)] },
-  { table: 'de_contractsupon5mlndetails', title: 'Հինգ միլիոն դրամը գերազանցող պայմանագրեր', cols: [{ f: 'counterpartname', label: 'Պայմանագրի կողմ' }, { f: 'contractsubject', label: 'Առարկա' }, { f: 'contracttype', label: 'Տեսակ' }, { f: 'cost', label: 'Արժեք (cost)', num: true }, { f: 'contractsigndate', label: 'Կնքման օր', date: true }] },
+  { table: 'de_contractsupon5mlndetails', title: 'Հինգ միլիոն դրամը գերազանցող պայմանագրեր', cols: [{ f: 'counterpartname', label: 'Պայմանագրի կողմ' }, { f: 'contractsubject', label: 'Առարկա' }, { f: 'contracttype', label: 'Տեսակ' }, { f: 'cost', label: 'Արժեք', num: true }, { f: 'contractsigndate', label: 'Կնքման օր', date: true }] },
 ];
 
 function DataTab({ u }) {
@@ -421,7 +391,6 @@ function DataTab({ u }) {
   const allowed = can(state.roles, 'correct');
   const fam = profileChildren('de_profilefamilymembers', u.decl.declarant);
   const owner = (r) => `${profileName(r.profile)}${r.familymembertype ? ` (${lk('c_familymembertype', r.familymembertype)})` : ''}`;
-  const versions = versionsOf('de_declaration', u.decl.instanceid);
   const corrections = correctionList(u.corrections, decls);
   const byKey = new Map(corrections.map((c) => [`${c.rowId}|${c.field}`, c]));
   const history = historyOf(state, u.id);
@@ -443,7 +412,7 @@ function DataTab({ u }) {
           <Box sx={{ textAlign: 'right' }}>
             {isCorr && <Typography variant="caption" sx={{ textDecoration: 'line-through', color: 'text.secondary', display: 'block' }}>{fmtNum(orig)} {cur}</Typography>}
             <Typography variant="body2" sx={{ color: isCorr ? 'info.main' : undefined, fontWeight: isCorr ? 600 : undefined }}>{fmtNum(val)} {cur}</Typography>
-            {cur !== 'AMD' && <Typography variant="caption" color="text.secondary">× {rate} ({fmtDate(r[`${c.f}_timestamp`]?.slice(0, 10))}) = {fmtAmd(val * rate)}</Typography>}
+            {cur !== 'AMD' && <Typography variant="caption" color="text.secondary">× {fmtNumber(rate, 4)} ({fmtDate(r[`${c.f}_timestamp`]?.slice(0, 10))}) = {fmtAmd(val * rate)}</Typography>}
             {isCorr && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', whiteSpace: 'nowrap' }}>{byKey.get(`${r.entityid}|${key}`)?.by || '—'} · {fmtDateTime(byKey.get(`${r.entityid}|${key}`)?.at)}</Typography>}
           </Box>
           {allowed && c.editable && r.status !== 2 && <Tooltip title="Ճշգրտել"><IconButton size="small" aria-label="Ճշգրտել" onClick={() => setEdit({ declaration: r._decl.instanceid, code: r._decl.code, table: r._table, rowId: r.entityid, field: key, original: orig, value: val, currency: cur, correction: byKey.get(`${r.entityid}|${key}`) })}><EditOutlinedIcon fontSize="inherit" /></IconButton></Tooltip>}
@@ -495,15 +464,14 @@ function DataTab({ u }) {
           ['Հայտարարատու', `${u.profile.fullname} (ՀԾՀ ${u.profile.ssn})`],
           ['Պաշտոն', `${u.decl.position}, ${lk('c_institution', u.decl.institution)} (պաշտոնի տեսակ՝ ${lk('c_positiontype', u.decl.positiontype) || '—'})`],
           ['Պաշտոնը ստանձնել է', fmtDate(u.decl.positionassumptiondate)],
-          ['Ընտանիքի անդամներ (de_profilefamilymembers)', fam.map((f) => {
+          ['Ընտանիքի անդամներ', fam.map((f) => {
             const live = liveProfileOf(byInstance('de_profile', f.profile));
             const own = u.linked.find((l) => l.originaldeclarant === live?.instanceid);
             const off = (u.officials || []).find((o) => o.memberProfile === f.profile);
-            return `${profileName(f.profile)} (${lk('c_familymembertype', f.type)}${own ? `, առանձին հայտարարագիր ${own.code}` : off ? `, պաշտոնատար անձ, իր հայտարարագիրը՝ ${off.decl.code}` : ', տողերը պաշտոնյայի հայտարարագրում'})`;
+            return `${profileName(f.profile)} (${lk('c_familymembertype', f.type)}${own ? `, առանձին հայտարարագիր ${own.code}` : off ? `, պաշտոնատար անձ, իր հայտարարագիրը՝ ${off.decl.code}` : ', տողերը պաշտոնատար անձի հայտարարագրում'})`;
           }).join('; ') || '—'],
-          ['Մերձավոր ազգականներ (de_profilerelatives)', profileChildren('de_profilerelatives', u.decl.declarant).map((r) => `${r.firstname} ${r.lastname} (${lk('c_relativetype', r.relativetype)})`).join('; ') || '—'],
+          ['Մերձավոր ազգականներ', profileChildren('de_profilerelatives', u.decl.declarant).map((r) => `${r.firstname} ${r.lastname} (${lk('c_relativetype', r.relativetype)})`).join('; ') || '—'],
           ['Կուսակցական անդամակցություն', detailRows(u.decl, 'de_membershipinpartiesdetails').map((r) => `${r.partyname} (${r.statusinparty})`).join('; ') || (sectionOf('de_membershipinparties', u.decl) ? 'Չկա' : '—')],
-          ['Տարբերակներ', versions.map((v) => `entityid ${v.entityid}${v === u.decl ? ' (ընթացիկ)' : ' — ոչ ընթացիկ, չի վերլուծվում'}`).join('; ')],
         ]} />
       </Section>
       <ManualItemsSection u={u} kind="acquisition" />
@@ -516,7 +484,7 @@ function DataTab({ u }) {
           <Section key={sec.table} title={sec.title} actions={<Typography variant="caption" color="text.secondary">{sec.table}</Typography>}>
             <SimpleTable dense rows={rows.map((r) => ({ ...r, id: r.entityid }))} columns={[
               ...(u.linked.length ? [{ key: 'decl', label: 'Հայտարարագիր', render: (r) => <Typography variant="body2" sx={{ whiteSpace: 'nowrap', fontWeight: r._decl === u.decl ? undefined : 600 }}>{r._decl.code}</Typography> }] : []),
-              { key: 'owner', label: 'Անձ (profile)', render: owner },
+              { key: 'owner', label: 'Անձ', render: owner },
               ...sec.cols.map((c) => ({ key: c.f, label: c.label, align: c.money || c.num ? 'right' : undefined, render: (r) => cell(r, c) })),
               { key: 'df', label: 'Լրացում', render: (r) => <Typography variant="caption">{lk('c_datafillingoption', r.datafillingoption) || '—'}</Typography> },
               { key: 'st', label: 'Կարգավիճակ', render: (r) => (r.status ? <Chip size="small" variant="outlined" color={r.status === 2 ? 'error' : 'default'} label={lk('c_integrationstatus', r.status)} /> : '—') },
@@ -579,7 +547,7 @@ function ManualItemsSection({ u, kind }) {
           { key: 'name', label: 'Անվանում', render: (it) => it.name },
           { key: 'amount', label: 'Գումար', align: 'right', render: (it) => fmtAmd(it.amount) },
           { key: 'desc', label: 'Նկարագրություն', render: (it) => <Typography variant="body2" sx={{ maxWidth: 360 }}>{it.description || '—'}</Typography> },
-          { key: 'by', label: 'Ավելացրել է', render: (it) => <Typography variant="caption" color="text.secondary">{it._by || '—'}{it._at ? ` · ${fmtDay(it._at)}` : ''}</Typography> },
+          { key: 'by', label: 'Ավելացրել է', render: (it) => <Typography variant="caption" color="text.secondary">{it._by || '—'}{it._at ? ` · ${fmtDateTime(it._at)}` : ''}</Typography> },
           ...(allowed ? [{ key: 'act', label: '', render: (it) => (
             <Stack direction="row">
               <Tooltip title="Խմբագրել"><IconButton size="small" onClick={() => setEdit({ key: it.key, form: { owner: ownerKey(it), name: it.name, amount: String(it.amount), description: it.description || '' } })}><EditOutlinedIcon fontSize="small" /></IconButton></Tooltip>

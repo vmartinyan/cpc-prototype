@@ -527,8 +527,10 @@ function evaluateDeclarations(state, rules) {
   for (const [key, records] of indexPenalties(state.penalties?.records)) {
     if (inEpd.has(key) || records[0].declarationType !== DECLARATION_TYPE.yearly) continue;
     const r = records[0];
+    // անունը՝ ինչպես տույժերում է գրված
     const live = liveProfileBySsn(r.ssn);
-    const profile = live ? { ...live } : { firstname: r.firstName, lastname: r.lastName, middlename: r.patronymic, ssn: r.ssn };
+    const named = r.firstName || r.lastName;
+    const profile = { ...live, ...(named || !live ? { firstname: r.firstName || '', lastname: r.lastName || '', middlename: r.patronymic } : {}), ssn: r.ssn };
     const id = `pen-${r.ssn}-${r.year}-${r.declarationType}`;
     units.push(statusUnit({ id, code: `ՎԻՎ Ա ${r.vivNumber || '—'}`, decl: null, profile, year: r.year, declarationType: r.declarationType, label: `${profile.firstname} ${profile.lastname} (հայտարարագիր չկա, տույժ)`, check: { ...checkFor(null, r.ssn, r.year), yearRecords: records } }));
   }
@@ -590,7 +592,7 @@ function evaluateGifts(state, rules) {
         peerMedian: peers[pk] ? median(peers[pk]) : null,
         peerCount: peers[pk]?.length || 0,
       },
-      evaluation,
+      priceEvaluation: evaluation, // EPD-ի AI գնահատականը. evaluation-ը կանոնների պահված գնահատումն է
       evaluationSources: evaluation ? children('de_giftpriceevaluationsource', evaluation.entityid) : [],
     };
     const ext = new ExternalContext({ direction: 'gifts', unit: g.code }, extCache);

@@ -18,7 +18,6 @@ import { declarationWeightTotal, manualMaxWeight, WEIGHT_TOTAL } from '../engine
 import WeightsDialog, { weightRows, applyWeights } from '../components/WeightsDialog.jsx';
 import { LibraryDialog, ImportDialog } from '../components/RuleFiles.jsx';
 import RulePreviewSection from '../components/RulePreview.jsx';
-import { SERVICES } from '../adapters/transport.js';
 import { PageHeader, Section, InfoNote, ConfirmDialog, fmtNum, navigate } from '../components/common.jsx';
 import { downloadText } from './filters.js';
 import ExpressionEditor from '../components/ExpressionEditor.jsx';
@@ -175,7 +174,7 @@ function RuleList({ dir }) {
       )}
       {library && <LibraryDialog rules={libraryRules(state, dir)} onClose={() => setLibrary(false)} onCopy={copy} />}
       {importing && <ImportDialog fileName={importing.fileName} preview={importing.preview} declarations={isDecl} onClose={() => setImporting(null)} onImport={() => runImport(false)} onWeights={() => runImport(true)} />}
-      {!rules.length && <Typography color="text.secondary" sx={{ mb: 2 }}>Այս ուղղության համար իրականացված կանոններ չկան։</Typography>}
+      {!rules.length && <Typography color="text.secondary" sx={{ mb: 2 }}>Այս ուղղության համար կանոններ դեռ չկան։</Typography>}
       {!editable && <InfoNote>Կանոնները փոփոխում է կանոնների պատասխանատուն։ Նախատիպում մուտք գործեք կանոնների պատասխանատուի դերով օգտատիրոջով (Ելք → Մուտք ԵՍ ԵՄ-ով)։</InfoNote>}
       {rules.map((r) => {
         const st = stats[r.id] || {};
@@ -213,8 +212,7 @@ function RuleList({ dir }) {
               <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                 <Typography sx={{ fontWeight: 700 }}>{r.id}</Typography><Typography sx={{ fontWeight: 600 }}>{r.title}</Typography><Chip size="small" color="info" variant="outlined" label="ձեռքով" />
               </Stack>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{r.criterion}. Քաշը (0-ից մինչև առավելագույնը) նշում է մասնագետը. այն մեկ անգամ գումարվում է համախառն միավորին։</Typography>
-              <Typography variant="caption" color="text.secondary">Աղբյուր՝ {r.srsRef}</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>Քաշը (0-ից մինչև առավելագույնը) նշում է մասնագետը. այն մեկ անգամ գումարվում է համախառն միավորին։</Typography>
             </Box>
             <Tooltip title="Առավելագույն քաշ. փոխվում է «Քաշերի բաշխում» պատուհանում"><Chip variant="outlined" label={`Քաշ ≤ ${maxManual}`} sx={{ mt: 0.5, fontWeight: 600, alignSelf: 'flex-start' }} /></Tooltip>
           </Stack>
@@ -254,7 +252,6 @@ function RuleEditor({ ruleId: editId, newDirection = 'declarations', copy = null
   const [saveError, setSaveError] = useState(null);
   const [wd, setWd] = useState(null); // քաշերի բաշխում (հայտարարագրեր). { rows, intro }
   const editable = can(state.roles, 'edit_rules');
-  const M = METRICS[form.direction];
   const level = form.direction === 'parties' ? form.level : null;
   const isDecl = form.direction === 'declarations';
 
@@ -389,7 +386,7 @@ function RuleEditor({ ruleId: editId, newDirection = 'declarations', copy = null
           {mode === 'tree' && !unknown.length && parseError && !treeIncomplete && <Alert severity="error">{parseError}</Alert>}
           {deps && !parseError && (
             <Typography variant="caption" color="text.secondary">
-              Օգտագործվում են՝ փաստաթղթի փոփոխականներ {deps.doc.size}, արտաքին տվյալներ {deps.ext.size}{deps.ext.size ? ` (${[...new Set([...deps.ext].map((k) => { const svc = M.ext.find((m) => m.key === k)?.service; return svc === 'penalties' ? 'Տույժեր (արտաքին ֆայլ)' : SERVICES[svc]?.short; }))].join(', ')}. հարցումը կկատարվի միայն այս կանոնի համար)` : ''}, կապված հայտարարագրեր {deps.decl.size}, համակարգային փոփոխականներ {deps.var.size}, այլ կանոններ {deps.rule.size}
+              Օգտագործվում են՝ փաստաթղթի փոփոխականներ {deps.doc.size}, արտաքին տվյալներ {deps.ext.size}, կապված հայտարարագրեր {deps.decl.size}, համակարգային փոփոխականներ {deps.var.size}, այլ կանոններ {deps.rule.size}
             </Typography>
           )}
         </Stack>

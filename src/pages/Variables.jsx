@@ -285,7 +285,7 @@ function DerivedVarsSection({ direction }) {
         <>
           <Typography variant="subtitle2" sx={{ mt: 2, mb: 0.5 }}>Հաշվարկվում են կոդով ({codeDefined.length}). տեղեկատվական</Typography>
           <InfoVarTable ns="doc" sourceLabel="Հաշվարկ" direction={direction} mono={false} withNote={false} withType
-            rows={codeDefined.map((m) => ({ ...m, sourceText: m.note || (m.source ? `Գումար՝ ${m.source}` : 'հաշվարկվում է կոդով (մի քանի տողից կամ փաստաթղթից)') }))} />
+            rows={codeDefined.map((m) => ({ ...m, sourceText: m.note || ('հաշվարկվում է կոդով (մի քանի տողից կամ փաստաթղթից)') }))} />
         </>
       )}
       {removing && <DeleteDerivedConfirm item={removing} onClose={() => setRemoving(null)} onConfirm={() => remove(removing)} />}
@@ -342,13 +342,13 @@ function SimpleVarsSection({ direction }) {
 
 /** Արտաքին փոփոխականներ՝ արտաքին համակարգերից (ԷԿԵՆԳ ծառայություններ) և մոդուլի տույժերից. տեղեկատվական */
 function ExternalVarsSection({ direction }) {
-  const rows = METRICS[direction].ext.map((m) => ({ ...m, sourceText: m.service === 'penalties' ? 'Տույժեր (մոդուլ, «Արտաքին ֆայլեր → Տույժեր»)' : SERVICES[m.service]?.name || m.service }));
+  const rows = METRICS[direction].ext.map((m) => ({ ...m, sourceText: m.service === 'penalties' ? 'Մոդուլ. տույժեր' : SERVICES[m.service]?.name || m.service }));
   return (
     <Section title="Արտաքին փոփոխականներ">
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-        Արժեքները ստացվում են արտաքին համակարգերից (<Link component="button" variant="body2" onClick={() => navigate('/external')} sx={{ verticalAlign: 'baseline' }}>«Արտաքին համակարգեր»</Link>) կամ մոդուլում վարվող տույժերից գնահատման պահին և այստեղ չեն խմբագրվում։ Աղբյուրի անհասանելիության դեպքում դրանցից կախված կանոնները «չի գնահատվել» կարգավիճակում են։ Կանոնների կառուցիչում՝ ext.&lt;նշան&gt;։
+        Արժեքները ստացվում են արտաքին համակարգերից (<Link component="button" variant="body2" onClick={() => navigate('/external')} sx={{ verticalAlign: 'baseline' }}>«Արտաքին համակարգեր»</Link>) կամ մոդուլում վարվող տույժերից գնահատման պահին և այստեղ չեն խմբագրվում։ Կանոնների կառուցիչում՝ ext.&lt;նշան&gt;։
       </Typography>
-      {rows.length ? <InfoVarTable rows={rows} ns="ext" sourceLabel="Աղբյուր" direction={direction} /> : <Typography color="text.secondary">Այս ուղղությունում արտաքին փոփոխականներ չկան։</Typography>}
+      {rows.length ? <InfoVarTable rows={rows} ns="ext" sourceLabel="Աղբյուր" direction={direction} /> : <Typography color="text.secondary">Այս ուղղությունում արտաքին փոփոխականներ դեռ չկան։</Typography>}
     </Section>
   );
 }
@@ -359,9 +359,6 @@ function DeclVarsSection({ direction }) {
   if (!rows.length) return null;
   return (
     <Section title="Կապված հայտարարագրերի փոփոխականներ (decl.*)">
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-        {direction === 'integrity' ? 'Թեկնածուի նախորդ տարիների տարեկան հայտարարագրերի տվյալներ (տարիների քանակը՝ «Համեմատվող հայտարարագրերի տարիներ» փոփոխականով)։' : 'Նվեր ստացողի հայտարարագրերի տվյալներ։'} Հաշվարկվում են կոդով։
-      </Typography>
       <InfoVarTable rows={rows} ns="decl" sourceLabel="Տեսակ" direction={direction} />
     </Section>
   );

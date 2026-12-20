@@ -15,7 +15,8 @@
     "identificationconfidence": 2,
     "unabletodeterminevalue": false,
     "officialdatafound": true,
-    "requestedon": "2025-03-21T12:00:00"
+    "requestedon": "2025-03-21T12:00:00",
+    "reasoning_arm": "Արժեքը գնահատվել է նույն կամ համանման ապրանքի շուկայական գներով։"
   },
   {
     "entityid": 100380,
@@ -33,7 +34,8 @@
     "identificationconfidence": 1,
     "unabletodeterminevalue": false,
     "officialdatafound": true,
-    "requestedon": "2025-04-02T12:00:00"
+    "requestedon": "2025-04-02T12:00:00",
+    "reasoning_arm": "Արժեքը գնահատվել է նույն կամ համանման ապրանքի շուկայական գներով։"
   },
   {
     "entityid": 100382,
@@ -51,7 +53,8 @@
     "identificationconfidence": 1,
     "unabletodeterminevalue": false,
     "officialdatafound": false,
-    "requestedon": "2025-03-08T12:00:00"
+    "requestedon": "2025-03-08T12:00:00",
+    "reasoning_arm": "Արժեքը գնահատվել է նույն կամ համանման ապրանքի շուկայական գներով։"
   },
   {
     "entityid": 100384,
@@ -69,7 +72,8 @@
     "identificationconfidence": 3,
     "unabletodeterminevalue": true,
     "officialdatafound": false,
-    "requestedon": "2025-02-14T12:00:00"
+    "requestedon": "2025-02-14T12:00:00",
+    "reasoning_arm": null
   },
   {
     "entityid": 100385,
@@ -87,6 +91,7 @@
     "identificationconfidence": 2,
     "unabletodeterminevalue": false,
     "officialdatafound": false,
-    "requestedon": "2025-03-03T12:00:00"
+    "requestedon": "2025-03-03T12:00:00",
+    "reasoning_arm": "Արժեքը գնահատվել է նույն կամ համանման ապրանքի շուկայական գներով։"
   }
 ]

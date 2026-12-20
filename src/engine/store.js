@@ -4,7 +4,7 @@
  * ճշգրտումները (DEC-10), ձեռքով ռիսկային նշումները (COM-20), եզրակացությունները, արտաքին աղբյուրների
  * «անհասանելիության» սիմուլյացիան և ընտրված դերը։ EPD-ի տվյալները երբեք չեն փոխվում (NFR-04)։
  */
-import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
 import { createElement } from 'react';
 import { evaluateAll } from './evaluator.js';
 import { finalizeRecord, demoPenalties } from '../data/penalties.js';
@@ -15,6 +15,7 @@ import { DEFAULT_USERS, isoDate } from './auth.js';
 import { RULE_SEEDS, SEED_BATCHES } from '../rules/catalog.js';
 import { migrateFieldRefs } from './metrics.js';
 import { withVersions, rulesVersion } from './ruleVersions.js';
+import { withConfigChanges } from './configChanges.js';
 
 const KEY = 'cpc-risk-prototype-state-v1';
 const DEMO_CORRECTIONS = demoCorrections();
@@ -59,7 +60,7 @@ export const INITIAL_STATE = {
   webSearches: {}, // հարցաթերթիկների համացանցային որոնումներ (INT-07, մասնագետի պահանջով). unitId → [{ at, by, request, results, error }]
   giftEvaluations: {}, // նվերների պահված գնահատումներ (վերագնահատում). unitId → { at, by, auto, sig, localSig, results, firedCount, risky }
   declEvaluations: {}, // հայտարարագրերի պահված գնահատումներ (վերագնահատում). unitId → { at, by, auto, sig, localSig, score, risky, scopes }
-  changeNotice: null, // { at }. կանոնները, փոփոխականները, տույժերը կամ արտաքին տվյալները փոխվել են (DEC-14). փակվում է օգտատիրոջ կողմից
+  configChanges: [], // կանոնների, փոփոխականների, տույժերի կամ արտաքին աղբյուրների փոփոխություններ (configChanges.js). փակվում են օգտատիրոջ կողմից
 };
 
 /** Նախկին կոդով կանոնների պարամետրերը և դրանց լռելյայն համակարգային փոփոխականները (պահված վիճակի փոխանցման համար) */
@@ -67,6 +68,11 @@ const OLD_PARAMS = {
   'DEC-R1': { budget: 'min_living_budget' }, 'DEC-R6': { threshold: 'cash_threshold', ratio: 'cash_ratio' }, 'DEC-R6-2': { threshold: 'cash_threshold', ratio: 'cash_ratio' },
   'GIF-R1': { threshold: 'gift_large_threshold' }, 'GIF-R2': { ratio: 'gift_count_growth' }, 'GIF-R3': { ratio: 'gift_value_growth' }, 'GIF-R4': { mult: 'gift_unusual_mult' },
   'PAR-R1': { max: 'party_max_donation' }, 'INT-R5b': { keywords: 'kw_disciplinary' }, 'INT-R7b': { keywords: 'kw_prosecution' }, 'INT-R8c': { keywords: 'kw_administrative' }, 'INT-R9c': { keywords: 'kw_civil' }, 'INT-R8b': { threshold: 'int_admin_count' }, 'INT-R9b': { threshold: 'int_civil_count' }, 'INT-R11a': { threshold: 'cash_threshold' },
+};
+/** Նախորդ նկարագրությունների բնորոշ մասերը (վերախմբագրված սկզբնական կանոններ) */
+const OLD_DESCRIPTIONS = {
+  'DEC-R6-2': /\(գ\) պայմանը վերանայվում է/, 'GIF-R2': /\(օր\.՝ N = 1\.5\)/, 'GIF-R3': /\(օր\.՝ N = 1\.5\)/, 'GIF-R4': /\(0 և null բացառված\)/,
+  'GIF-R5': /\(EPD-ի AI գնահատական\)/, 'GIF-R6': /^Նվիրատուի անվանումը \(իրավաբանական անձի/, 'PAR-R2': /անհատական հաշվարկ, 4\.1\)/,
 };
 /** Վերանվանված սկզբնական կանոններ. նոր նույնացուցիչ → նախկին */
 const LEGACY_IDS = { 'INT-R11a': 'INT-R11' };
@@ -168,6 +174,9 @@ export function migrateState(saved) {
     const seed = RULE_SEEDS.find((x) => x.id === id);
     st.customRules = st.customRules.map((c) => (c.id === id && /համեմատման օպերատորը SRS-ում նշված չէ/.test(c.description || '') ? { ...c, description: seed.description } : c));
   }
+  // սկզբնական կանոնների վերախմբագրված նկարագրություններ. չփոխված նախորդ նկարագրությունը թարմացվում է
+  st.customRules = st.customRules.map((c) => (OLD_DESCRIPTIONS[c.id]?.test(c.description || '') ? { ...c, description: RULE_SEEDS.find((x) => x.id === c.id).description } : c));
+  delete st.changeNotice;
   // աղյուսակ.դաշտ-ի փոխարեն՝ EPD դաշտերի պարզ փոփոխականներ (doc.disciplinary_basis և այլն, COM-04). կանոններ և բարդ փոփոխականներ
   const migrated = (x) => { if (!x.expression) return x; const expression = migrateFieldRefs(x.direction, x.expression); return expression === x.expression ? x : { ...x, expression }; };
   st.customRules = st.customRules.map(migrated).map((r) => ({ ...r, title: stripSrsIds(r.title), description: stripSrsIds(r.description) }));
@@ -229,34 +238,25 @@ export function partiesWithStored(p, stored) {
 
 const Ctx = createContext(null);
 
-/** Ընդհանուր (բոլոր փաստաթղթերի վրա ազդող) կարգավորումներ. դրանց փոփոխությունից հետո ցուցադրվում է changeNotice */
-const sharedOf = (s) => [s.variables, s.variableDefOverrides, s.customVariableDefs, s.ruleConfig, s.customRules, s.formulaOverrides, s.derivedVars, s.outages, s.penalties];
-
 export function StoreProvider({ children }) {
   const [state, setState] = useState(load);
-  const prevShared = useRef(sharedOf(state));
   useEffect(() => {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* պահոցը հասանելի չէ */ }
   }, [state]);
-  // կանոնների կամ փոփոխականների փոփոխությունը ստեղծում է ուղղության նոր տարբերակ
-  const update = useCallback((fn) => setState((s) => withVersions({ ...s, ...(typeof fn === 'function' ? fn(s) : fn) }, s)), []);
+  // կանոնների կամ փոփոխականների փոփոխությունը ստեղծում է ուղղության նոր տարբերակ և ծանուցում (DEC-14, PAR-06, GIF-05, INT-08).
+  // պահված արդյունքները չեն փոխվում, փաստաթղթերը առանձին չեն նշվում
+  const update = useCallback((fn) => setState((s) => {
+    const next = { ...s, ...(typeof fn === 'function' ? fn(s) : fn) };
+    return withConfigChanges(withVersions(next, s), s, { at: new Date().toISOString(), by: actorName(s) });
+  }), []);
   // նախնական վիճակ. մուտքը, օգտատերերը և մուտքի մատյանը պահպանվում են
   const reset = useCallback(() => {
-    prevShared.current = sharedOf(INITIAL_STATE); // նախնական վիճակը փոփոխություն չի համարվում
     setState((s) => withVersions({ ...INITIAL_STATE, roles: s.roles, session: s.session, users: s.users, authLog: s.authLog }));
   }, []);
   // «Կենդանի» գնահատում (ամեն փոփոխությունից հետո). նվերներ, կուսակցություններ, բարեվարքություն և կառուցիչի փորձարկում
   const actor = actorName(state);
   const { variables, variableDefOverrides, customVariableDefs, ruleConfig, customRules, formulaOverrides, derivedVars, corrections, manualFlags, outages, penalties } = state;
   const live = useMemo(() => evaluateAll({ variables, variableDefOverrides, customVariableDefs, ruleConfig, customRules, formulaOverrides, derivedVars, corrections, manualFlags, outages, penalties }), [variables, variableDefOverrides, customVariableDefs, ruleConfig, customRules, formulaOverrides, derivedVars, corrections, manualFlags, outages, penalties]);
-  // Կանոնների, փոփոխականների, տույժերի կամ արտաքին տվյալների փոփոխությունից հետո՝ ընդհանուր ծանուցում (DEC-14, PAR-06, GIF-05, INT-08).
-  // պահված արդյունքները չեն փոխվում, փաստաթղթերը առանձին չեն նշվում. ճշգրտումները և ձեռքով նշումները տեղական են և գնահատվում են ավտոմատ
-  const shared = sharedOf(state);
-  useEffect(() => {
-    const changed = shared.some((x, i) => x !== prevShared.current[i]);
-    prevShared.current = shared;
-    if (changed) setState((s) => ({ ...s, changeNotice: { at: new Date().toISOString() } }));
-  }, shared); // eslint-disable-line react-hooks/exhaustive-deps
   // Հայտարարագրեր. ցուցադրվում է պահված արդյունքը (վերագնահատում). նոր հայտարարագրերը և տեղական գործողությունները՝ ավտոմատ
   useEffect(() => {
     const patch = autoEvaluations(live.declarations, state.declEvaluations, { at: new Date().toISOString(), by: AUTO_ACTOR, rulesVersion: rulesVersion(state, 'declarations') });

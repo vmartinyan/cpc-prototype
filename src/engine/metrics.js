@@ -53,7 +53,7 @@ function sumExt(ids, fn) {
 
 /** Հաշվարկի ենթադրություններ՝ փոփոխականների նկարագրություններում (ՔԿԱԳ, տույժեր) */
 const CIVIL_NOTE = 'Հաշվի են առնվում միայն մինչև հաշվետու տարվա վերջը կատարված ակտերը։ Ամուսինը՝ ընթացիկ (նախկինը և նրա ծնողները հաշվի չեն առնվում), երեխաները՝ բոլորը՝ անկախ տարիքից, խորթ եղբայրները/քույրերը ներառվում են։ Ծնողները՝ հայտարարատուի ծննդյան ակտից, եղբայրները/քույրերը՝ ծնողների ՀԾՀ-ով լրացուցիչ հարցումներով, խնամիները՝ ամուսնու ՀԾՀ-ով. ծննդյան ակտը ՔԿԱԳ-ում չլինելու դեպքում համապատասխան քանակը 0 է։ Մահացածները հաշվի չեն առնվում. ստուգվում է ՔԿԱԳ-ի մահվան ակտով՝ հայտարարագրի ներկայացման (հրապարակման) օրվա դրությամբ, ՀԾՀ չունեցող անձի մահը չի ստուգվում։ ՔԿԱԳ-ի պատասխանում ակտի տեսակը և հարցվող անձի դերը նշված չեն. ենթադրվում են լրացված դաշտերից։ Կիրառելի է միայն պաշտոնատար անձի առանձին հաշվարկում';
-const PENALTY_NOTE = 'Տույժերը վարվում են մոդուլում («Արտաքին ֆայլեր → Տույժեր»). առանց դրանց՝ տույժերի քանակը 0։ Տույժը հայտարարագրի հետ կապվում է ՀԾՀ-ով (պրոֆիլից), տարով և հայտարարագրի տեսակով (և հայտարարատուի տեսակով, եթե նշված է)։ Հաշվվում են ցանկացած տեսակի հայտարարագրերը (տարեկան, ստանձնելու, դադարեցնելու). մեկ անգամ գրանցված դեպքը կիրառվում է այդ և հաջորդ բոլոր տարիների տարեկան հայտարարագրերի վրա։ Ներկայացված է համարվում միայն հրապարակված հայտարարագիրը։ Ընտանիքի անդամի տույժը կիրառվում է նրա առանձին հաշվարկում, ընտանիքի ընդհանուր կազմում կիրառելի չէ';
+const PENALTY_NOTE = 'Տույժերը վարվում են մոդուլում («Արտաքին ֆայլեր → Տույժեր»). տույժերի տվյալներ չլինելու դեպքում քանակը 0 է։ Տույժը հայտարարագրի հետ կապվում է ՀԾՀ-ով (պրոֆիլից), տարով և հայտարարագրի տեսակով (և հայտարարատուի տեսակով, եթե նշված է)։ Հաշվվում են ցանկացած տեսակի հայտարարագրերը (տարեկան, ստանձնելու, դադարեցնելու). մեկ անգամ գրանցված դեպքը կիրառվում է այդ և հաջորդ բոլոր տարիների տարեկան հայտարարագրերի վրա։ Ներկայացված է համարվում միայն հրապարակված հայտարարագիրը։ Ընտանիքի անդամի տույժը կիրառվում է նրա առանձին հաշվարկում, ընտանիքի ընդհանուր կազմում կիրառելի չէ';
 
 /** Աղյուսակային փոփոխականներ (tableVars.js). արժեքը՝ հաշվարկի շրջանակի տողերից */
 const fieldVars = (direction) => tableVarDefs(direction).map(({ values, ...d }) => ({ ...d, get: (u) => values((t) => (u.table ? u.table(t) : [])) }));
@@ -93,11 +93,11 @@ export const METRICS = {
       { key: 'cash_end', label: 'Կանխիկ տարեվերջին', note: 'Կանխիկ դրամական միջոցներ՝ «առկա» ենթաբաժին, տարեվերջին', get: (s) => s.exp.cashEnd },
       { key: 'noncash_start', label: 'Անկանխիկ միջոցներ և ավանդներ տարեսկզբին', note: 'Բանկային հաշիվներ, էլեկտրոնային հաշիվներ և կրիպտոարժույթ, ավանդներ («առկա» ցանկեր)', get: (s) => s.exp.noncashStart },
       { key: 'noncash_end', label: 'Անկանխիկ միջոցներ և ավանդներ տարեվերջին', note: 'Բանկային հաշիվներ, էլեկտրոնային հաշիվներ և կրիպտոարժույթ, ավանդներ («առկա» ցանկեր)', get: (s) => s.exp.noncashEnd },
-      { key: 'prev_savings', detailKey: 'savings', detail: savingsDetail, label: 'Նախորդ տարիների խնայողություն', note: 'Նախորդ բոլոր տարիների խնայողություն՝ Σ (եկամուտ − ընթացիկ տարեկան ծախս). Նախորդ բոլոր տարիների հրապարակված տարեկան հայտարարագրերով. նախորդ հայտարարագիր չլինելու դեպքում՝ 0', get: (s) => s.prevSavings.total },
+      { key: 'prev_savings', detailKey: 'savings', detail: savingsDetail, label: 'Նախորդ տարիների խնայողություն', note: 'Նախորդ բոլոր տարիների խնայողություն. Նախորդ բոլոր տարիների հրապարակված տարեկան հայտարարագրերով՝ Σ (եկամուտ − ընթացիկ տարեկան ծախս). նախորդ հայտարարագիր չլինելու դեպքում՝ 0', get: (s) => s.prevSavings.total },
       { key: 'loans_received', detailKey: 'loans', detail: loansDetail, label: 'Ստացված վարկեր և փոխառություններ', note: 'Տարվա ընթացքում ստացված վարկեր և փոխառություններ (եկամտի տեսակ 13). Ներառում է և՛ բանկային վարկերը, և՛ փոխառությունները', source: 'de_revenuesincomes.amount (եկամտի տեսակ 13)', get: (s) => s.exp.loansReceived },
       { key: 'manual_acquisitions', label: 'Մասնագետի ավելացրած ձեռքբերումներ', note: 'Ձեռքբերումներ՝ մասնագետի ավելացրած («Հայտարարագրի ճշգրտումներ»)', source: 'Մոդուլ. հայտարարագրի ճշգրտումներ (ձեռքբերում)', get: (s) => s.exp.manualAcquisitions },
       { key: 'manual_alienations', label: 'Մասնագետի ավելացրած օտարումներ', note: 'Օտարումներ՝ մասնագետի ավելացրած («Հայտարարագրի ճշգրտումներ»). ներառված են եկամուտներում', source: 'Մոդուլ. հայտարարագրի ճշգրտումներ (օտարում)', get: (s) => s.exp.manualAlienations },
-      { key: 'loans_received_nonmortgage', detailKey: 'loans', detail: loansDetail, label: 'Ստացված վարկեր և փոխառություններ (բացի հիփոթեքայինից)', note: 'Տարվա ընթացքում ստացված վարկեր և փոխառություններ, բացի հիփոթեքայիններից (DEC-R5). Հիփոթեքային է համարվում ստացված վարկի այն տողը, որի տեքստում (նկարագրություն, վճարող, կապի բնույթ) կա «Հիփոթեքի բանալի բառեր» համակարգային փոփոխականի բառերից որևէ մեկը (բառի մաս, առանց մեծատառ/փոքրատառ տարբերության)։ Ստացված վարկի տողում (եկամուտներ) EPD-ում հիփոթեքի նշան չկա. այն կա միայն չմարված վարկերի մնացորդներում (de_revenuesremainingprincipals.hasmortgage), որոնք չեն օգտագործվում, քանի որ վարկերը կարող են վերցված լինել նախորդ տարիներին', get: (s) => receivedLoans(s).otherSum },
+      { key: 'loans_received_nonmortgage', detailKey: 'loans', detail: loansDetail, label: 'Ստացված վարկեր և փոխառություններ (բացի հիփոթեքայինից)', note: 'Տարվա ընթացքում ստացված վարկեր և փոխառություններ, բացի հիփոթեքայիններից։ Հիփոթեքային է համարվում ստացված վարկի այն տողը, որի տեքստում (նկարագրություն, վճարող, կապի բնույթ) կա «Հիփոթեքի բանալի բառեր» համակարգային փոփոխականի բառերից որևէ մեկը (բառի մաս, առանց մեծատառ/փոքրատառ տարբերության)։ Ստացված վարկի տողում (եկամուտներ) EPD-ում հիփոթեքի նշան չկա. այն կա միայն չմարված վարկերի մնացորդներում (de_revenuesremainingprincipals.hasmortgage), որոնք չեն օգտագործվում, քանի որ վարկերը կարող են վերցված լինել նախորդ տարիներին', get: (s) => receivedLoans(s).otherSum },
       // ընտանիքի ընդհանուր կազմով (հայտարարատու + ընտանիքի անդամներ) գումարներ (DEC-R6). մյուս հաշվարկներում կիրառելի չեն
       ...[['cash_start', 'Կանխիկ տարեսկզբին', (s) => s.exp.cashStart], ['cash_end', 'Կանխիկ տարեվերջին', (s) => s.exp.cashEnd],
         ['noncash_start', 'Անկանխիկ միջոցներ և ավանդներ տարեսկզբին', (s) => s.exp.noncashStart], ['noncash_end', 'Անկանխիկ միջոցներ և ավանդներ տարեվերջին', (s) => s.exp.noncashEnd],
@@ -115,7 +115,7 @@ export const METRICS = {
       { key: 'siblings_count', label: 'Եղբայրներ և քույրեր (հայտարարագիր)', note: 'Հայտարարագրում նշված եղբայրներ և քույրեր (տեսակ 3, 4)', get: (s) => relativesOf(s, [3, 4]) },
       { key: 'relatives_count', label: 'Մերձավոր ազգականներ (հայտարարագիր)', note: 'Հայտարարագրում նշված մերձավոր ազգականներ՝ ծնողներ + եղբայրներ/քույրեր (տեսակ 1, 3, 4)', get: (s) => relativesOf(s, [1, 3, 4]) },
       { key: 'inlaws_count', label: 'Խնամիներ (հայտարարագիր)', note: 'Հայտարարագրում նշված խնամիներ՝ ամուսնու ծնողներ (տեսակ 5)', get: (s) => relativesOf(s, [5]) },
-      { key: 'is_published', statusOnly: true, detailKey: 'penalties', detail: penaltyDetail, label: 'Հայտարարագիրը հրապարակված է', note: 'Հայտարարագիրը ներկայացված (հրապարակված) է (1/0). EPD-ից ստացվում են միայն հրապարակված հայտարարագրերը, ուստի 0 է միայն «Հայտարարագիր չկա (տույժ)» տողի համար', get: (s) => (penaltyCheckOf(s).status === 'published' ? 1 : 0) },
+      { key: 'is_published', statusOnly: true, detailKey: 'penalties', detail: penaltyDetail, label: 'Հայտարարագիրը հրապարակված է', note: 'Հայտարարագիրը ներկայացված (հրապարակված) է (1/0). Մոդուլը ստանում է միայն հրապարակված հայտարարագրերը, ուստի 0 է միայն «Հայտարարագիր չկա (տույժ)» տողի համար', get: (s) => (penaltyCheckOf(s).status === 'published' ? 1 : 0) },
       { key: 'year', label: 'Հաշվետու տարի', get: (s) => s.year },
     ],
     ext: [
@@ -139,7 +139,7 @@ export const METRICS = {
         get: (s, x) => civilCount(s, x, (k) => k.civil.relatives) },
       { key: 'civil_inlaws_count', service: 'civil', detailKey: 'civil', detail: civilDetail, label: 'ՔԿԱԳ. խնամիներ', note: `ՔԿԱԳ. խնամիներ՝ ամուսնու/կնոջ ծնողներ. ${CIVIL_NOTE}`,
         get: (s, x) => civilCount(s, x, (k) => k.civil.inlaws) },
-      { key: 'penalty_late_count', service: 'penalties', detailKey: 'penalties', detail: penaltyDetail, statusOnly: true, label: 'Տույժից հետո ներկայացված հայտարարագրեր', note: `Տույժեր. անձի հայտարարագրեր (ցանկացած տեսակի, այս և նախորդ տարիների), որոնք ներկայացվել են վարչական տույժից հետո. ${PENALTY_NOTE}։ Ուշացում՝ հրապարակման ամսաթիվը (publishedon) ուշ է ՎԻՎ Ա ամսաթվից`,
+      { key: 'penalty_late_count', service: 'penalties', detailKey: 'penalties', detail: penaltyDetail, statusOnly: true, label: 'Տույժից հետո ներկայացված հայտարարագրեր', note: `Տույժեր. անձի հայտարարագրեր (ցանկացած տեսակի, այս և նախորդ տարիների), որոնք ներկայացվել են վարչական տույժից հետո. ${PENALTY_NOTE}։ Ուշացում՝ հրապարակման ամսաթիվը ուշ է ՎԻՎ Ա ամսաթվից`,
         get: (s) => penaltiesLoaded(s).late.length },
       { key: 'penalty_unsubmitted_count', service: 'penalties', detailKey: 'penalties', detail: penaltyDetail, statusOnly: true, label: 'Տույժից հետո էլ չներկայացված հայտարարագրեր', note: `Տույժեր. անձի հայտարարագրեր (ցանկացած տեսակի, այս և նախորդ տարիների), որոնք չեն ներկայացվել նույնիսկ վարչական տույժից հետո. ${PENALTY_NOTE}։ EPD-ից չստացված հայտարարագիրը (չկա, սևագիր է կամ ուղղման ընթացքում) համարվում է չներկայացված, ավելի ուշ հրապարակվելու դեպքում դառնում է ուշացում։ Չստացված տարեկան հայտարարագրի համար ցանկում ավելանում է «Հայտարարագիր չկա (տույժ)» տող`,
         get: (s) => penaltiesLoaded(s).unsubmitted.length },
@@ -155,11 +155,11 @@ export const METRICS = {
       { key: 'value_prev_year', label: 'Նվերների արժեք (նախորդ տարի)', note: 'Ստացողի նվերների արժեք նախորդ տարում', get: (g) => g.agg.valuePrevYear },
       { key: 'giver_is_legal', label: 'Նվիրատուն իրավաբանական անձ է', note: 'Նվիրատուն իրավաբանական անձ է (1/0)', get: (g) => (g.gift.givertype === 2 ? 1 : 0) },
       { key: 'giver_name', type: 'list', label: 'Նվիրատուի անվանում', note: 'Իրավաբանական անձի անվանումը կամ ֆիզիկական անձի անուն-ազգանունը (մեկ տարրով ցուցակ՝ missing()/common()-ի համար)', get: giverName },
-      { key: 'peer_min', detailKey: 'peer', detail: peerDetail, label: 'Նույն մակարդակի նվազագույն արժեք', note: 'Նույն պաշտոնի տեսակի և ենթադասակարգման նվերների նվազագույն արժեք (տարում, 0 և դատարկ արժեքները բացառված)', get: peerMin },
-      { key: 'peer_median', detailKey: 'peer', detail: peerDetail, label: 'Նույն մակարդակի մեդիան արժեք', note: 'Նույն պաշտոնի տեսակի և ենթադասակարգման նվերների մեդիան արժեք (տարում, 0 և դատարկ արժեքները բացառված). զույգ քանակի դեպքում՝ երկու միջին արժեքների միջինը', get: peerMedian },
-      { key: 'ai_value_min', detailKey: 'ai', detail: aiDetail, label: 'AI գնահատված արժեք՝ նվազագույն', note: 'EPD-ի AI գնահատականի նվազագույն արժեքը ՀՀ դրամով (de_giftpriceevaluation.estimatedvaluemin_amd). գնահատական չլինելու կամ արժեքը որոշել չհաջողվելու դեպքում՝ դատարկ արժեք (կանոնը չի աշխատում)', get: aiValueMin },
-      { key: 'ai_value', detailKey: 'ai', detail: aiDetail, label: 'AI գնահատված արժեք՝ առավել հավանական', note: 'EPD-ի AI գնահատականի առավել հավանական արժեքը ՀՀ դրամով (de_giftpriceevaluation.estimatedvalue_amd)', get: aiValue },
-      { key: 'ai_value_max', detailKey: 'ai', detail: aiDetail, label: 'AI գնահատված արժեք՝ առավելագույն', note: 'EPD-ի AI գնահատականի առավելագույն արժեքը ՀՀ դրամով (de_giftpriceevaluation.estimatedvaluemax_amd)', get: aiValueMax },
+      { key: 'peer_min', detailKey: 'peer', detail: peerDetail, label: 'Նույն մակարդակի նվազագույն արժեք', note: 'Նույն պաշտոնի տեսակի և ենթադասակարգման նվերների նվազագույն արժեք (ստացման տարում, 0 և դատարկ արժեքները բացառված). նվերի ենթադասակարգում չլինելու դեպքում կիրառելի չէ, ստացողի պաշտոնի տեսակը լրացված չլինելու դեպքում՝ դատարկ (կանոնը չի աշխատում)', get: peerMin },
+      { key: 'peer_median', detailKey: 'peer', detail: peerDetail, label: 'Նույն մակարդակի մեդիան արժեք', note: 'Նույն պաշտոնի տեսակի և ենթադասակարգման նվերների մեդիան արժեք (ստացման տարում, 0 և դատարկ արժեքները բացառված). նվերի ենթադասակարգում չլինելու դեպքում կիրառելի չէ, ստացողի պաշտոնի տեսակը լրացված չլինելու դեպքում՝ դատարկ (կանոնը չի աշխատում). զույգ քանակի դեպքում՝ երկու միջին արժեքների միջինը', get: peerMedian },
+      { key: 'ai_value_min', detailKey: 'ai', detail: aiDetail, label: 'AI գնահատված արժեք՝ նվազագույն', note: 'EPD-ի AI գնահատականի նվազագույն արժեքը ՀՀ դրամով (de_giftpriceevaluation.estimatedvaluemin_amd). վերցվում է ձևաթղթում ընդունված գնահատումը, դրա բացակայության դեպքում՝ վերջին ավարտվածը։ Գնահատական չլինելու կամ արժեքը որոշել չհաջողվելու դեպքում՝ դատարկ (կանոնը չի աշխատում)', get: aiValueMin },
+      { key: 'ai_value', detailKey: 'ai', detail: aiDetail, label: 'AI գնահատված արժեք՝ առավել հավանական', note: 'EPD-ի AI գնահատականի առավել հավանական արժեքը ՀՀ դրամով (de_giftpriceevaluation.estimatedvalue_amd). վերցվում է ձևաթղթում ընդունված գնահատումը, դրա բացակայության դեպքում՝ վերջին ավարտվածը։ Գնահատական չլինելու կամ արժեքը որոշել չհաջողվելու դեպքում՝ դատարկ (կանոնը չի աշխատում)', get: aiValue },
+      { key: 'ai_value_max', detailKey: 'ai', detail: aiDetail, label: 'AI գնահատված արժեք՝ առավելագույն', note: 'EPD-ի AI գնահատականի առավելագույն արժեքը ՀՀ դրամով (de_giftpriceevaluation.estimatedvaluemax_amd). վերցվում է ձևաթղթում ընդունված գնահատումը, դրա բացակայության դեպքում՝ վերջին ավարտվածը։ Գնահատական չլինելու կամ արժեքը որոշել չհաջողվելու դեպքում՝ դատարկ (կանոնը չի աշխատում)', get: aiValueMax },
       { key: 'year', label: 'Ստացման տարի', get: (g) => g.gift.receiptyear },
     ],
     ext: [
@@ -167,14 +167,14 @@ export const METRICS = {
     ],
     // ստացողի հայտարարագրերը
     decl: [
-      { key: 'contract_parties', type: 'list', detailKey: 'contracts', detail: (g, x, env) => contractsDetail(g, env), label: 'Ստացողի 5 մլն դրամից ավել պայմանագրերի կողմեր', note: 'Ստացողի տվյալ (ստացման) և նախորդ N տարիների (var.gift_contract_years) տարեկան հայտարարագրերի «5 մլն դրամից ավել պայմանագրեր» բաժնի պայմանագրերի մյուս կողմերը (պետական մարմին, համայնք, counterpartname)', get: (g, x, env) => contractParties(g, env) },
+      { key: 'contract_parties', type: 'list', detailKey: 'contracts', detail: (g, x, env) => contractsDetail(g, env), label: 'Ստացողի 5 մլն դրամից ավել պայմանագրերի կողմեր', note: 'Ստացողի տվյալ (ստացման) և նախորդ N տարիների (var.gift_contract_years) տարեկան հայտարարագրերի «5 մլն դրամից ավել պայմանագրեր» բաժնի պայմանագրերի մյուս կողմերը (պետական մարմին, համայնք, counterpartname). միջակայքում հայտարարագիր չլինելու դեպքում՝ դատարկ ցուցակ', get: (g, x, env) => contractParties(g, env) },
     ],
   },
   parties: {
     levels: { person: 'Ֆիզիկական անձ (վճարող)', report: 'Կուսակցության հաշվետվություն' },
     // վճարողի հաշվետու տարվա տարեկան հայտարարագիր (կապը՝ ՀԾՀ-ով)
     decl: [
-      { key: 'expense_annual', level: 'person', detailKey: 'declexp', detail: declExpenseDetail, label: 'Վճարողի ընթացիկ տարեկան ծախս (ԸՏԾ)', note: 'Վճարողի հաշվետու տարվա տարեկան հայտարարագրի ԸՏԾ՝ անհատական հաշվարկով (միայն անձի տողերը), նույն բանաձևով և ճշգրտումներով, ինչ հայտարարագրերում (4.1). կապը՝ ՀԾՀ-ով. հայտարարագիր չկա՝ դատարկ (կանոնը չի աշխատում)', get: declExpenseAnnual },
+      { key: 'expense_annual', level: 'person', detailKey: 'declexp', detail: declExpenseDetail, label: 'Վճարողի ընթացիկ տարեկան ծախս (ԸՏԾ)', note: 'Վճարողի հաշվետու տարվա տարեկան հայտարարագրի ԸՏԾ՝ անհատական հաշվարկով (միայն անձի տողերը), նույն բանաձևով և ճշգրտումներով, ինչ հայտարարագրերում. կապը՝ ՀԾՀ-ով. հայտարարագիր չկա՝ դատարկ (կանոնը չի աշխատում)', get: declExpenseAnnual },
     ],
     doc: [
       { key: 'total_payments', level: 'person', detailKey: 'payments', detail: paymentsDetail, label: 'Անձի վճարումներ (ընդամենը)', note: 'Անձի վճարումների ընդհանուր գումար (բոլոր կուսակցություններ)', get: (p) => p.total },
@@ -272,7 +272,7 @@ export const METRICS = {
  * Նշված չլինող փոփոխականները բարդ են։
  */
 const SIMPLE_FIELDS = {
-  declarations: { year: 'de_declaration.year', is_published: 'de_declaration.wfstateid (7՝ հրապարակված)' },
+  declarations: { year: 'de_declaration.year', is_published: 'de_declaration.wfstateid' },
   gifts: { amount_amd: 'de_gift.amount_amd (ձևաթղթում ներկայացված արժեքը ՀՀ դրամով)', giver_is_legal: 'de_gift.givertype (2՝ իրավաբանական անձ)', year: 'de_gift.receiptyear',
     ai_value_min: 'de_giftpriceevaluation.estimatedvaluemin_amd', ai_value: 'de_giftpriceevaluation.estimatedvalue_amd', ai_value_max: 'de_giftpriceevaluation.estimatedvaluemax_amd' },
   parties: { has_identifier: 'identitydocumentnumber', cash_begin: 'de_reportcashflow.amountatbeginningofyear', incomes_total: 'de_reportincomes.monetaryincomestotal', expenditures_total: 'de_reportcashflow.monetaryexpenditurestotal', amount_correction: 'de_reportcashflow.amountcorrection', nonmonetary_total: 'de_reportincomes.nonmonetaryincomestotal' },

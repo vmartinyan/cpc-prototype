@@ -1,20 +1,21 @@
 import { Fragment, useState } from 'react';
-import { Alert, Box, Button, Chip, Collapse, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Grid, IconButton, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
-import RefreshIcon from '@mui/icons-material/Refresh';
+import { Alert, Box, Collapse, Grid, IconButton, Link, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
-import { useStore, can } from '../engine/store.js';
+import { useStore } from '../engine/store.js';
 import { lk } from '../data/epd/classifiers.js';
 import { CURRENCY_CODE } from '../data/epd/exchangeRates.js';
-import { PageHeader, Section, RuleResults, RiskChip, RiskCell, ListFooter, FiredChips, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, navigate, InfoNote } from '../components/common.jsx';
+import { PageHeader, Section, RuleResults, RiskChip, RiskCell, ListFooter, FiredChips, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, navigate, InfoNote, ManualNotes } from '../components/common.jsx';
 import { ConclusionBox, ManualFlagBox } from '../components/casework.jsx';
 import ListWarnings from '../components/ListWarnings.jsx';
 import { conclusionFilters, conclusionLabel } from '../engine/conclusions.js';
-import { ChangeNotice, EvaluationNote } from '../components/Reevaluation.jsx';
+import { ChangeNotice, EvaluationNote, ReevaluateButton } from '../components/Reevaluation.jsx';
 import { applyFilters, firedIds } from './filters.js';
 import { useListFilters, latestYear, paginate } from './listFilters.js';
 import { fmtNumber } from '../format.js';
 
+/** Լրացված մասերը մեկ տողով */
+const join = (separator, ...parts) => parts.filter(Boolean).join(separator);
 const giverOf = (g) => g.giverlegalentityname || g.givername;
 
 /**
@@ -23,12 +24,10 @@ const giverOf = (g) => g.giverlegalentityname || g.givername;
  * նրա ցուցադրված ձևաթղթերից առնվազն մեկը (GIF-03)
  */
 export function GiftsList() {
-  const { results, state, reevaluate } = useStore();
+  const { results, state } = useStore();
   const [filters, setFilters, setPage] = useListFilters('/gifts', () => ({ ...EMPTY_FILTERS, year: latestYear(results.gifts) }));
   const [open, setOpen] = useState(() => new Set());
-  const [confirmReeval, setConfirmReeval] = useState(false);
   const [notice, setNotice] = useState(null);
-  const canReevaluate = can(state.roles, 'reevaluate');
   const units = results.gifts;
   const rules = results.rules.filter((r) => r.direction === 'gifts');
   const years = [...new Set(units.map((u) => u.year))].sort((a, b) => b - a);
@@ -64,11 +63,9 @@ export function GiftsList() {
   return (
     <>
       <PageHeader title="Նվերների ձևաթղթեր" subtitle={`Յուրաքանչյուր նվեր՝ առանձին ձևաթուղթ. ձևաթղթերը խմբավորված են ըստ ստացողի։ Ձևաթուղթը ռիսկային է, եթե աշխատել է առնվազն մեկ կանոն կամ կա ձեռքով նշում, անձը՝ եթե ռիսկային է նրա ձևաթղթերից առնվազն մեկը։ Ռիսկային անձինք՝ ${fmtNumber(riskyPersons)} / ${fmtNumber(personCount)}, ձևաթղթեր՝ ${fmtNumber(ofYear.filter((u) => u.risky).length)} / ${fmtNumber(ofYear.length)}։`} />
-      <ChangeNotice />
+      <ChangeNotice direction="gifts" />
       <ListWarnings direction="gifts" />
-      <FilterBar filters={filters} setFilters={setFilters} years={years} rules={rules} searchLabel="Որոնում (ստացող, ՀԾՀ, նվիրատու, նվեր, ID)" extra={canReevaluate && (
-        <Button startIcon={<RefreshIcon />} variant="outlined" disabled={!gifts.length} onClick={() => setConfirmReeval(true)}>Վերագնահատում</Button>
-      )} />
+      <FilterBar filters={filters} setFilters={setFilters} years={years} rules={rules} searchLabel="Որոնում (ստացող, ՀԾՀ, նվիրատու, նվեր, ID)" extra={<ReevaluateButton kind="gifts" keys={gifts.map((u) => u.id)} onDone={setNotice} />} />
       {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
       <Section>
         <Box sx={{ overflowX: 'auto' }}>
@@ -158,22 +155,6 @@ export function GiftsList() {
         </Box>
         <ListFooter total={paged.total} page={paged.page} onPage={setPage} />
       </Section>
-      <Dialog open={confirmReeval} onClose={() => setConfirmReeval(false)}>
-        <DialogTitle>Վերագնահատում</DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            Աղյուսակում (ֆիլտրերով)՝ {gifts.length} ձևաթուղթ (բոլոր էջերը)։ Կկիրառվեն ընթացիկ կանոնները, փոփոխականները և արտաքին տվյալները, պահված արդյունքները կփոխարինվեն։
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setConfirmReeval(false)}>Չեղարկել</Button>
-          <Button variant="contained" onClick={() => {
-            reevaluate(gifts.map((u) => u.id), 'gifts');
-            setConfirmReeval(false);
-            setNotice(`Վերագնահատվել է ${gifts.length} ձևաթուղթ։`);
-          }}>Վերագնահատել</Button>
-        </DialogActions>
-      </Dialog>
     </>
   );
 }
@@ -183,44 +164,64 @@ export function GiftDetail({ id }) {
   const u = results.gifts.find((x) => String(x.id) === String(id));
   if (!u) return <Typography>Ձևաթուղթը չի գտնվել</Typography>;
   const g = u.gift;
-  const ev = u.evaluation;
+  const ev = u.priceEvaluation;
   const sources = u.evaluationSources;
   const sameRecipient = results.gifts.filter((x) => x.gift.originalprofile === g.originalprofile).sort((a, b) => a.gift.receiptdate.localeCompare(b.gift.receiptdate));
   return (
     <>
-      <PageHeader back={{ to: '/gifts', label: 'Նվերների ձևաթղթեր' }} title={`${g.description}`} subtitle={`${u.code} · ${u.recipient.firstname} ${u.recipient.lastname} · ${fmtDate(g.receiptdate)}`} actions={<RiskChip risky={u.risky} />} />
+      <PageHeader back={{ to: '/gifts', label: 'Նվերների ձևաթղթեր' }} title={`${g.description}`} subtitle={join(' · ', u.code, `${u.recipient.firstname} ${u.recipient.lastname}`, fmtDate(g.receiptdate), lk('c_wfstate', g.wfstateid))} actions={<RiskChip risky={u.risky} />} />
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, lg: 8 }}>
-          <Section title="Ռիսկային նշումներ"><EvaluationNote evaluation={u.evaluation} direction="gifts" keys={[u.id]} /><RuleResults results={u.results} rules={results.rules} /></Section>
+          <Section title="Ռիսկային նշումներ"><EvaluationNote evaluation={u.evaluation} direction="gifts" keys={[u.id]} /><ManualNotes manual={u.manual} /><RuleResults results={u.results} rules={results.rules} /></Section>
           <Section title="Ձևաթղթի տվյալներ">
             <KV items={[
-              ['Ստացող (originalprofile)', `${u.recipient.firstname} ${u.recipient.lastname} (ՀԾՀ ${u.recipient.ssn}), ${g.positionatwork}, ${lk('c_institution', g.institution)}`],
-              ['Պաշտոնի տեսակ (profile.positiontype)', lk('c_positiontype', u.positiontype)],
-              ['Նվիրատու', `${giverOf(g)} (${lk('c_persontype', g.givertype)})${g.giverposition ? `, ${g.giverposition}` : ''}${g.giverworkplace ? `, ${g.giverworkplace}` : ''}`],
-              ['Գործունեության ոլորտ', g.giverlegalentityactivityfield || '—'],
+              ['Ստացող', join(', ', `${u.recipient.firstname} ${u.recipient.lastname}`, u.recipient.ssn && `ՀԾՀ ${u.recipient.ssn}`, g.positionatwork, lk('c_institution', g.institution))],
+              ['Պաշտոնի տեսակ', lk('c_positiontype', u.positiontype)],
+              ['Նվիրատու', join(', ', join(' ', giverOf(g), lk('c_persontype', g.givertype) && `(${lk('c_persontype', g.givertype)})`), g.giverposition, g.giverworkplace)],
+              ['Գործունեության ոլորտ', g.giverlegalentityactivityfield],
               ['Դասակարգում', lk('c_giftclassification', g.classification)],
-              ['Ենթադասակարգում / տեսակ', `${lk('c_giftsubclassification', g.giftsubclassification) || '—'} / ${lk('c_gifttype', g.type)}`],
-              ['Արժեք', g.amount_currencyid === 2 ? fmtAmd(g.amount_amd) : `${fmtNumber(g.amount_amount)} ${CURRENCY_CODE[g.amount_currencyid]} × ${g.amount_ratetodefault} = ${fmtAmd(g.amount_amd)}`],
+              ['Ենթադասակարգում', lk('c_giftsubclassification', g.giftsubclassification)],
+              ['Տեսակ', lk('c_gifttype', g.type)],
+              ['Արժեք', g.amount_currencyid === 2 ? fmtAmd(g.amount_amd) : `${fmtNumber(g.amount_amount)} ${CURRENCY_CODE[g.amount_currencyid]} × ${fmtNumber(g.amount_ratetodefault)} = ${fmtAmd(g.amount_amd)}`],
+              ['Ստացման օր', fmtDate(g.receiptdate)],
               ['Ստացման հանգամանք', g.receiptcircumstance],
               ['Կարգավիճակ', `${lk('c_wfstate', g.wfstateid)}${g.publishgift === 1 ? ' (հրապարակվում է)' : ''}`],
-            ]} />
+            ].map(([label, value]) => [label, value || '—'])} />
           </Section>
           <Section title="EPD-ում AI-ով գնահատված արժեք">
-            <InfoNote>«Արտաքին արժեքի համեմատում» կանոնը (GIF-R5) նվերի արժեքը համեմատում է այս գնահատականի նվազագույն և առավելագույն արժեքների հետ։ Եթե գնահատական չկա, կանոնը չի աշխատում։</InfoNote>
-            {ev ? (ev.unabletodeterminevalue ? <Typography>AI գործիքը չի կարողացել որոշել արժեքը (unabletodeterminevalue)։</Typography> : (
-              <KV items={[
-                ['Ճանաչված առարկա', ev.identifieditem], ['Գնահատված արժեք (estimatedvalue_amd)', fmtAmd(ev.estimatedvalue_amd)], ['Նվազագույն / առավելագույն', `${fmtAmd(ev.estimatedvaluemin_amd)} / ${fmtAmd(ev.estimatedvaluemax_amd)}`],
-                ['Վստահության մակարդակ', lk('c_aiconfidencelevel', ev.estimationconfidence)],
-                ['Աղբյուրներ', sources.map((x) => `${x.sourcetype}${x.isofficial ? ' (պաշտոնական)' : ''}՝ ${fmtAmd(x.priceinamd)}`).join('; ') || '—'],
-              ]} />
-            )) : <Typography color="text.secondary">EPD-ում այս նվերի AI գնահատական չկա։</Typography>}
+            <InfoNote>Կանոնները կարող են նվերի արժեքը համեմատել այս գնահատականի նվազագույն և առավելագույն արժեքների հետ։ Եթե գնահատական չկա, համեմատության պայմանը չի աշխատում։</InfoNote>
+            {!ev && <Typography color="text.secondary">EPD-ում այս նվերի AI գնահատական չկա։</Typography>}
+            {ev?.unabletodeterminevalue && <Typography>AI գործիքը չի կարողացել որոշել արժեքը։</Typography>}
+            {ev && !ev.unabletodeterminevalue && (
+              <>
+                <KV items={[
+                  ['Ճանաչված առարկա', ev.identifieditem || '—'],
+                  ['Գնահատված արժեք', fmtAmd(ev.estimatedvalue_amd)],
+                  ['Նվազագույն / առավելագույն', `${fmtAmd(ev.estimatedvaluemin_amd)} / ${fmtAmd(ev.estimatedvaluemax_amd)}`],
+                  ['Վստահության մակարդակ', lk('c_aiconfidencelevel', ev.estimationconfidence) || '—'],
+                  ['Գնահատման օր', fmtDate(ev.requestedon?.slice(0, 10))],
+                  ['Հիմնավորում', ev.reasoning_arm || '—'],
+                ]} />
+                {sources.length > 0 && (
+                  <>
+                    <Typography variant="subtitle2" sx={{ mt: 2, mb: 1 }}>Գնի աղբյուրներ</Typography>
+                    <SimpleTable dense rows={sources.map((s) => ({ ...s, id: s.entityid }))} columns={[
+                      { key: 'n', label: 'Աղբյուր', render: (s) => (s.url ? <Link href={s.url} target="_blank" rel="noopener noreferrer">{s.name ?? s.sourcetype ?? s.url}</Link> : s.name ?? s.sourcetype ?? '—') },
+                      { key: 't', label: 'Տեսակ', render: (s) => `${s.sourcetype ?? '—'}${s.isofficial ? ' (պաշտոնական)' : ''}` },
+                      { key: 'p', label: 'Գին', align: 'right', render: (s) => (s.currency && s.currency !== 'AMD' && s.price != null ? `${fmtNumber(s.price)} ${s.currency}` : '') },
+                      { key: 'a', label: 'ՀՀ դրամով', align: 'right', render: (s) => fmtAmd(s.priceinamd) },
+                    ]} />
+                  </>
+                )}
+              </>
+            )}
           </Section>
           <Section title={`Ստացողի բոլոր նվերները (${sameRecipient.length})`}>
             <SimpleTable dense onRowClick={(x) => navigate(`/gifts/${x.id}`)} rows={sameRecipient} columns={[
               { key: 'dt', label: 'Ամսաթիվ', render: (x) => fmtDate(x.gift.receiptdate) },
-              { key: 'd', label: 'Նվեր', render: (x) => x.gift.description },
+              { key: 'd', label: 'Նվեր', render: (x) => <Typography variant="body2" sx={{ fontWeight: x.id === u.id ? 600 : undefined }}>{x.gift.description}</Typography> },
               { key: 'a', label: 'Արժեք', align: 'right', render: (x) => fmtAmd(x.gift.amount_amd) },
-              { key: 'f', label: 'Կանոններ', render: (x) => firedIds(x.results).join(', ') || '—' },
+              { key: 'f', label: 'Կանոններ', render: (x) => <FiredChips rules={firedIds(x.results)} manual={x.manual.length > 0} /> },
             ]} />
           </Section>
         </Grid>

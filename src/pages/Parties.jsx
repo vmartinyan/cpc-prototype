@@ -4,7 +4,8 @@ import { useStore, partyKey } from '../engine/store.js';
 import { ReevaluateButton, ChangeNotice, EvaluationNote } from '../components/Reevaluation.jsx';
 import { detailRows } from '../data/epd/repository.js';
 import { lk } from '../data/epd/classifiers.js';
-import { PageHeader, Section, RuleResults, RiskChip, RiskCell, ListFooter, FiredChips, SimpleTable, KV, fmtAmd, fmtDate, fmtNum, navigate, InfoNote, EMPTY_FILTERS, FilterBar } from '../components/common.jsx';
+import { CURRENCY_CODE } from '../data/epd/exchangeRates.js';
+import { PageHeader, Section, RuleResults, RiskChip, RiskCell, ListFooter, FiredChips, SimpleTable, KV, fmtAmd, fmtDate, fmtNum, navigate, InfoNote, ManualNotes, EMPTY_FILTERS, FilterBar } from '../components/common.jsx';
 import { ConclusionBox, ManualFlagBox } from '../components/casework.jsx';
 import ListWarnings from '../components/ListWarnings.jsx';
 import { conclusionFilters, conclusionLabel } from '../engine/conclusions.js';
@@ -47,21 +48,21 @@ export function PartiesList() {
   return (
     <>
       <PageHeader title="Կուսակցությունների հաշվետվություններ" subtitle="Վերլուծվում են կուսակցությունների տարեկան հաշվետվությունները և ֆիզիկական անձ վճարողները (անձի մեկ տարվա վճարումները բոլոր կուսակցություններին)։ Կուսակցությունը ռիսկային է, եթե նրա հաշվետվության վրա աշխատել է կանոն, կա ձեռքով նշում կամ նրա վճարողներից առնվազն մեկը ռիսկային է։" />
-      <ChangeNotice />
+      <ChangeNotice direction="parties" />
       <ListWarnings direction="parties" />
       <FilterBar filters={filters} setFilters={setFilters}
         lead={(
           <TextField size="small" select label="Տեսք" value={view} onChange={(e) => setFilters({ ...filters, view: e.target.value, q: '', risk: '', rule: [] })} sx={{ minWidth: 220 }}>
             <MenuItem value="parties">Կուսակցություններ</MenuItem>
-            <MenuItem value="persons">Ֆիզիկական անձինք</MenuItem>
+            <MenuItem value="payers">Ֆիզիկական անձինք</MenuItem>
           </TextField>
         )}
-        searchLabel={view === 'persons' ? 'Որոնում (անուն, փաստաթղթի համար)' : 'Որոնում (կուսակցություն, հաշվետվության ծածկագիր)'} searchWidth={280}
-        yearKey={view === 'persons' ? 'year' : 'reportYear'} years={years(view === 'persons' ? persons : parties)}
-        rules={view === 'persons' ? rules.filter((r) => (r.level || 'person') === 'person') : undefined}
+        searchLabel={view === 'payers' ? 'Որոնում (անուն, փաստաթղթի համար)' : 'Որոնում (կուսակցություն, հաշվետվության ծածկագիր)'} searchWidth={280}
+        yearKey={view === 'payers' ? 'year' : 'reportYear'} years={years(view === 'payers' ? persons : parties)}
+        rules={view === 'payers' ? rules.filter((r) => (r.level || 'person') === 'person') : undefined}
         extra={view === 'parties'
-          ? <ReevaluateButton direction="parties" keys={partyKeys(list)} count={list.length} noun="կուսակցության հաշվետվություն (վճարողներով)" onDone={setNotice} />
-          : <ReevaluateButton direction="parties" keys={personRows.map((x) => partyKey('p', x.id))} noun="վճարող" onDone={setNotice} />}
+          ? <ReevaluateButton kind="parties" keys={partyKeys(list)} count={list.length} onDone={setNotice} />
+          : <ReevaluateButton kind="payers" keys={personRows.map((x) => partyKey('p', x.id))} onDone={setNotice} />}
       />
       {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
       {view === 'parties' ? (
@@ -84,10 +85,10 @@ export function PartiesList() {
   );
 }
 
-function PersonsTable({ rows, party }) {
+function PersonsTable({ rows, party, empty }) {
   const { state } = useStore();
   return (
-    <SimpleTable onRowClick={(p) => navigate(personPath(p))} rows={rows} columns={[
+    <SimpleTable onRowClick={(p) => navigate(personPath(p))} rows={rows} empty={empty} columns={[
       { key: 'n', label: 'Անձ', render: (p) => <><Typography variant="body2" sx={{ fontWeight: 600 }}>{p.names.join(' / ')}</Typography><Typography variant="caption" color="text.secondary">{p.identifier ? `Փաստաթղթի համար՝ ${p.identifier}` : 'Նույնականացնող տվյալ չկա (միավորված է անունով)'}</Typography></> },
       { key: 'y', label: 'Տարի', render: (p) => <>{p.year}</> },
       ...(party ? [{ key: 'tp', label: 'Այս կուսակցությանը', align: 'right', render: (p) => fmtAmd(p.payments.filter((x) => x.reportId === party.id).reduce((s, x) => s + x.amount, 0)) }] : []),
@@ -104,10 +105,20 @@ function PersonsTable({ rows, party }) {
   );
 }
 
+/** Հաշվետվության աղյուսակ. columns՝ [անվանում, արժեք] */
+function ReportTable({ title, rows, columns }) {
+  return (
+    <>
+      <Typography variant="subtitle2" sx={{ mt: 2, mb: 1 }}>{title}</Typography>
+      <SimpleTable dense rows={rows} columns={columns.map(([label, value]) => ({ key: label, label, render: (r) => value(r) ?? '—' }))} />
+    </>
+  );
+}
+
 export function PartyDetail({ id }) {
   const { results } = useStore();
   const p = results.parties.parties.find((x) => String(x.id) === String(id));
-  if (!p) return <Typography>Կուսակցությունը չի գտնվել</Typography>;
+  if (!p) return <Typography>Հաշվետվությունը չի գտնվել</Typography>;
   const ru = p.reportUnit;
   const rep = ru.report;
   const t = (name) => detailRows(rep, name);
@@ -118,11 +129,12 @@ export function PartyDetail({ id }) {
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, lg: 8 }}>
           <Section title={`Ռիսկային ֆիզիկական անձինք (${p.riskyPersons.length})`}>
-            <PersonsTable rows={p.riskyPersons} party={ru} />
+            <PersonsTable rows={p.riskyPersons} party={ru} empty="Ռիսկային վճարողներ չկան" />
           </Section>
           <Section title="Հաշվետվության մակարդակի կանոններ">
             <EvaluationNote evaluation={ru.evaluation} direction="parties" keys={partyKeys([p])} label="Վերագնահատել վճարողներով"
               done={p.persons.length ? `Վերագնահատվել է ${fmtNum(p.persons.length + 1)} փաստաթուղթ (հաշվետվությունը և նրա ${fmtNum(p.persons.length)} վճարողները)։` : 'Վերագնահատվել է հաշվետվությունը (վճարողներ չկան)։'} />
+            <ManualNotes manual={ru.manual} />
             {Object.keys(ru.results).length ? <RuleResults results={ru.results} rules={results.rules} /> : <Typography color="text.secondary">Հաշվետվության մակարդակի միացված կանոններ չկան։ Կարելի է ստեղծել կառուցիչով։</Typography>}
           </Section>
           <Section title={`Բոլոր վճարողները (${p.persons.length})`}><PersonsTable rows={p.persons} party={ru} /></Section>
@@ -139,15 +151,20 @@ export function PartyDetail({ id }) {
               ['Մնացորդ տարվա վերջին (հաշվարկային)', fmtAmd((cf?.amountatbeginningofyear || 0) + (ru.totals?.monetaryincomestotal || 0) + (cf?.amountcorrection || 0) - (cf?.monetaryexpenditurestotal || 0))],
             ]} />
           </Section>
-          <Section title="Հաշվետվության աղյուսակներ (կանոններ 5 և 7)">
-            <Typography variant="subtitle2">1.2 Չթույլատրված աղբյուրներից (կանոն 5)</Typography>
-            <SimpleTable dense rows={t('de_reportincomesprohibitedmonetarydonations')} columns={[{ key: 'fullname', label: 'Նվիրատու' }, { key: 'a', label: 'Գումար', render: (r) => fmtAmd(r.amount_amd) }, { key: 'd', label: 'Ամսաթիվ', render: (r) => fmtDate(r.date) }, { key: 'ra', label: 'returnamount_amd', render: (r) => fmtAmd(r.returnamount_amd) }, { key: 'rd', label: 'returndate', render: (r) => fmtDate(r.returndate) }]} />
-            <Typography variant="subtitle2" sx={{ mt: 2 }}>1.3 Չվերադարձված կամ պետական բյուջե չփոխանցված (կանոն 5). de_reportincomesnoncompliantandnottransferredmonetarydonations</Typography>
-            <SimpleTable dense rows={t('de_reportincomesnoncompliantandnottransferredmonetarydonations')} columns={[{ key: 'fullname', label: 'Նվիրատու' }, { key: 'a', label: 'Գումար', render: (r) => fmtAmd(r.amount_amd) }, { key: 'd', label: 'Ամսաթիվ', render: (r) => fmtDate(r.date) }, { key: 'o', label: 'Այլ տվյալներ', render: (r) => r.otherdata }]} />
-            <Typography variant="subtitle2" sx={{ mt: 2 }}>2.4 Անշարժ գույքի օգտագործում (կանոն 7)</Typography>
-            <SimpleTable dense rows={t('de_reportincomescheapordonatedrealestate')} columns={[{ key: 'cadastralnumber', label: 'Կադաստրային ծածկագիր' }, { key: 'fulllocation', label: 'Հասցե' }, { key: 'renterfullname', label: 'renterfullname' }, { key: 'cv', label: 'cadastralvalue', render: (r) => fmtAmd(r.cadastralvalue) }, { key: 'a', label: 'Վճարված', render: (r) => fmtAmd(r.amount) }, { key: 'n', label: 'nonmonetaryincome', render: (r) => fmtAmd(r.nonmonetaryincome) }, { key: 'days', label: 'Օրեր', render: (r) => r.rentorusagedurationindays }]} />
-            <Typography variant="subtitle2" sx={{ mt: 2 }}>2.3 Անհատույց աշխատանքներ (նույնականացնող տվյալ չկա)</Typography>
-            <SimpleTable dense rows={t('de_reportincomesfreeofchargeworksservices')} columns={[{ key: 'fullname', label: 'Անձ' }, { key: 'natureofworkservice', label: 'Աշխատանք' }, { key: 'a', label: 'Գումար', render: (r) => fmtAmd(r.amount) }]} />
+          <Section title="Հաշվետվության աղյուսակներ">
+            <ReportTable title="1.2 Չթույլատրված աղբյուրներից" rows={t('de_reportincomesprohibitedmonetarydonations')} columns={[
+              ['Նվիրատու', (r) => r.fullname], ['Գումար', (r) => fmtAmd(r.amount_amd)], ['Ամսաթիվ', (r) => fmtDate(r.date)], ['Վերադարձված', (r) => fmtAmd(r.returnamount_amd)], ['Վերադարձի ամսաթիվ', (r) => fmtDate(r.returndate)],
+            ]} />
+            <ReportTable title="1.3 Ժամկետում չվերադարձված կամ պետական բյուջե չփոխանցված" rows={t('de_reportincomesnoncompliantandnottransferredmonetarydonations')} columns={[
+              ['Նվիրատու', (r) => r.fullname], ['Գումար', (r) => fmtAmd(r.amount_amd)], ['Ամսաթիվ', (r) => fmtDate(r.date)], ['Այլ տվյալներ', (r) => r.otherdata],
+            ]} />
+            <ReportTable title="2.4 Անշարժ գույքի օգտագործում" rows={t('de_reportincomescheapordonatedrealestate')} columns={[
+              ['Կադաստրային ծածկագիր', (r) => r.cadastralnumber], ['Հասցե', (r) => r.fulllocation], ['Տրամադրող', (r) => r.renterfullname], ['Կադաստրային արժեք', (r) => fmtAmd(r.cadastralvalue)],
+              ['Վճարված', (r) => fmtAmd(r.amount)], ['Ոչ դրամական մուտք', (r) => fmtAmd(r.nonmonetaryincome)], ['Օրեր', (r) => r.rentorusagedurationindays],
+            ]} />
+            <ReportTable title="2.3 Անհատույց աշխատանքներ և ծառայություններ" rows={t('de_reportincomesfreeofchargeworksservices')} columns={[
+              ['Անձ', (r) => r.fullname], ['Աշխատանք', (r) => r.natureofworkservice], ['Գումար', (r) => fmtAmd(r.amount)],
+            ]} />
           </Section>
         </Grid>
         <Grid size={{ xs: 12, lg: 4 }}>
@@ -165,16 +182,16 @@ export function PartyPersonDetail({ id }) {
   if (!p) return <Typography>Անձը չի գտնվել</Typography>;
   return (
     <>
-      <PageHeader back={{ to: '/parties?view=persons', label: 'Կուսակցություններ' }} title={p.names.join(' / ')} subtitle={`Ֆիզիկական անձ · ${p.year} · ${p.identifier ? `identitydocumentnumber՝ ${p.identifier}` : 'նույնականացնող տվյալ չկա'}`} actions={<RiskChip risky={p.risky} />} />
-      {p.declarantProfile && <InfoNote>Անձը EPD-ում հայտարարատու է ({p.declarantProfile.firstname} {p.declarantProfile.lastname})։ {p.declaration ? `Կանոն 2-ը համեմատում է վճարումները ${p.declaration.code} հայտարարագրի ընթացիկ տարեկան ծախսի հետ։` : `${p.year} թ. տարեկան հայտարարագիր չկա, կանոն 2-ը չի կիրառվում։`}</InfoNote>}
+      <PageHeader back={{ to: '/parties?view=payers', label: 'Ֆիզիկական անձինք' }} title={p.names.join(' / ')} subtitle={`Ֆիզիկական անձ · ${p.year} · ${p.identifier ? `փաստաթղթի համար՝ ${p.identifier}` : 'նույնականացնող տվյալ չկա'}`} actions={<RiskChip risky={p.risky} />} />
+      {p.declarantProfile && <InfoNote>Անձը EPD-ում հայտարարատու է։ {p.declaration ? `Կանոնները կարող են վճարումները համեմատել ${p.declaration.code} հայտարարագրի տվյալների հետ։` : `${p.year} թ. տարեկան հայտարարագիր չկա. հայտարարագրի տվյալներով պայմանները կիրառելի չեն։`}</InfoNote>}
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, lg: 8 }}>
-          <Section title="Ռիսկային նշումներ"><EvaluationNote evaluation={p.evaluation} direction="parties" keys={[partyKey('p', p.id)]} /><RuleResults results={p.results} rules={results.rules} /></Section>
+          <Section title="Ռիսկային նշումներ"><EvaluationNote evaluation={p.evaluation} direction="parties" keys={[partyKey('p', p.id)]} /><ManualNotes manual={p.manual} /><RuleResults results={p.results} rules={results.rules} /></Section>
           <Section title={`Վճարումներ (${p.payments.length}) — ${fmtAmd(p.total)}`}>
-            <SimpleTable dense rows={p.payments.map((x, i) => ({ ...x, id: i }))} columns={[
+            <SimpleTable dense onRowClick={(x) => navigate(`/parties/${x.reportId}`)} rows={p.payments.map((x, i) => ({ ...x, id: i }))} columns={[
               { key: 'partyName', label: 'Կուսակցություն' },
               { key: 'label', label: 'Տեսակ' },
-              { key: 'a', label: 'Չափ', align: 'right', render: (x) => fmtAmd(x.amount) + (x.row.amount_currencyid && x.row.amount_currencyid !== 2 ? ` (${x.row.amount_amount} × ${x.row.amount_ratetodefault})` : '') },
+              { key: 'a', label: 'Չափ', align: 'right', render: (x) => fmtAmd(x.amount) + (x.row.amount_currencyid && x.row.amount_currencyid !== 2 ? ` (${fmtNum(x.row.amount_amount)} ${CURRENCY_CODE[x.row.amount_currencyid]} × ${fmtNum(x.row.amount_ratetodefault)})` : '') },
               { key: 'd', label: 'Ամսաթիվ', render: (x) => fmtDate(x.date) },
               { key: 'r', label: 'Վերադարձված', align: 'right', render: (x) => (x.row.returnamount_amd ? <>{fmtAmd(x.row.returnamount_amd)}{x.row.returndate && <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{fmtDate(x.row.returndate)}</Typography>}</> : '—') },
               { key: 'n', label: 'Լրացված անուն', render: (x) => x.row.fullname },

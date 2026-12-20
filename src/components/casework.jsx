@@ -31,12 +31,9 @@ export function ConclusionBox({ direction, unitId, unit }) {
         </TextField>
         <TextField label="Եզրակացություն" multiline minRows={3} value={text} onChange={(e) => setText(e.target.value)} disabled={!allowed} />
         <Box>
-          <Button variant="contained" disabled={!allowed} onClick={() => update((s) => {
-            const next = { ...s.conclusions };
-            // դատարկ կարգավիճակ և տեքստ՝ գրառումը հեռացվում է (մասնագետը դեռ ոչինչ չի արել)
-            if (!status && !text.trim()) delete next[key]; else next[key] = { status, text, by: actorName(s), at: new Date().toISOString(), result: resultSummary(unit) };
-            return { conclusions: next };
-          })}>
+          <Button variant="contained" disabled={!allowed} onClick={() => update((s) => ({
+            conclusions: { ...s.conclusions, [key]: { status, text, by: actorName(s), at: new Date().toISOString(), result: resultSummary(unit) } },
+          }))}>
             Պահպանել
           </Button>
           {!allowed && <Typography variant="caption" color="text.secondary" sx={{ ml: 2 }}>Եզրակացություն գրանցում է վերլուծաբանը</Typography>}

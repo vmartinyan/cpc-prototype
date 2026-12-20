@@ -89,8 +89,8 @@ const OPERATORS = [
   [['(', '(', 'Բացվող փակագիծ'], [')', ')', 'Փակվող փակագիծ'], ['բացարձակ', 'abs(', 'Թվի բացարձակ արժեքը (առանց նշանի). abs(doc.… - doc.…)']],
   [['գումար', 'sum(', 'Ցուցակի (բազմատող բաժնի դաշտի) թվերի գումարը. sum(doc.…)'], ['քանակ', 'count(', 'Ցուցակի լրացված արժեքների քանակը. count(doc.…)'],
     ['նվազ.', 'min(', 'Ցուցակի նվազագույն թիվը. min(doc.…)'], ['առավ.', 'max(', 'Ցուցակի առավելագույն թիվը. max(doc.…)'], ['միջին', 'avg(', 'Ցուցակի թվերի միջինը. avg(doc.…)']],
-  [['բանալի բառեր', 'keywords(', 'Բանալի բառերի որոնում՝ գտնված բառերի քանակը. keywords(var.բառերի_ցուցակ, doc.տեքստ, doc.տեքստ, …)՝ բառերը փնտրվում են տեքստային պարզ փոփոխականներում'],
-    ['բացակայողներ', 'missing(', 'A ցուցակի քանի տարր չկա B ցուցակում. missing(A, B), A-ն և B-ն՝ ցուցակ կամ տեքստային փոփոխականներ'],
+  [['բանալի բառեր', 'keywords(', 'Բանալի բառերի որոնում՝ գտնված բառերի քանակը. keywords(var.բառերի_ցուցակ, doc.տեքստ, …)'],
+    ['բացակայողներ', 'missing(', 'A ցուցակի քանի տարր չկա B ցուցակում. missing(A, B)'],
     ['համընկնողներ', 'common(', 'A ցուցակի քանի տարր կա B ցուցակում. common(A, B)']],
 ];
 export function OperatorBar({ onPick, arithmeticOnly = false }) {
@@ -291,8 +291,8 @@ export function DerivedVarDialog({ open, initial, direction: fixedDirection, lev
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>
           <Typography variant="body2" color="text.secondary">Բարդ փոփոխականը հաշվարկվում է բանաձևով՝ պարզ, բարդ, արտաքին և համակարգային փոփոխականներից։ Սահմանվում է մեկ անգամ և օգտագործվում է տարբեր կանոններում։</Typography>
-          {core && <Alert severity="warning">Ընթացիկ ծախսի հաշվարկի բանաձև։ Փոփոխությունը կկիրառվի ամենուր՝ DEC-R1, DEC-R6, «Ընթացիկ ծախսի հաշվարկ» և «Ամփոփում՝ ըստ տարիների» ներդիրներ, կառուցիչի կանոններ։ Հայտարարագրերը կնշվեն «պահանջվում է վերագնահատում»։ Սկզբնական բանաձև՝ <code>{DEFAULT_FORMULAS[initial.key]}</code></Alert>}
-          {usedBy.length > 0 && <Alert severity="info">Օգտագործվում է՝ {usedBy.join(', ')}։ Բանաձևի փոփոխությունը կազդի այս կանոնների վրա։</Alert>}
+          {core && <Alert severity="warning">Ընթացիկ ծախսի հաշվարկի բանաձև։ Փոփոխությունը կկիրառվի ամենուր՝ ընթացիկ ծախսի հաշվարկում և այն օգտագործող կանոններում։ Արդեն գնահատված հայտարարագրերի արդյունքները կթարմացվեն վերագնահատումից հետո։ Սկզբնական բանաձև՝ <code>{DEFAULT_FORMULAS[initial.key]}</code></Alert>}
+          {usedBy.length > 0 && <Alert severity="info">Օգտագործվում է՝ {usedBy.join(', ')}։ Բանաձևի փոփոխությունը կազդի դրանց վրա։</Alert>}
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
             {!fixedDirection && (
               <TextField size="small" select label="Ուղղություն" value={dir} disabled={editing} onChange={(e) => setF({ ...f, direction: e.target.value, expression: '' })} sx={{ minWidth: 200 }}>
