@@ -8,8 +8,10 @@ import { searchQueries, searchMaterials, personMentions } from '../engine/candid
 import { ServiceUnavailableError } from '../adapters/transport.js';
 import { current, isYes, amd, detailRows } from '../data/epd/repository.js';
 import { lk, INTEGRATION_STATUS, INTEGRITY_STUDY_STATE } from '../data/epd/classifiers.js';
-import { PageHeader, Section, RuleResults, RiskChip, RiskCell, ListPagination, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, navigate, InfoNote } from '../components/common.jsx';
-import { ConclusionBox, ManualFlagBox, UndefinedVarsBanner, conclusionLabel } from '../components/casework.jsx';
+import { PageHeader, Section, RuleResults, RiskChip, RiskCell, ListFooter, FiredChips, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, fmtNum, navigate, InfoNote } from '../components/common.jsx';
+import { ConclusionBox, ManualFlagBox } from '../components/casework.jsx';
+import ListWarnings from '../components/ListWarnings.jsx';
+import { conclusionFilters, conclusionLabel } from '../engine/conclusions.js';
 import { applyFilters, firedIds } from './filters.js';
 import { useListFilters, latestYear, paginate } from './listFilters.js';
 import { fmtDateTime } from '../format.js';
@@ -22,35 +24,35 @@ export function IntegrityList() {
   const [notice, setNotice] = useState(null);
   const units = results.integrity;
   const rules = results.rules.filter((r) => r.direction === 'integrity');
-  const skipped = current('de_integrity').filter((q) => q.wfstateid !== INTEGRITY_STUDY_STATE && (!filters.year || String(q.year) === String(filters.year))).length;
+  const ofYear = units.filter((u) => !filters.year || String(u.year) === String(filters.year));
   const rows = applyFilters(units, filters, {
     text: (u) => `${u.profile.firstname} ${u.profile.lastname} ${u.profile.ssn} ${u.code}`,
     year: (u) => u.year,
     risky: (u) => u.risky,
     flagged: (u) => u.risky,
     hasRule: (u, id) => firedIds(u.results).includes(id),
+    ...conclusionFilters(state, 'integrity'),
   }).sort((a, b) => b.firedCount - a.firedCount || nameOf(a).localeCompare(nameOf(b), 'hy') || a.id - b.id);
   const paged = paginate(rows, filters.page);
   return (
     <>
-      <PageHeader title="Բարեվարքության հարցաթերթիկներ" subtitle={`Միայն «${lk('c_wfstate', INTEGRITY_STUDY_STATE)}» (wfstateid ${INTEGRITY_STUDY_STATE}) կարգավիճակ ստացածները. ${skipped} հարցաթերթիկ այլ կարգավիճակով ցանկում չի ներառվում։ Կանոնները քաշ չունեն`} />
-      <InfoNote>«Ուսումնասիրության ենթակա» կարգավիճակը նախատիպում համարվում է EPD-ի c_wfstate 60՝ «Ուսումնասիրության փուլ» (Integrity պրոցես)։ Պահանջում է ԿԿՀ-ի հաստատում։</InfoNote>
-      <UndefinedVarsBanner units={units} getResults={(u) => Object.values(u.results)} />
-      <FilterBar filters={filters} setFilters={setFilters} years={[...new Set(units.map((u) => u.year))]} rules={rules} extra={<Stack direction="row" sx={{ flexShrink: 0 }}><ReevaluateButton direction="integrity" keys={rows.map((u) => u.id)} noun="հարցաթերթիկ" onDone={setNotice} /></Stack>} />
-      {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
+      <PageHeader title="Բարեվարքության հարցաթերթիկներ" subtitle={`Վերլուծվում են ուսումնասիրության փուլում գտնվող հարցաթերթիկները։ Կանոնները քաշ չունեն. հարցաթերթիկը ռիսկային է, եթե աշխատել է առնվազն մեկ կանոն կամ կա ձեռքով նշում։ Ռիսկային՝ ${fmtNum(ofYear.filter((u) => u.risky).length)} / ${fmtNum(ofYear.length)}։`} />
       <ChangeNotice />
+      <ListWarnings direction="integrity" />
+      <FilterBar filters={filters} setFilters={setFilters} years={[...new Set(units.map((u) => u.year))].sort((a, b) => b - a)} rules={rules} searchLabel="Որոնում (թեկնածու, ՀԾՀ, ID)" extra={<ReevaluateButton direction="integrity" keys={rows.map((u) => u.id)} noun="հարցաթերթիկ" onDone={setNotice} />} />
+      {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
       <Section>
         <SimpleTable onRowClick={(u) => navigate(`/integrity/${u.id}`)} rows={paged.items} columns={[
-          { key: 'n', label: 'Թեկնածու', render: (u) => <><Typography variant="body2" sx={{ fontWeight: 600 }}>{u.profile.firstname} {u.profile.lastname}</Typography><Typography variant="caption" color="text.secondary">ՀԾՀ {u.profile.ssn}</Typography></> },
+          { key: 'n', label: 'Թեկնածու', render: (u) => <><Typography variant="body2" sx={{ fontWeight: 600 }}>{u.profile.firstname} {u.profile.lastname}</Typography><Typography variant="caption" color="text.secondary">ՀԾՀ {u.profile.ssn} · {u.code}</Typography></> },
           { key: 'p', label: 'Տարի', render: (u) => <>{u.integrity.year}</> },
           { key: 't', label: 'Տեսակ', render: (u) => lk('c_integritytype', u.integrity.integritytype) },
           { key: 'dc', label: 'Հայտարարատու', render: (u) => (u.declarations.length ? `Այո (${u.declarations.length})` : 'Ոչ') },
           { key: 'd', label: 'Ներկայացվել է', render: (u) => fmtDate(u.integrity.submissiondate) },
-          { key: 'f', label: 'Աշխատած կանոններ', render: (u) => <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 0.5 }}>{firedIds(u.results).map((id) => <Chip key={id} size="small" color="error" variant="outlined" label={id} />)}{u.manual.length > 0 && <Chip size="small" color="secondary" variant="outlined" label="ձեռքով" />}</Stack> },
+          { key: 'f', label: 'Աշխատած կանոններ', render: (u) => <FiredChips rules={firedIds(u.results)} manual={u.manual.length > 0} /> },
           { key: 'r', label: 'Ռիսկային', render: (u) => <RiskCell risky={u.risky} evaluation={u.evaluation} /> },
           { key: 'c', label: 'Եզրակացություն', render: (u) => <Typography variant="caption">{conclusionLabel(state, 'integrity', u.id)}</Typography> },
         ]} />
-        <ListPagination paged={paged} onChange={setPage} />
+        <ListFooter total={paged.total} page={paged.page} onPage={setPage} />
       </Section>
     </>
   );

@@ -13,11 +13,11 @@ const MIN_LIVING_BUDGET = [[2023, 75326], [2024, 75529], [2025, 78836], [2026, 8
 
 export const VARIABLE_DEFS = [
   // ── Հայտարարագրեր
-  { key: 'min_living_budget', direction: 'declarations', directions: ['declarations', 'integrity'], label: 'Նվազագույն բյուջե (1 անձ, ամսական)', unit: 'AMD', type: 'number',
+  { key: 'min_living_budget', direction: 'declarations', directions: ['declarations', 'integrity'], label: 'Նվազագույն բյուջե (1 անձ, ամսական)', unit: 'ՀՀ դրամ', type: 'number',
     history: MIN_LIVING_BUDGET, srsValue: 'ԿԿՀ-ից (արժեքը SRS-ում տրված չէ)', note: 'Կենսաապահովման նվազագույն բյուջե (1 անձի հաշվով, ամսական). Նախասահմանված արժեքները (2023–2026՝ 75 326, 75 529, 78 836, 85 091 ֏) վերցված են «Նվազագույն սպառողական զամբյուղ» փոփոխականից՝ այն ենթադրությամբ, որ դրանք նույն մեծությունն են։ Տարեկան է, ունի գործողության սկզբի ամսաթիվ, հաշվարկն օգտագործում է հաշվետու տարվա արժեքը։ Ընտանիքի կազմով հաշվարկում բազմապատկվում է անձանց թվով։ Ամսական է (SRS 9). DEC-R1-ը ստուգում է՝ ԸՏԾ ≤ բյուջե × 12 × անձանց թիվ։' },
   { key: 'dec_threshold', direction: 'declarations', label: 'Վերլուծության շեմ', unit: 'միավոր', type: 'number',
     history: [{ value: 60, effectiveFrom: '2020-01-01' }], srsValue: '60 միավոր', note: 'Հայտարարագրի վերլուծության շեմ (համախառն միավոր). Կիրառվում է առանձին և ընդհանուր ընտանիքի կազմով հաշվարկի վրա' },
-  { key: 'cash_threshold', direction: 'declarations', directions: ['declarations', 'integrity'], label: 'Կանխիկի շեմ', unit: 'AMD', type: 'number',
+  { key: 'cash_threshold', direction: 'declarations', directions: ['declarations', 'integrity'], label: 'Կանխիկի շեմ', unit: 'ՀՀ դրամ', type: 'number',
     history: [{ value: 5000000, effectiveFrom: '2020-01-01' }], srsValue: '5 մլն ՀՀ դրամ', note: 'Կանխիկի չափորոշիչ (DEC-R6) և բարեվարքության չափորոշիչ 11' },
   { key: 'cash_ratio', direction: 'declarations', directions: ['declarations', 'integrity'], label: 'Կանխիկ/անկանխիկ հարաբերակցություն', unit: 'անգամ', type: 'number',
     history: [{ value: 3, effectiveFrom: '2020-01-01' }], srsValue: '3 անգամ', note: 'Կանխիկի և անկանխիկ միջոցների հարաբերակցություն. Կանխիկի չափորոշիչ (DEC-R6)' },
@@ -26,7 +26,7 @@ export const VARIABLE_DEFS = [
     note: 'Բանալի բառեր՝ հիփոթեքային վարկ (DEC-R5). Ստացված վարկի տողի տեքստում (նկարագրություն, վճարող, կապի բնույթ) բառի մաս. այդպիսի վարկը DEC-R5-ում չի հաշվվում' },
 
   // ── Նվերներ
-  { key: 'gift_large_threshold', direction: 'gifts', label: 'Խոշոր արժեքի նվերի շեմ', unit: 'AMD', type: 'number',
+  { key: 'gift_large_threshold', direction: 'gifts', label: 'Խոշոր արժեքի նվերի շեմ', unit: 'ՀՀ դրամ', type: 'number',
     history: [{ value: 1000000, effectiveFrom: '2020-01-01' }], srsValue: '1 մլն ՀՀ դրամ' },
   { key: 'gift_count_growth', direction: 'gifts', label: 'Քանակի աճի բազմապատկիչ', unit: 'անգամ', type: 'number',
     history: [{ value: 1.5, effectiveFrom: '2020-01-01' }], srsValue: 'ԿԿՀ-ի օրինակ՝ 1.5', note: 'Նվերների քանակի բազմապատկիչ. կանոնը գործում է, եթե տվյալ տարվա քանակը > նախորդ տարվա քանակ × բազմապատկիչ' },
@@ -54,13 +54,13 @@ export const VARIABLE_DEFS = [
     history: [{ value: 3, effectiveFrom: '2020-01-01' }], srsValue: '3 (ընդունված 01.12.2026)' },
 
   // ── Կուսակցություններ
-  { key: 'party_max_donation', direction: 'parties', label: 'Նվիրատվության առավելագույն չափ', unit: 'AMD', type: 'number',
+  { key: 'party_max_donation', direction: 'parties', label: 'Նվիրատվության առավելագույն չափ', unit: 'ՀՀ դրամ', type: 'number',
     history: [{ value: 10000000, effectiveFrom: '2020-01-01' }], srsValue: '10 մլն ՀՀ դրամ (օրենքով)' },
-  { key: 'party_study_threshold', direction: 'parties', label: 'Ուսումնասիրվող նվիրատուի շեմ', unit: 'AMD', type: 'number',
+  { key: 'party_study_threshold', direction: 'parties', label: 'Ուսումնասիրվող նվիրատուի շեմ', unit: 'ՀՀ դրամ', type: 'number',
     history: [{ value: 5000000, effectiveFrom: '2020-01-01' }], srsValue: '5 մլն ՀՀ դրամ', note: 'Կանոններ 3 և 4. ուսումնասիրվում են հաշվետու տարում այսքան և ավելի նվիրատվություն կատարած ոչ հայտարարատուները' },
   { key: 'party_income_years', direction: 'parties', label: 'Եկամուտների դիտարկվող ժամանակահատված', unit: 'տարի', type: 'number',
     history: [{ value: 10, effectiveFrom: '2020-01-01' }], srsValue: '10 տարի', note: 'Կանոն 3. եկամուտները և զամբյուղը հաշվվում են հաշվետու տարին ներառող այսքան տարիների համար' },
-  { key: 'consumer_basket', direction: 'parties', label: 'Սպառողական զամբյուղ (1 անձ, ամսական)', unit: 'AMD', type: 'number',
+  { key: 'consumer_basket', direction: 'parties', label: 'Սպառողական զամբյուղ (1 անձ, ամսական)', unit: 'ՀՀ դրամ', type: 'number',
     history: [[2017, 55591], [2018, 60057], [2019, 60394], [2020, 61014], [2021, 71570], [2022, 76459], [2023, 75326], [2024, 75529], [2025, 78836], [2026, 85091]].map(([y, v]) => ({ value: v, effectiveFrom: `${y}-01-01` })),
     srsValue: 'Ըստ տարիների (2017–2026)', note: 'Նվազագույն սպառողական զամբյուղ (1 անձի հաշվով, ամսական)՝ ըստ տարիների. կանոններ 3 և 4։ Կանոն 3-ի 10 տարվա միջակայքի յուրաքանչյուր տարվա համար պետք է արժեք. դրա բացակայության դեպքում կանոնը չի աշխատում։ Նույն փոփոխականն է արդյոք, ինչ կենսաապահովման նվազագույն բյուջեն' },
   { key: 'party_return_days_excess', direction: 'parties', label: 'Չափը գերազանցող նվիրատվության վերադարձի ժամկետ', unit: 'օր', type: 'number',

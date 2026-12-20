@@ -9,7 +9,7 @@ import { variableImpact, refUsage } from '../engine/variableUsage.js';
 import { SERVICES } from '../adapters/transport.js';
 import { DIRECTIONS } from '../rules/common.js';
 import { PageHeader, Section, InfoNote, ConfirmDialog, fmtDate, fmtNum, navigate } from '../components/common.jsx';
-import { METRICS } from '../engine/metrics.js';
+import { METRICS, valueTypeLabel } from '../engine/metrics.js';
 import { DEFAULT_FORMULAS, effectiveFormulas } from '../engine/annualExpense.js';
 import { DerivedVarDialog, DeleteDerivedConfirm, derivedUsage } from '../components/BuilderParts.jsx';
 import AddIcon from '@mui/icons-material/Add';
@@ -66,10 +66,8 @@ export default function VariablesPage({ tab: tabParam }) {
 
   return (
     <>
-      <PageHeader title="Մոդուլի փոփոխականներ" subtitle="SRS բաժին 9. համակարգային փոփոխականներ (կանոնի 3-րդ տեսակի փոփոխական). ունեն գործողության սկզբի ամսաթիվ" />
-      <InfoNote>
-        Արժեքները վերցված են SRS-ից և օրինակ են։ Այն փոփոխականների համար, որոնց արժեքը SRS-ում տրված չէ, նախատիպում դրված են օրինակային արժեքներ, իսկ դրանց աղբյուրը նշված է փոփոխականի նկարագրության մեջ (օր.՝ նվերի անսովոր արժեքի բազմապատկիչ՝ 5, համեմատվող հայտարարագրերի տարիներ՝ 3)։ Կենսաապահովման նվազագույն բյուջեն նախասահմանված է նվազագույն սպառողական զամբյուղի արժեքներով։ Արժեք չունեցող փոփոխականը դատարկ արժեք է. թվաբանության մեջ այն 0 է, իսկ մեծ/փոքր համեմատությունը դրա հետ կեղծ է։
-      </InfoNote>
+      <PageHeader title="Մոդուլի փոփոխականներ" subtitle="Համակարգային փոփոխականներ (շեմեր, գործակիցներ, բառերի ցանկեր)՝ գործողության սկզբի ամսաթվով, և կանոններում օգտագործվող փաստաթղթի փոփոխականներ" />
+      <InfoNote>Արժեք չունեցող փոփոխականը դատարկ արժեք է. թվաբանության մեջ այն 0 է, իսկ մեծ/փոքր համեմատությունը դրա հետ կեղծ է։</InfoNote>
       {!editable && <InfoNote severity="warning">Փոփոխականները սահմանում և թարմացնում է կանոնների պատասխանատուն։</InfoNote>}
       {msg && <Alert severity="warning" sx={{ mb: 2 }} onClose={() => setMsg(null)}>{msg}</Alert>}
       {(() => {
@@ -119,7 +117,7 @@ export default function VariablesPage({ tab: tabParam }) {
           <>
             <TabBar tab={tab} labels={{ ...DIRECTIONS, common: 'Ընդհանուր' }} />
             <Section title="Ընդհանուր (մի քանի ուղղության) փոփոխականներ" actions={newBtn([])}>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Այս փոփոխականներն ունեն մեկ արժեք, որը կիրառվում է նշված բոլոր ուղղությունների կանոններում։ Արժեքի փոփոխությունը կազդի բոլոր այդ կանոնների վրա։ Բարդ փոփոխականները վերաբերում են մեկ ուղղության (դրանց բանաձևը կազմված է այդ ուղղության փաստաթղթի դաշտերից)։</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Այս փոփոխականներն ունեն մեկ արժեք, որը կիրառվում է նշված բոլոր ուղղությունների կանոններում։ Արժեքի փոփոխությունը կազդի բոլոր այդ կանոնների վրա։ Բարդ փոփոխականները վերաբերում են մեկ ուղղության։</Typography>
               {shared.length ? <VarTable defs={shared} /> : <Typography color="text.secondary">Ընդհանուր փոփոխականներ չկան։</Typography>}
               {hiddenNote}
             </Section>
@@ -189,7 +187,7 @@ function EditDialog({ def, history, impact = [], onClose, onSave }) {
       <DialogContent>
         {impact.length > 0 && (
           <Alert severity={new Set(impact.map((x) => x.direction)).size > 1 ? 'warning' : 'info'} sx={{ mb: 2 }}>
-            Արժեքի փոփոխությունը կազդի՝ {impact.map((x) => `${x.id} (${SHORT_DIR[x.direction]})`).join(', ')}։ Հայտարարագրերը կնշվեն «պահանջվում է վերագնահատում»։
+            Արժեքի փոփոխությունը կազդի՝ {impact.map((x) => `${x.id} (${SHORT_DIR[x.direction]})`).join(', ')}։ Արդեն գնահատված փաստաթղթերի արդյունքները կթարմացվեն վերագնահատումից հետո։
           </Alert>
         )}
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Կանոնը օգտագործում է փաստաթղթի հաշվետու ամսաթվին գործող արժեքը։ Նոր արժեքն ավելացվում է գործողության սկզբի ամսաթվով։{isList && ' Նոր բառերն ավելացվում են այդ ամսաթվին գործող ցանկին. բառը հանելու համար սեղմեք դրա «×»-ը։'}</Typography>
@@ -252,7 +250,7 @@ function DerivedVarsSection({ direction }) {
     <Section title="Բարդ փոփոխականներ" actions={editable && <Button size="small" variant="outlined" startIcon={<AddIcon />} onClick={() => setEdit({ initial: null })}>Նոր բարդ փոփոխական</Button>}>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
         Հաշվարկվում են բանաձևով՝ փաստաթղթի պարզ և բարդ, արտաքին և համակարգային փոփոխականներից։ Կանոնների կառուցիչում հասանելի են «Բարդ» խմբում (doc.&lt;նշան&gt;)։ Ստեղծվում են նաև կառուցիչից։
-        {direction === 'declarations' && ' Ընթացիկ ծախսի հաշվարկի բանաձևերի (Դս, Դվ, Գ, Փս, Փվ, ԸՏԾ, ՄԱԾ, ...) փոփոխությունը կիրառվում է ամենուր՝ DEC-R1, DEC-R6, «Ընթացիկ ծախսի հաշվարկ» և «Ամփոփում՝ ըստ տարիների» ներդիրներ, կառուցիչ։'}
+        {direction === 'declarations' && ' Ընթացիկ ծախսի հաշվարկի բանաձևերի փոփոխությունը կիրառվում է ամենուր՝ ընթացիկ ծախսի հաշվարկում և այն օգտագործող կանոններում։'}
       </Typography>
       {msg && <Alert severity="warning" sx={{ mb: 1.5 }} onClose={() => setMsg(null)}>{msg}</Alert>}
       <Typography variant="subtitle2" sx={{ mb: 0.5 }}>Բանաձևով (խմբագրելի) ({list.length})</Typography>
@@ -274,7 +272,7 @@ function DerivedVarsSection({ direction }) {
                     <TableCell><Typography variant="caption">{used.join(', ') || '—'}</Typography></TableCell>
                     <TableCell sx={{ whiteSpace: 'nowrap' }}>
                       {editable && <Tooltip title="Խմբագրել"><IconButton size="small" onClick={() => setEdit({ initial: d })}><EditOutlinedIcon fontSize="small" /></IconButton></Tooltip>}
-                      {editable && <Tooltip title={d.predefined ? 'Ընթացիկ ծախսի հաշվարկի բանաձև. չի ջնջվում (կարելի է վերականգնել սկզբնականը)' : used.length ? 'Օգտագործվում է կանոններում' : 'Ջնջել'}><span><IconButton size="small" disabled={d.predefined || !!used.length} onClick={() => setRemoving(d)}><DeleteOutlineIcon fontSize="small" /></IconButton></span></Tooltip>}
+                      {editable && <Tooltip title={d.predefined ? 'Ընթացիկ ծախսի հաշվարկի բանաձև. չի ջնջվում (կարելի է վերականգնել սկզբնականը)' : used.length ? 'Օգտագործվում է. չի կարող ջնջվել' : 'Ջնջել'}><span><IconButton size="small" disabled={d.predefined || !!used.length} onClick={() => setRemoving(d)}><DeleteOutlineIcon fontSize="small" /></IconButton></span></Tooltip>}
                     </TableCell>
                   </TableRow>
                 );
@@ -283,47 +281,37 @@ function DerivedVarsSection({ direction }) {
           </Table>
         </Box>
       )}
-      <Typography variant="subtitle2" sx={{ mt: 2, mb: 0.5 }}>Հաշվարկվում են կոդով ({codeDefined.length}). տեղեկատվական</Typography>
-      <Box sx={{ overflowX: 'auto', maxHeight: 360, overflowY: 'auto' }}>
-        <Table size="small" stickyHeader>
-          <TableHead><TableRow><TableCell>Փոփոխական</TableCell><TableCell>Հաշվարկ</TableCell></TableRow></TableHead>
-          <TableBody>
-            {codeDefined.map((m) => (
-              <TableRow key={m.key}>
-                <TableCell sx={{ minWidth: 220 }}>
-                  <Typography variant="body2">{m.label}</Typography>
-                  <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace' }}>doc.{m.key}</Typography>
-                  {m.level && direction === 'parties' && <Chip size="small" label={METRICS.parties.levels[m.level]} sx={{ ml: 1, height: 18 }} />}
-                </TableCell>
-                <TableCell><Typography variant="caption">{m.note || (m.source ? `Գումար՝ ${m.source}` : 'հաշվարկվում է կոդով (մի քանի տողից կամ փաստաթղթից)')}</Typography>{m.note && m.source && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontFamily: 'monospace' }}>{m.source}</Typography>}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </Box>
+      {codeDefined.length > 0 && (
+        <>
+          <Typography variant="subtitle2" sx={{ mt: 2, mb: 0.5 }}>Հաշվարկվում են կոդով ({codeDefined.length}). տեղեկատվական</Typography>
+          <InfoVarTable ns="doc" sourceLabel="Հաշվարկ" direction={direction} mono={false} withNote={false} withType
+            rows={codeDefined.map((m) => ({ ...m, sourceText: m.note || (m.source ? `Գումար՝ ${m.source}` : 'հաշվարկվում է կոդով (մի քանի տողից կամ փաստաթղթից)') }))} />
+        </>
+      )}
       {removing && <DeleteDerivedConfirm item={removing} onClose={() => setRemoving(null)} onConfirm={() => remove(removing)} />}
       {edit && <DerivedVarDialog open initial={edit.initial} direction={edit.initial?.direction || direction} level={edit.initial?.level} state={state} usedBy={edit.initial ? derivedUsage(state, edit.initial) : []} onClose={() => setEdit(null)} onSave={save} onRestore={restore} />}
     </Section>
   );
 }
 
-/** Տեղեկատվական աղյուսակ (պարզ և արտաքին փոփոխականներ). խմբագրելի չեն */
-function InfoVarTable({ rows, ns, sourceLabel, direction }) {
+/** Տեղեկատվական աղյուսակ (պարզ, կոդով հաշվարկվող, կապված և արտաքին փոփոխականներ). խմբագրելի չեն. withType՝ արժեքի տեսակի սյունակով */
+function InfoVarTable({ rows, ns, sourceLabel, direction, mono = ns === 'doc', withNote = true, withType = false }) {
   const { state } = useStore();
   return (
     <Box sx={{ overflowX: 'auto', maxHeight: 420, overflowY: 'auto' }}>
       <Table size="small" stickyHeader>
-        <TableHead><TableRow><TableCell>Փոփոխական</TableCell><TableCell>{sourceLabel}</TableCell><TableCell>Օգտագործվում է</TableCell></TableRow></TableHead>
+        <TableHead><TableRow><TableCell>Փոփոխական</TableCell>{withType && <TableCell>Արժեքի տեսակ</TableCell>}<TableCell>{sourceLabel}</TableCell><TableCell>Օգտագործվում է</TableCell></TableRow></TableHead>
         <TableBody>
           {rows.map((m) => (
             <TableRow key={m.key}>
               <TableCell sx={{ minWidth: 240 }}>
                 <Typography variant="body2">{m.label}</Typography>
-                {m.note && <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{m.note}</Typography>}
+                {withNote && m.note && <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{m.note}</Typography>}
                 <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace' }}>{ns}.{m.key}</Typography>
                 {m.level && direction === 'parties' && <Chip size="small" label={METRICS.parties.levels[m.level]} sx={{ ml: 1, height: 18 }} />}
               </TableCell>
-              <TableCell><Typography variant="caption" sx={{ fontFamily: ns === 'doc' ? 'monospace' : undefined }}>{m.sourceText}</Typography></TableCell>
+              {withType && <TableCell sx={{ whiteSpace: 'nowrap' }}><Typography variant="caption">{valueTypeLabel(m)}</Typography></TableCell>}
+              <TableCell><Typography variant="caption" sx={{ fontFamily: mono ? 'monospace' : undefined }}>{m.sourceText}</Typography></TableCell>
               <TableCell><Typography variant="caption">{refUsage(state, ns, m.key, direction).join(', ') || '—'}</Typography></TableCell>
             </TableRow>
           ))}
@@ -341,14 +329,13 @@ function SimpleVarsSection({ direction }) {
   return (
     <Section title="Պարզ փոփոխականներ (EPD)">
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-        Փաստաթղթի մեկ դաշտ EPD-ից։ Արժեքները վերցվում են փաստաթղթից, ուստի այստեղ չեն խմբագրվում։ Կանոնը փաստաթղթի դաշտերին դիմում է միայն պարզ և բարդ փոփոխականներով (doc.&lt;նշան&gt;)։
+        Փաստաթղթի դաշտ EPD-ից։ Արժեքները վերցվում են փաստաթղթից, ուստի այստեղ չեն խմբագրվում։
       </Typography>
       <Typography variant="subtitle2" sx={{ mb: 0.5 }}>Մեկ դաշտով ({single.length})</Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Դաշտ, որը փաստաթղթում մեկ արժեք ունի (օր.՝ տարի, «Այո/Ոչ» պատասխան)։ Կառուցիչում՝ «Պարզ» խումբ։</Typography>
-      {single.length ? <InfoVarTable rows={single} ns="doc" sourceLabel="EPD դաշտ" direction={direction} /> : <Typography color="text.secondary">Չկան։</Typography>}
+      {single.length ? <InfoVarTable rows={single} ns="doc" sourceLabel="EPD դաշտ" direction={direction} withType /> : <Typography color="text.secondary">Չկան։</Typography>}
       <Typography variant="subtitle2" sx={{ mt: 2, mb: 0.5 }}>Աղյուսակային ({table.length})</Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Բազմատող բաժնի (աղյուսակի) դաշտ. արժեքը բոլոր տողերի արժեքների ցուցակն է, անվանումը՝ EPD սխեմայից։ Կանոնում օգտագործվում է ֆունկցիայի մեջ՝ count(), keywords(), missing(), common(), թվային ցուցակի համար՝ նաև sum(), min(), max(), avg()։ Կառուցիչում՝ «Աղյուսակային» խումբ։</Typography>
-      {table.length ? <InfoVarTable rows={table} ns="doc" sourceLabel="EPD դաշտ" direction={direction} /> : <Typography color="text.secondary">Այս ուղղությունում աղյուսակային փոփոխականներ դեռ չկան։</Typography>}
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Բազմատող բաժնի դաշտ. արժեքը բոլոր տողերի արժեքների ցուցակն է։ Կանոնում օգտագործվում է ֆունկցիայի մեջ՝ count(), keywords(), missing(), common(), թվային ցուցակի համար՝ նաև sum(), min(), max(), avg()։</Typography>
+      {table.length ? <InfoVarTable rows={table} ns="doc" sourceLabel="EPD դաշտ" direction={direction} withType /> : <Typography color="text.secondary">Այս ուղղությունում աղյուսակային փոփոխականներ դեռ չկան։</Typography>}
     </Section>
   );
 }
@@ -435,7 +422,7 @@ function CustomVarDialog({ initial, defaultDirections, state, onClose, onSave, o
             <TextField size="small" select label="Տեսակ" value={f.type} disabled={editing} onChange={(e) => { setF({ ...f, type: e.target.value }); setVal(''); }} sx={{ minWidth: 190 }}>
               <MenuItem value="number">Թիվ</MenuItem><MenuItem value="list">Բառերի ցանկ</MenuItem>
             </TextField>
-            {!isList && <TextField size="small" label="Միավոր (օր.՝ AMD, %, անգամ)" value={f.unit || ''} onChange={(e) => setF({ ...f, unit: e.target.value })} sx={{ flex: 1 }} />}
+            {!isList && <TextField size="small" label="Միավոր (օր.՝ ՀՀ դրամ, %, անգամ)" value={f.unit || ''} onChange={(e) => setF({ ...f, unit: e.target.value })} sx={{ flex: 1 }} />}
           </Stack>
           <TextField size="small" label="Նկարագրություն" multiline minRows={2} value={f.note || ''} onChange={(e) => setF({ ...f, note: e.target.value })} />
           {!editing && (
@@ -444,7 +431,7 @@ function CustomVarDialog({ initial, defaultDirections, state, onClose, onSave, o
               <TextField size="small" type={isList ? 'text' : 'number'} label={isList ? 'Առաջին արժեք (բառեր՝ ստորակետով)' : `Առաջին արժեք${f.unit ? ` (${f.unit})` : ''}`} value={val} onChange={(e) => setVal(e.target.value)} error={valErr} helperText="Կարելի է թողնել դատարկ և լրացնել հետո" sx={{ flex: '1 1 0' }} />
             </Stack>
           )}
-          {f.type === 'list' && <Alert severity="info">Կառուցիչում բառերի ցանկն օգտագործվում է «բանալի բառեր» ֆունկցիայում՝ keywords(var.{f.key || '…'}, doc.…, …) &gt; 0, որտեղ doc.…-ը փաստաթղթի տեքստային պարզ փոփոխականներն են։ Համեմատություններում և թվաբանական գործողություններում օգտագործվում են միայն թվային փոփոխականները։</Alert>}
+          {f.type === 'list' && <Alert severity="info">Կառուցիչում բառերի ցանկն օգտագործվում է «բանալի բառեր» ֆունկցիայում՝ keywords(var.{f.key || '…'}, doc.…, …) &gt; 0։ Համեմատություններում և թվաբանական գործողություններում օգտագործվում են միայն թվային փոփոխականները։</Alert>}
         </Stack>
       </DialogContent>
       <DialogActions>

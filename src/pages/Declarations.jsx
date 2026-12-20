@@ -17,16 +17,18 @@ import { crossYear } from '../engine/crossYear.js';
 import { CorrectionDialog, HistorySection, NotAppliedSection } from '../components/Corrections.jsx';
 import { declarationsOfPerson, refName, familyComposition, declarationWeightTotal, WEIGHT_TOTAL } from '../engine/evaluator.js';
 import { computeExpense, EXPENSE_LABELS, EXPENSE_FORMULA, effectiveFormulas, formulaText, DEFAULT_FORMULAS, manualItems } from '../engine/annualExpense.js';
-import { PageHeader, Section, RuleResults, ScoreChip, RiskChip, RiskCell, ListPagination, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, navigate, InfoNote, fmtNum, Abbr, MONTHLY_EXPENSE_HINT, CopyValue } from '../components/common.jsx';
-import { ConclusionBox, ManualFlagBox, UndefinedVarsBanner, conclusionLabel } from '../components/casework.jsx';
+import { PageHeader, Section, RuleResults, ScoreChip, RiskChip, RiskCell, ListFooter, SimpleTable, FilterBar, DECLARATION_RISK_OPTIONS, EMPTY_FILTERS, KV, fmtAmd, fmtDate, navigate, InfoNote, fmtNum, Abbr, MONTHLY_EXPENSE_HINT, CopyValue } from '../components/common.jsx';
+import { ConclusionBox, ManualFlagBox } from '../components/casework.jsx';
+import ListWarnings from '../components/ListWarnings.jsx';
+import { conclusionFilters, conclusionLabel } from '../engine/conclusions.js';
 import { ChangeNotice, evaluationText } from '../components/Reevaluation.jsx';
 import { applyFilters, firedIds } from './filters.js';
 import { useListFilters, latestYear, paginate } from './listFilters.js';
+import { PenaltyTable } from './ExternalFiles.jsx';
 import { buildXlsx, downloadXlsx } from '../data/xlsxWriter.js';
 import { MANUAL_RULES } from '../rules/catalog.js';
 import { fmtDateTime, fmtDay } from '../format.js';
 
-const allScopeResults = (u) => (u.scopes || []).flatMap((s) => Object.values(s.results || {}));
 const unitFired = (u) => [...new Set((u.scopes || []).flatMap((s) => firedIds(s.results)))];
 /** Աշխատած կանոններ՝ ներառյալ DEC-R7 (մասնագետի ձեռքով ռիսկային նշում, COM-20) */
 const unitRuleIds = (u) => [...unitFired(u), ...(u.manual?.length ? ['DEC-R7'] : [])];
@@ -51,7 +53,7 @@ export function DeclarationsList() {
   const { results, state, reevaluate } = useStore();
   const [confirmReeval, setConfirmReeval] = useState(false);
   const [notice, setNotice] = useState(null);
-  const canReevaluate = can(state.roles, 'correct') || can(state.roles, 'edit_rules');
+  const canReevaluate = can(state.roles, 'reevaluate');
   // Տարին պարտադիր է. լռելյայն՝ ամենամեծ տարին, որի համար EPD-ում հայտարարագրեր կան
   const [filters, setFilters, setPage] = useListFilters('/declarations', () => ({ ...EMPTY_FILTERS, year: latestYear(results.declarations.filter((u) => u.decl)) }));
   const units = results.declarations;
@@ -63,40 +65,33 @@ export function DeclarationsList() {
     risky: (u) => u.risky,
     flagged: (u) => unitFired(u).length > 0 || u.manual.length > 0,
     hasRule: (u, id) => unitRuleIds(u).includes(id),
+    ...conclusionFilters(state, 'declarations'),
   }).sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
   const paged = paginate(rows, filters.page);
-  const threshold = units.find((u) => u.threshold != null)?.threshold;
   const weightTotal = declarationWeightTotal(state, results.rules);
 
   return (
     <>
-      <PageHeader
-        title="Տարեկան հայտարարագրեր"
-        subtitle={`Տարեկան հայտարարագրեր EPD-ից՝ բոլոր կարգավիճակներով (ընթացիկ տարբերակ). բովանդակային կանոններով գնահատվում են հրապարակված տարեկան հայտարարագրերը, մնացածը՝ միայն տույժերի կանոններով (DEC-R3, DEC-R4). համախառն միավորի շեմ՝ ${threshold ?? '—'}`}
-      />
-      <UndefinedVarsBanner units={units} getResults={allScopeResults} />
+      <PageHeader title="Հայտարարագրեր" subtitle="Հրապարակված տարեկան հայտարարագրեր" />
+      <ChangeNotice />
+      <ListWarnings direction="declarations" />
       {weightTotal !== WEIGHT_TOTAL && (
         <InfoNote severity="warning">
-          Միացված կանոնների քաշերի գումարը՝ DEC-R7-ի առավելագույն քաշով, {weightTotal} է, պետք է լինի {WEIGHT_TOTAL}։ Համախառն միավորը ճիշտ չի արտացոլում ռիսկը, քանի դեռ քաշերը վերաբաշխված չեն (<Link component="button" onClick={() => navigate('/rules/declarations')} sx={{ verticalAlign: 'baseline' }}>«Կանոններ → Քաշերի բաշխում»</Link>)։
+          Միացված կանոնների քաշերի գումարը՝ մասնագետի նշման առավելագույն քաշով, {fmtNum(weightTotal)} է, պետք է լինի {WEIGHT_TOTAL}։ Համախառն միավորը ճիշտ չի արտացոլում ռիսկը, քանի դեռ քաշերը վերաբաշխված չեն։
         </InfoNote>
       )}
-      {!state.penalties && (
-        <InfoNote severity="info">
-          Տույժերի տվյալները մուտքագրված չեն, ուստի տույժերի քանակը 0 է, և DEC-R3 և DEC-R4 կանոնները չեն աշխատում։ Դրանք մուտքագրվում կամ ներմուծվում են <Link component="button" onClick={() => navigate('/files/penalties')} sx={{ verticalAlign: 'baseline' }}>«Արտաքին ֆայլեր → Տույժեր»</Link> էջում։
-        </InfoNote>
-      )}
-      <FilterBar filters={filters} setFilters={setFilters} years={years} rules={[...rules, ...MANUAL_RULES]} requireYear extra={(
+      <FilterBar filters={filters} setFilters={setFilters} years={years} rules={[...rules, ...MANUAL_RULES]} requireYear searchWidth={240} riskOptions={DECLARATION_RISK_OPTIONS} extra={(
         <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
           {canReevaluate && <Button startIcon={<RefreshIcon />} variant="outlined" disabled={!rows.length} onClick={() => setConfirmReeval(true)}>Վերագնահատում</Button>}
           {can(state.roles, 'export') && <Button startIcon={<FileDownloadOutlinedIcon />} variant="outlined" disabled={!rows.length} onClick={() => exportList(rows, state, filters)}>Արտահանել ցանկը</Button>}
         </Stack>
       )} />
       {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
-      <ChangeNotice />
       <Section>
         <SimpleTable
           onRowClick={(u) => navigate(`/declarations/${u.id}`)}
           rows={paged.items}
+          empty="Հայտարարագրեր չկան"
           columns={[
             { key: 'p', label: 'Հայտարարատու', render: (u) => <><Typography variant="body2" sx={{ fontWeight: 600 }}>{u.profile.firstname} {u.profile.lastname}</Typography><Typography variant="caption" color="text.secondary">ՀԾՀ {u.profile.ssn}</Typography>{linkedInfo(u).map((x) => <Tooltip key={x.code} title={x.official ? `${x.name} (${x.relation}). պաշտոնատար անձ է, նրա հայտարարագիրը գնահատվում է առանձին և ներառվում է ընտանիքի կազմով հաշվարկում` : `Կապված հայտարարագիր՝ ${x.name} (${x.relation})`}><Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>+ {x.code} · {x.relation}{x.official ? ' · պաշտոնատար անձ' : ''}</Typography></Tooltip>)}</> },
             { key: 'pos', label: 'Պաշտոն', render: (u) => { const pos = unitPosition(u); return <><Typography variant="body2">{pos.title}</Typography><Typography variant="caption" color="text.secondary">{pos.org}</Typography></>; } },
@@ -113,7 +108,7 @@ export function DeclarationsList() {
             { key: 'c', label: 'Եզրակացություն', render: (u) => <Typography variant="caption">{conclusionLabel(state, 'declarations', u.id)}</Typography> },
           ]}
         />
-        <ListPagination paged={paged} onChange={setPage} />
+        <ListFooter total={paged.total} page={paged.page} onPage={setPage} />
       </Section>
       <Dialog open={confirmReeval} onClose={() => setConfirmReeval(false)}>
         <DialogTitle>Վերագնահատում</DialogTitle>
@@ -154,7 +149,7 @@ function exportList(rows, state, filters) {
       unitRuleIds(u).join(', '), u.risky ? 'Այո' : 'Ոչ', conclusionLabel(state, 'declarations', u.id),
     ];
   });
-  const filterText = [`տարի ${filters.year}`, filters.q && `որոնում «${filters.q}»`, filters.risk && { risky: 'ռիսկային', flagged: 'առնվազն մեկ նշում', clean: 'առանց նշման' }[filters.risk], filters.rule.length && `կանոններ ${filters.rule.join(', ')}`].filter(Boolean).join(', ');
+  const filterText = [`տարի ${filters.year}`, filters.q && `որոնում «${filters.q}»`, filters.risk && { risky: 'ռիսկային', open: 'ռիսկային, առանց եզրակացության', changed: 'փոխվել է եզրակացությունից հետո', flagged: 'առնվազն մեկ նշում', clean: 'առանց նշման' }[filters.risk], filters.rule.length && `կանոններ ${filters.rule.join(', ')}`].filter(Boolean).join(', ');
   downloadXlsx(`tarekan-haytararagrer-${filters.year}-${new Date().toISOString().slice(0, 10)}.xlsx`, buildXlsx([
     { name: 'Հայտարարագրեր', freezeHeader: true, columns, rows: data },
     { name: 'Ֆիլտրեր', columns: [{ header: 'Պարամետր', width: 22 }, { header: 'Արժեք', width: 60, style: 'wrap' }], rows: [['Ֆիլտրեր', filterText], ['Տողեր', rows.length], ['Արտահանվել է', fmtDateTime(new Date().toISOString())]] },
@@ -176,9 +171,9 @@ export function DeclarationDetail({ id, tab: tabName }) {
   return (
     <>
       <PageHeader
-        back={{ to: '/declarations', label: 'Տարեկան հայտարարագրեր' }}
+        back={{ to: '/declarations', label: 'Հայտարարագրեր' }}
         title={<DeclarationTitle u={u} />}
-        subtitle={`${d.position}, ${lk('c_institution', d.institution)} · ${d.code} (instanceid ${d.instanceid}) · ${lk('c_wfstate', d.wfstateid)}${d.publishedon ? ` · ներկայացվել (հրապարակվել) է ${fmtDate(d.publishedon.slice(0, 10))}` : ''}`}
+        subtitle={[[d.position, lk('c_institution', d.institution)].filter(Boolean).join(', '), d.code, d.wfstateid !== WF.declaration.published && unitStatus(u), d.publishedon && `Հրապարակված՝ ${fmtDate(d.publishedon.slice(0, 10))}`].filter(Boolean).join(' · ')}
         actions={<RiskChip risky={u.risky} label={u.risky ? 'Ռիսկային' : 'Ռիսկային չէ'} />}
       />
       {linkedInfo(u).length > 0 && (
@@ -187,7 +182,7 @@ export function DeclarationDetail({ id, tab: tabName }) {
           {linkedInfo(u).map((x) => {
             const label = `${x.code} · ${x.name} (${x.relation}${x.official ? ', պաշտոնատար անձ' : ''})${x.publishedon ? ` · հրապարակվել է ${fmtDate(x.publishedon.slice(0, 10))}` : ''}`;
             return x.official
-              ? <Tooltip key={x.code} title="Պաշտոնատար անձ է. նրա հայտարարագիրը գնահատվում է առանձին (բացել), իսկ նրա տվյալները ներառվում են ընտանիքի կազմով հաշվարկում"><Chip size="small" variant="outlined" color="primary" clickable onClick={() => navigate(`/declarations/${x.decl.instanceid}`)} label={label} /></Tooltip>
+              ? <Tooltip key={x.code} title="Պաշտոնատար անձ է. նրա հայտարարագիրը գնահատվում է առանձին (բացել), իսկ նրա տվյալները ներառվում են ընտանիքի կազմով հաշվարկում"><Chip size="small" clickable onClick={() => navigate(`/declarations/${x.decl.instanceid}`)} label={label} /></Tooltip>
               : <Chip key={x.code} size="small" variant="outlined" label={label} />;
           })}
         </Stack>
@@ -206,32 +201,29 @@ export function DeclarationDetail({ id, tab: tabName }) {
   );
 }
 
-/** Չհրապարակված կամ EPD-ում բացակայող հայտարարագիր. գնահատվում է միայն տույժերի կանոններով (DEC-R3, DEC-R4) */
+/** EPD-ից չստացված հայտարարագիր՝ ստեղծված տույժերի հիման վրա. գնահատվում է միայն տույժերն օգտագործող կանոններով */
 function StatusUnitDetail({ u, rules }) {
-  const d = u.decl;
   return (
     <>
       <PageHeader
-        back={{ to: '/declarations', label: 'Տարեկան հայտարարագրեր' }}
-        title={<DeclarationTitle u={u} />}
-        subtitle={d
-          ? `${d.position || ''}${d.institution ? `, ${lk('c_institution', d.institution)}` : ''} · ${d.code} (instanceid ${d.instanceid}) · ${unitStatus(u)}`
-          : unitStatus(u)}
+        back={{ to: '/declarations', label: 'Հայտարարագրեր' }}
+        title={`${u.profile.firstname} ${u.profile.lastname} — Տարեկան հայտարարագիր ${u.year}`}
+        subtitle={[u.penalties[0]?.position, `ՀԾՀ ${u.profile.ssn}`, unitStatus(u)].filter(Boolean).join(' · ')}
         actions={<RiskChip risky={u.risky} label={u.risky ? 'Ռիսկային' : 'Ռիսկային չէ'} />}
       />
       <InfoNote severity="warning">
-        {d
-          ? `Հայտարարագիրը ներկայացված (հրապարակված) չէ. կարգավիճակ՝ «${unitStatus(u)}»։ Բովանդակային կանոններով այն չի գնահատվում, կիրառվում են միայն տույժերի կանոնները (DEC-R3, DEC-R4)՝ անձի այս և նախորդ տարիների տույժերով։`
-          : 'EPD-ում այս անձի այս տարվա տարեկան հայտարարագիր չկա ոչ մի կարգավիճակով. տողը ստեղծվել է տույժերի հիման վրա. կիրառվում են միայն տույժերի կանոնները (DEC-R3, DEC-R4)։'}
+        EPD-ից այս անձի այս տարվա տարեկան հայտարարագիր ստացված չէ (հրապարակված չէ). տողը ստեղծվել է տույժերի հիման վրա։
+        Կիրառվում են միայն տույժերն օգտագործող կանոնները՝ անձի այս և նախորդ տարիների տույժերով։
       </InfoNote>
       <RiskTab u={u} rules={rules} />
+      <Section title={`${u.year} թվականի տույժեր`}><PenaltyTable rows={u.penalties} /></Section>
     </>
   );
 }
 
 function EvaluationNote({ u }) {
   const { state, reevaluate } = useStore();
-  const allowed = can(state.roles, 'correct') || can(state.roles, 'edit_rules');
+  const allowed = can(state.roles, 'reevaluate');
   if (!u.evaluation) return null;
   // «Հայտարարագիր չկա (տույժ)» տողը առանձին չի վերագնահատվում (միայն գիշերային և խմբային վերագնահատմամբ)
   return (
@@ -423,7 +415,7 @@ const SECTIONS = [
 
 function DataTab({ u }) {
   const { state, update, reevaluate } = useStore();
-  const canReevaluate = can(state.roles, 'correct') || can(state.roles, 'edit_rules');
+  const canReevaluate = can(state.roles, 'reevaluate');
   const [edit, setEdit] = useState(null);
   const decls = [u.decl, ...u.linked];
   const allowed = can(state.roles, 'correct');

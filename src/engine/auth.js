@@ -6,7 +6,8 @@
  *      մոդուլի սերվերը կոդը փոխանակում է ID token-ի հետ և ստուգում այն (SRS 11.5.7)
  *   4. Մոդուլը ստուգում է եղանակը (identification_type), ՀԾՀ-ն (ssn) և օգտատիրոջ առկայությունն ու կարգավիճակը
  *   5. Մինչև ԵՍ ԵՄ-ի ամբողջական ինտեգրացիան կա նաև պահուստային մուտք՝ օգտանունով և գաղտնաբառով
- * Նախատիպում ԵՍ ԵՄ-ն և token-ի ստուգումը մոդելավորված են, գաղտնաբառը բոլորի համար մեկն է (DEMO_PASSWORD)
+ * Նախատիպում ԵՍ ԵՄ-ն և token-ի ստուգումը մոդելավորված են։ Սկզբնական օգտատերերի գաղտնաբառը մեկն է (DEMO_PASSWORD),
+ * փոխված կամ նոր օգտատիրոջ համար սահմանված գաղտնաբառը պահվում է միայն այս բրաուզերում՝ օգտատիրոջ գրառման մեջ
  */
 import { searchByPsn } from '../data/external/bpr.js';
 
@@ -19,6 +20,29 @@ export const methodLabel = (m) => (m === 'password' ? 'Գաղտնաբառ' : m =
 export const DEMO_PASSWORD = 'demo1234';
 export const normalizeUsername = (x) => String(x || '').trim().toLowerCase();
 
+/** Նոր գաղտնաբառի նվազագույն երկարությունը. ավելի վաղ սահմանված կարճ գաղտնաբառով մուտքը չի արգելվում */
+export const MIN_PASSWORD = 10;
+export const MISMATCH = 'Գաղտնաբառերը չեն համընկնում';
+/** Կարճ գաղտնաբառի հաղորդագրությունը. դատարկ դաշտի դեպքում՝ ոչինչ */
+export const shortPassword = (value) => (value.length > 0 && value.length < MIN_PASSWORD ? `Գաղտնաբառը պետք է ունենա առնվազն ${MIN_PASSWORD} նիշ` : undefined);
+const passwordOf = (user) => user.password ?? DEMO_PASSWORD;
+/** Սեփական գաղտնաբառի փոփոխության մերժման պատճառը կամ null */
+export const passwordChangeError = (user, current, next) => (current !== passwordOf(user) ? 'Ընթացիկ գաղտնաբառը սխալ է' : shortPassword(next) ?? null);
+
+/** Էլ. փոստը պարտադիր չէ. լրացված լինելու դեպքում՝ name@domain ձևով */
+export const emailOk = (v) => !v?.trim() || /^[^\s@]+@[^\s@.][^\s@]*\.[^\s@]*[^\s@.]$/.test(v.trim());
+/** Օգտատիրոջ խմբագրվող տվյալները ձևից. name՝ ցուցադրվող «Անուն Ազգանուն»-ը */
+export function userFields({ firstName, lastName, patronymic, email, roles }) {
+  const [first, last] = [firstName.trim(), lastName.trim()];
+  return { firstName: first, lastName: last, name: `${first} ${last}`, patronymic: patronymic.trim(), email: email.trim(), roles };
+}
+/** Նոր օգտատիրոջ մերժման պատճառը կամ null. ՀԾՀ-ն և օգտանունը չեն կրկնվում */
+export const newUserError = (users, n) => (users.some((u) => u.ssn === n.ssn) ? 'Այս ՀԾՀ-ով օգտատերն արդեն գրանցված է'
+  : users.some((u) => u.username === normalizeUsername(n.username)) ? 'Այս օգտանունն արդեն զբաղված է' : null);
+
+/** ԲՊՌ-ի ամսաթիվը (dd/mm/yyyy) → yyyy-mm-dd */
+export const isoDate = (d) => String(d || '').replace(/^(\d{2})\/(\d{2})\/(\d{4})$/, '$3-$2-$1');
+
 /** ԲՊՌ-ից անձի տվյալներ ըստ ՀԾՀ-ի (օգտատիրոջ ավելացում) */
 export function bprPerson(ssn) {
   const p = searchByPsn({ pr_search_by_psn_request: { psn: ssn } })?.pr_search_response?.AVVPerson;
@@ -26,10 +50,11 @@ export function bprPerson(ssn) {
   const person = p.AVVDocuments?.Document?.[0]?.Document_object?.Person || {};
   if (String(p.IsDead) === 'true') return { ok: false, reason: 'ԲՊՌ-ի տվյալներով անձը մահացած է' };
   const cap = (s) => (s ? s.charAt(0) + s.slice(1).toLocaleLowerCase('hy') : '');
-  return { ok: true, name: `${cap(person.First_Name)} ${cap(person.Last_Name)}`, patronymic: cap(person.Patronymic_Name), birthDate: person.Birth_Date || '' };
+  const [firstName, lastName] = [cap(person.First_Name), cap(person.Last_Name)];
+  return { ok: true, firstName, lastName, name: `${firstName} ${lastName}`, patronymic: cap(person.Patronymic_Name), birthDate: isoDate(person.Birth_Date) };
 }
 
-const user = (id, username, ssn, unit, roles) => ({ id, username, ssn, ...(({ name, patronymic, birthDate }) => ({ name, patronymic, birthDate }))(bprPerson(ssn)), unit, roles, active: true, addedAt: '2026-11-01T09:00:00.000Z', addedBy: 'Տեղակայում' });
+const user = (id, username, ssn, unit, roles) => ({ id, username, ssn, ...(({ ok, ...person }) => person)(bprPerson(ssn)), email: '', unit, roles, active: true, addedAt: '2026-11-01T09:00:00.000Z', addedBy: 'Տեղակայում' });
 /**
  * Նախնական օգտատերեր. առաջին ադմինիստրատորը սահմանվում է տեղակայման ժամանակ (կարգավորմամբ), մյուսներին ավելացնում է նա
  */
@@ -67,14 +92,33 @@ export function signInYesEm(users, { idToken, error }) {
   return { user: null, error: text, log: log && { ...entry, ok: false, reason: log } };
 }
 
+const WRONG_CREDENTIALS = 'Սխալ օգտանուն կամ գաղտնաբառ';
+const PASSWORD_REASONS = { unknown: 'Այս օգտանունով օգտատեր գրանցված չէ', password: 'Սխալ գաղտնաբառ', inactive: YESEM_REFUSALS.inactive.text };
+/** Մուտքի մերժման պատճառները, ինչպես դրանք գրանցվում են մատյանում */
+export const SIGN_IN_REASONS = [...Object.values(PASSWORD_REASONS), ...Object.values(YESEM_REFUSALS).map((r) => r.log).filter(Boolean)];
+
+/**
+ * Մուտքի մատյանի ֆիլտրեր. search՝ օգտանունի կամ ՀԾՀ-ի մասը, from/to՝ օրեր (ներառյալ, տեղական ժամով), success՝ 'true'/'false',
+ * method՝ password կամ yesem (ԵՍ ԵՄ-ի բոլոր եղանակները), reason՝ մերժման պատճառը
+ */
+export function filterSignIns(log, f) {
+  const q = f.search.trim().toLowerCase();
+  const day = (iso) => { const t = new Date(iso); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+  return log.filter((x) => (!q || [x.username, x.ssn].some((v) => v?.toLowerCase().includes(q)))
+    && (!f.from || day(x.at) >= f.from) && (!f.to || day(x.at) <= f.to)
+    && (!f.success || String(!!x.ok) === f.success)
+    && (!f.method || (f.method === 'password') === (x.method === 'password'))
+    && (!f.reason || x.reason === f.reason));
+}
+
 /** Պահուստային մուտք օգտանունով և գաղտնաբառով (NFR-05). էջում չի նշվում՝ օգտանունն է սխալ, թե գաղտնաբառը, մատյանում՝ նշվում է */
 export function signInPassword(users, username, password) {
   const name = normalizeUsername(username);
   const user = (users || []).find((u) => u.username === name);
   const entry = { username: name, ssn: user?.ssn || null, method: 'password' };
   const refuse = (error, reason = error) => ({ user: null, error, log: { ...entry, ok: false, reason } });
-  if (!user) return refuse('Սխալ օգտանուն կամ գաղտնաբառ', 'Այս օգտանունով օգտատեր գրանցված չէ');
-  if (password !== DEMO_PASSWORD) return refuse('Սխալ օգտանուն կամ գաղտնաբառ', 'Սխալ գաղտնաբառ');
+  if (!user) return refuse(WRONG_CREDENTIALS, PASSWORD_REASONS.unknown);
+  if (password !== passwordOf(user)) return refuse(WRONG_CREDENTIALS, PASSWORD_REASONS.password);
   if (!user.active) return refuse(YESEM_REFUSALS.inactive.text);
   return { user, error: null, log: { ...entry, ok: true, reason: null } };
 }

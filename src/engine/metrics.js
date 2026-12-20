@@ -302,3 +302,6 @@ for (const [dir, M] of Object.entries(METRICS)) for (const m of M.doc) {
   if (SIMPLE_FIELDS[dir]?.[m.key]) m.source = SIMPLE_FIELDS[dir][m.key];
   m.kind = SIMPLE_FIELDS[dir]?.[m.key] || m.listKind ? 'simple' : 'complex';
 }
+
+/** Փոփոխականի արժեքի տեսակը («Փոփոխականներ» էջ). ցուցակը թվային է, եթե EPD դաշտը գումար կամ թիվ է */
+export const valueTypeLabel = (m) => (m.type !== 'list' ? 'թիվ' : ['money', 'number'].includes(m.listKind) ? 'թվերի ցուցակ' : 'տեքստերի ցուցակ');

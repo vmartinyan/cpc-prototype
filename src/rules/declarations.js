@@ -182,7 +182,7 @@ export function civilDetail(scope, ext) {
 }
 
 const kindName = (type) => ({ 1: 'տարեկան', 2: 'պաշտոնը ստանձնելու', 3: 'պաշտոնը դադարեցնելու' }[type] || '');
-const EVENT_TEXT = { late: 'ներկայացվել է տույժից հետո', unsubmitted: 'չի ներկայացվել', before: 'ներկայացվել է մինչև տույժը' };
+const EVENT_TEXT = { late: 'ներկայացվել է տույժից հետո', unsubmitted: 'չի ներկայացվել', before: 'ներկայացվել է տույժի ամսաթվին կամ դրանից առաջ' };
 /** Անձի վարչական տույժերը մինչև հաշվետու տարին ներառյալ (ext.penalty_*, doc.is_published) */
 export function penaltyDetail(scope) {
   const pc = scope.penaltyCheck;

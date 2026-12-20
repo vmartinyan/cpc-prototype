@@ -211,7 +211,7 @@ function RuleList({ dir }) {
           <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ justifyContent: 'space-between' }}>
             <Box sx={{ flex: 1 }}>
               <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-                <Typography sx={{ fontWeight: 700 }}>{r.id}</Typography><Typography sx={{ fontWeight: 600 }}>{r.title}</Typography><Chip size="small" color="secondary" variant="outlined" label="ձեռքով" />
+                <Typography sx={{ fontWeight: 700 }}>{r.id}</Typography><Typography sx={{ fontWeight: 600 }}>{r.title}</Typography><Chip size="small" color="info" variant="outlined" label="ձեռքով" />
               </Stack>
               <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{r.criterion}. Քաշը (0-ից մինչև առավելագույնը) նշում է մասնագետը. այն մեկ անգամ գումարվում է համախառն միավորին։</Typography>
               <Typography variant="caption" color="text.secondary">Աղբյուր՝ {r.srsRef}</Typography>

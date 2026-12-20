@@ -16,10 +16,12 @@ import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import { buildXlsx, downloadXlsx } from '../data/xlsxWriter.js';
 import { useStore, can, actorName } from '../engine/store.js';
 import { readXlsx } from '../data/xlsx.js';
-import { parsePenaltyRows, demoPenalties, finalizeRecord, isLinkable, duplicateKey, splitRepeated, KIND_LABEL, penaltyTemplateSheets } from '../data/penalties.js';
+import { parsePenaltyRows, demoPenalties, finalizeRecord, isLinkable, KIND_LABEL, penaltyTemplateSheets } from '../data/penalties.js';
 import { DECLARATION_TYPE } from '../data/epd/classifiers.js';
 import { checkPenaltyRecord } from '../engine/evaluator.js';
-import { PageHeader, Section, SimpleTable, InfoNote, fmtDate } from '../components/common.jsx';
+import { importInfo, importPreview, penaltyLinked, penaltyMatches } from '../engine/penaltyImport.js';
+import { listWarnings, penaltyRulesText } from '../engine/listWarnings.js';
+import { PageHeader, Section, SimpleTable, InfoNote, fmtDate, fmtNum } from '../components/common.jsx';
 import { fmtDateTime } from '../format.js';
 
 const TABS = [
@@ -28,8 +30,8 @@ const TABS = [
   { type: DECLARATION_TYPE.termination, label: 'Պաշտոնը դադարեցնելու' },
 ];
 const DECLARANT_TYPES = ['Պ/Ա', 'Ը/Ա', 'Կ Պ/Ա'];
-/** Ֆայլի գրառման հղում հաղորդագրությունում */
-const rowRef = (r) => `տող ${r.row}${r.lastName ? `, ${r.lastName}` : ''}`;
+/** Մինչև հինգ տողի հղում */
+const listRefs = (refs) => `${refs.slice(0, 5).join('; ')}${refs.length > 5 ? '; …' : ''}`;
 const CURRENT_YEAR = new Date().getFullYear();
 
 export default function ExternalFilesPage() {
@@ -41,16 +43,17 @@ export default function ExternalFilesPage() {
   const [clearAll, setClearAll] = useState(false);
   const [showUntyped, setShowUntyped] = useState(false);
   const [error, setError] = useState(null);
+  const [query, setQuery] = useState('');
+  const [link, setLink] = useState('all');
   const input = useRef(null);
-  const editable = can(state.roles, 'correct') || can(state.roles, 'external');
+  const editable = can(state.roles, 'correct') || can(state.roles, 'edit_rules');
   const records = state.penalties?.records || [];
   const who = actorName(state);
 
-  const setRecords = (fn, importInfo) => update((s) => {
+  const setRecords = (fn, info) => update((s) => {
     const prev = s.penalties || { records: [], imports: [] };
-    return { penalties: { ...prev, records: fn(prev.records), imports: importInfo ? [...(prev.imports || []), importInfo] : prev.imports || [] } };
+    return { penalties: { ...prev, records: fn(prev.records), imports: info ? [...(prev.imports || []), info] : prev.imports || [] } };
   });
-
 
   const onFile = async (e) => {
     const file = e.target.files?.[0];
@@ -60,21 +63,17 @@ export default function ExternalFilesPage() {
     try {
       const { records: parsed, missingColumns } = parsePenaltyRows(await readXlsx(await file.arrayBuffer()));
       if (!parsed.length) throw new Error('Ֆայլում գրառումներ չկան');
-      const existing = new Set(records.map(duplicateKey));
-      const { unique, repeated } = splitRepeated(parsed);
-      const fresh = unique.filter((r) => !existing.has(duplicateKey(r)));
-      const checked = parsed.map((r) => ({ r, c: checkPenaltyRecord(r) }));
-      const by = (w) => checked.filter((x) => x.c?.warning === w).map((x) => x.r);
-      setImporting({ fileName: file.name, parsed, unique, repeated, fresh, missingColumns, notFound: by('not_found'), before: by('before') });
+      setImporting({ fileName: file.name, missingColumns, ...importPreview(parsed, records) });
     } catch (err) {
       setError(`Ֆայլը հնարավոր չէ կարդալ. ${err.message}`);
     }
   };
   const doImport = (mode) => {
     const { fileName, unique, fresh } = importing;
-    const stamp = (r) => ({ ...r, source: `Ֆայլ՝ ${fileName}`, createdAt: new Date().toISOString(), createdBy: who });
-    const added = mode === 'replace' ? unique : fresh;
-    setRecords((prev) => (mode === 'replace' ? added.map(stamp) : [...prev, ...added.map(stamp)]), { fileName, at: new Date().toISOString(), by: who, added: added.length, replaced: mode === 'replace' });
+    const at = new Date().toISOString();
+    const replace = mode === 'replace';
+    const added = (replace ? unique : fresh).map((r) => ({ ...r, source: `Ֆայլ՝ ${fileName}`, createdAt: at, createdBy: who }));
+    setRecords((prev) => (replace ? added : [...prev, ...added]), importInfo(importing, replace, records.length, { fileName, at, by: who }));
     setImporting(null);
   };
   const saveRecord = (rec) => {
@@ -85,38 +84,39 @@ export default function ExternalFilesPage() {
   };
 
   const untyped = records.filter((r) => !r.declarationType);
-  const lastImport = state.penalties?.imports?.at(-1);
+  const imports = [...(state.penalties?.imports || [])].reverse();
+  const lastImport = imports[0];
+  const { penaltyRules } = listWarnings(state, 'declarations');
+  const table = (rows, empty) => <PenaltyTable rows={rows} editable={editable} onEdit={(r) => setEdit({ record: r })} onDelete={setDel} empty={empty} />;
 
   return (
     <>
       <PageHeader
         title="Տույժեր"
-        subtitle="Արտաքին ֆայլեր. վարչական տույժեր, որոնք օգտագործվում են DEC-R3 և DEC-R4 կանոններում"
+        subtitle="Արտաքին ֆայլեր. վարչական տույժեր, որոնք օգտագործվում են հայտարարագրերի կանոններում"
       />
       <InfoNote>
         Վարչական տույժերը (ԿԿՀ-ի կիրառած վարչական իրավախախտման վարույթներ) մուտքագրվում են այստեղ կամ ներմուծվում են Excel ֆայլից։ Ճիշտ ձևաչափը ստանալու համար ներբեռնեք նմուշը. սյունակները ճանաչվում են ըստ վերնագրի։
-        Տույժը հայտարարագրի հետ կապվում է ՀԾՀ-ով, հայտարարագրի տարով և տեսակով, տույժի ամսաթիվը՝ «ՎԻՎ Ա ամսաթիվ»։ Բոլոր տեսակների տույժերը կիրառվում են տարեկան հայտարարագրերի վրա (DEC-R3, DEC-R4)։ Մուտքագրելիս և ներմուծելիս գրառումը ստուգվում է EPD-ով։
-        Տվյալները պահվում են միայն մոդուլում (EPD-ում չեն գրվում)։
+        Տույժը հայտարարագրի հետ կապվում է ՀԾՀ-ով, հայտարարագրի տարով և տեսակով, տույժի ամսաթիվը՝ «ՎԻՎ Ա ամսաթիվ»։ Բոլոր տեսակների տույժերը կիրառվում են տարեկան հայտարարագրերի վրա։ Մուտքագրելիս և ներմուծելիս գրառումը ստուգվում է EPD-ով։
+        Տվյալները պահվում են միայն մոդուլում (EPD-ում չեն գրվում)։ Տույժերի փոփոխությունը պահված գնահատումները չի փոխում. դրանք թարմացվում են վերագնահատմամբ։
       </InfoNote>
       {!editable && <Alert severity="info" sx={{ mb: 2 }}>Տվյալները մշակում է մասնագետը կամ կանոնների պատասխանատուն։</Alert>}
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
-      {!state.penalties && <Alert severity="warning" sx={{ mb: 2 }}>Տույժերի տվյալներ չկան. տույժերի քանակը 0 է, և DEC-R3 և DEC-R4 կանոնները չեն աշխատում։ Ավելացրեք գրառում կամ ներմուծեք ֆայլ։</Alert>}
-      {state.penalties && (
+      {penaltyRules.length > 0 && <Alert severity="warning" sx={{ mb: 2 }}>{penaltyRulesText(penaltyRules)} Ավելացրեք գրառում կամ ներմուծեք ֆայլ։</Alert>}
+      {records.length > 0 && (
         <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
-          <Chip size="small" variant="outlined" label={`Ընդամենը՝ ${records.length} գրառում`} />
+          <Chip size="small" variant="outlined" label={`Ընդամենը՝ ${fmtNum(records.length)} գրառում`} />
           <Chip size="small" variant="outlined" color="success" label={`Կապակցվող՝ ${records.filter(isLinkable).length}`} />
           {lastImport && <Chip size="small" variant="outlined" label={`Վերջին ներմուծում՝ ${lastImport.fileName}${lastImport.at ? `, ${fmtDateTime(lastImport.at)}` : ''}${lastImport.by ? ` · ${lastImport.by}` : ''}`} />}
         </Stack>
       )}
       {untyped.length > 0 && (
         <Alert severity="warning" sx={{ mb: 2 }} action={<Button color="inherit" size="small" onClick={() => setShowUntyped((v) => !v)}>{showUntyped ? 'Թաքցնել' : 'Ցույց տալ'}</Button>}>
-          {untyped.length} գրառում հայտարարագրի տեսակ չունի (դատարկ կամ «Վերաբերելի չէ») և ներդիրներում չի ցուցադրվում։ Խմբագրելով կարելի է նշել տեսակը։
+          {fmtNum(untyped.length)} գրառում հայտարարագրի տեսակ չունի (դատարկ կամ «Վերաբերելի չէ») և ներդիրներում չի ցուցադրվում։ Խմբագրելով կարելի է նշել տեսակը։
         </Alert>
       )}
       {showUntyped && untyped.length > 0 && (
-        <Section title="Առանց հայտարարագրի տեսակի">
-          <PenaltyTable rows={untyped} editable={editable} onEdit={(r) => setEdit({ record: r })} onDelete={setDel} />
-        </Section>
+        <Section title="Առանց հայտարարագրի տեսակի">{table(untyped)}</Section>
       )}
 
       <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', gap: 1, justifyContent: 'flex-end', mb: 1 }}>
@@ -127,42 +127,64 @@ export default function ExternalFilesPage() {
           <>
             <input ref={input} type="file" accept=".xlsx" hidden onChange={onFile} />
             <Button variant="outlined" startIcon={<UploadFileOutlinedIcon />} onClick={() => input.current?.click()}>Ներմուծել ֆայլից (.xlsx)</Button>
-            <Button variant="outlined" color="warning" onClick={() => setRecords(() => demoPenalties(), { fileName: 'Ցուցադրական տվյալներ', at: new Date().toISOString(), by: who, added: demoPenalties().length, replaced: true })}>Բեռնել ցուցադրական տվյալներ</Button>
-            {state.penalties && <Button color="error" onClick={() => setClearAll(true)}>Ջնջել բոլորը</Button>}
+            <Button variant="outlined" color="warning" onClick={() => setRecords(() => demoPenalties(), { fileName: 'Ցուցադրական տվյալներ', at: new Date().toISOString(), by: who, rows: demoPenalties().length, added: demoPenalties().length, existing: 0, repeated: 0, removed: records.length, replaced: true })}>Բեռնել ցուցադրական տվյալներ</Button>
+            {records.length > 0 && <Button color="error" onClick={() => setClearAll(true)}>Ջնջել բոլորը</Button>}
           </>
         )}
       </Stack>
       <Tabs value={tab} onChange={(e, v) => setTab(v)} variant="scrollable" sx={{ mb: 2, borderBottom: 1, borderColor: 'divider' }}>
         {TABS.map((t) => <Tab key={t.type} label={`${t.label} (${records.filter((r) => r.declarationType === t.type).length})`} />)}
       </Tabs>
-      <PenaltyTab key={TABS[tab].type} records={records.filter((r) => r.declarationType === TABS[tab].type)} editable={editable}
-        onAdd={() => setEdit({ record: null, type: TABS[tab].type })} onEdit={(r) => setEdit({ record: r })} onDelete={setDel} />
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mb: 2 }}>
+        <TextField size="small" label="Որոնում" placeholder="Անուն, ՀԾՀ կամ ՎԻՎ Ա համար" value={query} onChange={(e) => setQuery(e.target.value)} sx={{ minWidth: 300 }} />
+        <TextField size="small" select label="Կապակցում" value={link} onChange={(e) => setLink(e.target.value)} sx={{ minWidth: 200 }}>
+          <MenuItem value="all">Բոլորը</MenuItem>
+          <MenuItem value="linked">Կապակցվող</MenuItem>
+          <MenuItem value="unlinked">Չկապակցվող</MenuItem>
+        </TextField>
+      </Stack>
+      <PenaltyTab key={TABS[tab].type} records={records.filter((r) => r.declarationType === TABS[tab].type)}
+        filter={(r) => penaltyMatches(r, query) && penaltyLinked(r, link)} filtered={!!query.trim() || link !== 'all'}
+        editable={editable} onAdd={() => setEdit({ record: null, type: TABS[tab].type })} table={table} />
+      {imports.length > 0 && <Section title="Ներմուծումների պատմություն"><ImportHistory imports={imports} /></Section>}
 
       {edit && <RecordDialog edit={edit} onClose={() => setEdit(null)} onSave={saveRecord} />}
       <Dialog open={!!del} onClose={() => setDel(null)}>
         <DialogTitle>Հեռացնել գրառումը</DialogTitle>
-        <DialogContent><Typography>ՎԻՎ Ա {del?.vivNumber || '—'} ({fmtDate(del?.vivDate)}), {[del?.firstName, del?.lastName].filter(Boolean).join(' ')}։ Գրառումը կհեռացվի, և կանոնները կվերագնահատվեն։</Typography></DialogContent>
+        <DialogContent><Typography>ՎԻՎ Ա {del?.vivNumber || '—'} ({fmtDate(del?.vivDate)}), {[del?.firstName, del?.lastName].filter(Boolean).join(' ')}։ Գրառումը կհեռացվի։</Typography></DialogContent>
         <DialogActions><Button onClick={() => setDel(null)}>Չեղարկել</Button><Button color="error" variant="contained" onClick={() => { setRecords((prev) => prev.filter((r) => r.id !== del.id)); setDel(null); }}>Հեռացնել</Button></DialogActions>
       </Dialog>
       <Dialog open={clearAll} onClose={() => setClearAll(false)}>
         <DialogTitle>Ջնջել բոլոր տույժերը</DialogTitle>
-        <DialogContent><Typography>Կհեռացվեն բոլոր {records.length} գրառումները, և տույժերի քանակը կդառնա 0 (DEC-R3, DEC-R4 կանոնները չեն աշխատի)։</Typography></DialogContent>
-        <DialogActions><Button onClick={() => setClearAll(false)}>Չեղարկել</Button><Button color="error" variant="contained" onClick={() => { update(() => ({ penalties: null })); setClearAll(false); }}>Ջնջել</Button></DialogActions>
+        <DialogContent><Typography>Կհեռացվեն բոլոր {fmtNum(records.length)} գրառումները։</Typography></DialogContent>
+        <DialogActions><Button onClick={() => setClearAll(false)}>Չեղարկել</Button><Button color="error" variant="contained" onClick={() => { setRecords(() => []); setClearAll(false); }}>Ջնջել</Button></DialogActions>
       </Dialog>
-      <Dialog open={!!importing} onClose={() => setImporting(null)} maxWidth="sm" fullWidth>
+      <Dialog open={!!importing} onClose={() => setImporting(null)} maxWidth="md" fullWidth>
         <DialogTitle>Ներմուծում ֆայլից</DialogTitle>
         {importing && (
           <DialogContent>
-            <Typography sx={{ mb: 1 }}>«{importing.fileName}»՝ {importing.parsed.length} գրառում։</Typography>
+            <Typography sx={{ mb: 1 }}>«{importing.fileName}»՝ {fmtNum(importing.total)} գրառում։</Typography>
             <Typography variant="body2" sx={{ mb: 1 }}>
               Ըստ տեսակի. {TABS.map((t) => `${t.label}՝ ${importing.parsed.filter((r) => r.declarationType === t.type).length}`).join(', ')}, առանց տեսակի՝ {importing.parsed.filter((r) => !r.declarationType).length}։
             </Typography>
             <Typography variant="body2" sx={{ mb: 1 }}>Կապակցվող (ՀԾՀ, տարի, տեսակ, ամսաթիվ)՝ {importing.parsed.filter(isLinkable).length}։</Typography>
-            {importing.notFound.length > 0 && <Alert severity="warning" sx={{ mb: 1 }}>EPD-ում հրապարակված հայտարարագիր չի գտնվել՝ {importing.notFound.length} գրառում ({importing.notFound.slice(0, 5).map(rowRef).join('; ')}{importing.notFound.length > 5 ? '; …' : ''})։ Ստուգեք ՀԾՀ-ն, տարին և տեսակը. այդ տույժերը կհամարվեն չներկայացում (DEC-R4)։</Alert>}
-            {importing.before.length > 0 && <Alert severity="info" sx={{ mb: 1 }}>Հայտարարագիրը հրապարակվել է մինչև տույժը՝ {importing.before.length} գրառում ({importing.before.slice(0, 5).map(rowRef).join('; ')}{importing.before.length > 5 ? '; …' : ''})։ Դրանք ուշացում չեն համարվի (DEC-R3 չի աշխատի)։</Alert>}
-            {importing.repeated.length > 0 && <Alert severity="info" sx={{ mb: 1 }}>Ֆայլում կրկնվող (նույն ՎԻՎ Ա, ամսաթիվ, ՀԾՀ)՝ {importing.repeated.length} գրառում ({importing.repeated.slice(0, 5).map((x) => `${rowRef(x.record)} (նույնն է, ինչ տող ${x.first.row})`).join('; ')}{importing.repeated.length > 5 ? '; …' : ''})։ Կներմուծվի միայն առաջինը։</Alert>}
-            {records.length > 0 && <Typography variant="body2" sx={{ mb: 1 }}>Արդեն առկա (նույն ՎԻՎ Ա, ամսաթիվ, ՀԾՀ)՝ {importing.unique.length - importing.fresh.length}. «Ավելացնել» ռեժիմում դրանք կանտեսվեն։</Typography>}
-            {importing.missingColumns.length > 0 && <Alert severity="warning">Ֆայլում չեն գտնվել սյունակներ՝ {importing.missingColumns.join(', ')}։</Alert>}
+            {importing.notFound.length > 0 && <Alert severity="warning" sx={{ mb: 1 }}>EPD-ում հրապարակված հայտարարագիր չի գտնվել՝ {importing.notFound.length} գրառում ({listRefs(importing.notFound)})։ Ստուգեք ՀԾՀ-ն, տարին և տեսակը. այդ տույժերը կհամարվեն չներկայացում։</Alert>}
+            {importing.before.length > 0 && <Alert severity="info" sx={{ mb: 1 }}>Հայտարարագիրը հրապարակվել է տույժի ամսաթվին կամ դրանից առաջ՝ {importing.before.length} գրառում ({listRefs(importing.before)})։ Դրանք ուշացում չեն համարվի։</Alert>}
+            {importing.repeated.length > 0 && <Alert severity="info" sx={{ mb: 1 }}>Ֆայլում կրկնվող (նույն ՎԻՎ Ա, ամսաթիվ, ՀԾՀ)՝ {importing.repeated.length} գրառում ({importing.repeated.join('; ')})։ Կներմուծվի միայն առաջինը։</Alert>}
+            {records.length > 0 && <Typography variant="body2" sx={{ mb: 1 }}>Արդեն առկա (նույն ՎԻՎ Ա, ամսաթիվ, ՀԾՀ)՝ {importing.existing}. «Ավելացնել» ռեժիմում դրանք կանտեսվեն։</Typography>}
+            {importing.missingColumns.length > 0 && <Alert severity="warning" sx={{ mb: 1 }}>Ֆայլում չեն գտնվել սյունակներ՝ {importing.missingColumns.join(', ')}։</Alert>}
+            {importing.attention.length > 0 && (
+              <>
+                <Typography variant="subtitle2" component="h3" sx={{ mt: 1 }}>Ուշադրություն պահանջող տողեր ({fmtNum(importing.attention.length)})</Typography>
+                <Box sx={{ maxHeight: 280, overflowY: 'auto' }}>
+                  <SimpleTable dense rows={importing.attention} columns={[
+                    { key: 'row', label: 'Տող' },
+                    { key: 'record', label: 'Գրառում' },
+                    { key: 'note', label: 'Դիտողություն', render: (n) => <Typography variant="body2">{n.note}</Typography> },
+                  ]} />
+                </Box>
+              </>
+            )}
           </DialogContent>
         )}
         <DialogActions>
@@ -175,8 +197,8 @@ export default function ExternalFilesPage() {
   );
 }
 
-/** Մեկ ներդիր. տարեթվի ֆիլտր (հայտարարագրի տարի), աղյուսակ, ավելացում */
-function PenaltyTab({ records, editable, onAdd, onEdit, onDelete }) {
+/** Մեկ ներդիր. տարեթվի ֆիլտր (հայտարարագրի տարի), աղյուսակ, ավելացում. filter՝ որոնման և կապակցման ֆիլտրերը */
+function PenaltyTab({ records, filter, filtered, editable, onAdd, table }) {
   // լռելյայն՝ ընթացիկ տարի, իսկ եթե դրա համար գրառում չկա՝ տվյալներում առկա ամենավերջին տարին
   const [year, setYear] = useState(() => {
     const ys = records.map((r) => r.year).filter((y) => y && y <= CURRENT_YEAR);
@@ -184,7 +206,7 @@ function PenaltyTab({ records, editable, onAdd, onEdit, onDelete }) {
   });
   const years = [...new Set([CURRENT_YEAR, ...records.map((r) => r.year).filter(Boolean)])].sort((a, b) => b - a);
   const noYear = records.filter((r) => !r.year).length;
-  const rows = records.filter((r) => year === 'all' || r.year === year).sort((a, b) => (b.vivDate || '').localeCompare(a.vivDate || ''));
+  const rows = records.filter((r) => (year === 'all' || r.year === year) && filter(r)).sort((a, b) => (b.vivDate || '').localeCompare(a.vivDate || ''));
   return (
     <Section>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mb: 1.5, justifyContent: 'space-between', alignItems: { sm: 'center' } }}>
@@ -195,12 +217,31 @@ function PenaltyTab({ records, editable, onAdd, onEdit, onDelete }) {
         {editable && <Button variant="contained" startIcon={<AddIcon />} onClick={onAdd}>Ավելացնել գրառում</Button>}
       </Stack>
       {noYear > 0 && year !== 'all' && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>{noYear} գրառում հայտարարագրի տարի չունի և երևում է միայն «Բոլորը» ընտրելիս։</Typography>}
-      <PenaltyTable rows={rows} editable={editable} onEdit={onEdit} onDelete={onDelete} empty={`${year === 'all' ? 'Գ' : `${year} թվականի հայտարարագրերի համար գ`}րառումներ չկան`} />
+      {table(rows, filtered ? 'Որոնման և ֆիլտրի պայմաններին համապատասխանող գրառումներ չկան' : year === 'all' ? 'Գրառումներ չկան' : `${year} թվականի հայտարարագրերի համար գրառումներ չկան`)}
     </Section>
   );
 }
 
-function PenaltyTable({ rows, editable, onEdit, onDelete, empty }) {
+const count = (n) => (n == null ? '—' : fmtNum(n));
+
+/** Ֆայլերի ներմուծումներ՝ վերջինը սկզբում */
+function ImportHistory({ imports }) {
+  return (
+    <SimpleTable dense rows={imports} columns={[
+      { key: 'f', label: 'Ֆայլ', render: (i) => i.fileName },
+      { key: 'at', label: 'Ներմուծվել է', render: (i) => (i.at ? fmtDateTime(i.at) : '—') },
+      { key: 'by', label: 'Ով', render: (i) => i.by || '—' },
+      { key: 'm', label: 'Ռեժիմ', render: (i) => (i.replaced ? 'Փոխարինում' : 'Ավելացում') },
+      { key: 'rows', label: 'Տողեր', align: 'right', render: (i) => count(i.rows) },
+      { key: 'add', label: 'Ավելացվել է', align: 'right', render: (i) => count(i.added) },
+      { key: 'ex', label: 'Արդեն առկա', align: 'right', render: (i) => count(i.existing) },
+      { key: 'rep', label: 'Կրկնվող', align: 'right', render: (i) => count(i.repeated) },
+      { key: 'rem', label: 'Ջնջված', align: 'right', render: (i) => count(i.removed) },
+    ]} />
+  );
+}
+
+export function PenaltyTable({ rows, editable, onEdit, onDelete, empty }) {
   return (
     <SimpleTable dense empty={empty} rows={rows} columns={[
       { key: 'viv', label: 'ՎԻՎ Ա', render: (r) => <><Typography variant="body2">{r.vivNumber || '—'}</Typography><Typography variant="caption" color="text.secondary">{fmtDate(r.vivDate)}</Typography></> },
@@ -213,8 +254,8 @@ function PenaltyTable({ rows, editable, onEdit, onDelete, empty }) {
       { key: 'src', label: 'Աղբյուր', render: (r) => <Tooltip title={[r.createdAt && `Ավելացվել է ${fmtDateTime(r.createdAt)}${r.createdBy ? ` · ${r.createdBy}` : ''}`, r.updatedAt && `Խմբագրվել է ${fmtDateTime(r.updatedAt)}${r.updatedBy ? ` · ${r.updatedBy}` : ''}`].filter(Boolean).join('\n') || ''}><Typography variant="caption" color="text.secondary">{r.source || '—'}{r.updatedAt ? ' · խմբագրված' : ''}</Typography></Tooltip> },
       ...(editable ? [{ key: 'act', label: '', render: (r) => (
         <Stack direction="row">
-          <Tooltip title="Խմբագրել"><IconButton size="small" onClick={() => onEdit(r)}><EditOutlinedIcon fontSize="small" /></IconButton></Tooltip>
-          <Tooltip title="Հեռացնել"><IconButton size="small" onClick={() => onDelete(r)}><DeleteOutlineIcon fontSize="small" /></IconButton></Tooltip>
+          <Tooltip title="Խմբագրել"><IconButton size="small" aria-label="Խմբագրել" onClick={() => onEdit(r)}><EditOutlinedIcon fontSize="small" /></IconButton></Tooltip>
+          <Tooltip title="Հեռացնել"><IconButton size="small" aria-label="Հեռացնել" onClick={() => onDelete(r)}><DeleteOutlineIcon fontSize="small" /></IconButton></Tooltip>
         </Stack>
       ) }] : []),
     ]} />
@@ -276,8 +317,8 @@ function RecordDialog({ edit, onClose, onSave }) {
           <Grid size={{ xs: 12, sm: 4 }}>{T({ label: 'Որոշման հղում', value: f.decisionUrl, onChange: set('decisionUrl') })}</Grid>
         </Grid>
         <Box sx={{ mt: 1 }}><Typography variant="caption" color="text.secondary">Կանոններում տույժը հայտարարագրին կապվում է ՀԾՀ-ով, հայտարարագրի տարով և տեսակով, ամսաթիվը՝ «ՎԻՎ Ա ամսաթիվ»։</Typography></Box>
-        {warn && check.warning === 'not_found' && <Alert severity="warning" sx={{ mt: 1.5 }}>EPD-ում այս ՀԾՀ-ի, {rec.year} թ. և «{KIND_LABEL[rec.declarationType]}» տեսակի հրապարակված հայտարարագիր չկա (սևագիրը EPD-ից չի ստացվում)։ Ստուգեք ՀԾՀ-ն, տարին և տեսակը. տույժը կհամարվի չներկայացում (DEC-R4)։ Եթե տվյալները ճիշտ են, սեղմեք «Պահպանել, միևնույն է»։</Alert>}
-        {warn && check.warning === 'before' && <Alert severity="info" sx={{ mt: 1.5 }}>Հայտարարագիրը ({check.decl.code}) հրապարակվել է {fmtDate(check.publishedOn)}՝ մինչև տույժը ({fmtDate(rec.vivDate)}). ուշացում չի համարվի (DEC-R3 չի աշխատի)։ Եթե տվյալները ճիշտ են, սեղմեք «Պահպանել, միևնույն է»։</Alert>}
+        {warn && check.warning === 'not_found' && <Alert severity="warning" sx={{ mt: 1.5 }}>EPD-ում այս ՀԾՀ-ի, {rec.year} թ. և «{KIND_LABEL[rec.declarationType]}» տեսակի հրապարակված հայտարարագիր չկա (սևագիրը EPD-ից չի ստացվում)։ Ստուգեք ՀԾՀ-ն, տարին և տեսակը. տույժը կհամարվի չներկայացում։ Եթե տվյալները ճիշտ են, սեղմեք «Պահպանել, միևնույն է»։</Alert>}
+        {warn && check.warning === 'before' && <Alert severity="info" sx={{ mt: 1.5 }}>Հայտարարագիրը ({check.decl.code}) հրապարակվել է {fmtDate(check.publishedOn)}՝ տույժի ամսաթվին ({fmtDate(rec.vivDate)}) կամ դրանից առաջ. ուշացում չի համարվի։ Եթե տվյալները ճիշտ են, սեղմեք «Պահպանել, միևնույն է»։</Alert>}
       </DialogContent>
       <DialogActions><Button onClick={onClose}>Չեղարկել</Button><Button variant="contained" disabled={!valid} onClick={save}>{warn ? 'Պահպանել, միևնույն է' : 'Պահպանել'}</Button></DialogActions>
     </Dialog>

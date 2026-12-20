@@ -38,14 +38,6 @@ export const colors = {
   sidebar: '#FFFFFF',
 };
 
-/** Ռիսկային կարգավիճակների գույները (կանոնի արդյունք, փաստաթղթի կարգավիճակ) */
-export const statusColors = {
-  fired: colors.error.main, // կանոնը աշխատել է
-  notFired: colors.success.main, // կանոնը չի աշխատել
-  notEvaluated: colors.warning.dark, // չի գնահատվել (COM-17)
-  manual: henaket.green[1000], // ձեռքով ռիսկային նշում (COM-20)
-};
-
 /** Գծապատկերների գույներ (վահանակ). Henaket Data Visualization Colors */
 export const chartColors = {
   series: [henaket.blue[800], '#15B094', '#FF6A38', '#8F2B8F'],
@@ -97,6 +89,21 @@ export const layout = {
 
 const focusRing = { outline: `3px solid ${henaket.focus}`, outlineOffset: 2 };
 
+/** Henaket Status Badges՝ Positive, Neutral, Warning, Negative. ֆոնի և պատկերակի գույները */
+const STATUS_BADGE = {
+  success: { bg: henaket.successLight, icon: henaket.success },
+  info: { bg: henaket.infoLight, icon: henaket.info },
+  warning: { bg: henaket.warningLight, icon: '#8A5A00' },
+  error: { bg: henaket.errorLight, icon: henaket.error },
+};
+
+/** Կարգավիճակի նշան. բաց ֆոն, մուգ թավ տեքստ, ուղիղ անկյուններ, առանց եզրագծի և կետի */
+const statusBadge = (color) => ({
+  backgroundColor: STATUS_BADGE[color].bg, color: henaket.text[800], border: 0, borderRadius: 0, fontWeight: 700, fontSize: typography.body2.fontSize,
+  '& .MuiChip-label': { paddingLeft: 4, paddingRight: 4 },
+  '& .MuiChip-icon': { color: STATUS_BADGE[color].icon, marginLeft: 4, marginRight: 0 },
+});
+
 /** Բաղադրիչների ոճերի ճշգրտումներ (MUI components overrides)՝ ըստ Henaket-ի բաղադրիչների */
 export const componentOverrides = {
   MuiCssBaseline: {
@@ -119,7 +126,11 @@ export const componentOverrides = {
   MuiDrawer: { styleOverrides: { paper: { backgroundColor: colors.sidebar, borderRadius: 0, boxShadow: 'none', borderTop: 'none', borderBottom: 'none', borderLeft: 'none', borderRight: `1px solid ${henaket.text[400]}` } } },
   MuiMenu: { styleOverrides: { paper: { boxShadow: shadows.overflowMenu, border: `1px solid ${henaket.text[400]}`, borderRadius: 0 } } },
   MuiPopover: { styleOverrides: { paper: { boxShadow: shadows.overflowMenu, borderRadius: 0 } } },
-  MuiAutocomplete: { styleOverrides: { paper: { boxShadow: shadows.overflowMenu, borderRadius: 0 } } },
+  // Ընտրիչ. կոճակների հուշումները՝ հայերեն
+  MuiAutocomplete: {
+    defaultProps: { clearText: 'Մաքրել', openText: 'Բացել', closeText: 'Փակել', noOptionsText: 'Ընտրանքներ չկան', loadingText: 'Բեռնվում է…' },
+    styleOverrides: { paper: { boxShadow: shadows.overflowMenu, borderRadius: 0 } },
+  },
 
   // Կոճակներ (Buttons). Primary՝ կապույտ + 2px եզրագիծ, Secondary՝ բաց կապույտ, text՝ հղման տեսքով
   MuiButtonBase: { defaultProps: { disableRipple: true } },
@@ -188,32 +199,31 @@ export const componentOverrides = {
     },
   },
 
-  // Պիտակներ/կարգավիճակի նշաններ (Tags, Status Badges). 4px կլորացում, բաց ֆոն + մուգ տեքստ
+  // Tags. 4px կլորացում, կապույտ ֆոն կամ բարակ եզրագիծ. Status Badges (գունավոր տարբերակները)՝ statusBadge
   MuiChip: {
     styleOverrides: {
       root: { borderRadius: 4, fontWeight: 600 },
       filled: ({ ownerState }) => {
-        const c = ownerState.color;
+        const c = ownerState.color || 'default';
+        if (c in STATUS_BADGE) return statusBadge(c);
         const map = {
           default: { bg: henaket.blue[300], fg: henaket.text[800], hover: henaket.blue[400] },
           primary: { bg: henaket.blue[800], fg: '#FFFFFF', hover: henaket.blue[900] },
-          error: { bg: henaket.errorLight, fg: henaket.text[800], icon: henaket.error, hover: '#FFC9C9' },
-          warning: { bg: henaket.warningLight, fg: henaket.text[800], icon: '#8A5A00', hover: '#FFE0A3' },
-          success: { bg: henaket.successLight, fg: henaket.text[800], icon: henaket.success, hover: '#D9F7C4' },
-          info: { bg: henaket.infoLight, fg: henaket.text[800], icon: henaket.info, hover: '#C9E6F7' },
-          secondary: { bg: henaket.green[400], fg: henaket.text[800], icon: henaket.green[1000], hover: henaket.green[700] },
-        }[c || 'default'];
+        }[c];
         if (!map) return {};
         return {
           backgroundColor: map.bg, color: map.fg,
-          '& .MuiChip-icon': { color: map.icon || map.fg },
+          '& .MuiChip-icon': { color: map.fg },
           '& .MuiChip-deleteIcon': { color: map.fg, opacity: 0.7 },
           '&.MuiChip-clickable:hover': { backgroundColor: map.hover },
         };
       },
-      outlined: ({ ownerState }) => (ownerState.color === 'warning'
-        ? { borderColor: henaket.warning, color: '#8A5A00', '& .MuiChip-icon': { color: '#8A5A00' } }
-        : ownerState.color === 'default' || !ownerState.color ? { borderColor: henaket.blue[400] } : {}),
+      // Henaket-ում գունավոր եզրագծով նշան չկա. գունավորը միշտ Status Badge է
+      outlined: ({ ownerState }) => {
+        const c = ownerState.color || 'default';
+        if (c in STATUS_BADGE) return statusBadge(c);
+        return c === 'default' ? { borderColor: henaket.blue[400] } : {};
+      },
     },
   },
   MuiBadge: { styleOverrides: { badge: { borderRadius: 4, fontWeight: 700 } } },
@@ -228,7 +238,12 @@ export const componentOverrides = {
     },
   },
   MuiTableRow: { styleOverrides: { root: { '&.MuiTableRow-hover:hover': { backgroundColor: henaket.blue[100] } } } },
-  MuiTablePagination: { styleOverrides: { root: { borderTop: `1px solid ${henaket.text[300]}` } } },
+  MuiTablePagination: {
+    defaultProps: {
+      getItemAriaLabel: (type) => ({ first: 'Առաջին էջ', last: 'Վերջին էջ', next: 'Հաջորդ էջ', previous: 'Նախորդ էջ' })[type],
+    },
+    styleOverrides: { root: { borderTop: `1px solid ${henaket.text[300]}` } },
+  },
 
   // Ծանուցումներ (Alerts). ձախ կողմում 4px գույնի շերտ, բաց ֆոն, մուգ տեքստ, ուղիղ անկյուններ
   MuiAlert: {

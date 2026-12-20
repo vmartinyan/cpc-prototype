@@ -161,7 +161,7 @@ export function demoPenalties() {
 export const TEMPLATE_COLUMNS = [
   { header: 'N', width: 5, required: false, desc: 'Հերթական համար (ներմուծման ժամանակ չի օգտագործվում)', example: '1' },
   { header: 'ՎԻՎ Ա N', width: 10, required: false, desc: 'Վարչական իրավախախտման վարույթի արձանագրության համար', example: '01/25' },
-  { header: 'ՎԻՎ Ա ամսաթիվ', width: 14, style: 'date', required: true, desc: 'Տույժի կիրառման ամսաթիվ (DEC-R3, DEC-R4). ձևաչափ՝ օր.ամիս.տարի', example: '15.04.2025' },
+  { header: 'ՎԻՎ Ա ամսաթիվ', width: 14, style: 'date', required: true, desc: 'Տույժի կիրառման ամսաթիվ. ձևաչափ՝ օր.ամիս.տարի', example: '15.04.2025' },
   { header: 'Անուն', width: 14, required: false, desc: 'Անձի անուն', example: 'ՎԱՀԵ' },
   { header: 'Ազգանուն', width: 16, required: false, desc: 'Անձի ազգանուն', example: 'ՂԱԶԱՐՅԱՆ' },
   { header: 'Հայրանուն', width: 14, required: false, desc: 'Անձի հայրանուն', example: 'ՄՈՒՇԵՂԻ' },
