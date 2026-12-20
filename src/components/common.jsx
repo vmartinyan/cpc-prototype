@@ -44,21 +44,14 @@ export function PageHeader({ title, subtitle, actions, back }) {
 }
 
 const STATUS_ICON = { fired: FlagIcon, not_fired: CheckCircleOutlineIcon, not_evaluated: HelpOutlineIcon, not_applicable: RemoveCircleOutlineIcon, error: ErrorOutlineIcon };
-export function StatusChip({ status, size = 'small' }) {
-  const theme = useTheme();
-  const color = { fired: theme.palette.status.fired, not_fired: theme.palette.status.notFired, not_evaluated: theme.palette.status.notEvaluated, not_applicable: theme.palette.text.disabled, error: theme.palette.error.main }[status];
-  const Icon = STATUS_ICON[status];
-  return <Chip size={size} variant="outlined" icon={Icon ? <Icon style={{ color }} /> : undefined} label={STATUS_LABEL[status] || status} sx={{ borderColor: color, color }} />;
-}
+const STATUS_COLOR = { fired: 'error', not_fired: 'success', not_evaluated: 'warning', error: 'error' };
 
-/** Կանոնի համարը՝ արդյունքի գույնով և պատկերակով (կարմիր դրոշ՝ աշխատել է, կանաչ նշում՝ չի աշխատել, նարնջագույն՝ չի գնահատվել) */
-export function RuleIdChip({ ruleId, status, size = 'small' }) {
-  const theme = useTheme();
-  const color = { fired: theme.palette.status.fired, not_fired: theme.palette.status.notFired, not_evaluated: theme.palette.status.notEvaluated, error: theme.palette.error.main }[status] || theme.palette.text.disabled;
+/** Կանոնի համարը՝ արդյունքի գույնով և պատկերակով */
+export function RuleIdChip({ ruleId, status }) {
   const Icon = STATUS_ICON[status];
   return (
     <Tooltip title={STATUS_LABEL[status] || status}>
-      <Chip size={size} variant="outlined" icon={Icon ? <Icon style={{ color }} /> : undefined} label={ruleId} sx={{ borderColor: color, color, fontWeight: 600, minWidth: 96, justifyContent: 'flex-start' }} />
+      <Chip size="small" variant="outlined" color={STATUS_COLOR[status] || 'default'} icon={Icon ? <Icon /> : undefined} label={ruleId} sx={{ minWidth: 96, justifyContent: 'flex-start' }} />
     </Tooltip>
   );
 }
@@ -389,41 +382,65 @@ export function SimpleTable({ columns, rows, onRowClick, empty = 'Տվյալնե
   );
 }
 
-/** Ցանկի էջերի կոճակներ. paged՝ paginate()-ի արդյունքը. երևում են, երբ տողերը մեկ էջից ավելի են */
-export function ListPagination({ paged, onChange }) {
-  if (paged.total <= PAGE_SIZE) return null;
+/** Ցանկի ներքևի տող. տողերի ընդհանուր քանակը և էջերի կոճակները (երևում են, երբ տողերը մեկ էջից ավելի են) */
+export function ListFooter({ total, page, pageSize = PAGE_SIZE, onPage }) {
   return (
-    <TablePagination component="div" count={paged.total} page={paged.page} rowsPerPage={PAGE_SIZE} rowsPerPageOptions={[PAGE_SIZE]} onPageChange={(e, n) => onChange(n)}
-      labelDisplayedRows={({ from, to, count }) => `${fmtNum(from)}–${fmtNum(to)} / ${fmtNum(count)}`} getItemAriaLabel={(t) => (t === 'next' ? 'Հաջորդ էջ' : 'Նախորդ էջ')} />
+    <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap', mt: 1 }}>
+      <Typography variant="body2" color="text.secondary">Ընդամենը՝ {fmtNum(total)}</Typography>
+      {total > pageSize && (
+        <TablePagination component="div" count={total} page={page} rowsPerPage={pageSize} rowsPerPageOptions={[pageSize]} onPageChange={(e, n) => onPage(n)}
+          labelDisplayedRows={({ from, to, count }) => `${fmtNum(from)}–${fmtNum(to)} / ${fmtNum(count)}`} />
+      )}
+    </Stack>
   );
 }
 
-/** Զտիչներ (COM-22). անձ, ժամանակահատված, ռիսկի մակարդակ, կանոն */
-export function FilterBar({ filters, setFilters, years, rules, extra, requireYear = false }) {
+/** Աշխատած կանոններ և ձեռքով նշում */
+export function FiredChips({ rules, manual }) {
+  return (
+    <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 0.5 }}>
+      {rules.map((id) => <Chip key={id} size="small" color="error" variant="outlined" label={id} />)}
+      {manual && <Chip size="small" color="info" variant="outlined" label="ձեռքով" />}
+    </Stack>
+  );
+}
+
+/** «Ռիսկ» ֆիլտրի ընտրանքներ. հայտարարագրերում նշումը առանձնացվում է ռիսկից (միավորը կարող է շեմից ցածր լինել) */
+const RISK_OPTIONS = [['', 'Բոլորը'], ['risky', 'Ռիսկային'], ['open', 'Ռիսկային, առանց եզրակացության'], ['changed', 'Փոխվել է եզրակացությունից հետո']];
+export const DECLARATION_RISK_OPTIONS = [...RISK_OPTIONS, ['flagged', 'Առնվազն մեկ նշում'], ['clean', 'Առանց նշման']];
+const UNIT_RISK_OPTIONS = [...RISK_OPTIONS, ['clean', 'Ռիսկային չէ']];
+
+/**
+ * Զտիչներ (COM-22). անձ, ժամանակահատված, ռիսկի մակարդակ, կանոն
+ * @param lead    տողի առաջին տարրը (օր.՝ ցանկի տեսքի ընտրություն)
+ * @param yearKey տարվա ֆիլտրի բանալին (կուսակցությունների երկու տեսքն ունեն առանձին տարի)
+ * @param rules   կանոնների ցանկ. առանց դրա «Կանոններ» ֆիլտր չկա
+ * @param extra   կոճակներ՝ տողի աջ կողմում
+ */
+export function FilterBar({ filters, setFilters, years, rules, extra, lead, requireYear = false, yearKey = 'year', searchLabel = 'Որոնում (անուն, ՀԾՀ, ID)', searchWidth = 300, riskOptions = UNIT_RISK_OPTIONS }) {
+  const all = { select: { displayEmpty: true }, inputLabel: { shrink: true } };
   return (
     // տեղը չբավականացնելու դեպքում տարրերը (այդ թվում՝ կոճակները) անցնում են հաջորդ տող
     <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} useFlexGap sx={{ mb: 2, alignItems: { md: 'center' }, flexWrap: { md: 'wrap' } }}>
-      <TextField size="small" label="Որոնում (անուն, ՀԾՀ, ID)" value={filters.q} onChange={(e) => setFilters({ ...filters, q: e.target.value })} sx={{ minWidth: 240 }} />
-      <TextField size="small" select label="Տարի" value={filters.year} onChange={(e) => setFilters({ ...filters, year: e.target.value })} sx={{ minWidth: 120 }} slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}>
+      {lead}
+      <TextField size="small" label={searchLabel} value={filters.q} onChange={(e) => setFilters({ ...filters, q: e.target.value })} sx={{ minWidth: searchWidth }} />
+      <TextField size="small" select label="Տարի" value={filters[yearKey]} onChange={(e) => setFilters({ ...filters, [yearKey]: e.target.value })} sx={{ minWidth: 120 }} slotProps={all}>
         {!requireYear && <MenuItem value="">Բոլորը</MenuItem>}
         {years.map((y) => <MenuItem key={y} value={y}>{y}</MenuItem>)}
       </TextField>
-      <TextField size="small" select label="Ռիսկ" value={filters.risk} onChange={(e) => setFilters({ ...filters, risk: e.target.value })} sx={{ minWidth: 160 }}>
-        <MenuItem value="">Բոլորը</MenuItem>
-        <MenuItem value="risky">Ռիսկային</MenuItem>
-        <MenuItem value="flagged">Առնվազն մեկ նշում</MenuItem>
-        <MenuItem value="clean">Առանց նշման</MenuItem>
+      <TextField size="small" select label="Ռիսկ" value={filters.risk} onChange={(e) => setFilters({ ...filters, risk: e.target.value })} sx={{ minWidth: 160 }} slotProps={all}>
+        {riskOptions.map(([k, l]) => <MenuItem key={k || 'all'} value={k}>{l}</MenuItem>)}
       </TextField>
       {/* կանոններ՝ մի քանիսը. փաստաթուղթը ցուցադրվում է, եթե աշխատել է ընտրվածներից որևէ մեկը */}
-      <TextField size="small" select label="Կանոններ" value={filters.rule} onChange={(e) => setFilters({ ...filters, rule: typeof e.target.value === 'string' ? e.target.value.split(',') : e.target.value })} sx={{ minWidth: 240, maxWidth: 360 }}
-        SelectProps={{ multiple: true, displayEmpty: true, renderValue: (ids) => (ids.length ? ids.join(', ') : 'Բոլորը') }} InputLabelProps={{ shrink: true }}>
-        {rules.map((r) => (
-          <MenuItem key={r.id} value={r.id}><Checkbox size="small" checked={filters.rule.includes(r.id)} sx={{ p: 0, mr: 1 }} />{r.id} — {r.title}</MenuItem>
-        ))}
-      </TextField>
-      {/* ձգվող բացատ. նույն տողում կոճակները աջ են, իսկ հաջորդ տող անցնելիս՝ ձախից */}
-      {extra && <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'block' } }} />}
-      {extra}
+      {rules && (
+        <TextField size="small" select label="Կանոններ" value={filters.rule} onChange={(e) => setFilters({ ...filters, rule: typeof e.target.value === 'string' ? e.target.value.split(',') : e.target.value })} sx={{ minWidth: 240, maxWidth: 360 }}
+          slotProps={{ select: { multiple: true, displayEmpty: true, renderValue: (ids) => (ids.length ? ids.join(', ') : 'Բոլորը') }, inputLabel: { shrink: true } }}>
+          {rules.map((r) => (
+            <MenuItem key={r.id} value={r.id}><Checkbox size="small" checked={filters.rule.includes(r.id)} sx={{ p: 0, mr: 1 }} />{r.id} — {r.title}</MenuItem>
+          ))}
+        </TextField>
+      )}
+      {extra && <Box sx={{ ml: { md: 'auto' } }}>{extra}</Box>}
     </Stack>
   );
 }

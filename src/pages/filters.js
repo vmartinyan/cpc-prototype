@@ -1,10 +1,15 @@
-/** Ընդհանուր զտման տրամաբանություն (COM-22) */
-export function applyFilters(units, f, { text, year, risky, flagged, hasRule }) {
+/**
+ * Ընդհանուր զտման տրամաբանություն (COM-22)։ Ռիսկ. open՝ ռիսկային, առանց եզրակացության, changed՝ արդյունքը փոխվել է
+ * եզրակացությունից հետո
+ */
+export function applyFilters(units, f, { text, year, risky, flagged, hasRule, concluded, changed }) {
   const q = f.q.trim().toLocaleLowerCase('hy');
   return units.filter((u) => {
     if (q && !text(u).toLocaleLowerCase('hy').includes(q)) return false;
     if (f.year && String(year(u)) !== String(f.year)) return false;
     if (f.risk === 'risky' && !risky(u)) return false;
+    if (f.risk === 'open' && (!risky(u) || concluded(u))) return false;
+    if (f.risk === 'changed' && !changed(u)) return false;
     if (f.risk === 'flagged' && !flagged(u)) return false;
     if (f.risk === 'clean' && flagged(u)) return false;
     // կանոններ (մի քանիսը). աշխատել է ընտրվածներից որևէ մեկը

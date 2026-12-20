@@ -217,7 +217,7 @@ function GroupBox({ node, onChange, onRemove, options, depth = 0 }) {
       {!node.children.length && <Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>Խումբը դատարկ է. ավելացրեք պայման</Typography>}
       {node.children.map((c, i) => (
         <Box key={i} sx={{ borderTop: i ? 1 : 0, borderColor: 'divider', ...(c.type === 'group' ? { py: 1 } : {}) }}>
-          {i > 0 && <Chip size="small" label={node.op === 'and' ? 'ԵՎ' : 'ԿԱՄ'} sx={{ mt: 0.75, fontWeight: 700, height: 20 }} color={node.op === 'and' ? 'primary' : 'warning'} variant="outlined" />}
+          {i > 0 && <Chip size="small" label={node.op === 'and' ? 'ԵՎ' : 'ԿԱՄ'} sx={{ mt: 0.75, fontWeight: 700, height: 20 }} color={node.op === 'and' ? 'info' : 'warning'} variant="outlined" />}
           {c.type === 'group'
             ? <GroupBox node={c} depth={depth + 1} options={options} onChange={(x) => setChild(i, x)} onRemove={() => removeChild(i)} />
             : <CondRow node={c} options={options} onChange={(x) => setChild(i, x)} onRemove={() => removeChild(i)} />}

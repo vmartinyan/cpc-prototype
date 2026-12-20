@@ -74,7 +74,7 @@ export default function LoginPage({ onSignedIn }) {
             <Button type="submit" fullWidth size="large" variant="outlined" startIcon={<LoginIcon />}>Մուտք</Button>
           </Stack>
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 2 }}>
-            Նախատիպ. ԵՍ ԵՄ-ն մոդելավորված է։ Ցուցադրական օգտանուններ՝ {state.users.filter((u) => u.active).map((u) => u.username).join(', ')}. գաղտնաբառը՝ {DEMO_PASSWORD}
+            Նախատիպ. ԵՍ ԵՄ-ն մոդելավորված է։ Ցուցադրական օգտանուններ՝ {state.users.filter((u) => u.active).map((u) => u.username).join(', ')}. գաղտնաբառը՝ {DEMO_PASSWORD} (եթե փոխված չէ)
           </Typography>
         </Paper>
       </Box>

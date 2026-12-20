@@ -1,28 +1,24 @@
 import { useEffect, useState } from 'react';
 import {
   AppBar, Box, Drawer, IconButton, List, ListItemButton, ListItemIcon, ListItemText, Toolbar, Typography,
-  ListSubheader, useMediaQuery, Chip, Tooltip, Button, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions, Collapse,
+  ListSubheader, useMediaQuery, Chip, Tooltip, Button, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions, Collapse, Link,
 } from '@mui/material';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useTheme } from '@mui/material/styles';
 import MenuIcon from '@mui/icons-material/Menu';
-import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
-import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
-import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
-import CardGiftcardOutlinedIcon from '@mui/icons-material/CardGiftcardOutlined';
-import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined';
-import RuleOutlinedIcon from '@mui/icons-material/RuleOutlined';
-import TuneOutlinedIcon from '@mui/icons-material/TuneOutlined';
-import HubOutlinedIcon from '@mui/icons-material/HubOutlined';
-import FolderOpenOutlinedIcon from '@mui/icons-material/FolderOpenOutlined';
-import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlined';
+import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import LogoutIcon from '@mui/icons-material/Logout';
 import LoginPage from './pages/Login.jsx';
 import { YesEmNotice } from './components/YesEm.jsx';
 import { layout, henaket } from './theme/tokens.js';
 import { useStore, roleLabels, can } from './engine/store.js';
+import { NAVIGATION, navAllowed, navChildActive, navChildSelected, navSelected } from './layout/navigation.js';
+import HomePage from './pages/Home.jsx';
+import NotFoundPage from './pages/NotFound.jsx';
+import SettingsPage from './pages/Settings.jsx';
+import LogsPage from './pages/Logs.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import { DeclarationsList, DeclarationDetail } from './pages/Declarations.jsx';
 import { PartiesList, PartyDetail, PartyPersonDetail } from './pages/Parties.jsx';
@@ -35,21 +31,6 @@ import ExternalFilesPage from './pages/ExternalFiles.jsx';
 import UsersPage from './pages/Users.jsx';
 import { OpenQuestionsButton } from './components/OpenQuestions.jsx';
 import Logo from './components/Logo.jsx';
-
-const NAV = [
-  { group: 'Վերլուծություն' },
-  { path: '/', label: 'Վահանակ', icon: DashboardOutlinedIcon, perm: 'dashboard' },
-  { path: '/declarations', label: 'Հայտարարագրեր', icon: DescriptionOutlinedIcon, perm: 'view_docs' },
-  { path: '/parties', label: 'Կուսակցություններ', icon: GroupsOutlinedIcon, perm: 'view_docs' },
-  { path: '/gifts', label: 'Նվերների ձևաթղթեր', icon: CardGiftcardOutlinedIcon, perm: 'view_docs' },
-  { path: '/integrity', label: 'Բարեվարքություն', icon: FactCheckOutlinedIcon, perm: 'view_docs' },
-  { group: 'Կարգավորումներ' },
-  { path: '/rules', label: 'Կանոններ', icon: RuleOutlinedIcon, perm: 'view_rules' },
-  { path: '/variables', label: 'Փոփոխականներ', icon: TuneOutlinedIcon, perm: 'view_rules' },
-  { path: '/external', label: 'Արտաքին համակարգեր', icon: HubOutlinedIcon, perm: 'view_rules' },
-  { path: '/files', label: 'Արտաքին ֆայլեր', icon: FolderOpenOutlinedIcon, perm: 'view_docs', children: [{ path: '/files/penalties', label: 'Տույժեր' }] },
-  { path: '/users', label: 'Օգտատերեր', icon: ManageAccountsOutlinedIcon, perm: 'users' },
-];
 
 /**
  * Henaket Left Menu. կետերը բաժանված են բարակ գծերով, ընտրվածը՝ մոխրագույն ֆոն, թավ տեքստ և ձախում կապույտ շերտ,
@@ -68,17 +49,6 @@ const leftMenuSx = (t) => ({
   '& .MuiListSubheader-root + div .MuiListItemButton-root, & .MuiListSubheader-root + .MuiListItemButton-root': { borderTop: `1px solid ${henaket.text[400]}` },
 });
 
-/** Մայր կետի ենթակետերից որևէ մեկի էջն է բաց */
-const navChildActive = (parent, path) => parent.children.some((c) => path === c.path || path.startsWith(`${c.path}/`)) || path === parent.path || path.startsWith(`${parent.path}/`);
-
-/** Ենթակետի ընտրվածություն. ամենաերկար համընկնող հասցեն (օր.՝ /declarations/123 → «Տարեկան») */
-function navChildSelected(parent, child, path) {
-  const matches = parent.children.filter((c) => path === c.path || path.startsWith(`${c.path}/`));
-  if (!matches.length && path === parent.path) return child === parent.children[0];
-  const best = matches.sort((a, b) => b.path.length - a.path.length)[0];
-  return best?.path === child.path;
-}
-
 /** Էջի հասցեն առանց պարամետրերի (ցանկերի ֆիլտրեր) և անցման համարը. ցանկը յուրաքանչյուր անցման ժամանակ կարդում է ֆիլտրերը հասցեից */
 function useHashPath() {
   const get = () => (window.location.hash.replace(/^#/, '').split('?')[0] || '/');
@@ -94,7 +64,10 @@ function useHashPath() {
 function route(path, visit) {
   const seg = path.split('/').filter(Boolean).map(decodeURIComponent);
   switch (seg[0]) {
-    case undefined: return { el: <Dashboard />, perm: 'dashboard' };
+    case undefined: return { el: <HomePage />, perm: null };
+    case 'dashboard': return { el: <Dashboard />, perm: 'dashboard' };
+    case 'settings': return { el: <SettingsPage />, perm: null };
+    case 'logs': return { el: <LogsPage />, perm: 'users' };
     case 'declarations':
       return { el: seg[1] ? <DeclarationDetail key={seg[1]} id={seg[1]} tab={seg[2]} /> : <DeclarationsList key={visit} />, perm: 'view_docs' };
     case 'parties':
@@ -107,10 +80,37 @@ function route(path, visit) {
     case 'external': return { el: <ExternalPage />, perm: 'view_rules' };
     case 'files':
       if (!seg[1] || seg[1] === 'penalties') return { el: <ExternalFilesPage />, perm: 'view_docs' };
-      return { el: <Typography>Էջը չի գտնվել</Typography>, perm: null };
+      return { el: <NotFoundPage />, perm: null };
     case 'users': return { el: <UsersPage />, perm: 'users' };
-    default: return { el: <Typography>Էջը չի գտնվել</Typography>, perm: null };
+    default: return { el: <NotFoundPage />, perm: null };
   }
+}
+
+function NavItem({ item, path, open, onToggle, go }) {
+  const active = !!item.children && navChildActive(item, path);
+  const expanded = !!item.children && (active || open);
+  return (
+    <Box>
+      <ListItemButton
+        selected={!item.children && navSelected(item, path)}
+        className={active ? 'nav-active' : undefined}
+        onClick={() => (item.children ? !active && onToggle() : go(item.path))}
+      >
+        <ListItemIcon sx={{ minWidth: 36, color: 'text.primary' }}><item.icon fontSize="small" /></ListItemIcon>
+        <ListItemText primary={item.label} />
+        {item.children && (expanded ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />)}
+      </ListItemButton>
+      {item.children && (
+        <Collapse in={expanded} timeout="auto" unmountOnExit>
+          {item.children.map((c) => (
+            <ListItemButton key={c.path} selected={navChildSelected(item, c, path)} onClick={() => go(c.path)} className="nav-sub" sx={{ pl: 6.5 }}>
+              <ListItemText primary={c.label} />
+            </ListItemButton>
+          ))}
+        </Collapse>
+      )}
+    </Box>
+  );
 }
 
 export default function App() {
@@ -131,43 +131,25 @@ export default function App() {
   const me = state.session && (state.users || []).find((u) => u.id === state.session.userId);
   if (!me || !me.active) return <LoginPage onSignedIn={(viaYesEm) => setYesEmNotice(viaYesEm)} />;
 
+  const go = (p) => { window.location.hash = p; setMobileOpen(false); };
+  // դուրս գալուց հետո նոր մուտքը սկսվում է գլխավոր էջից
+  const logout = () => { update({ session: null }); window.location.hash = '/'; };
+  // միայն օգտատիրոջ իրավունքներով հասանելի կետերը
+  const groups = NAVIGATION
+    .map((g) => ({ ...g, items: g.items.filter((item) => navAllowed(item, (p) => can(state.roles, p))) }))
+    .filter((g) => g.items.length > 0);
+
   const drawer = (
     <Box>
       <Toolbar sx={{ minHeight: { xs: layout.appBarHeight } }} />
-      <List disablePadding sx={leftMenuSx}>
-        {NAV.map((n, i) => n.group ? (
-          <ListSubheader key={i} disableSticky sx={{ bgcolor: 'transparent', lineHeight: '20px', pt: i ? 3 : 2, pb: 1, px: 2 }}>{n.group}</ListSubheader>
-        ) : can(state.roles, n.perm) && (
-          <Box key={n.path}>
-            {(() => {
-              const active = n.children && navChildActive(n, path);
-              const open = !!n.children && (active || !!openNav[n.path]);
-              return (
-                <>
-                  <ListItemButton
-                    selected={!n.children && (n.path === '/' ? path === '/' : path.startsWith(n.path))}
-                    onClick={() => {
-                      if (n.children) { if (!active) setOpenNav((o) => ({ ...o, [n.path]: !o[n.path] })); return; }
-                      window.location.hash = n.path; setMobileOpen(false);
-                    }}
-                    className={active ? 'nav-active' : undefined}
-                  >
-                    <ListItemIcon sx={{ minWidth: 36, color: 'text.primary' }}><n.icon fontSize="small" /></ListItemIcon>
-                    <ListItemText primary={n.label} />
-                    {n.children && (open ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />)}
-                  </ListItemButton>
-                  {n.children && (
-                    <Collapse in={open} timeout="auto" unmountOnExit>
-                      {n.children.map((c) => (
-                        <ListItemButton key={c.path} selected={navChildSelected(n, c, path)} onClick={() => { window.location.hash = c.path; setMobileOpen(false); }} className="nav-sub" sx={{ pl: 6.5 }}>
-                          <ListItemText primary={c.label} />
-                        </ListItemButton>
-                      ))}
-                    </Collapse>
-                  )}
-                </>
-              );
-            })()}
+      <List disablePadding sx={leftMenuSx} component="nav" aria-label="Հիմնական մենյու">
+        {groups.map((g, gi) => (
+          <Box key={g.group || gi} sx={g.group ? undefined : { pt: gi ? 3 : 2, '& > div:first-of-type > .MuiListItemButton-root': { borderTop: `1px solid ${henaket.text[400]}` } }}>
+            {g.group && <ListSubheader disableSticky sx={{ bgcolor: 'transparent', lineHeight: '20px', pt: gi ? 3 : 2, pb: 1, px: 2 }}>{g.group}</ListSubheader>}
+            {g.items.map((item) => (
+              <NavItem key={item.path} item={item} path={path} open={!!openNav[item.path]} go={go}
+                onToggle={() => setOpenNav((o) => ({ ...o, [item.path]: !o[item.path] }))} />
+            ))}
           </Box>
         ))}
       </List>
@@ -195,11 +177,17 @@ export default function App() {
           </Box>
           {outages > 0 && <Chip size="small" color="warning" label={`${outages} աղբյուր անհասանելի`} onClick={() => (window.location.hash = '/external')} />}
           <Box sx={{ textAlign: 'right', display: { xs: 'none', sm: 'block' } }}>
-            <Typography sx={{ fontWeight: 600, lineHeight: 1.4 }}>{me.name}</Typography>
+            <Typography sx={{ fontWeight: 600, lineHeight: 1.4 }}>
+              <Link component="button" color="inherit" underline="hover" title="Կարգավորումներ" onClick={() => go('/settings')} sx={{ font: 'inherit' }}>{me.name}</Link>
+            </Typography>
             <Typography variant="body2" sx={{ lineHeight: 1.4 }}>{roleLabels(me.roles)}</Typography>
           </Box>
-          <Button variant="outlined" onClick={() => update({ session: null })} startIcon={<LogoutIcon fontSize="small" />} sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>Ելք</Button>
-          <Tooltip title="Ելք"><IconButton color="inherit" onClick={() => update({ session: null })} sx={{ display: { sm: 'none' } }}><LogoutIcon /></IconButton></Tooltip>
+          {/* նեղ էկրանին անունը չի երևում. նույն էջը բացվում է պատկերակով */}
+          <Tooltip title="Կարգավորումներ">
+            <IconButton color="inherit" aria-label="Կարգավորումներ" onClick={() => go('/settings')} sx={{ display: { sm: 'none' } }}><AccountCircleOutlinedIcon /></IconButton>
+          </Tooltip>
+          <Button variant="outlined" onClick={logout} startIcon={<LogoutIcon fontSize="small" />} sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>Ելք</Button>
+          <Tooltip title="Ելք"><IconButton color="inherit" aria-label="Ելք" onClick={logout} sx={{ display: { sm: 'none' } }}><LogoutIcon /></IconButton></Tooltip>
           <Tooltip title="Վերականգնել նախնական վիճակը"><IconButton color="inherit" onClick={() => setConfirmReset(true)}><RestartAltIcon /></IconButton></Tooltip>
         </Toolbar>
       </AppBar>

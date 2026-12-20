@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Box, Grid, Paper, Stack, Typography, ToggleButton, ToggleButtonGroup, Tooltip, Button, Alert } from '@mui/material';
+import { Box, Grid, Paper, Stack, Typography, ToggleButton, ToggleButtonGroup, Tooltip, Alert } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { useStore } from '../engine/store.js';
 import { chartColors } from '../theme/tokens.js';
 import { DIRECTIONS } from '../rules/common.js';
-import { PageHeader, Section, SimpleTable, InfoNote, navigate } from '../components/common.jsx';
-import { ruleStats } from './Rules.jsx';
+import { dashboardView } from '../engine/dashboard.js';
+import { PageHeader, Section, SimpleTable, fmtNum, navigate } from '../components/common.jsx';
 
 function StatTile({ label, value, sub, onClick }) {
   return (
@@ -17,11 +17,12 @@ function StatTile({ label, value, sub, onClick }) {
   );
 }
 
-/** Մեկ շարքով հորիզոնական սյունակային գծապատկեր՝ ուղղակի պիտակներով, hover-ով և աղյուսակային տեսքով */
-function BarChart({ title, data, unitLabel = '' }) {
+/** Մեկ շարքով հորիզոնական սյունակային գծապատկեր՝ ուղղակի պիտակներով («արժեք / ընդամենը»), hover-ով և աղյուսակային տեսքով */
+function BarChart({ title, data, unitLabel = 'Քանակ' }) {
   const theme = useTheme();
   const [view, setView] = useState('chart');
   const max = Math.max(1, ...data.map((d) => d.value));
+  const withTotal = data[0]?.total !== undefined;
   return (
     <Section title={title} actions={
       <ToggleButtonGroup size="small" exclusive value={view} onChange={(e, v) => v && setView(v)}>
@@ -29,18 +30,20 @@ function BarChart({ title, data, unitLabel = '' }) {
       </ToggleButtonGroup>
     }>
       {view === 'table' ? (
-        <SimpleTable dense rows={data.map((d, i) => ({ ...d, id: i }))} columns={[{ key: 'label', label: 'Կատեգորիա' }, { key: 'value', label: unitLabel || 'Քանակ', align: 'right' }, ...(data[0]?.total !== undefined ? [{ key: 'total', label: 'Ընդամենը', align: 'right' }] : [])]} />
+        <SimpleTable dense rows={data.map((d, i) => ({ ...d, id: i }))} columns={[{ key: 'label', label: 'Կատեգորիա' }, { key: 'value', label: unitLabel, align: 'right', render: (d) => fmtNum(d.value) }, ...(withTotal ? [{ key: 'total', label: 'Ընդամենը', align: 'right', render: (d) => fmtNum(d.total) }] : [])]} />
+      ) : data.length === 0 ? (
+        <Typography variant="body2" color="text.secondary">Տվյալներ չկան</Typography>
       ) : (
         <Stack spacing={1.25} role="img" aria-label={title}>
           {data.map((d) => (
-            <Tooltip key={d.label} title={`${d.label}: ${d.value}${d.total !== undefined ? ` / ${d.total}` : ''}`} placement="top" followCursor>
-              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '110px 1fr 44px', sm: '200px 1fr 56px' }, alignItems: 'center', gap: 1, py: 0.25, cursor: d.onClick ? 'pointer' : 'default' }} onClick={d.onClick}>
+            <Tooltip key={d.label} title={`${d.label}: ${fmtNum(d.value)}${d.total !== undefined ? ` / ${fmtNum(d.total)}` : ''}`} placement="top" followCursor>
+              <Box sx={{ display: 'grid', gridTemplateColumns: withTotal ? { xs: '110px 1fr 96px', sm: '200px 1fr 120px' } : { xs: '110px 1fr 44px', sm: '200px 1fr 56px' }, alignItems: 'center', gap: 1, py: 0.25, cursor: d.onClick ? 'pointer' : 'default' }} onClick={d.onClick}>
                 <Typography variant="body2" noWrap color="text.secondary">{d.label}</Typography>
                 <Box sx={{ position: 'relative', height: 18 }}>
                   <Box sx={{ position: 'absolute', inset: 0, borderBottom: `1px solid ${theme.palette.divider}` }} />
                   <Box sx={{ position: 'absolute', left: 0, top: 3, bottom: 3, width: `${(d.value / max) * 100}%`, minWidth: d.value ? 3 : 0, bgcolor: chartColors.series[0], borderRadius: '0 4px 4px 0' }} />
                 </Box>
-                <Typography variant="body2" sx={{ fontVariantNumeric: 'tabular-nums', textAlign: 'right' }}>{d.value}</Typography>
+                <Typography variant="body2" sx={{ fontVariantNumeric: 'tabular-nums', textAlign: 'right' }}>{fmtNum(d.value)}{d.total !== undefined && ` / ${fmtNum(d.total)}`}</Typography>
               </Box>
             </Tooltip>
           ))}
@@ -52,58 +55,50 @@ function BarChart({ title, data, unitLabel = '' }) {
 
 export default function Dashboard() {
   const { results, state } = useStore();
-  const stats = useMemo(() => ruleStats(results), [results]);
-  const decl = results.declarations;
-  const declFlagged = decl.filter((u) => u.score > 0);
-  const gifts = results.gifts;
-  const persons = results.parties.persons;
-  const parties = results.parties.parties;
-  const integ = results.integrity;
-  const notEval = Object.values(stats).reduce((s, x) => s + (x.not_evaluated || 0), 0);
-
-  const byDirection = [
-    { label: DIRECTIONS.declarations, value: decl.filter((u) => u.risky).length, total: decl.length, onClick: () => navigate('/declarations') },
-    { label: DIRECTIONS.parties, value: parties.filter((p) => p.risky).length, total: parties.length, onClick: () => navigate('/parties') },
-    { label: DIRECTIONS.gifts, value: gifts.filter((g) => g.risky).length, total: gifts.length, onClick: () => navigate('/gifts') },
-    { label: DIRECTIONS.integrity, value: integ.filter((q) => q.risky).length, total: integ.length, onClick: () => navigate('/integrity') },
+  const data = useMemo(() => dashboardView(results, state), [results, state]);
+  const ratio = ({ risky, total }) => `${fmtNum(risky)} / ${fmtNum(total)}`;
+  const go = (d) => () => navigate(`/${d}`);
+  const d = data.directions;
+  const s = data.scores;
+  const half = s && fmtNum(s.threshold / 2);
+  const threshold = s && fmtNum(s.threshold);
+  const buckets = s && [
+    { label: '0 միավոր', value: s.zero },
+    { label: `> 0 և < ${half}`, value: s.belowHalf },
+    { label: `≥ ${half} և < ${threshold}`, value: s.belowThreshold },
+    { label: `≥ ${threshold} (ռիսկային)`, value: s.atThreshold },
   ];
-  // Բաշխում ըստ համախառն միավորի միջակայքերի (ռիսկային է համարվում շեմին հասնող միավորը, DEC-04)
-  const thr = decl.find((u) => u.threshold != null)?.threshold ?? 60;
-  const buckets = [
-    { label: '0 միավոր', test: (s) => s === 0 },
-    { label: `1–${Math.floor(thr / 2) - 1}`, test: (s) => s > 0 && s < thr / 2 },
-    { label: `${Math.floor(thr / 2)}–${thr - 1}`, test: (s) => s >= thr / 2 && s < thr },
-    { label: `≥ ${thr} (ռիսկային)`, test: (s) => s >= thr },
-  ].map((b) => ({ label: b.label, value: decl.filter((u) => b.test(u.score)).length }));
-  const years = [...new Set([...decl.map((u) => u.year), ...gifts.map((g) => g.year), ...parties.map((p) => p.year), ...integ.map((q) => q.year)])].sort();
-  const byYear = years.map((y) => ({
-    label: String(y),
-    value: decl.filter((u) => u.year === y && u.risky).length + gifts.filter((g) => g.year === y && g.risky).length + parties.filter((p) => p.year === y && p.risky).length + integ.filter((q) => q.year === y && q.risky).length,
-  }));
-  const topRules = Object.entries(stats).filter(([, s]) => s.fired).sort((a, b) => b[1].fired - a[1].fired).slice(0, 10)
-    .map(([id, s]) => ({ label: `${id} ${results.rules.find((r) => r.id === id)?.title || ''}`, value: s.fired }));
-
   return (
     <>
       <PageHeader title="Վահանակ" subtitle="Ռիսկային փաստաթղթերի քանակ, բաշխում ըստ մակարդակների և ժամանակահատվածների" />
-      {notEval > 0 && (
-        <Alert severity="warning" sx={{ mb: 2 }} action={<Button color="inherit" size="small" onClick={() => navigate('/variables')}>Փոփոխականներ</Button>}>
-          Որոշ կանոններ չեն գնահատվել ({notEval} արդյունք). փոփոխականի արժեքը սահմանված չէ, արտաքին աղբյուրն անհասանելի է կամ անհրաժեշտ տվյալները չկան։ Պատճառը նշված է կանոնի արդյունքում։
+      {data.notEvaluated > 0 && (
+        <Alert severity="warning" sx={{ mb: 2 }}>
+          Որոշ կանոններ չեն գնահատվել ({fmtNum(data.notEvaluated)} արդյունք), քանի որ արտաքին աղբյուրն անհասանելի է կամ ոչ լիարժեք տվյալ է տրամադրել։ Պատճառը նշված է կանոնի արդյունքում։
         </Alert>
       )}
       <Grid container spacing={2} sx={{ mb: 2 }}>
-        <Grid size={{ xs: 6, md: 3 }}><StatTile label="Հայտարարագրեր՝ ռիսկային" value={`${decl.filter((u) => u.risky).length} / ${decl.length}`} sub={`Առնվազն մեկ նշումով՝ ${declFlagged.length}. շեմ՝ ${thr}`} onClick={() => navigate('/declarations')} /></Grid>
-        <Grid size={{ xs: 6, md: 3 }}><StatTile label="Կուսակցություններ՝ ռիսկային" value={`${parties.filter((p) => p.risky).length} / ${parties.length}`} sub={`Ռիսկային ֆիզ. անձինք՝ ${persons.filter((p) => p.risky).length} / ${persons.length}`} onClick={() => navigate('/parties')} /></Grid>
-        <Grid size={{ xs: 6, md: 3 }}><StatTile label="Նվերների ձևաթղթեր՝ ռիսկային" value={`${gifts.filter((g) => g.risky).length} / ${gifts.length}`} onClick={() => navigate('/gifts')} /></Grid>
-        <Grid size={{ xs: 6, md: 3 }}><StatTile label="Հարցաթերթիկներ՝ ռիսկային" value={`${integ.filter((q) => q.risky).length} / ${integ.length}`} onClick={() => navigate('/integrity')} /></Grid>
+        <Grid size={{ xs: 6, md: 3 }}><StatTile label="Հայտարարագրեր՝ ռիսկային" value={ratio(d.declarations)} sub={`Առնվազն մեկ նշումով՝ ${fmtNum(data.flagged)}${s ? `. շեմ՝ ${threshold}` : ''}`} onClick={go('declarations')} /></Grid>
+        <Grid size={{ xs: 6, md: 3 }}><StatTile label="Կուսակցություններ՝ ռիսկային" value={ratio(d.parties)} sub={`Ռիսկային ֆիզ. անձինք՝ ${ratio(data.payers)}`} onClick={go('parties')} /></Grid>
+        <Grid size={{ xs: 6, md: 3 }}><StatTile label="Նվերների ձևաթղթեր՝ ռիսկային" value={ratio(d.gifts)} onClick={go('gifts')} /></Grid>
+        <Grid size={{ xs: 6, md: 3 }}><StatTile label="Հարցաթերթիկներ՝ ռիսկային" value={ratio(d.integrity)} onClick={go('integrity')} /></Grid>
       </Grid>
       <Grid container spacing={2}>
-        <Grid size={{ xs: 12, md: 6 }}><BarChart title="Ռիսկային փաստաթղթեր՝ ըստ ուղղության" data={byDirection} /></Grid>
-        <Grid size={{ xs: 12, md: 6 }}><BarChart title="Հայտարարագրեր՝ ըստ համախառն միավորի" data={buckets} /></Grid>
-        <Grid size={{ xs: 12, md: 6 }}><BarChart title="Ռիսկային փաստաթղթեր՝ ըստ տարվա" data={byYear} /></Grid>
-        <Grid size={{ xs: 12, md: 6 }}><BarChart title="Ամենահաճախ աշխատած կանոններ" data={topRules} unitLabel="Աշխատել է" /></Grid>
+        <Grid size={{ xs: 12, md: 6 }}><BarChart title="Ռիսկային փաստաթղթեր՝ ըստ ուղղության" data={Object.entries(d).map(([k, x]) => ({ label: DIRECTIONS[k], value: x.risky, total: x.total, onClick: go(k) }))} /></Grid>
+        <Grid size={{ xs: 12, md: 6 }}>
+          {s ? <BarChart title="Հայտարարագրեր՝ ըստ համախառն միավորի" data={buckets} /> : (
+            <Section title="Հայտարարագրեր՝ ըստ համախառն միավորի">
+              <Typography variant="body2" color="text.secondary">Հայտարարագրի վերլուծության շեմը սահմանված չէ։</Typography>
+            </Section>
+          )}
+        </Grid>
+        <Grid size={{ xs: 12, md: 6 }}><BarChart title="Ռիսկային փաստաթղթեր՝ ըստ տարվա" data={data.years.map((y) => ({ label: String(y.year), value: y.risky, total: y.total }))} /></Grid>
+        <Grid size={{ xs: 12, md: 6 }}><BarChart title="Ամենահաճախ աշխատած կանոններ" data={data.topRules.map((r) => ({ label: `${r.id} ${r.title}`, value: r.fired }))} unitLabel="Փաստաթղթեր" /></Grid>
       </Grid>
-      <Typography variant="caption" color="text.secondary">Հայտարարագրերի բաշխումը ցույց է տրված համախառն միավորի միջակայքերով. ռիսկային է համարվում շեմին (60) հասնող կամ այն գերազանցող միավորը։</Typography>
+      {s && (
+        <Typography variant="caption" color="text.secondary">
+          Հայտարարագրերի բաշխումը ցույց է տրված համախառն միավորի միջակայքերով. ռիսկային է համարվում շեմին ({threshold}) հասնող կամ այն գերազանցող միավորը։
+        </Typography>
+      )}
     </>
   );
 }

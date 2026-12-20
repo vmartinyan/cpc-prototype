@@ -5,12 +5,12 @@
  *   • EvaluationNote՝ փաստաթղթի էջում գնահատման ամսաթիվը և վերագնահատման կոճակը
  */
 import { useState } from 'react';
-import { Alert, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Stack, Typography } from '@mui/material';
+import { Alert, AlertTitle, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Stack, Typography } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { useStore, can } from '../engine/store.js';
 import { fmtDateTime } from '../format.js';
 
-export const canReevaluate = (roles) => can(roles, 'correct') || can(roles, 'edit_rules');
+export const canReevaluate = (roles) => can(roles, 'reevaluate');
 
 /**
  * @param keys  պահված գնահատումների բանալիներ (reevaluate-ի համար)
@@ -48,7 +48,8 @@ export function ChangeNotice() {
   const { state, update } = useStore();
   if (!state.changeNotice) return null;
   return (
-    <Alert severity="warning" sx={{ mb: 2 }} onClose={() => update({ changeNotice: null })}>
+    <Alert severity="warning" sx={{ mb: 2 }} action={canReevaluate(state.roles) && <Button color="inherit" size="small" onClick={() => update({ changeNotice: null })}>Նշել որպես կատարված</Button>}>
+      <AlertTitle>Կանոնները կամ փոփոխականները փոխվել են</AlertTitle>
       Կանոնները, փոփոխականները, տույժերը կամ արտաքին տվյալները փոխվել են ({fmtDateTime(state.changeNotice.at)})։ Փոփոխությունը կարող է ազդել արդեն գնահատված փաստաթղթերի վրա. պահված արդյունքները չեն փոխվել։ Արդյունքները թարմացնելու համար կատարեք վերագնահատում (ցանկի կամ առանձին փաստաթղթի համար)։
     </Alert>
   );

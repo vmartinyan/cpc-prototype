@@ -11,7 +11,7 @@ import { finalizeRecord, demoPenalties } from '../data/penalties.js';
 import { demoCorrections } from '../data/demoCorrections.js';
 import { autoEvaluations, snapshotOf, withStored, giftAutoEvaluations, giftSnapshotOf, giftWithStored, unitAutoEvaluations, unitSnapshotOf, unitWithStored } from './evaluations.js';
 import { PARTY_POLICY } from '../rules/parties.js';
-import { DEFAULT_USERS } from './auth.js';
+import { DEFAULT_USERS, isoDate } from './auth.js';
 import { RULE_SEEDS, SEED_BATCHES } from '../rules/catalog.js';
 import { migrateFieldRefs } from './metrics.js';
 import { withVersions, rulesVersion } from './ruleVersions.js';
@@ -21,7 +21,7 @@ const DEMO_CORRECTIONS = demoCorrections();
 
 export const INITIAL_STATE = {
   roles: [], // մուտք գործած օգտատիրոջ դերերը (NFR-02, NFR-07). իրավունքները՝ բոլոր դերերի իրավունքների միավորումը
-  users: DEFAULT_USERS, // մոդուլի օգտատերեր. { id, username, ssn, name, patronymic, birthDate, unit, roles[], active, addedAt, addedBy, lastLogin }
+  users: DEFAULT_USERS, // մոդուլի օգտատերեր. { id, username, ssn, firstName, lastName, name, patronymic, birthDate (ISO), email, unit, roles[], password?, active, addedAt, addedBy, lastLogin }
   session: null, // { userId, ssn, method, at }. null՝ մուտք գործած չէ
   authLog: [], // մուտքի փորձեր. { at, username, ssn, method, ok, reason }. method՝ password, yesem կամ identification_type (NFR-09)
   variables: {}, // key → history[] (վերագրում է VARIABLE_DEFS-ի լռելյայն արժեքները)
@@ -179,6 +179,10 @@ export function migrateState(saved) {
   if (!saved.penaltiesSeeded && !saved.penalties) st.penalties = INITIAL_STATE.penalties;
   // տույժերի գրառումներ առանց id-ի (նախորդ տարբերակ)
   if (st.penalties?.records) st.penalties = { ...st.penalties, records: st.penalties.records.map((r) => finalizeRecord(r)) };
+  // համակարգային փոփոխականի միավորը՝ «ՀՀ դրամ» (նախորդ տարբերակում՝ AMD)
+  const unitHy = (d) => (d?.unit === 'AMD' ? { ...d, unit: 'ՀՀ դրամ' } : d);
+  st.customVariableDefs = (st.customVariableDefs || []).map(unitHy);
+  st.variableDefOverrides = Object.fromEntries(Object.entries(st.variableDefOverrides || {}).map(([k, d]) => [k, unitHy(d)]));
   // ցուցադրական ՀԾՀ-ները փոխվել են (0000xxxxxx). նախորդ ՀԾՀ-ներով պահված օգտատերերը և ցուցադրական տույժերը թարմացվում են
   const oldSsn = (x) => x && !String(x).startsWith('0000');
   if ((st.users || []).some((u) => oldSsn(u.ssn))) Object.assign(st, { users: INITIAL_STATE.users, session: null, authLog: [] });
@@ -189,6 +193,11 @@ export function migrateState(saved) {
   // պահուստային մուտքի օգտանուն (NFR-05). նախորդ տարբերակում ավելացված օգտատերերինը՝ ՀԾՀ-ն
   const defaultNames = Object.fromEntries(DEFAULT_USERS.map((u) => [u.id, u.username]));
   st.users = st.users.map((u) => (u.username ? u : { ...u, username: defaultNames[u.id] || u.ssn }));
+  // անունը և ազգանունը առանձին դաշտերով են, ավելացել է էլ. փոստը, ծննդյան ամսաթիվը՝ ISO
+  st.users = st.users.map((u) => {
+    const [firstName = '', ...last] = (u.name || '').split(' ');
+    return { ...u, firstName: u.firstName ?? firstName, lastName: u.lastName ?? last.join(' '), patronymic: u.patronymic || '', email: u.email || '', birthDate: isoDate(u.birthDate) };
+  });
   // մուտքի մատյան. նախորդ ուղեցույցի եղանակները (acm) → identification_type, անձի անունը և փաստաթղթի համարը չեն պահվում
   const oldMethods = { eid: 'ID_CARD_CHIP', mid: 'MOBILE_ID' };
   st.authLog = (st.authLog || []).map((x) => (x.method ? x : { at: x.at, username: null, ssn: x.ssn || null, method: oldMethods[x.acm] || x.acm || 'yesem', ok: x.ok, reason: x.reason }));
@@ -300,13 +309,30 @@ export const ROLES = {
   admin: 'Ադմինիստրատոր',
 };
 const PERMS = {
-  analyst: ['view_docs', 'conclude', 'manual_flag', 'correct', 'view_rules', 'export'],
-  rules_officer: ['view_docs', 'view_rules', 'edit_rules', 'edit_variables', 'external'],
+  analyst: ['view_docs', 'conclude', 'manual_flag', 'correct', 'view_rules', 'export', 'dashboard', 'reevaluate'],
+  rules_officer: ['view_docs', 'view_rules', 'edit_rules', 'edit_variables', 'external', 'dashboard', 'reevaluate'],
   manager: ['view_docs', 'dashboard', 'view_rules', 'export'],
   admin: ['users', 'external', 'view_rules'],
 };
+/** Իրավունքների անվանումները՝ ցուցադրման հերթականությամբ */
+export const PERMISSIONS = {
+  view_docs: 'Փաստաթղթերի և գնահատումների դիտում',
+  conclude: 'Եզրակացություններ',
+  manual_flag: 'Ձեռքով նշումներ',
+  correct: 'Ճշգրտումներ',
+  view_rules: 'Կանոնների և փոփոխականների դիտում',
+  export: 'Արտահանում',
+  edit_rules: 'Կանոնների կառավարում',
+  edit_variables: 'Փոփոխականների կառավարում',
+  external: 'Արտաքին համակարգեր',
+  dashboard: 'Վահանակ',
+  reevaluate: 'Վերագնահատում',
+  users: 'Օգտատերերի կառավարում',
+};
 /** Իրավունքի ստուգում. roles՝ օգտատիրոջ դերերը (մեկ կամ մի քանի). իրավունքը կա, եթե այն ունի դերերից որևէ մեկը (NFR-02, NFR-07) */
-export const can = (roles, perm) => [].concat(roles || []).some((role) => (PERMS[role] || []).includes(perm) || (perm === 'dashboard' && role !== 'admin'));
+export const can = (roles, perm) => [].concat(roles || []).some((role) => (PERMS[role] || []).includes(perm));
+/** Դերերը՝ ցուցադրման հերթականությամբ */
+export const roleOrder = (roles) => Object.keys(ROLES).filter((k) => roles.includes(k));
 /** Դերերի անվանումները՝ ստորակետով */
 export const roleLabels = (roles) => [].concat(roles || []).map((r) => ROLES[r] || r).join(', ');
 /**

@@ -1,5 +1,5 @@
 import { createTheme } from '@mui/material/styles';
-import { colors, typography, shape, spacingUnit, componentOverrides, statusColors } from './tokens.js';
+import { colors, typography, shape, spacingUnit, componentOverrides } from './tokens.js';
 
 const { monoFamily, ...muiTypography } = typography;
 
@@ -15,7 +15,6 @@ export const theme = createTheme({
     background: colors.background,
     text: colors.text,
     divider: colors.divider,
-    status: statusColors,
   },
   typography: muiTypography,
   shape,

@@ -2,21 +2,9 @@ import { useState } from 'react';
 import { Box, Button, TextField, MenuItem, Stack, Typography, Chip, Alert } from '@mui/material';
 import { useStore, can, newId, ROLES, actorName } from '../engine/store.js';
 import { manualMaxWeight } from '../engine/evaluator.js';
-import { resultChanged, resultSummary } from '../engine/conclusions.js';
-import { Section, navigate } from './common.jsx';
+import { CONCLUSION_STATUS, normStatus, resultChanged, resultSummary } from '../engine/conclusions.js';
+import { Section } from './common.jsx';
 import { fmtDateTime } from '../format.js';
-
-/**
- * Մասնագետի աշխատանքի կարգավիճակ (տեղեկատվական. միավորի և ռիսկայնության վրա չի ազդում)։
- * Դատարկ՝ մասնագետը դեռ ոչինչ չի արել։ Նախորդ տարբերակի արժեքները (եզրակացության տեսակներ) համարվում են «Ավարտված»։
- */
-const CONCLUSION_STATUS = {
-  '': '—',
-  in_review: 'Ուսումնասիրվում է',
-  done: 'Ավարտված',
-};
-const LEGACY_DONE = ['no_violation', 'violation', 'referred'];
-const normStatus = (st) => (LEGACY_DONE.includes(st) ? 'done' : CONCLUSION_STATUS[st] !== undefined ? st : '');
 
 /**
  * Մասնագետի եզրակացություն (բաժին 2. «գրանցում է իր եզրակացությունը»). unit՝ փաստաթուղթը պահված գնահատմամբ. գրառման հետ
@@ -57,7 +45,6 @@ export function ConclusionBox({ direction, unitId, unit }) {
     </Section>
   );
 }
-export const conclusionLabel = (state, direction, unitId) => { const st = normStatus(state.conclusions[`${direction}:${unitId}`]?.status); return st ? CONCLUSION_STATUS[st] : ''; };
 
 /**
  * Ձեռքով ռիսկային նշում (COM-20; հայտարարագրերում՝ DEC-R7)։ Հայտարարագրի դեպքում՝ մեկ գործող նշում, քաշով (մինչև DEC-R7-ի
@@ -111,22 +98,5 @@ export function ManualFlagBox({ direction, unitId, subject }) {
       )}
       {!allowed && <Typography variant="caption" color="text.secondary">Ձեռքով նշում դնում է վերլուծաբանը</Typography>}
     </Section>
-  );
-}
-
-/**
- * Նշում այն կանոնների մասին, որոնց պայմանում օգտագործված համակարգային փոփոխականը արժեք չունի. այն դատարկ արժեք է
- * (թվաբանության մեջ 0, համեմատությունը՝ կեղծ), և կանոնը գնահատվում է այդպես
- */
-export function UndefinedVarsBanner({ units, getResults }) {
-  const counts = {};
-  const emptyVar = (r) => (r.values || []).some((x) => x.label?.startsWith('var.') && (x.value === null || x.value === undefined));
-  for (const u of units) for (const r of getResults(u)) if (emptyVar(r)) counts[r.ruleId] = (counts[r.ruleId] || 0) + 1;
-  const ids = Object.keys(counts);
-  if (!ids.length) return null;
-  return (
-    <Alert severity="warning" sx={{ mb: 2 }} action={<Button color="inherit" size="small" onClick={() => navigate('/variables')}>Փոփոխականներ</Button>}>
-      {ids.join(', ')} կանոն(ներ)ում օգտագործված համակարգային փոփոխականը արժեք չունի. այն դատարկ արժեք է (թվաբանության մեջ 0, մեծ/փոքր համեմատությունը՝ կեղծ)։ Արժեքը մուտքագրում է կանոնների պատասխանատուն։
-    </Alert>
   );
 }

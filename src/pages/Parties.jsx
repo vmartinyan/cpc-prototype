@@ -4,8 +4,10 @@ import { useStore, partyKey } from '../engine/store.js';
 import { ReevaluateButton, ChangeNotice, EvaluationNote } from '../components/Reevaluation.jsx';
 import { detailRows } from '../data/epd/repository.js';
 import { lk } from '../data/epd/classifiers.js';
-import { PageHeader, Section, RuleResults, RiskChip, RiskCell, ListPagination, SimpleTable, KV, fmtAmd, fmtDate, fmtNum, navigate, InfoNote, EMPTY_FILTERS, FilterBar } from '../components/common.jsx';
-import { ConclusionBox, ManualFlagBox, conclusionLabel } from '../components/casework.jsx';
+import { PageHeader, Section, RuleResults, RiskChip, RiskCell, ListFooter, FiredChips, SimpleTable, KV, fmtAmd, fmtDate, fmtNum, navigate, InfoNote, EMPTY_FILTERS, FilterBar } from '../components/common.jsx';
+import { ConclusionBox, ManualFlagBox } from '../components/casework.jsx';
+import ListWarnings from '../components/ListWarnings.jsx';
+import { conclusionFilters, conclusionLabel } from '../engine/conclusions.js';
 import { applyFilters, firedIds } from './filters.js';
 import { useListFilters, latestYear, paginate } from './listFilters.js';
 
@@ -13,86 +15,91 @@ const personPath = (p) => `/parties/person/${encodeURIComponent(p.id)}`;
 /** Կուսակցության հաշվետվության և նրա վճարողների պահված գնահատումների բանալիները */
 const partyKeys = (list) => [...new Set(list.flatMap((x) => [partyKey('r', x.reportUnit.id), ...x.persons.map((y) => partyKey('p', y.id))]))];
 
+/** Կուսակցության եզրակացության հետ պահվում է հաշվետվության արդյունքը */
+const reportEvaluation = (p) => ({ results: p.reportUnit.results, manual: p.reportUnit.manual });
+
 export function PartiesList() {
   const { results, state } = useStore();
   const { parties, persons } = results.parties;
-  // view՝ ցանկի տեսքը, reportYear՝ կուսակցությունների տեսքի տարին, risk՝ ցուցադրված տեսքինը (տեսքը փոխելիս մաքրվում է),
-  // մնացածը՝ ֆիզիկական անձանց տեսքի ֆիլտրերը
+  // view՝ ցանկի տեսքը, reportYear՝ կուսակցությունների տեսքի տարին, year՝ ֆիզիկական անձանց տեսքինը. մնացած ֆիլտրերը
+  // ցուցադրված տեսքինն են և տեսքը փոխելիս մաքրվում են
   const [filters, setFilters, setPage] = useListFilters('/parties', () => ({ ...EMPTY_FILTERS, year: latestYear(persons), view: 'parties', reportYear: latestYear(parties) }));
-  const { view, reportYear: year, risk } = filters;
+  const { view } = filters;
   const [notice, setNotice] = useState(null);
-  const years = [...new Set(parties.map((p) => p.year))].sort();
+  const years = (list) => [...new Set(list.map((p) => p.year))].sort((a, b) => b - a);
   const rules = results.rules.filter((r) => r.direction === 'parties');
-  const list = parties.filter((p) => (!year || String(p.year) === String(year)) && (!risk || p.risky === (risk === 'risky'))).sort((a, b) => b.year - a.year || a.name.localeCompare(b.name, 'hy'));
+  const list = applyFilters(parties, { ...filters, year: filters.reportYear, rule: [] }, {
+    text: (p) => `${p.name} ${p.code}`,
+    year: (p) => p.year,
+    risky: (p) => p.risky,
+    flagged: (p) => p.risky,
+    ...conclusionFilters(state, 'parties', reportEvaluation),
+  }).sort((a, b) => b.year - a.year || a.name.localeCompare(b.name, 'hy'));
   const personRows = applyFilters(persons, filters, {
     text: (p) => `${p.names.join(' ')} ${p.identifier || ''}`,
     year: (p) => p.year,
     risky: (p) => p.risky,
     flagged: (p) => p.risky,
     hasRule: (p, id) => firedIds(p.results).includes(id),
+    ...conclusionFilters(state, 'parties'),
   }).sort((a, b) => b.risky - a.risky || b.firedCount - a.firedCount || b.total - a.total);
   const paged = paginate(view === 'parties' ? list : personRows, filters.page);
   return (
     <>
-      <PageHeader title="Կուսակցությունների հաշվետվություններ" subtitle="Բաժին 5-ը նախնական է։ Վերլուծվում են ֆիզիկական անձինք (կանոններ 1, 6) և հաշվետվությունը. ռիսկային է կուսակցությունը, որի ցանկում կա ռիսկային ֆիզիկական անձ կամ որի հաշվետվության վրա աշխատել է կանոն" />
-      <InfoNote>Հաշվետվության մակարդակում իրականացված են կանոններ 5, 7 և 8-ը։ Հաշվետվության մակարդակի կանոն կարելի է ավելացնել կառուցիչով։ Ֆիզիկական անձանց բոլոր կանոնները (1, 2, 3, 4, 6) իրականացված են, կանոն 3-ը՝ մասնակի (առանց գույքի)։ </InfoNote>
-      <Stack direction="row" spacing={1.5} sx={{ mb: 2 }}>
-        <TextField size="small" select label="Տեսք" value={view} onChange={(e) => setFilters({ ...filters, view: e.target.value, risk: '' })} sx={{ minWidth: 220 }}>
-          <MenuItem value="parties">Կուսակցություններ</MenuItem>
-          <MenuItem value="persons">Ֆիզիկական անձինք</MenuItem>
-        </TextField>
-        {view === 'parties' && (
-          <>
-          <TextField size="small" select label="Տարի" value={year} onChange={(e) => setFilters({ ...filters, reportYear: e.target.value })} sx={{ minWidth: 120 }} slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}>
-            <MenuItem value="">Բոլորը</MenuItem>{years.map((y) => <MenuItem key={y} value={y}>{y}</MenuItem>)}
-          </TextField>
-          <TextField size="small" select label="Ռիսկ" value={risk} onChange={(e) => setFilters({ ...filters, risk: e.target.value })} sx={{ minWidth: 160 }} slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}>
-            <MenuItem value="">Բոլորը</MenuItem>
-            <MenuItem value="risky">Ռիսկային</MenuItem>
-            <MenuItem value="clean">Ռիսկային չէ</MenuItem>
-          </TextField>
-          </>
-        )}
-        <Stack direction="row" sx={{ ml: 'auto !important' }}>
-          {view === 'parties'
-            ? <ReevaluateButton direction="parties" keys={partyKeys(list)} count={list.length} noun="կուսակցության հաշվետվություն (վճարողներով)" onDone={setNotice} />
-            : <ReevaluateButton direction="parties" keys={personRows.map((x) => partyKey('p', x.id))} noun="վճարող" onDone={setNotice} />}
-        </Stack>
-      </Stack>
-      {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
+      <PageHeader title="Կուսակցությունների հաշվետվություններ" subtitle="Վերլուծվում են կուսակցությունների տարեկան հաշվետվությունները և ֆիզիկական անձ վճարողները (անձի մեկ տարվա վճարումները բոլոր կուսակցություններին)։ Կուսակցությունը ռիսկային է, եթե նրա հաշվետվության վրա աշխատել է կանոն, կա ձեռքով նշում կամ նրա վճարողներից առնվազն մեկը ռիսկային է։" />
       <ChangeNotice />
+      <ListWarnings direction="parties" />
+      <FilterBar filters={filters} setFilters={setFilters}
+        lead={(
+          <TextField size="small" select label="Տեսք" value={view} onChange={(e) => setFilters({ ...filters, view: e.target.value, q: '', risk: '', rule: [] })} sx={{ minWidth: 220 }}>
+            <MenuItem value="parties">Կուսակցություններ</MenuItem>
+            <MenuItem value="persons">Ֆիզիկական անձինք</MenuItem>
+          </TextField>
+        )}
+        searchLabel={view === 'persons' ? 'Որոնում (անուն, փաստաթղթի համար)' : 'Որոնում (կուսակցություն, հաշվետվության ծածկագիր)'} searchWidth={280}
+        yearKey={view === 'persons' ? 'year' : 'reportYear'} years={years(view === 'persons' ? persons : parties)}
+        rules={view === 'persons' ? rules.filter((r) => (r.level || 'person') === 'person') : undefined}
+        extra={view === 'parties'
+          ? <ReevaluateButton direction="parties" keys={partyKeys(list)} count={list.length} noun="կուսակցության հաշվետվություն (վճարողներով)" onDone={setNotice} />
+          : <ReevaluateButton direction="parties" keys={personRows.map((x) => partyKey('p', x.id))} noun="վճարող" onDone={setNotice} />}
+      />
+      {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
       {view === 'parties' ? (
         <Section>
           <SimpleTable onRowClick={(p) => navigate(`/parties/${p.id}`)} rows={paged.items} columns={[
-            { key: 'name', label: 'Կուսակցություն', render: (p) => <Typography sx={{ fontWeight: 600 }}>{p.name}</Typography> },
+            { key: 'name', label: 'Կուսակցություն', render: (p) => <><Typography variant="body2" sx={{ fontWeight: 600 }}>{p.name}</Typography><Typography variant="caption" color="text.secondary">{p.code}</Typography></> },
             { key: 'year', label: 'Տարի', render: (x) => <>{x.year}</> },
             { key: 'rep', label: 'Հաշվետվություն', render: (p) => `${lk('c_reporttype', p.reportUnit.report.reporttype)}, ${lk('c_wfstate', p.reportUnit.report.wfstateid)}` },
             { key: 'pp', label: 'Ռիսկային ֆիզ. անձինք', align: 'center', render: (p) => `${p.riskyPersons.length} / ${p.persons.length}` },
-            { key: 'rf', label: 'Հաշվետվության կանոններ', align: 'center', render: (p) => p.reportUnit.firedCount + p.reportUnit.manual.length || '—' },
+            { key: 'rf', label: 'Հաշվետվության կանոններ', render: (p) => (p.reportUnit.firedCount || p.reportUnit.manual.length ? <FiredChips rules={firedIds(p.reportUnit.results)} manual={p.reportUnit.manual.length > 0} /> : '—') },
             { key: 'risk', label: 'Ռիսկային', render: (p) => <RiskCell risky={p.risky} evaluation={p.reportUnit.evaluation} /> },
             { key: 'c', label: 'Եզրակացություն', render: (p) => <Typography variant="caption">{conclusionLabel(state, 'parties', p.id)}</Typography> },
           ]} />
-          <ListPagination paged={paged} onChange={setPage} />
+          <ListFooter total={paged.total} page={paged.page} onPage={setPage} />
         </Section>
       ) : (
-        <>
-          <FilterBar filters={filters} setFilters={setFilters} years={[...new Set(persons.map((p) => p.year))].sort()} rules={rules.filter((r) => (r.level || 'person') === 'person')} />
-          <Section><PersonsTable rows={paged.items} /><ListPagination paged={paged} onChange={setPage} /></Section>
-        </>
+        <Section><PersonsTable rows={paged.items} /><ListFooter total={paged.total} page={paged.page} onPage={setPage} /></Section>
       )}
     </>
   );
 }
 
 function PersonsTable({ rows, party }) {
+  const { state } = useStore();
   return (
     <SimpleTable onRowClick={(p) => navigate(personPath(p))} rows={rows} columns={[
-      { key: 'n', label: 'Անձ', render: (p) => <><Typography variant="body2" sx={{ fontWeight: 600 }}>{p.names.join(' / ')}</Typography><Typography variant="caption" color="text.secondary">{p.identifier ? `identitydocumentnumber՝ ${p.identifier}` : 'Նույնականացնող տվյալ չկա (միավորված է անունով)'}</Typography></> },
+      { key: 'n', label: 'Անձ', render: (p) => <><Typography variant="body2" sx={{ fontWeight: 600 }}>{p.names.join(' / ')}</Typography><Typography variant="caption" color="text.secondary">{p.identifier ? `Փաստաթղթի համար՝ ${p.identifier}` : 'Նույնականացնող տվյալ չկա (միավորված է անունով)'}</Typography></> },
       { key: 'y', label: 'Տարի', render: (p) => <>{p.year}</> },
       ...(party ? [{ key: 'tp', label: 'Այս կուսակցությանը', align: 'right', render: (p) => fmtAmd(p.payments.filter((x) => x.reportId === party.id).reduce((s, x) => s + x.amount, 0)) }] : []),
       { key: 't', label: 'Ընդհանուր (բոլոր կուսակցություններ)', align: 'right', render: (p) => fmtAmd(p.total) },
-      { key: 'f', label: 'Աշխատած կանոններ', render: (p) => <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 0.5 }}>{firedIds(p.results).map((id) => <Chip key={id} size="small" color="error" variant="outlined" label={id} />)}{Object.values(p.results).filter((r) => r.status === 'not_evaluated').map((r) => <Chip key={r.ruleId} size="small" color="warning" variant="outlined" label={`${r.ruleId}?`} />)}{p.manual.length > 0 && <Chip size="small" color="secondary" variant="outlined" label="ձեռքով" />}</Stack> },
+      { key: 'f', label: 'Աշխատած կանոններ', render: (p) => (
+        <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 0.5 }}>
+          <FiredChips rules={firedIds(p.results)} manual={p.manual.length > 0} />
+          {Object.values(p.results).some((r) => r.status === 'not_evaluated') && <Chip size="small" color="warning" variant="outlined" label="չի գնահատվել" />}
+        </Stack>
+      ) },
       { key: 'r', label: 'Ռիսկային', render: (p) => <RiskCell risky={p.risky} evaluation={p.evaluation} /> },
+      { key: 'c', label: 'Եզրակացություն', render: (p) => <Typography variant="caption">{conclusionLabel(state, 'parties', p.id)}</Typography> },
     ]} />
   );
 }
@@ -145,7 +152,7 @@ export function PartyDetail({ id }) {
         </Grid>
         <Grid size={{ xs: 12, lg: 4 }}>
           <ManualFlagBox direction="parties" unitId={ru.id} subject="հաշվետվությունը" />
-          <ConclusionBox direction="parties" unitId={p.id} unit={{ results: ru.results, manual: ru.manual }} />
+          <ConclusionBox direction="parties" unitId={p.id} unit={reportEvaluation(p)} />
         </Grid>
       </Grid>
     </>
