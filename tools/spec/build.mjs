@@ -11,6 +11,7 @@
 import { evaluateAll } from '../../src/engine/evaluator.js';
 import { SERVICES } from '../../src/adapters/transport.js';
 import { RULE_SEEDS } from '../../src/rules/catalog.js';
+import { rulesFileContent } from '../../src/engine/ruleFile.js';
 import { METRICS } from '../../src/engine/metrics.js';
 import { DEFAULT_FORMULAS } from '../../src/engine/annualExpense.js';
 import { allVariableDefs } from '../../src/engine/variables.js';
@@ -27,18 +28,7 @@ export const DIRECTIONS = ['declarations', 'gifts', 'parties', 'integrity'];
 const json = (x) => `${JSON.stringify(x, null, 2)}\n`;
 
 // ───────────────────────────── կանոններ
-/**
- * Կանոնների ներմուծման/արտահանման ձևաչափ (cpc-rules/1). { format, direction, rules: [{ id, title, description,
- * expression, enabled, weight (միայն հայտարարագրեր), level (միայն կուսակցություններ՝ person | report) }] }
- */
-export function rulesFile(direction) {
-  const rules = RULE_SEEDS.filter((r) => r.direction === direction).map((r) => ({
-    id: r.id, title: r.title, description: r.description || '', expression: r.expression, enabled: r.enabled ?? true,
-    ...(direction === 'declarations' ? { weight: Number(r.weight) || 0 } : {}),
-    ...(r.level ? { level: r.level } : {}),
-  }));
-  return { format: 'cpc-rules/1', direction, rules };
-}
+export const rulesFile = (direction) => rulesFileContent(direction, RULE_SEEDS);
 
 // ───────────────────────────── golden արդյունքներ
 /** Լռելյայն վիճակ (ինչպես նախատիպի առաջին բացման ժամանակ). սկզբնական կանոններ, փոփոխականների սկզբնական արժեքներ, ցուցադրական տույժեր */

@@ -309,6 +309,35 @@ export function RuleResults({ results, rules, showWeight }) {
   );
 }
 
+/** Մեկ կանոնի արդյունքը՝ ցանկացած կարգավիճակով և բացատրությամբ (կանոնի նախադիտում) */
+export function RuleOutcome({ result: r }) {
+  return (
+    <Box>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 1 }}>
+        <RuleIdChip ruleId={r.ruleId} status={r.status} />
+        <Typography sx={{ fontWeight: 600 }}>{STATUS_LABEL[r.status]}</Typography>
+      </Stack>
+      {r.explanation && <Typography variant="body2" sx={{ mb: 1 }}>{r.explanation}</Typography>}
+      <RuleExplanation result={r} />
+      <Snapshots snapshots={r.snapshots} />
+    </Box>
+  );
+}
+
+/** Գործողության հաստատում. danger՝ կարմիր կոճակ (ջնջում, հեռացում) */
+export function ConfirmDialog({ title, text, confirm, danger = true, onConfirm, onClose }) {
+  return (
+    <Dialog open onClose={onClose} maxWidth="xs" fullWidth>
+      <DialogTitle>{title}</DialogTitle>
+      <DialogContent><Typography>{text}</Typography></DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Չեղարկել</Button>
+        <Button variant="contained" color={danger ? 'error' : 'primary'} onClick={() => { onClose(); onConfirm(); }}>{confirm}</Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
 export function Section({ title, children, actions, sx }) {
   return (
     <Paper sx={{ p: 2.5, mb: 2, ...sx }}>

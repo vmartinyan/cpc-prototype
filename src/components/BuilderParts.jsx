@@ -22,9 +22,10 @@ import { parse, dependencies } from '../engine/expression.js';
 import { isArithmetic, emptyCond } from '../engine/conditionTree.js';
 import { DIRECTIONS } from '../rules/common.js';
 import ExpressionEditor from './ExpressionEditor.jsx';
+import { ConfirmDialog } from './common.jsx';
 
-export { builderGroups, listMisuse, unknownRefs, textArithmetic, ruleDefinitionError } from '../engine/validate.js';
-import { builderGroups, listMisuse, unknownRefs, textArithmetic } from '../engine/validate.js';
+export { builderGroups, unknownRefs, ruleDefinitionError } from '../engine/validate.js';
+import { builderGroups, listMisuse, unknownRefs, functionErrors } from '../engine/validate.js';
 
 // ───────────────────────── ընտրիչ և գործողություններ
 
@@ -85,7 +86,7 @@ const OPERATORS = [
   [['+', '+', 'Գումարում'], ['−', '-', 'Հանում'], ['×', '*', 'Բազմապատկում'], ['÷', '/', 'Բաժանում']],
   [['<', '<', 'Փոքր է'], ['≤', '<=', 'Փոքր է կամ հավասար'], ['>', '>', 'Մեծ է'], ['≥', '>=', 'Մեծ է կամ հավասար'], ['=', '==', 'Հավասար է'], ['≠', '!=', 'Հավասար չէ']],
   [['ԵՎ', 'and', 'Երկու պայմաններն էլ ճիշտ են'], ['ԿԱՄ', 'or', 'Պայմաններից առնվազն մեկը ճիշտ է'], ['ՈՉ', 'not', 'Պայմանը ճիշտ չէ']],
-  [['(', '(', 'Բացվող փակագիծ'], [')', ')', 'Փակվող փակագիծ']],
+  [['(', '(', 'Բացվող փակագիծ'], [')', ')', 'Փակվող փակագիծ'], ['բացարձակ', 'abs(', 'Թվի բացարձակ արժեքը (առանց նշանի). abs(doc.… - doc.…)']],
   [['գումար', 'sum(', 'Ցուցակի (բազմատող բաժնի դաշտի) թվերի գումարը. sum(doc.…)'], ['քանակ', 'count(', 'Ցուցակի լրացված արժեքների քանակը. count(doc.…)'],
     ['նվազ.', 'min(', 'Ցուցակի նվազագույն թիվը. min(doc.…)'], ['առավ.', 'max(', 'Ցուցակի առավելագույն թիվը. max(doc.…)'], ['միջին', 'avg(', 'Ցուցակի թվերի միջինը. avg(doc.…)']],
   [['բանալի բառեր', 'keywords(', 'Բանալի բառերի որոնում՝ գտնված բառերի քանակը. keywords(var.բառերի_ցուցակ, doc.տեքստ, doc.տեքստ, …)՝ բառերը փնտրվում են տեքստային պարզ փոփոխականներում'],
@@ -245,6 +246,7 @@ export function DerivedVarDialog({ open, initial, direction: fixedDirection, lev
   // 4.1-ի նախասահմանված բանաձև. բաղադրիչներ՝ միայն պարզ դաշտերը և 4.1-ի այլ բանաձևերը (հաշվարկվում է 4.1-ի հաշվարկում)
   const core = !!initial?.predefined;
   const [f, setF] = useState(() => initial || { key: '', label: '', expression: '', direction: fixedDirection || 'declarations' });
+  const [restoring, setRestoring] = useState(false); // սկզբնական բանաձևի վերականգնման հաստատում
   const editorRef = useRef(null);
   const dir = f.direction;
   const allGroups = builderGroups({ direction: dir, level, state, excludeDerivedKey: initial?.key });
@@ -260,7 +262,7 @@ export function DerivedVarDialog({ open, initial, direction: fixedDirection, lev
       deps = dependencies(ast);
       if (!isArithmetic(ast)) err = 'Բարդ փոփոխականը թվային բանաձև է. համեմատումները և ԵՎ/ԿԱՄ-ը գրվում են կանոնի պայմանում';
       else if (deps.rule.size) err = 'Բարդ փոփոխականում այլ կանոնների արդյունքները չեն օգտագործվում';
-      else { const u = unknownRefs(deps, groups); if (u.length) err = `Անծանոթ՝ ${u.join(', ')}`; else err = listMisuse(ast, groups) || textArithmetic(ast, groups); }
+      else { const u = unknownRefs(deps, groups); if (u.length) err = `Անծանոթ՝ ${u.join(', ')}`; else err = listMisuse(ast, groups) || functionErrors(ast, groups)[0] || null; }
       // ցիկլ. բանաձևը (անուղղակիորեն) կախված է հենց այս փոփոխականից
       if (!err && f.key) {
         const byKey = core
@@ -307,14 +309,23 @@ export function DerivedVarDialog({ open, initial, direction: fixedDirection, lev
         </Stack>
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2 }}>
-        {core && initial.overridden && onRestore && <Button color="warning" onClick={() => onRestore(initial.key)}>Վերականգնել սկզբնականը</Button>}
+        {core && initial.overridden && onRestore && <Button color="warning" onClick={() => setRestoring(true)}>Վերականգնել սկզբնականը</Button>}
         <Box sx={{ flex: 1 }} />
         <Button onClick={onClose}>Չեղարկել</Button>
         <Button variant="contained" disabled={!valid} onClick={() => onSave({ key: f.key, label: f.label.trim(), expression: f.expression.trim(), direction: dir, ...(dir === 'parties' ? { level: initial?.level || level || 'person' } : {}) })}>Պահպանել</Button>
       </DialogActions>
+      {restoring && (
+        <ConfirmDialog title="Վերականգնե՞լ սկզբնական բանաձևը" text={`doc.${initial.key}-ը կրկին կհաշվարկվի սկզբնական բանաձևով՝ ${DEFAULT_FORMULAS[initial.key]}`}
+          confirm="Վերականգնել" danger={false} onClose={() => setRestoring(false)} onConfirm={() => onRestore(initial.key)} />
+      )}
     </Dialog>
   );
 }
+
+/** Բարդ փոփոխականի ջնջման հաստատում */
+export const DeleteDerivedConfirm = ({ item, onClose, onConfirm }) => (
+  <ConfirmDialog title="Ջնջե՞լ բարդ փոփոխականը" text={`doc.${item.key}-ը կջնջվի։ Այն այլևս չի առաջարկվի կանոնների կառուցիչում։`} confirm="Ջնջել" onClose={onClose} onConfirm={onConfirm} />
+);
 
 /** Կանոններ, որոնք օգտագործում են բարդ փոփոխականը */
 export const derivedUsage = (state, d) => (state.customRules || []).filter((r) => r.direction === d.direction && new RegExp(`\\bdoc\\.${d.key}\\b`).test(r.expression || '')).map((r) => r.id)

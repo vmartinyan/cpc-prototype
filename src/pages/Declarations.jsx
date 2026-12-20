@@ -19,7 +19,7 @@ import { declarationsOfPerson, familyComposition, declarationWeightTotal, WEIGHT
 import { computeExpense, EXPENSE_LABELS, effectiveFormulas, readableFormula, DEFAULT_FORMULAS, manualItems } from '../engine/annualExpense.js';
 import { PageHeader, Section, RuleResults, ScoreChip, RiskChip, RiskCell, ListPagination, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, navigate, InfoNote, fmtNum, Abbr, MONTHLY_EXPENSE_HINT, CopyValue } from '../components/common.jsx';
 import { ConclusionBox, ManualFlagBox, UndefinedVarsBanner, conclusionLabel } from '../components/casework.jsx';
-import { ChangeNotice } from '../components/Reevaluation.jsx';
+import { ChangeNotice, evaluationText } from '../components/Reevaluation.jsx';
 import { applyFilters, firedIds } from './filters.js';
 import { useListFilters, latestYear, paginate } from './listFilters.js';
 import { buildXlsx, downloadXlsx } from '../data/xlsxWriter.js';
@@ -233,11 +233,10 @@ function EvaluationNote({ u }) {
   const { state, reevaluate } = useStore();
   const allowed = can(state.roles, 'correct') || can(state.roles, 'edit_rules');
   if (!u.evaluation) return null;
-  const when = `Գնահատվել է ${fmtDateTime(u.evaluation.at)}${u.evaluation.by ? ` · ${u.evaluation.by}` : ''}`;
   // «Հայտարարագիր չկա (տույժ)» տողը առանձին չի վերագնահատվում (միայն գիշերային և խմբային վերագնահատմամբ)
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1 }}>
-      <Typography variant="caption" color="text.secondary">{when}</Typography>
+      <Typography variant="caption" color="text.secondary">{evaluationText(u.evaluation)}</Typography>
       {allowed && !u.statusOnly && <Button size="small" startIcon={<RefreshIcon />} onClick={() => reevaluate([u.id])}>Վերագնահատել</Button>}
     </Stack>
   );

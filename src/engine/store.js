@@ -13,6 +13,7 @@ import { PARTY_POLICY } from '../rules/parties.js';
 import { DEFAULT_USERS } from './auth.js';
 import { RULE_SEEDS, SEED_BATCHES } from '../rules/catalog.js';
 import { migrateFieldRefs } from './metrics.js';
+import { withVersions, rulesVersion } from './ruleVersions.js';
 
 const KEY = 'cpc-risk-prototype-state-v1';
 
@@ -24,6 +25,7 @@ export const INITIAL_STATE = {
   variables: {}, // key → history[] (վերագրում է VARIABLE_DEFS-ի լռելյայն արժեքները)
   variableDefOverrides: {}, // նախասահմանված փոփոխականների փոխված բնութագրեր. key → { label, unit, note, directions, hidden }
   customVariableDefs: [], // մասնագետի ստեղծած համակարգային փոփոխականներ. { key, direction, label, type, unit, note }
+  ruleVersions: {}, // ուղղություն → { version, library }. կանոնների տարբերակը և գրադարանը (ruleVersions.js)
   ruleConfig: {}, // ruleId → { enabled, weight, params: { key: {var}|{value} } }
   customRules: RULE_SEEDS, // կառուցիչի կանոններ և կրկնօրինակներ. սկզբում՝ սկզբնական կանոնները (ruleSeeds.js)
   declRulesSeeded: true, // հայտարարագրերի կանոններն արդեն կառուցիչով են (նախորդ տարբերակում՝ կոդով, կարգավորումը՝ ruleConfig)
@@ -78,9 +80,9 @@ function seedExpression(seed, params) {
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? migrateState(JSON.parse(raw)) : INITIAL_STATE;
+    return withVersions(raw ? migrateState(JSON.parse(raw)) : INITIAL_STATE);
   } catch {
-    return INITIAL_STATE;
+    return withVersions(INITIAL_STATE);
   }
 }
 
@@ -221,11 +223,12 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* պահոցը հասանելի չէ */ }
   }, [state]);
-  const update = useCallback((fn) => setState((s) => ({ ...s, ...(typeof fn === 'function' ? fn(s) : fn) })), []);
+  // կանոնների կամ փոփոխականների փոփոխությունը ստեղծում է ուղղության նոր տարբերակ
+  const update = useCallback((fn) => setState((s) => withVersions({ ...s, ...(typeof fn === 'function' ? fn(s) : fn) }, s)), []);
   // նախնական վիճակ. մուտքը, օգտատերերը և մուտքի մատյանը պահպանվում են
   const reset = useCallback(() => {
     prevShared.current = sharedOf(INITIAL_STATE); // նախնական վիճակը փոփոխություն չի համարվում
-    setState((s) => ({ ...INITIAL_STATE, roles: s.roles, session: s.session, users: s.users, authLog: s.authLog }));
+    setState((s) => withVersions({ ...INITIAL_STATE, roles: s.roles, session: s.session, users: s.users, authLog: s.authLog }));
   }, []);
   // «Կենդանի» գնահատում (ամեն փոփոխությունից հետո). նվերներ, կուսակցություններ, բարեվարքություն և կառուցիչի փորձարկում
   const actor = actorName(state);
@@ -241,19 +244,19 @@ export function StoreProvider({ children }) {
   }, shared); // eslint-disable-line react-hooks/exhaustive-deps
   // Հայտարարագրեր. ցուցադրվում է պահված արդյունքը (վերագնահատում). նոր հայտարարագրերը և տեղական գործողությունները՝ ավտոմատ
   useEffect(() => {
-    const patch = autoEvaluations(live.declarations, state.declEvaluations, { at: new Date().toISOString(), by: AUTO_ACTOR });
+    const patch = autoEvaluations(live.declarations, state.declEvaluations, { at: new Date().toISOString(), by: AUTO_ACTOR, rulesVersion: rulesVersion(state, 'declarations') });
     if (Object.keys(patch).length) setState((s) => ({ ...s, declEvaluations: { ...(s.declEvaluations || {}), ...patch } }));
   }, [live, state.declEvaluations]);
   // Նվերներ. նույն սկզբունքով (NFR-10). նոր ձևաթղթերը և ձեռքով նշումները՝ ավտոմատ
   useEffect(() => {
-    const patch = giftAutoEvaluations(live.gifts, state.giftEvaluations, { at: new Date().toISOString(), by: AUTO_ACTOR });
+    const patch = giftAutoEvaluations(live.gifts, state.giftEvaluations, { at: new Date().toISOString(), by: AUTO_ACTOR, rulesVersion: rulesVersion(state, 'gifts') });
     if (Object.keys(patch).length) setState((s) => ({ ...s, giftEvaluations: { ...(s.giftEvaluations || {}), ...patch } }));
   }, [live, state.giftEvaluations]);
   // Բարեվարքություն և կուսակցություններ. նույն սկզբունքով (NFR-10)
   useEffect(() => {
-    const ctx = { at: new Date().toISOString(), by: AUTO_ACTOR };
-    const ip = unitAutoEvaluations(live.integrity, state.integrityEvaluations, ctx);
-    const pp = unitAutoEvaluations(partyUnits(live.parties), state.partyEvaluations, ctx);
+    const ctx = (direction) => ({ at: new Date().toISOString(), by: AUTO_ACTOR, rulesVersion: rulesVersion(state, direction) });
+    const ip = unitAutoEvaluations(live.integrity, state.integrityEvaluations, ctx('integrity'));
+    const pp = unitAutoEvaluations(partyUnits(live.parties), state.partyEvaluations, ctx('parties'));
     if (Object.keys(ip).length || Object.keys(pp).length) setState((s) => ({ ...s, integrityEvaluations: { ...(s.integrityEvaluations || {}), ...ip }, partyEvaluations: { ...(s.partyEvaluations || {}), ...pp } }));
   }, [live, state.integrityEvaluations, state.partyEvaluations]);
   const results = useMemo(() => ({
@@ -273,8 +276,8 @@ export function StoreProvider({ children }) {
       parties: ['partyEvaluations', partyUnits(live.parties), unitSnapshotOf],
     }[direction] || ['declEvaluations', live.declarations, snapshotOf];
     const byId = new Map(units.map((u) => [u.id, u]));
-    setState((s) => ({ ...s, [key]: { ...(s[key] || {}), ...Object.fromEntries(ids.filter((id) => byId.has(id)).map((id) => [id, snap(byId.get(id), { at, by })])) } }));
-  }, [live, actor]);
+    setState((s) => ({ ...s, [key]: { ...(s[key] || {}), ...Object.fromEntries(ids.filter((id) => byId.has(id)).map((id) => [id, snap(byId.get(id), { at, by, rulesVersion: rulesVersion(state, direction) })])) } }));
+  }, [live, actor, state.ruleVersions]); // eslint-disable-line react-hooks/exhaustive-deps
   // իրավունքները՝ մուտք գործած օգտատիրոջ ընթացիկ դերերով (ադմինիստրատորի փոփոխությունը կիրառվում է անմիջապես)
   const view = useMemo(() => ({ ...state, roles: sessionRoles(state) }), [state]);
   const value = useMemo(() => ({ state: view, update, reset, results, reevaluate }), [view, update, reset, results, reevaluate]);

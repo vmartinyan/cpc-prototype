@@ -18,7 +18,12 @@ export const firedIds = (results) => Object.values(results || {}).filter((r) => 
 export function downloadCsv(filename, header, rows) {
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const csv = '﻿' + [header, ...rows].map((r) => r.map(esc).join(',')).join('\r\n');
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  downloadText(filename, csv, 'text/csv;charset=utf-8');
+}
+
+/** Տեքստային ֆայլի ներբեռնում */
+export function downloadText(filename, text, type = 'application/json;charset=utf-8') {
+  const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;

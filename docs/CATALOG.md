@@ -177,11 +177,11 @@
 | Բանալի | Պիտակ | Միավոր | EPD աղբյուր | Նշում |
 |---|---|---|---|---|
 | doc.has_identifier | Նույնականացնող համարը լրացված է | Ֆիզիկական անձ (վճարող) | identitydocumentnumber | identitydocumentnumber լրացված է (1/0) |
-| doc.cash_begin | Մնացորդ տարվա սկզբին | Կուսակցության հաշվետվություն | amountatbeginningofyear | Դրամական միջոցների մնացորդ տարվա սկզբին |
-| doc.incomes_total | Ընդամենը դրամական մուտքեր | Կուսակցության հաշվետվություն | monetaryincomestotal | Ընդամենը դրամական մուտքեր (մուտքերի բաժին, monetaryincomestotal) |
-| doc.expenditures_total | Ընդամենը դրամական ելքեր | Կուսակցության հաշվետվություն | monetaryexpenditurestotal | Ընդամենը դրամական ելքեր (monetaryexpenditurestotal) |
-| doc.amount_correction | Փոխարժեքային տարբերություններ | Կուսակցության հաշվետվություն | amountcorrection | amountcorrection (ենթադրաբար՝ փոխարժեքային տարբերություններ) |
-| doc.nonmonetary_total | Ոչ դրամական մուտքեր | Կուսակցության հաշվետվություն | nonmonetaryincomestotal | Ոչ դրամական մուտքերի ընդամենը (nonmonetaryincomestotal) |
+| doc.cash_begin | Մնացորդ տարվա սկզբին | Կուսակցության հաշվետվություն | de_reportcashflow.amountatbeginningofyear | Դրամական միջոցների մնացորդ տարվա սկզբին |
+| doc.incomes_total | Ընդամենը դրամական մուտքեր | Կուսակցության հաշվետվություն | de_reportincomes.monetaryincomestotal | Ընդամենը դրամական մուտքեր (մուտքերի բաժին, monetaryincomestotal) |
+| doc.expenditures_total | Ընդամենը դրամական ելքեր | Կուսակցության հաշվետվություն | de_reportcashflow.monetaryexpenditurestotal | Ընդամենը դրամական ելքեր (monetaryexpenditurestotal) |
+| doc.amount_correction | Փոխարժեքային տարբերություններ | Կուսակցության հաշվետվություն | de_reportcashflow.amountcorrection | amountcorrection (ենթադրաբար՝ փոխարժեքային տարբերություններ) |
+| doc.nonmonetary_total | Ոչ դրամական մուտքեր | Կուսակցության հաշվետվություն | de_reportincomes.nonmonetaryincomestotal | Ոչ դրամական մուտքերի ընդամենը (nonmonetaryincomestotal) |
 
 ### Բարդ փոփոխականներ (doc.)
 
@@ -241,13 +241,13 @@
 
 | Բանալի | Պիտակ | Միավոր | EPD աղբյուր | Նշում |
 |---|---|---|---|---|
-| doc.has_disciplinary | Կարգապահական պատասխանատվություն | — | havedisciplinaryliabilities | Կարգապահական պատասխանատվություն (1/0) |
-| doc.has_criminal | Քրեական պատասխանատվություն | — | havecriminalliabilities | Քրեական պատասխանատվություն (1/0) |
-| doc.has_conviction | Դատվածություն | — | haveconviction | Դատվածություն (1/0) |
-| doc.has_conviction_revoked | Հանված (մարված) դատվածություն | — | isconvictionrevoked | Հանված (մարված) դատվածություն (1/0) |
-| doc.has_terminated_prosecution | Քրեական հետապնդում չիրականացնելու/դադարեցնելու որոշում | — | haveunfulfilledterminatedprosecutions | Քրեական հետապնդում չիրականացնելու կամ դադարեցնելու որոշման առկայություն (1/0) |
-| doc.has_administrative | Վարչական պատասխանատվություն | — | haveadministrativeliabilities | Վարչական պատասխանատվություն (1/0) |
-| doc.has_civil | Քաղաքացիական գործեր | — | havecivilcaseparticipation | Քաղաքացիական գործեր (1/0) |
+| doc.has_disciplinary | Կարգապահական պատասխանատվություն | — | de_integrityliability.havedisciplinaryliabilities | Կարգապահական պատասխանատվություն (1/0) |
+| doc.has_criminal | Քրեական պատասխանատվություն | — | de_integrityliability.havecriminalliabilities | Քրեական պատասխանատվություն (1/0) |
+| doc.has_conviction | Դատվածություն | — | de_integrityliability.haveconviction | Դատվածություն (1/0) |
+| doc.has_conviction_revoked | Հանված (մարված) դատվածություն | — | de_integrityliability.isconvictionrevoked | Հանված (մարված) դատվածություն (1/0) |
+| doc.has_terminated_prosecution | Քրեական հետապնդում չիրականացնելու/դադարեցնելու որոշում | — | de_integrityliability.haveunfulfilledterminatedprosecutions | Քրեական հետապնդում չիրականացնելու կամ դադարեցնելու որոշման առկայություն (1/0) |
+| doc.has_administrative | Վարչական պատասխանատվություն | — | de_integrityliability.haveadministrativeliabilities | Վարչական պատասխանատվություն (1/0) |
+| doc.has_civil | Քաղաքացիական գործեր | — | de_integrityliability.havecivilcaseparticipation | Քաղաքացիական գործեր (1/0) |
 
 ### Աղյուսակային փոփոխականներ (doc., ցուցակ)
 
