@@ -36,11 +36,11 @@ const FN_HY = { sum: 'գումար', count: 'քանակ', min: 'նվազագու
  * AST → պայմանի տեքստ հայերեն (կանոնի բացատրության համար). փոփոխականները՝ անվանումներով «...»,
  * գործողությունները՝ ×, ÷, −, ≤, ≥, ≠, ԵՎ, ԿԱՄ, ՈՉ. nameOf(ref հանգույց) → անվանում
  */
-export function printHuman(n, nameOf, parent = 0, right = false) {
-  const rec = (x, p, r) => printHuman(x, nameOf, p, r);
+export function printHuman(n, nameOf, parent = 0, right = false, symbolOf = () => null) {
+  const rec = (x, p, r) => printHuman(x, nameOf, p, r, symbolOf);
   switch (n.k) {
     case 'num': return fmtNum(n.v, 6);
-    case 'ref': return `«${nameOf(n)}»`;
+    case 'ref': return symbolOf(n) || `«${nameOf(n)}»`;
     case 'call': return `${FN_HY[n.fn] || n.fn}(${n.args.map((a) => rec(a)).join(', ')})`;
     case 'neg': return `−${rec(n.e, 6)}`;
     case 'not': { const s = `ՈՉ ${rec(n.e, 6)}`; return parent > 2 ? `(${s})` : s; }

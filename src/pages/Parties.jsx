@@ -4,7 +4,7 @@ import { useStore, partyKey } from '../engine/store.js';
 import { ReevaluateButton, ChangeNotice, EvaluationNote } from '../components/Reevaluation.jsx';
 import { detailRows } from '../data/epd/repository.js';
 import { lk } from '../data/epd/classifiers.js';
-import { PageHeader, Section, RuleResults, RiskChip, RiskCell, ListPagination, SimpleTable, KV, fmtAmd, fmtDate, navigate, InfoNote, EMPTY_FILTERS, FilterBar } from '../components/common.jsx';
+import { PageHeader, Section, RuleResults, RiskChip, RiskCell, ListPagination, SimpleTable, KV, fmtAmd, fmtDate, fmtNum, navigate, InfoNote, EMPTY_FILTERS, FilterBar } from '../components/common.jsx';
 import { ConclusionBox, ManualFlagBox, conclusionLabel } from '../components/casework.jsx';
 import { applyFilters, firedIds } from './filters.js';
 import { useListFilters, latestYear, paginate } from './listFilters.js';
@@ -110,22 +110,26 @@ export function PartyDetail({ id }) {
       <PageHeader back={{ to: '/parties', label: 'Կուսակցություններ' }} title={`${p.name} — ${rep.year} տարեկան հաշվետվություն`} subtitle={`${rep.code} · ${lk('c_reportkind', rep.reportkind)} · ${lk('c_wfstate', rep.wfstateid)} · ներկայացվել է ${fmtDate(rep.submittedon?.slice(0, 10))}`} actions={<RiskChip risky={p.risky} />} />
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, lg: 8 }}>
-          <EvaluationNote evaluation={ru.evaluation} direction="parties" keys={partyKeys([p])} />
           <Section title={`Ռիսկային ֆիզիկական անձինք (${p.riskyPersons.length})`}>
             <PersonsTable rows={p.riskyPersons} party={ru} />
           </Section>
           <Section title="Հաշվետվության մակարդակի կանոններ">
+            <EvaluationNote evaluation={ru.evaluation} direction="parties" keys={partyKeys([p])} label="Վերագնահատել վճարողներով"
+              done={p.persons.length ? `Վերագնահատվել է ${fmtNum(p.persons.length + 1)} փաստաթուղթ (հաշվետվությունը և նրա ${fmtNum(p.persons.length)} վճարողները)։` : 'Վերագնահատվել է հաշվետվությունը (վճարողներ չկան)։'} />
             {Object.keys(ru.results).length ? <RuleResults results={ru.results} rules={results.rules} /> : <Typography color="text.secondary">Հաշվետվության մակարդակի միացված կանոններ չկան։ Կարելի է ստեղծել կառուցիչով։</Typography>}
           </Section>
           <Section title={`Բոլոր վճարողները (${p.persons.length})`}><PersonsTable rows={p.persons} party={ru} /></Section>
-          <Section title="Մուտքեր և ելքեր (de_reportcashflow, կանոն 8)">
+          <Section title="Մուտքեր և ելքեր">
             <KV items={[
               ['Մնացորդ տարվա սկզբին', fmtAmd(cf?.amountatbeginningofyear)],
-              ['Դրամական մուտքեր (ըստ տեսակի)', t('de_reportcashflowincomes').map((x) => `${lk('c_partyincomesgroup', x.type)}՝ ${fmtAmd(x.amount)}`).join('; ')],
-              ['Դրամական ելքեր (monetaryexpenditurestotal)', fmtAmd(cf?.monetaryexpenditurestotal)],
-              ['Ելքեր ըստ տեսակի', t('de_reportcashflowexpenditures').map((x) => `${lk('c_partyexpenditurestype', x.type)}՝ ${fmtAmd(x.amount)}${x.nonmonetaryamount ? ` (ոչ դրամ.՝ ${fmtAmd(x.nonmonetaryamount)})` : ''}`).join('; ')],
-              ['amountcorrection', fmtAmd(cf?.amountcorrection)],
-              ['Մնացորդ տարվա վերջին (հաշվարկային)', fmtAmd((cf?.amountatbeginningofyear || 0) + t('de_reportcashflowincomes').reduce((a, x) => a + (x.amount || 0), 0) + (cf?.amountcorrection || 0) - (cf?.monetaryexpenditurestotal || 0))],
+              ['Ընդամենը դրամական մուտքեր', fmtAmd(ru.totals?.monetaryincomestotal)],
+              ['Ընդամենը ոչ դրամական մուտքեր', fmtAmd(ru.totals?.nonmonetaryincomestotal)],
+              ...t('de_reportcashflowincomes').map((x) => [`Դրամական մուտք՝ ${lk('c_partyincomesgroup', x.type) || '—'}`, fmtAmd(x.amount)]),
+              ['Ընդամենը դրամական ելքեր', fmtAmd(cf?.monetaryexpenditurestotal)],
+              ...t('de_reportcashflowexpenditures').map((x) => [`Ելք՝ ${lk('c_partyexpenditurestype', x.type) || '—'}`, `${fmtAmd(x.amount)}${x.nonmonetaryamount ? ` (ոչ դրամական՝ ${fmtAmd(x.nonmonetaryamount)})` : ''}`]),
+              ['Փոխարժեքային տարբերություններ', fmtAmd(cf?.amountcorrection)],
+              // նույն մնացորդը, որը ստուգում է կանոնը. մուտքերի ընդամենը, ոչ թե ըստ տեսակի տողերի գումարը
+              ['Մնացորդ տարվա վերջին (հաշվարկային)', fmtAmd((cf?.amountatbeginningofyear || 0) + (ru.totals?.monetaryincomestotal || 0) + (cf?.amountcorrection || 0) - (cf?.monetaryexpenditurestotal || 0))],
             ]} />
           </Section>
           <Section title="Հաշվետվության աղյուսակներ (կանոններ 5 և 7)">
@@ -140,8 +144,8 @@ export function PartyDetail({ id }) {
           </Section>
         </Grid>
         <Grid size={{ xs: 12, lg: 4 }}>
-          <ManualFlagBox direction="parties" unitId={ru.id} />
-          <ConclusionBox direction="parties" unitId={p.id} />
+          <ManualFlagBox direction="parties" unitId={ru.id} subject="հաշվետվությունը" />
+          <ConclusionBox direction="parties" unitId={p.id} unit={{ results: ru.results, manual: ru.manual }} />
         </Grid>
       </Grid>
     </>
@@ -165,14 +169,25 @@ export function PartyPersonDetail({ id }) {
               { key: 'label', label: 'Տեսակ' },
               { key: 'a', label: 'Չափ', align: 'right', render: (x) => fmtAmd(x.amount) + (x.row.amount_currencyid && x.row.amount_currencyid !== 2 ? ` (${x.row.amount_amount} × ${x.row.amount_ratetodefault})` : '') },
               { key: 'd', label: 'Ամսաթիվ', render: (x) => fmtDate(x.date) },
+              { key: 'r', label: 'Վերադարձված', align: 'right', render: (x) => (x.row.returnamount_amd ? <>{fmtAmd(x.row.returnamount_amd)}{x.row.returndate && <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{fmtDate(x.row.returndate)}</Typography>}</> : '—') },
               { key: 'n', label: 'Լրացված անուն', render: (x) => x.row.fullname },
               { key: 'o', label: 'Առարկա', render: (x) => x.row.donationobject || '—' },
             ]} />
           </Section>
+          <Section title="Տարվա վճարումները">
+            <KV items={[
+              ['Ընդամենը', fmtAmd(p.total)],
+              ['Դրամական նվիրատվություններ', fmtAmd(p.sumBy.monetary || 0)],
+              ['Ոչ դրամական նվիրատվություններ', fmtAmd(p.sumBy.nonmonetary || 0)],
+              ['Անդամավճարներ', fmtAmd(p.sumBy.membership || 0)],
+              ['Մուտքի վճարներ', fmtAmd(p.sumBy.entry || 0)],
+              ['Կուսակցությունների քանակ', fmtNum(new Set(p.payments.map((x) => x.partyId)).size)],
+            ]} />
+          </Section>
         </Grid>
         <Grid size={{ xs: 12, lg: 4 }}>
-          <ManualFlagBox direction="parties" unitId={p.id} />
-          <ConclusionBox direction="parties" unitId={p.id} />
+          <ManualFlagBox direction="parties" unitId={p.id} subject="վճարողը" />
+          <ConclusionBox direction="parties" unitId={p.id} unit={p} />
         </Grid>
       </Grid>
     </>

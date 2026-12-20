@@ -16,6 +16,7 @@
 import { detailRows, amd } from '../data/epd/repository.js';
 import { parse, evaluate } from './expression.js';
 import { tableVarDefs } from './tableVars.js';
+import { printHuman } from './conditionTree.js';
 
 /**
  * 4.1-ի բարդ փոփոխականների բանաձևեր (նախասահմանված). մասնագետը կարող է փոխել դրանք (state.formulaOverrides),
@@ -145,3 +146,13 @@ export const EXPENSE_LABELS = {
 /** Բանաձևի ընթեռնելի տեսք. doc.<key>-ը փոխարինվում է 4.1-ի նշանակումով (Դս, Ե, Գ, ...) կամ անվանումով */
 const SYMBOL = { money_start: 'Դս', money_end: 'Դվ', income: 'Ե', acquisitions: 'Գ', loans_deposits_start: 'Փս', loans_deposits_end: 'Փվ', declared_expenses: 'Հծ', expense_annual: 'ԸՏԾ', expense_monthly: 'ՄԱԾ' };
 export const readableFormula = (expr, labelOf = () => null) => (expr || '').replace(/doc\.([a-z0-9_]+)/g, (m, k) => SYMBOL[k] || labelOf(k) || m).replace(/\*/g, '×').replace(/ - /g, ' − ').replace(/\//g, '÷');
+
+/** Հաշվարկի աղյուսակի տողեր → բանաձևի բանալի (Ծ-ն փոփոխական չէ) */
+export const EXPENSE_FORMULA = { Ds: 'money_start', E: 'income', G: 'acquisitions', Dv: 'money_end', Ps: 'loans_deposits_start', Pv: 'loans_deposits_end', declaredExpenses: 'declared_expenses', annual: 'expense_annual', monthly: 'expense_monthly', alienations: 'alienations' };
+/**
+ * Բանաձևը բառերով, մեկ մակարդակ. փոփոխականները՝ անվանումներով «...», հաշվարկի մեծությունները՝ նշանակումներով
+ * (օր.՝ «ԸՏԾ ÷ 12»). չընթերցվող բանաձևը տրվում է այնպես, ինչպես գրված է. nameOf(ref հանգույց) → անվանում
+ */
+export function formulaText(expression, nameOf) {
+  try { return printHuman(parse(expression), nameOf, 0, false, (n) => (n.ns === 'doc' && SYMBOL[n.name]) || null); } catch { return expression; }
+}

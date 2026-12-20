@@ -1279,17 +1279,19 @@ test('INT-R11c/e/f refinements: origin per row or person, only purchased own ass
   assert.equal(q('IQ-204').results['INT-R11f'].status, 'fired');
 });
 
-test('INT-07: AI web search (mock) only on request — passes name, patronymic, position, workplace (no SSN); outage → error', async () => {
+test('INT-07: AI web search (mock) only on request — passes only the query text; outage → error', async () => {
   const { adapters } = await import('../src/adapters/index.js');
   const { setOutages } = await import('../src/adapters/transport.js');
   setOutages({});
-  const r = adapters.aiWebSearch({ firstName: 'Սուրեն', lastName: 'Վարդանյան', patronymic: 'Կարենի', position: 'Վարչության պետ', workplace: 'Քաղաքաշինության կոմիտե' }, {});
-  assert.equal(r.value.length, 2);
-  assert.ok(r.value.every((x) => x.url && x.title && x.source));
-  assert.deepEqual(Object.keys(r.request.ai_web_search_request).sort(), ['first_name', 'last_name', 'patronymic', 'position', 'workplace']);
-  assert.equal(adapters.aiWebSearch({ firstName: 'Ռուզաննա', lastName: 'Պողոսյան' }, {}).value.length, 0);
+  const r = adapters.aiWebSearch({ text: 'Սուրեն Վարդանյան Վարչության պետ Քաղաքաշինության կոմիտե', exact: false }, {});
+  assert.equal(r.value.length, 3);
+  assert.ok(r.value.every((x) => x.url && x.title && x.content && x.score));
+  assert.deepEqual(Object.keys(r.request.ai_web_search_request).sort(), ['exact_phrase', 'query']);
+  // ճշգրիտ անունով հարցումը գտնում է լրացուցիչ էջեր
+  assert.equal(adapters.aiWebSearch({ text: '"Սուրեն Վարդանյան"', exact: true }, {}).value.length, 4);
+  assert.equal(adapters.aiWebSearch({ text: 'Ռուզաննա Պողոսյան' }, {}).value.length, 0);
   setOutages({ ai: true });
-  assert.throws(() => adapters.aiWebSearch({ firstName: 'Սուրեն', lastName: 'Վարդանյան' }, {}));
+  assert.throws(() => adapters.aiWebSearch({ text: 'Սուրեն Վարդանյան' }, {}));
   setOutages({});
   // ռիսկի գնահատման մեջ AI ծառայությանը դիմում չկա
   const { getLog, clearLog } = await import('../src/adapters/transport.js');

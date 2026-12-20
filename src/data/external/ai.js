@@ -1,31 +1,34 @@
 /**
- * Արտաքին AI ծառայություն՝ համացանցային որոնմամբ (INT-07, Q-35 տարբերակ ա) — mock։
- * Իրական համակարգում ադապտերը AI ծառայությանը փոխանցում է միայն թեկնածուի անունը, ազգանունը, հայրանունը, պաշտոնը և
- * աշխատավայրը (ՀԾՀ և ընտանիքի տվյալներ՝ ոչ), իսկ ծառայությունը վերադարձնում է համացանցում գտնված նյութերի հղումները։
- * Հարցումը կատարվում է միայն մասնագետի պահանջով։ Mock-ում պատասխանները պատրաստի են ցուցադրական անձանց համար,
- * հղումները՝ հորինված (example.am տիրույթ), իրական կայքեր չեն։
+ * Համացանցային որոնման արտաքին ծառայություն (INT-07) — mock։ Ծառայությանը փոխանցվում է միայն հարցման տեքստը (անուն, ազգանուն,
+ * պաշտոն, աշխատավայր), և միայն մասնագետի պահանջով. գտնված էջերից մոդուլը պահում է միայն թեկնածուին նշողները (candidateSearch.js)։
+ * Mock-ում էջերը պատրաստի են ցուցադրական անձանց համար, հղումները՝ հորինված (example.am տիրույթ), իրական կայքեր չեն։
  *
- * Հարցում՝ ai_web_search_request { first_name, last_name, patronymic, position, workplace }
- * Պատասխան՝ ai_web_search_response { results: [{ title, url, source, published, snippet }] }
+ * Հարցում՝ ai_web_search_request { query, exact_phrase }
+ * Պատասխան՝ ai_web_search_response { results: [{ title, url, content, score, published }] }
  */
 
-const RESULTS = {
+// exactOnly՝ գտնվում է միայն ճշգրիտ անունով որոնմամբ («Որոնել կրկին»)
+const PAGES = {
   'Սուրեն Վարդանյան': [
-    { title: 'Քաղաքաշինության կոմիտեի վարչության պետը մասնակցել է քննարկմանը', url: 'https://news.example.am/2025/11/urban-meeting', source: 'news.example.am', published: '2025-11-12', snippet: 'Վարչության պետ Սուրեն Վարդանյանը ներկայացրել է շինարարական թույլտվությունների նոր կարգը…' },
-    { title: 'Համատեղությամբ դասավանդող պաշտոնյաների ցանկ', url: 'https://edu.example.am/lecturers-2024', source: 'edu.example.am', published: '2024-10-03', snippet: '…Ս. Վարդանյան, Երևանի պետական համալսարան, դասախոս (համատեղությամբ)…' },
+    { title: 'Քաղաքաշինության կոմիտեի վարչության պետը մասնակցել է քննարկմանը', url: 'https://news.example.am/2025/11/urban-meeting', published: '2025-11-12', score: 0.91, content: 'Քաղաքաշինության կոմիտեում տեղի է ունեցել շինարարական թույլտվությունների նոր կարգի քննարկում։ Վարչության պետ Սուրեն Վարդանյանը ներկայացրել է փոփոխությունների հիմնական ուղղությունները և պատասխանել մասնակիցների հարցերին։' },
+    { title: 'Համատեղությամբ դասավանդող պաշտոնատար անձանց ցանկ', url: 'https://edu.example.am/lecturers-2024', published: '2024-10-03', score: 0.74, content: 'Երևանի պետական համալսարանի դասախոսներ (համատեղությամբ). Վարդանյան Սուրեն Կարենի, քաղաքաշինության իրավունք, 2024/2025 ուսումնական տարի։' },
+    // անունը սկզբնատառով է → չի պահվում
+    { title: 'Շինարարական թույլտվություններ. վիճակագրություն', url: 'https://stat.example.am/permits-2025', published: '2025-08-01', score: 0.66, content: 'Տվյալները տրամադրել է Ս. Վարդանյանի ղեկավարած վարչությունը։' },
+    { title: 'ՍՈՒՐԵՆ ՎԱՐԴԱՆՅԱՆ. հարցազրույց', url: 'https://media.example.am/interviews/118', published: '2023-05-17', score: 0.7, exactOnly: true, content: 'Երևանի քաղաքապետարանի նախկին առաջատար մասնագետը պատմում է քաղաքի հատակագծերի թվայնացման մասին։' },
   ],
   'Գևորգ Աբրահամյան': [
-    { title: 'Դատարանը քննել է քաղաքացիական գործը', url: 'https://court.example.am/cases/2023-civil-118', source: 'court.example.am', published: '2023-06-21', snippet: 'Հայցվոր Գ. Աբրահամյանի պահանջն ալիմենտի վճարման վերաբերյալ…' },
+    { title: 'Դատարանը քննել է քաղաքացիական գործը', url: 'https://court.example.am/cases/2023-civil-118', published: '2023-06-21', score: 0.83, content: 'Դատարանը բավարարել է հայցը մասնակիորեն։ Պատասխանող Գեւորգ Վաչեի Աբրահամյանի ներկայացուցիչը հայտնել է, որ վճիռը չի բողոքարկվի։' },
   ],
   'Էդգար Սիմոնյան': [
-    { title: 'Քրեական վարույթը կարճվել է', url: 'https://news.example.am/2022/03/case-closed', source: 'news.example.am', published: '2022-03-09', snippet: '…Է. Սիմոնյանի նկատմամբ քրեական հետապնդումը դադարեցվել է ոչ արդարացնող հիմքով…' },
-    { title: 'Ավտոմեքենաների գրանցումներ. տարեկան ակնարկ', url: 'https://auto.example.am/review-2024', source: 'auto.example.am', published: '2024-12-30', snippet: '…Toyota Land Cruiser, գրանցված Վահե Սիմոնյանի անունով…' },
+    { title: 'Քրեական վարույթը կարճվել է', url: 'https://news.example.am/2022/03/case-closed', published: '2022-03-09', score: 0.88, content: 'Էդգար Սիմոնյանի նկատմամբ քրեական հետապնդումը դադարեցվել է ոչ արդարացնող հիմքով՝ վաղեմության ժամկետն անցնելու պատճառով։' },
+    // այլ անձ (նույն ազգանունը) → չի պահվում
+    { title: 'Ավտոմեքենաների գրանցումներ. տարեկան ակնարկ', url: 'https://auto.example.am/review-2024', published: '2024-12-30', score: 0.52, content: 'Toyota Land Cruiser, գրանցված Վահե Սիմոնյանի անունով։' },
   ],
 };
 
-/** web_search մեթոդի mock կատարում. անուն-ազգանունով որոնում ցուցադրական պատասխաններում */
+/** web_search մեթոդի mock կատարում */
 export function webSearch(req) {
-  const q = req?.ai_web_search_request || {};
-  const key = `${q.first_name || ''} ${q.last_name || ''}`.trim();
-  return { ai_web_search_response: { results: RESULTS[key] || [] } };
+  const { query = '', exact_phrase: exact = false } = req?.ai_web_search_request || {};
+  const pages = Object.entries(PAGES).find(([name]) => query.includes(name))?.[1] || [];
+  return { ai_web_search_response: { results: pages.filter((p) => exact || !p.exactOnly).map(({ exactOnly, ...p }) => p) } };
 }

@@ -8,6 +8,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, useCal
 import { createElement } from 'react';
 import { evaluateAll } from './evaluator.js';
 import { finalizeRecord, demoPenalties } from '../data/penalties.js';
+import { demoCorrections } from '../data/demoCorrections.js';
 import { autoEvaluations, snapshotOf, withStored, giftAutoEvaluations, giftSnapshotOf, giftWithStored, unitAutoEvaluations, unitSnapshotOf, unitWithStored } from './evaluations.js';
 import { PARTY_POLICY } from '../rules/parties.js';
 import { DEFAULT_USERS } from './auth.js';
@@ -16,6 +17,7 @@ import { migrateFieldRefs } from './metrics.js';
 import { withVersions, rulesVersion } from './ruleVersions.js';
 
 const KEY = 'cpc-risk-prototype-state-v1';
+const DEMO_CORRECTIONS = demoCorrections();
 
 export const INITIAL_STATE = {
   roles: [], // մուտք գործած օգտատիրոջ դերերը (NFR-02, NFR-07). իրավունքները՝ բոլոր դերերի իրավունքների միավորումը
@@ -42,9 +44,11 @@ export const INITIAL_STATE = {
   rulesSeeded4: true, // ցուցակների համադրման կանոններն արդեն կառուցիչով են (missing()/common(), decl.*)
   formulaOverrides: {}, // 4.1-ի բարդ փոփոխականների փոխված բանաձևեր. key → { expression, label }
   derivedVars: [], // մասնագետի սահմանած բարդ փոփոխականներ. { key, direction, level?, label, expression }
-  corrections: {}, // rowId → { _declaration, _table, field: value, _by, _at }
-  manualFlags: [], // { id, direction, unitId, weight, note, by, at }
-  conclusions: {}, // `${direction}:${unitId}` → { status, text, by, at }
+  corrections: DEMO_CORRECTIONS.corrections, // rowId → { _declaration, _table, field: value, _by, _at, _fields } (corrections.js)
+  correctionHistory: DEMO_CORRECTIONS.history, // ճշգրտումների փոփոխություններ. [{ at, by, unitId, code, table, rowId, field, original, previous, value, comment }]
+  correctionsSeeded: true, // ցուցադրական չկիրառվող ճշգրտումն արդեն ավելացվել է (հեռացվելուց հետո կրկին չի ավելացվում)
+  manualFlags: [], // { id, direction, unitId, weight, note, by, at, revokedAt, revokedBy }
+  conclusions: {}, // `${direction}:${unitId}` → { status, text, by, at, result } (result՝ արդյունքը գրառման պահին, conclusions.js)
   outages: {}, // service → true
   // վարչական տույժեր (COM-11). { records: [...], imports: [{ fileName, at, by, added, replaced }] }. null՝ տվյալներ չկան.
   // լռելյայն՝ ցուցադրական տվյալներ (mock EPD-ի անձանց համար), որպեսզի DEC-R3/DEC-R4-ի օրինակները երևան
@@ -169,6 +173,8 @@ export function migrateState(saved) {
   st.customRules = st.customRules.map(migrated).map((r) => ({ ...r, title: stripSrsIds(r.title), description: stripSrsIds(r.description) }));
   st.derivedVars = (st.derivedVars || []).map(migrated);
   st.formulaOverrides = Object.fromEntries(Object.entries(st.formulaOverrides || {}).map(([k, o]) => [k, o?.expression ? { ...o, expression: migrateFieldRefs('declarations', o.expression) } : o]));
+  // նախորդ տարբերակում պահված վիճակ՝ առանց ցուցադրական չկիրառվող ճշգրտման
+  if (!saved.correctionsSeeded) Object.assign(st, { corrections: { ...DEMO_CORRECTIONS.corrections, ...saved.corrections }, correctionHistory: [...DEMO_CORRECTIONS.history, ...(saved.correctionHistory || [])], correctionsSeeded: true });
   // նախորդ տարբերակում պահված վիճակ՝ առանց ցուցադրական տույժերի
   if (!saved.penaltiesSeeded && !saved.penalties) st.penalties = INITIAL_STATE.penalties;
   // տույժերի գրառումներ առանց id-ի (նախորդ տարբերակ)

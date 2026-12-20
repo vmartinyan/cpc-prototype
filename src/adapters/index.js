@@ -87,11 +87,11 @@ export const adapters = {
   },
 
   /**
-   * AI ծառայություն. համացանցում թեկնածուի մասին նյութերի որոնում (INT-07)։ Փոխանցվում են միայն անունը, ազգանունը,
-   * հայրանունը, պաշտոնը և աշխատավայրը (ՀԾՀ և ընտանիքի տվյալներ՝ ոչ)
+   * Համացանցային որոնում թեկնածուի մասին (INT-07)։ text՝ հարցման տեքստը (անուն, ազգանուն, պաշտոն, աշխատավայր. ՀԾՀ և
+   * ընտանիքի տվյալներ չեն փոխանցվում), exact՝ միայն չակերտներում նշված անունը պարունակող էջեր
    */
-  aiWebSearch({ firstName, lastName, patronymic, position, workplace }, meta) {
-    const req = { ai_web_search_request: { first_name: firstName, last_name: lastName, patronymic: patronymic || '', position: position || '', workplace: workplace || '' } };
+  aiWebSearch({ text, exact }, meta) {
+    const req = { ai_web_search_request: { query: text, exact_phrase: !!exact } };
     const res = call('ai', 'web_search', req, meta);
     return { value: res.ai_web_search_response?.results || [], snapshot: [snap('ai', 'web_search', req, res)], request: req };
   },
