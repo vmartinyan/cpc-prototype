@@ -4,9 +4,6 @@ import {
   Table, TableBody, TableCell, TableHead, TableRow,
 } from '@mui/material';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import UndoIcon from '@mui/icons-material/Undo';
-import CloseIcon from '@mui/icons-material/Close';
-import SaveOutlinedIcon from '@mui/icons-material/SaveOutlined';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import AddIcon from '@mui/icons-material/Add';
@@ -15,8 +12,11 @@ import { useStore, can, actorName } from '../engine/store.js';
 import { detailRows, sectionOf, profileChildren, profileName, byInstance, versionsOf, liveProfileOf } from '../data/epd/repository.js';
 import { lk, WF } from '../data/epd/classifiers.js';
 import { CURRENCY_CODE } from '../data/epd/exchangeRates.js';
-import { declarationsOfPerson, familyComposition, declarationWeightTotal, WEIGHT_TOTAL } from '../engine/evaluator.js';
-import { computeExpense, EXPENSE_LABELS, effectiveFormulas, readableFormula, DEFAULT_FORMULAS, manualItems } from '../engine/annualExpense.js';
+import { correctionList, historyOf, setCorrection } from '../engine/corrections.js';
+import { crossYear } from '../engine/crossYear.js';
+import { CorrectionDialog, HistorySection, NotAppliedSection } from '../components/Corrections.jsx';
+import { declarationsOfPerson, refName, familyComposition, declarationWeightTotal, WEIGHT_TOTAL } from '../engine/evaluator.js';
+import { computeExpense, EXPENSE_LABELS, EXPENSE_FORMULA, effectiveFormulas, formulaText, DEFAULT_FORMULAS, manualItems } from '../engine/annualExpense.js';
 import { PageHeader, Section, RuleResults, ScoreChip, RiskChip, RiskCell, ListPagination, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, navigate, InfoNote, fmtNum, Abbr, MONTHLY_EXPENSE_HINT, CopyValue } from '../components/common.jsx';
 import { ConclusionBox, ManualFlagBox, UndefinedVarsBanner, conclusionLabel } from '../components/casework.jsx';
 import { ChangeNotice, evaluationText } from '../components/Reevaluation.jsx';
@@ -196,7 +196,7 @@ export function DeclarationDetail({ id, tab: tabName }) {
             <Tab label="Ռիսկային նշումներ" />
             <Tab label="Ընթացիկ ծախսի հաշվարկ" />
             <Tab label="Ամփոփում՝ ըստ տարիների" />
-            <Tab label={`Հայտարարագրի ճշգրտումներ${Object.keys(u.corrections).length ? ` (${Object.keys(u.corrections).length})` : ''}`} />
+            <Tab label={`Հայտարարագրի ճշգրտումներ${correctionCount(u) ? ` (${correctionCount(u)})` : ''}`} />
           </Tabs>
           {tab === 0 && <RiskTab u={u} rules={rules} />}
           {tab === 1 && <ExpenseTab u={u} />}
@@ -259,7 +259,7 @@ function RiskTab({ u, rules }) {
       {!u.statusOnly && (
         <Grid size={{ xs: 12, lg: 4 }}>
           <ManualFlagBox direction="declarations" unitId={u.id} />
-          <ConclusionBox direction="declarations" unitId={u.id} />
+          <ConclusionBox direction="declarations" unitId={u.id} unit={u} />
         </Grid>
       )}
     </Grid>
@@ -302,19 +302,25 @@ function BeforeAfter({ u }) {
   );
 }
 
+/** Միավորի ճշգրտված գումարների և ավելացված տողերի քանակը */
+const correctionCount = (u) => correctionList(u.corrections, [u.decl, ...u.linked]).length + manualItems(u.corrections).length;
+
+/** Մեծության ընթացիկ բանաձևը՝ բառերով, տողի անվան տակ */
+const Formula = ({ text }) => (text ? <Typography variant="caption" component="div" color="text.secondary" sx={{ fontWeight: 400 }}>= {text}</Typography> : null);
+
 function ExpenseTab({ u }) {
   const { state } = useStore();
   const f = effectiveFormulas(state);
   const changed = Object.keys(DEFAULT_FORMULAS).filter((k) => f[k] !== DEFAULT_FORMULAS[k]);
+  const text = (k) => EXPENSE_FORMULA[k] && formulaText(f[EXPENSE_FORMULA[k]], (n) => refName('declarations', n, null, state));
   const keys = ['Ds', 'E', 'G', 'Dv', 'Ps', 'Pv', 'declaredExpenses', ...(changed.length ? [] : ['C']), 'annual', 'monthly'];
   return (
     <>
       <InfoNote severity={changed.length ? 'warning' : 'info'}>
         {changed.length
-          ? <>Բանաձևը փոխված է մասնագետի կողմից («Փոփոխականներ → Բարդ փոփոխականներ»)՝ ԸՏԾ = {readableFormula(f.expense_annual)}; ՄԱԾ = {readableFormula(f.expense_monthly)}։ </>
-          : 'Բանաձևը (SRS 4.1). Ծ = Դս + Ե − Գ − Դվ;  ԸՏԾ = Ծ + (Փս − Փվ) − Հծ;  ՄԱԾ = ԸՏԾ / 12։ '}
+          ? <>Բանաձևը փոխված է մասնագետի կողմից՝ ԸՏԾ = {text('annual')}; ՄԱԾ = {text('monthly')}։ </>
+          : 'Բանաձևը. Ծ = Դս + Ե − Գ − Դվ;  ԸՏԾ = Ծ + (Փս − Փվ) − Հծ;  ՄԱԾ = ԸՏԾ / 12։ '}
         Ներառվում են միայն հաստատված տողերը, արտարժույթը փոխարկվում է տողի հետ պահված փոխարժեքով։
-        «Ե»-ի կազմի վերաբերյալ տես հարցերի ցանկը (docs/QUESTIONS.md)։
       </InfoNote>
       <Section>
         <Box sx={{ overflowX: 'auto' }}>
@@ -323,7 +329,7 @@ function ExpenseTab({ u }) {
             <TableBody>
               {keys.map((k) => (
                 <TableRow key={k} sx={['C', 'annual', 'monthly'].includes(k) ? { '& td': { fontWeight: 600 } } : undefined}>
-                  <TableCell>{EXPENSE_LABELS[k]}</TableCell>
+                  <TableCell>{EXPENSE_LABELS[k]}<Formula text={text(k)} /></TableCell>
                   {u.scopes.map((s) => <TableCell key={s.key} align="right" sx={{ fontVariantNumeric: 'tabular-nums', color: s.exp[k] < 0 ? 'error.main' : undefined }}>{fmtAmd(s.exp[k])}</TableCell>)}
                 </TableRow>
               ))}
@@ -332,12 +338,34 @@ function ExpenseTab({ u }) {
                 <TableRow><TableCell sx={{ color: 'info.main' }}>այդ թվում Ե-ում՝ մասնագետի ավելացրած օտարումներ</TableCell>{u.scopes.map((s) => <TableCell key={s.key} align="right" sx={{ color: 'info.main' }}>{fmtAmd(s.exp.manualAlienations)}</TableCell>)}</TableRow>
                 <TableRow><TableCell sx={{ color: 'info.main' }}>այդ թվում Գ-ում՝ մասնագետի ավելացրած ձեռքբերումներ</TableCell>{u.scopes.map((s) => <TableCell key={s.key} align="right" sx={{ color: 'info.main' }}>{fmtAmd(s.exp.manualAcquisitions)}</TableCell>)}</TableRow>
               </>}
-              <TableRow><TableCell sx={{ color: 'text.secondary' }}>Տեղեկատվական. օտարված գույքի գումար (եկամուտների մեջ պետք է լինի հայտարարագրված)</TableCell>{u.scopes.map((s) => <TableCell key={s.key} align="right" sx={{ color: 'text.secondary' }}>{fmtAmd(s.exp.alienations)}</TableCell>)}</TableRow>
+              <TableRow><TableCell sx={{ color: 'text.secondary' }}>Տեղեկատվական. օտարված գույքի գումար (եկամուտների մեջ պետք է լինի հայտարարագրված)<Formula text={text('alienations')} /></TableCell>{u.scopes.map((s) => <TableCell key={s.key} align="right" sx={{ color: 'text.secondary' }}>{fmtAmd(s.exp.alienations)}</TableCell>)}</TableRow>
             </TableBody>
           </Table>
         </Box>
       </Section>
     </>
+  );
+}
+
+/** Տարեվերջի մնացորդների համեմատում հաջորդ տարվա սկզբի հետ (DEC-09). տեղեկատվական, ռիսկի վրա չի ազդում */
+function CrossYear({ rows }) {
+  const { pairs, mismatches } = crossYear(rows);
+  if (!pairs) return null;
+  const year = (r) => (rows.filter((x) => x.year === r.year).length > 1 ? `${r.year} (${r.code})` : r.year);
+  return (
+    <Box sx={{ mt: 2 }}>
+      <Typography variant="subtitle2" component="h3">Հարակից տարիների համեմատում{mismatches.length ? ` · ${mismatches.length} անհամապատասխանություն` : ''}</Typography>
+      {!mismatches.length ? <Typography variant="body2" color="text.secondary">Անհամապատասխանություններ չկան։</Typography> : (
+        <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
+          {mismatches.map((m) => (
+            <Typography component="li" variant="body2" key={`${m.label}-${m.from.id}-${m.to.id}`}>
+              {m.label}․ {year(m.from)} տարեվերջ {fmtAmd(m.end)}, {year(m.to)} տարեսկիզբ {fmtAmd(m.start)}{' '}
+              <Box component="span" sx={{ color: 'error.main' }}>(տարբերություն {fmtAmd(Math.round(m.start) - Math.round(m.end))})</Box>
+            </Typography>
+          ))}
+        </Box>
+      )}
+    </Box>
   );
 }
 
@@ -348,7 +376,7 @@ function MultiYearTab({ u }) {
   const calc = (family) => roots.map((d) => {
     const fc = family ? familyComposition(d) : null;
     const e = computeExpense(fc ? fc.decls : [d], fc ? fc.filter : (r) => r.familymembertype === null, state.corrections, effectiveFormulas(state));
-    return { id: d.instanceid, year: d.year, e };
+    return { id: d.instanceid, code: d.code, year: d.year, e };
   });
   const hasFamily = profileChildren('de_profilefamilymembers', u.decl.declarant).length > 0;
   const Tbl = ({ rows }) => (
@@ -370,8 +398,8 @@ function MultiYearTab({ u }) {
   const avg = (rows) => fmtAmd(rows.reduce((s, r) => s + r.e.annual, 0) / (rows.length || 1));
   return (
     <>
-      <Section title={`${profileName(pid)} — առանձին`} actions={<Chip size="small" label={`Միջին տարեկան ծախս՝ ${avg(ind)}`} />}><Tbl rows={ind} /></Section>
-      {fam && <Section title="Ընտանիքի ընդհանուր կազմ" actions={<Chip size="small" label={`Միջին տարեկան ծախս՝ ${avg(fam)}`} />}><Tbl rows={fam} /></Section>}
+      <Section title={`${profileName(pid)} — առանձին`} actions={<Chip size="small" label={`Միջին տարեկան ծախս՝ ${avg(ind)}`} />}><Tbl rows={ind} /><CrossYear rows={ind} /></Section>
+      {fam && <Section title="Ընտանիքի ընդհանուր կազմ" actions={<Chip size="small" label={`Միջին տարեկան ծախս՝ ${avg(fam)}`} />}><Tbl rows={fam} /><CrossYear rows={fam} /></Section>}
     </>
   );
 }
@@ -402,6 +430,11 @@ function DataTab({ u }) {
   const fam = profileChildren('de_profilefamilymembers', u.decl.declarant);
   const owner = (r) => `${profileName(r.profile)}${r.familymembertype ? ` (${lk('c_familymembertype', r.familymembertype)})` : ''}`;
   const versions = versionsOf('de_declaration', u.decl.instanceid);
+  const corrections = correctionList(u.corrections, decls);
+  const byKey = new Map(corrections.map((c) => [`${c.rowId}|${c.field}`, c]));
+  const history = historyOf(state, u.id);
+  // փոփոխություն վերջին գնահատումից հետո (նաև՝ միայն մեկնաբանության կամ չկիրառվող ճշգրտման հեռացման դեպքում)
+  const correctionsChanged = u.correctionsChanged || history.some((h) => u.evaluation && h.at > u.evaluation.at);
 
   const cell = (r, c) => {
     const corr = state.corrections[r.entityid];
@@ -419,8 +452,9 @@ function DataTab({ u }) {
             {isCorr && <Typography variant="caption" sx={{ textDecoration: 'line-through', color: 'text.secondary', display: 'block' }}>{fmtNum(orig)} {cur}</Typography>}
             <Typography variant="body2" sx={{ color: isCorr ? 'info.main' : undefined, fontWeight: isCorr ? 600 : undefined }}>{fmtNum(val)} {cur}</Typography>
             {cur !== 'AMD' && <Typography variant="caption" color="text.secondary">× {rate} ({fmtDate(r[`${c.f}_timestamp`]?.slice(0, 10))}) = {fmtAmd(val * rate)}</Typography>}
+            {isCorr && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', whiteSpace: 'nowrap' }}>{byKey.get(`${r.entityid}|${key}`)?.by || '—'} · {fmtDateTime(byKey.get(`${r.entityid}|${key}`)?.at)}</Typography>}
           </Box>
-          {allowed && c.editable && r.status !== 2 && <Tooltip title="Ճշգրտել"><IconButton size="small" onClick={() => setEdit({ r, c, key, value: val, table: r._table, declInstance: r._decl.instanceid })}><EditOutlinedIcon fontSize="inherit" /></IconButton></Tooltip>}
+          {allowed && c.editable && r.status !== 2 && <Tooltip title="Ճշգրտել"><IconButton size="small" aria-label="Ճշգրտել" onClick={() => setEdit({ declaration: r._decl.instanceid, code: r._decl.code, table: r._table, rowId: r.entityid, field: key, original: orig, value: val, currency: cur, correction: byKey.get(`${r.entityid}|${key}`) })}><EditOutlinedIcon fontSize="inherit" /></IconButton></Tooltip>}
         </Stack>
       );
     }
@@ -435,34 +469,33 @@ function DataTab({ u }) {
     return raw ?? '—';
   };
 
-  const save = (value) => {
-    const { r, key } = edit;
-    update((s) => {
-      const cur = { ...(s.corrections[r.entityid] || { _declaration: edit.declInstance, _table: edit.table }) };
-      if (Number(value) === Number(r[key])) delete cur[key]; else cur[key] = Number(value);
-      const has = Object.keys(cur).some((k) => !k.startsWith('_'));
-      const next = { ...s.corrections };
-      if (has) next[r.entityid] = { ...cur, _by: actorName(s), _at: new Date().toISOString() }; else delete next[r.entityid];
-      return { corrections: next };
-    });
+  const save = (c, value, comment) => {
+    update((s) => setCorrection(s, { unitId: u.id, declaration: c.declaration, code: c.code, table: c.table, rowId: c.rowId, field: c.field, original: c.original, value, comment, by: actorName(s), at: new Date().toISOString() }));
     setEdit(null);
+  };
+  /** Պատմության տողը՝ բաժնի և սյունակի անվանումներով, անձով և արժույթով (եթե տողը կա ընթացիկ տարբերակում) */
+  const historyRow = (h) => {
+    const sec = SECTIONS.find((s) => s.table === h.table);
+    const decl = decls.find((d) => d.code === h.code);
+    const prefix = h.field.replace(/_amount$/, '');
+    const r = decl && detailRows(decl, h.table, { includeRejected: true }).find((x) => x.entityid === h.rowId);
+    return { ...h, section: sec?.title || h.table, column: sec?.cols.find((c) => c.f === prefix)?.label || prefix, owner: r && owner(r), currency: r && CURRENCY_CODE[r[`${prefix}_currencyid`]] };
   };
 
   return (
     <>
       <InfoNote>
-        տվյալները կարդացվում են EPD-ից (միայն կարդալու)՝ ընթացիկ տարբերակով (de_declarationpublisheditem), բաժիններով և մանրամասն տողերով։ Սյուների անունները՝ ինչպես EPD-ում։
-        տեխնիկական վրիպման դեպքում մասնագետը կարող է ճշգրտել գումարը. ճշգրտված արժեքը պահվում է մոդուլում, EPD-ի սկզբնական արժեքը պահպանվում է։ Ճշգրտումներից հետո սեղմեք «Վերագնահատել»՝ հայտարարագրի արդյունքը թարմացնելու համար։ Մերժված տողերը (status = 2) վերլուծության մեջ չեն ներառվում։
+        Տվյալները կարդացվում են EPD-ից՝ հայտարարագրի ընթացիկ տարբերակով, բաժիններով և մանրամասն տողերով։ Տեխնիկական վրիպման դեպքում մասնագետը կարող է ճշգրտել գումարը. ճշգրտված արժեքը պահվում է մոդուլում, EPD-ի սկզբնական արժեքը պահպանվում է։ Ճշգրտումներից հետո սեղմեք «Վերագնահատել»՝ հայտարարագրի արդյունքը թարմացնելու համար։ Մերժված տողերը վերլուծության մեջ չեն ներառվում։
       </InfoNote>
       {canReevaluate && (
         <Alert
-          severity={u.correctionsChanged ? 'warning' : 'info'}
+          severity={correctionsChanged ? 'warning' : 'success'}
           sx={{ mb: 2 }}
           action={<Button color="inherit" size="small" startIcon={<RefreshIcon />} onClick={() => reevaluate([u.id])}>Վերագնահատել</Button>}
         >
-          {u.correctionsChanged
-            ? 'Ճշգրտումները փոխվել են վերջին գնահատումից հետո։ Սեղմեք «Վերագնահատել»՝ այս հայտարարագիրը ճշգրտված արժեքներով վերագնահատելու համար։'
-            : `Վերջին գնահատումը ներառում է ընթացիկ ճշգրտումները${u.evaluation ? ` (գնահատվել է ${fmtDateTime(u.evaluation.at)})` : ''}։`}
+          {correctionsChanged
+            ? 'Ճշգրտումները փոխվել են վերջին գնահատումից հետո։ Սեղմեք «Վերագնահատել»՝ հայտարարագիրը ճշգրտումներով վերագնահատելու համար։'
+            : `Հայտարարագրի արդյունքը ներառում է բոլոր ճշգրտումները${u.evaluation ? ` (գնահատվել է ${fmtDateTime(u.evaluation.at)})` : ''}։`}
         </Alert>
       )}
       <Section title="Ընդհանուր տվյալներ">
@@ -483,6 +516,7 @@ function DataTab({ u }) {
       </Section>
       <ManualItemsSection u={u} kind="acquisition" />
       <ManualItemsSection u={u} kind="alienation" />
+      {corrections.some((c) => !c.applied) && <NotAppliedSection corrections={corrections.filter((c) => !c.applied)} allowed={allowed} onRemove={(c) => save(c, null, null)} />}
       {SECTIONS.map((sec) => {
         const rows = decls.flatMap((d) => detailRows(d, sec.table, { includeRejected: true }).map((r) => ({ ...r, _decl: d, _table: sec.table })));
         if (!rows.length) return null;
@@ -498,7 +532,8 @@ function DataTab({ u }) {
           </Section>
         );
       })}
-      <CorrectionDialog edit={edit} onClose={() => setEdit(null)} onSave={save} onRevert={() => save(edit.r[edit.key])} />
+      <HistorySection rows={history.map(historyRow)} linked={u.linked.length > 0} />
+      {edit && <CorrectionDialog key={`${edit.rowId}|${edit.field}`} edit={edit} onClose={() => setEdit(null)} onSave={(value, comment) => save(edit, value, comment)} />}
     </>
   );
 }
@@ -583,32 +618,5 @@ function ManualItemsSection({ u, kind }) {
         </Dialog>
       )}
     </Section>
-  );
-}
-
-function CorrectionDialog({ edit, onClose, onSave, onRevert }) {
-  const [val, setVal] = useState('');
-  const key = edit ? `${edit.r.entityid}|${edit.key}` : '';
-  const [lastKey, setLastKey] = useState('');
-  if (edit && key !== lastKey) { setLastKey(key); setVal(String(edit.value)); }
-  if (!edit) return null;
-  const cur = CURRENCY_CODE[edit.r[`${edit.c.f}_currencyid`]] || '';
-  const isCorrected = Number(edit.value) !== Number(edit.r[edit.key]);
-  return (
-    <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle sx={{ pr: 6 }}>
-        Ճշգրտում
-        <IconButton aria-label="Փակել" onClick={onClose} sx={{ position: 'absolute', right: 8, top: 8 }}><CloseIcon /></IconButton>
-      </DialogTitle>
-      <DialogContent>
-        <Typography variant="body2" sx={{ mb: 2 }}>{edit.r._decl?.code} · {edit.key} · entityid {edit.r.entityid}<br />EPD-ի սկզբնական արժեք՝ <b>{fmtNum(edit.r[edit.key])} {cur}</b></Typography>
-        <TextField autoFocus type="number" label={`Ճշգրտված արժեք (${cur})`} value={val} onChange={(e) => setVal(e.target.value)} fullWidth />
-        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>Պահպանելուց հետո հայտարարագիրը վերագնահատեք «Վերագնահատել» կոճակով։</Typography>
-      </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2, gap: 1, '& > :not(style) ~ :not(style)': { ml: 0 } }}>
-        <Button variant="outlined" startIcon={<UndoIcon />} onClick={onRevert} disabled={!isCorrected} sx={{ flex: 1, whiteSpace: 'nowrap' }}>Վերադարձնել սկզբնականը</Button>
-        <Button variant="outlined" startIcon={<SaveOutlinedIcon />} onClick={() => onSave(val)} disabled={val === '' || Number.isNaN(Number(val))} sx={{ flex: 1, whiteSpace: 'nowrap' }}>Պահպանել</Button>
-      </DialogActions>
-    </Dialog>
   );
 }

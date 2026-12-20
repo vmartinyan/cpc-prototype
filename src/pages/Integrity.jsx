@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Alert, Button, Chip, Grid, Link, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, Chip, Grid, Link, Stack, Typography } from '@mui/material';
 import TravelExploreIcon from '@mui/icons-material/TravelExplore';
 import { useStore, can, actorName } from '../engine/store.js';
 import { adapters } from '../adapters/index.js';
 import { ReevaluateButton, ChangeNotice, EvaluationNote } from '../components/Reevaluation.jsx';
-import { current, isYes, amd } from '../data/epd/repository.js';
-import { lk, INTEGRITY_STUDY_STATE } from '../data/epd/classifiers.js';
+import { searchQueries, searchMaterials, personMentions } from '../engine/candidateSearch.js';
+import { ServiceUnavailableError } from '../adapters/transport.js';
+import { current, isYes, amd, detailRows } from '../data/epd/repository.js';
+import { lk, INTEGRATION_STATUS, INTEGRITY_STUDY_STATE } from '../data/epd/classifiers.js';
 import { PageHeader, Section, RuleResults, RiskChip, RiskCell, ListPagination, SimpleTable, FilterBar, EMPTY_FILTERS, KV, fmtAmd, fmtDate, navigate, InfoNote } from '../components/common.jsx';
 import { ConclusionBox, ManualFlagBox, UndefinedVarsBanner, conclusionLabel } from '../components/casework.jsx';
 import { applyFilters, firedIds } from './filters.js';
@@ -82,26 +84,36 @@ export function IntegrityDetail({ id }) {
           <Section title="Շահեր">
             <KV items={[['Կապ պաշտոնատար անձանց հետ (haverelationshipwithpositionholders)', yn(u.interests?.haverelationshipwithpositionholders)], ['Կուսակցական անդամակցություն', yn(u.interests?.havepartymembership)]]} />
             <SimpleTable dense rows={u.rows('de_integrityinterestspublicofficerelatives')} columns={[{ key: 'r', label: 'Կապ', render: (r) => lk('c_relationwithnominee', r.relationwithnominee) }, { key: 'relativefullname', label: 'Անուն' }, { key: 'employername', label: 'Գործատու' }, { key: 'position', label: 'Պաշտոն' }, { key: 's', label: 'Սկիզբ', render: (r) => fmtDate(r.startdate) }]} empty="Ազգականներ նշված չեն" />
+            {u.rows('de_integrityinterestspartymembership').length > 0 && (
+              <Box sx={{ mt: 2 }}>
+                <Typography variant="subtitle2" sx={{ mb: 1 }}>Կուսակցական անդամակցություն</Typography>
+                <SimpleTable dense rows={u.rows('de_integrityinterestspartymembership')} columns={[
+                  { key: 'partyname', label: 'Կուսակցություն', render: (r) => r.partyname || '—' }, { key: 'memberfullname', label: 'Անդամ', render: (r) => r.memberfullname || '—' },
+                  { key: 'statusinparty', label: 'Կարգավիճակ կուսակցությունում', render: (r) => r.statusinparty || '—' },
+                  { key: 's', label: 'Սկիզբ', render: (r) => fmtDate(r.startdate) }, { key: 'e', label: 'Ավարտ', render: (r) => fmtDate(r.enddate) },
+                ]} />
+              </Box>
+            )}
           </Section>
           <Section title="Պատասխանատվություն">
             <KV items={[
               ['Կարգապահական', yn(L.havedisciplinaryliabilities)], ['Քրեական', yn(L.havecriminalliabilities)], ['Դատվածություն', yn(L.haveconviction)], ['Հանված դատվածություն', yn(L.isconvictionrevoked)],
               ['Քրեական հետապնդման դադարեցում', yn(L.haveunfulfilledterminatedprosecutions)], ['Վարչական', `${yn(L.haveadministrativeliabilities)} (${u.rows('de_integrityliabilityadministrative').length} տող)`], ['Քաղաքացիական գործեր', `${yn(L.havecivilcaseparticipation)} (${u.rows('de_integrityliabilitycivilcaseparticipation').length} տող)`],
             ]} />
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>Կցված ֆայլերը (օր.՝ prosecutiondecisiondocument) տեքստային որոնման չեն ենթարկվում։</Typography>
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>Կցված ֆայլերը տեքստային որոնման չեն ենթարկվում։</Typography>
           </Section>
           <Section title="Կանխիկ դրամական միջոցներ">
-            <SimpleTable dense rows={u.rows('de_integrityfinancialmeanscash')} columns={[
+            <SimpleTable dense rows={detailRows(u.integrity, 'de_integrityfinancialmeanscash', { includeRejected: true })} columns={[
               { key: 'p', label: 'Անձ', render: (r) => `${u.profileName(r.profile)}${r.familymembertype ? ` (${lk('c_familymembertype', r.familymembertype)})` : ''}` },
               { key: 'a', label: 'Գումար', align: 'right', render: (r) => (r.amount_currencyid === 2 ? fmtAmd(r.amount_amount) : `${r.amount_amount} × ${r.amount_ratetodefault} = ${fmtAmd(amd(r, 'amount'))}`) },
-              { key: 'status', label: 'Կարգավիճակ (status)', render: (r) => lk('c_integrationstatus', r.status) || '—' },
+              { key: 'status', label: 'Կարգավիճակ', render: (r) => (r.status === INTEGRATION_STATUS.rejected ? <Chip size="small" color="error" label={lk('c_integrationstatus', r.status)} /> : lk('c_integrationstatus', r.status) || '—') },
             ]} />
           </Section>
           <WebSearchSection u={u} />
         </Grid>
         <Grid size={{ xs: 12, lg: 4 }}>
-          <ManualFlagBox direction="integrity" unitId={u.id} refDate={u.integrity.submittedon} />
-          <ConclusionBox direction="integrity" unitId={u.id} />
+          <ManualFlagBox direction="integrity" unitId={u.id} subject="հարցաթերթիկը" />
+          <ConclusionBox direction="integrity" unitId={u.id} unit={u} />
         </Grid>
       </Grid>
     </>
@@ -109,32 +121,39 @@ export function IntegrityDetail({ id }) {
 }
 
 /**
- * Համացանցում թեկնածուի մասին նյութեր (INT-07, չափորոշիչ 12). որոնումը կատարվում է միայն մասնագետի պահանջով արտաքին AI
- * ծառայությամբ (Q-35, ա). փոխանցվում են անունը, ազգանունը, հայրանունը, պաշտոնը և աշխատավայրը. արդյունքները պահվում են
- * (ով, երբ, ինչ տվյալներով, COM-16) և ռիսկի վրա չեն ազդում
+ * Համացանցում թեկնածուի մասին նյութեր (INT-07, չափորոշիչ 12). որոնումը կատարվում է միայն մասնագետի պահանջով արտաքին
+ * ծառայությամբ. փոխանցվում են անունը, ազգանունը, պաշտոնը և աշխատավայրը, պահվում են միայն թեկնածուին նշող նյութերը (ով, երբ,
+ * ինչ հարցումներով, COM-16). ռիսկի վրա չեն ազդում
  */
 function WebSearchSection({ u }) {
   const { state, update } = useStore();
+  const [failure, setFailure] = useState(null);
   const history = state.webSearches?.[u.id] || [];
   const last = history[history.length - 1];
+  const earlier = history.slice(0, -1).reverse();
   const allowed = can(state.roles, 'correct');
-  const work = u.rows('de_integrityworkpositions').find((w) => !w.endyear) || u.rows('de_integrityworkpositions')[0];
   const run = () => {
-    const at = new Date().toISOString();
-    const by = actorName(state);
-    const input = { firstName: u.profile.firstname, lastName: u.profile.lastname, patronymic: u.profile.middlename, position: work?.position || u.profile.positionatwork, workplace: work?.institutionname };
-    let entry;
+    const queries = searchQueries({ profile: u.profile, positions: u.rows('de_integrityworkpositions') }, history.some((h) => !h.error));
+    setFailure(queries ? null : 'Թեկնածուի անունը կամ ազգանունը նշված չէ');
+    if (!queries) return;
+    const entry = { at: new Date().toISOString(), by: actorName(state), queries: queries.map((q) => q.text), results: [] };
     try {
-      const r = adapters.aiWebSearch(input, { direction: 'integrity', unit: u.code });
-      entry = { at, by, request: r.request, results: r.value };
+      const pages = queries.flatMap((q) => adapters.aiWebSearch(q, { direction: 'integrity', unit: u.code }).value);
+      entry.results = searchMaterials(pages, personMentions(u.profile.firstname, u.profile.lastname));
     } catch (e) {
-      entry = { at, by, request: { ai_web_search_request: input }, results: [], error: e.message };
+      entry.error = e instanceof ServiceUnavailableError ? 'Որոնման ծառայությունն անհասանելի է. փորձեք ավելի ուշ' : e.message;
     }
     update((st) => ({ webSearches: { ...(st.webSearches || {}), [u.id]: [...((st.webSearches || {})[u.id] || []), entry] } }));
   };
   return (
-    <Section title="Համացանցում գտնված նյութեր" actions={allowed && <Button size="small" variant="outlined" startIcon={<TravelExploreIcon />} onClick={run}>{history.length ? 'Որոնել կրկին' : 'Որոնել համացանցում'}</Button>}>
-      <InfoNote>Ռիսկի կանոն չէ (չափորոշիչ 12)։ Որոնումը կատարվում է միայն մասնագետի պահանջով արտաքին AI ծառայությամբ. փոխանցվում են անունը, ազգանունը, հայրանունը, պաշտոնը և աշխատավայրը։ Նախատիպում ծառայությունը mock է, հղումները՝ հորինված։</InfoNote>
+    <Section
+      title={<Stack direction="row" spacing={1} component="span" sx={{ alignItems: 'center' }}><span>Համացանցում գտնված նյութեր</span><Chip component="span" size="small" variant="outlined" label="Միայն տեղեկատվական" /></Stack>}
+      actions={allowed && <Button size="small" variant="outlined" startIcon={<TravelExploreIcon />} onClick={run}>{last ? 'Որոնել կրկին' : 'Որոնել համացանցում'}</Button>}
+    >
+      <InfoNote>
+        Ռիսկի կանոն չէ։ Որոնումը կատարվում է միայն մասնագետի պահանջով՝ արտաքին ծառայությամբ, որին փոխանցվում են թեկնածուի անունը, ազգանունը, պաշտոնը և աշխատավայրը։ Նյութերը կարող են վերաբերել համանուն անձի։ Նախատիպում ծառայությունը մոդելավորված է, հղումները՝ հորինված։
+      </InfoNote>
+      {failure && <Alert severity="error" sx={{ mb: 1 }}>{failure}</Alert>}
       {!last && <Typography color="text.secondary">Որոնում դեռ չի կատարվել։</Typography>}
       {last?.error && <Alert severity="warning" sx={{ mb: 1 }}>{fmtDateTime(last.at)}. {last.error}</Alert>}
       {last && !last.error && (
@@ -142,16 +161,16 @@ function WebSearchSection({ u }) {
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>Վերջին որոնում՝ {fmtDateTime(last.at)} · {last.by} · գտնվել է {last.results.length} նյութ</Typography>
           {last.results.length ? (
             <SimpleTable dense rows={last.results.map((r, i) => ({ ...r, id: i }))} columns={[
-              { key: 't', label: 'Նյութ', render: (r) => <><Link href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</Link><Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{r.snippet}</Typography></> },
+              { key: 't', label: 'Նյութ', render: (r) => <><Link href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</Link><Typography variant="caption" color="text.secondary" sx={{ display: 'block', overflowWrap: 'anywhere' }}>{r.snippet}</Typography></> },
               { key: 's', label: 'Աղբյուր', render: (r) => r.source },
               { key: 'd', label: 'Ամսաթիվ', render: (r) => fmtDate(r.published) },
             ]} />
           ) : <Typography color="text.secondary">Նյութեր չեն գտնվել։</Typography>}
         </>
       )}
-      {history.length > 1 && (
+      {earlier.length > 0 && (
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
-          Նախորդ որոնումներ՝ {history.slice(0, -1).map((h) => `${fmtDateTime(h.at)} (${h.by}, ${h.error ? 'ծառայությունն անհասանելի էր' : `${h.results.length} նյութ`})`).join('; ')}
+          {`Նախորդ որոնումներ՝ ${earlier.map((h) => `${fmtDateTime(h.at)} (${h.by}, ${h.error ? 'չի հաջողվել' : `${h.results.length} նյութ`})`).join('; ')}`}
         </Typography>
       )}
     </Section>

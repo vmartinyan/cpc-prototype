@@ -231,8 +231,8 @@ export function GiftDetail({ id }) {
           </Section>
         </Grid>
         <Grid size={{ xs: 12, lg: 4 }}>
-          <ManualFlagBox direction="gifts" unitId={u.id} refDate={g.receiptdate} />
-          <ConclusionBox direction="gifts" unitId={u.id} />
+          <ManualFlagBox direction="gifts" unitId={u.id} subject="ձևաթուղթը" />
+          <ConclusionBox direction="gifts" unitId={u.id} unit={u} />
         </Grid>
       </Grid>
     </>

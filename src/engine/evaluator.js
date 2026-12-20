@@ -176,7 +176,7 @@ function runRules(rules, unit, { direction, level, state, refDate, ext }) {
             // 1՝ աշխատել է, 0՝ չի աշխատել, կիրառելի չէ, անջատված է կամ այլ մակարդակի է. «չի գնահատվել»-ը փոխանցվում է
             const r = results[name];
             if (!r) { if (!rules.some((x) => x.id === name)) throw new Error(`Անծանոթ կանոն rule.${name}`); return 0; }
-            if (r.status === STATUS.notEvaluated) throw new NotEvaluated(`Կախված կանոնը ${name} չի գնահատվել`);
+            if (r.status === STATUS.notEvaluated) throw new NotEvaluated(`Կախված կանոնը ${name} չի գնահատվել։`);
             if (r.status === STATUS.error) throw new Error(`կախված կանոնը ${name} ունի գնահատման սխալ`);
             return r.status === STATUS.fired ? 1 : 0;
           }
@@ -272,7 +272,7 @@ const defaultLevel = (direction) => ({ declarations: 'scope', gifts: 'gift', par
 export const derivedMap = (state, direction) => new Map((state.derivedVars || []).filter((d) => d.direction === direction).map((d) => [d.key, d]));
 
 /** Փոփոխականի անվանում պայմանի հայերեն տեքստի համար (printHuman). մասնագետի փոխած անվանումը՝ variableDefOf-ով */
-function refName(direction, n, derived, state) {
+export function refName(direction, n, derived, state) {
   if (n.ns === 'rule') return `${normalizeRuleRef('rule', n.name)} կանոնն աշխատել է`;
   const m = METRICS[direction]?.[n.ns]?.find((d) => d.key === n.name);
   if (m) return m.label;
@@ -290,7 +290,8 @@ function labelFor(direction, key, derived, state) {
   return key;
 }
 
-const manualFor = (state, direction, unitId) => (state.manualFlags || []).filter((f) => f.direction === direction && f.unitId === unitId);
+/** Գործող ձեռքով նշումներ. հետ կանչված նշումը մնում է ցանկում, բայց գնահատման մեջ չի մասնակցում */
+const manualFor = (state, direction, unitId) => (state.manualFlags || []).filter((f) => f.direction === direction && f.unitId === unitId && !f.revokedAt);
 /** DEC-R7-ի առավելագույն քաշ՝ նրա բաժինը քաշերի բաշխման մեջ (կանոնների կարգավորում, «Քաշերի բաշխում») */
 export const manualMaxWeight = (state) => Number(state?.ruleConfig?.['DEC-R7']?.weight ?? MANUAL_RULES[0].weight) || 0;
 
