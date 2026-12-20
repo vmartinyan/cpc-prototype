@@ -8,10 +8,10 @@ import { variableValue, allVariableDefs, varDirections, variableDefByKey, hidden
 import { variableImpact, refUsage } from '../engine/variableUsage.js';
 import { SERVICES } from '../adapters/transport.js';
 import { DIRECTIONS } from '../rules/common.js';
-import { PageHeader, Section, InfoNote, fmtDate, fmtNum, navigate } from '../components/common.jsx';
+import { PageHeader, Section, InfoNote, ConfirmDialog, fmtDate, fmtNum, navigate } from '../components/common.jsx';
 import { METRICS } from '../engine/metrics.js';
 import { DEFAULT_FORMULAS, effectiveFormulas } from '../engine/annualExpense.js';
-import { DerivedVarDialog, derivedUsage } from '../components/BuilderParts.jsx';
+import { DerivedVarDialog, DeleteDerivedConfirm, derivedUsage } from '../components/BuilderParts.jsx';
 import AddIcon from '@mui/icons-material/Add';
 
 const SHORT_DIR = { declarations: 'Հայտարարագրեր', parties: 'Կուսակցություններ', gifts: 'Նվերներ', integrity: 'Բարեվարքություն' };
@@ -27,6 +27,7 @@ export default function VariablesPage({ tab: tabParam }) {
   const { state, update } = useStore();
   const [edit, setEdit] = useState(null);
   const [defEdit, setDefEdit] = useState(null); // { initial, directions } | null՝ մասնագետի ստեղծած փոփոխականի բնութագրեր
+  const [removing, setRemoving] = useState(null); // ջնջվող փոփոխականը (հաստատման պատուհան)
   const [msg, setMsg] = useState(null);
   const editable = can(state.roles, 'edit_variables');
   const today = new Date().toISOString().slice(0, 10);
@@ -98,7 +99,7 @@ export default function VariablesPage({ tab: tabParam }) {
                       <TableCell sx={{ whiteSpace: 'nowrap' }}>
                         {editable && <Tooltip title="Թարմացնել արժեքը"><IconButton size="small" onClick={() => setEdit({ def, impact })}><EditOutlinedIcon fontSize="small" /></IconButton></Tooltip>}
                         {editable && <Tooltip title="Խմբագրել բնութագրերը (անվանում, ուղղություններ, միավոր, նկարագրություն)"><IconButton size="small" onClick={() => setDefEdit({ initial: def.custom ? (state.customVariableDefs || []).find((x) => x.key === def.key) : def })}><TuneIcon fontSize="small" /></IconButton></Tooltip>}
-                        {editable && <Tooltip title={impact.length ? 'Օգտագործվում է. չի կարող ջնջվել' : def.custom ? 'Ջնջել' : 'Հեռացնել (կարելի է վերականգնել)'}><span><IconButton size="small" disabled={!!impact.length} onClick={() => removeDef(def)}><DeleteOutlineIcon fontSize="small" /></IconButton></span></Tooltip>}
+                        {editable && <Tooltip title={impact.length ? 'Օգտագործվում է. չի կարող ջնջվել' : def.custom ? 'Ջնջել' : 'Հեռացնել (կարելի է վերականգնել)'}><span><IconButton size="small" disabled={!!impact.length} onClick={() => setRemoving(def)}><DeleteOutlineIcon fontSize="small" /></IconButton></span></Tooltip>}
                       </TableCell>
                     </TableRow>
                   );
@@ -146,6 +147,15 @@ export default function VariablesPage({ tab: tabParam }) {
           </>
         );
       })()}
+      {removing && (
+        <ConfirmDialog
+          title={removing.custom ? 'Ջնջե՞լ փոփոխականը' : 'Հեռացնե՞լ փոփոխականը'}
+          text={removing.custom
+            ? `${removing.label} (var.${removing.key}) փոփոխականը և նրա արժեքները կջնջվեն։`
+            : `«${removing.label}» (var.${removing.key}) փոփոխականը կհեռացվի ցանկից։ Նրա արժեքները պահպանվում են, և այն կարելի է վերականգնել։`}
+          confirm={removing.custom ? 'Ջնջել' : 'Հեռացնել'}
+          onClose={() => setRemoving(null)} onConfirm={() => removeDef(removing)} />
+      )}
       {defEdit && <CustomVarDialog initial={defEdit.initial} defaultDirections={defEdit.directions} state={state} onClose={() => setDefEdit(null)} onSave={saveDef} onRestore={restoreDef} />}
       <EditDialog def={edit?.def} impact={edit?.impact || []} history={edit ? history(edit.def) : []} onClose={() => setEdit(null)} onSave={(h) => { update((s) => ({ variables: { ...s.variables, [edit.def.key]: h } })); setEdit(null); }} />
     </>
@@ -211,6 +221,7 @@ function EditDialog({ def, history, impact = [], onClose, onSave }) {
 function DerivedVarsSection({ direction }) {
   const { state, update } = useStore();
   const [edit, setEdit] = useState(null); // { initial } | null
+  const [removing, setRemoving] = useState(null);
   const [msg, setMsg] = useState(null);
   const editable = can(state.roles, 'edit_rules');
   const formulas = effectiveFormulas(state);
@@ -263,7 +274,7 @@ function DerivedVarsSection({ direction }) {
                     <TableCell><Typography variant="caption">{used.join(', ') || '—'}</Typography></TableCell>
                     <TableCell sx={{ whiteSpace: 'nowrap' }}>
                       {editable && <Tooltip title="Խմբագրել"><IconButton size="small" onClick={() => setEdit({ initial: d })}><EditOutlinedIcon fontSize="small" /></IconButton></Tooltip>}
-                      {editable && <Tooltip title={d.predefined ? 'Ընթացիկ ծախսի հաշվարկի բանաձև. չի ջնջվում (կարելի է վերականգնել սկզբնականը)' : used.length ? 'Օգտագործվում է կանոններում' : 'Ջնջել'}><span><IconButton size="small" disabled={d.predefined || !!used.length} onClick={() => remove(d)}><DeleteOutlineIcon fontSize="small" /></IconButton></span></Tooltip>}
+                      {editable && <Tooltip title={d.predefined ? 'Ընթացիկ ծախսի հաշվարկի բանաձև. չի ջնջվում (կարելի է վերականգնել սկզբնականը)' : used.length ? 'Օգտագործվում է կանոններում' : 'Ջնջել'}><span><IconButton size="small" disabled={d.predefined || !!used.length} onClick={() => setRemoving(d)}><DeleteOutlineIcon fontSize="small" /></IconButton></span></Tooltip>}
                     </TableCell>
                   </TableRow>
                 );
@@ -290,6 +301,7 @@ function DerivedVarsSection({ direction }) {
           </TableBody>
         </Table>
       </Box>
+      {removing && <DeleteDerivedConfirm item={removing} onClose={() => setRemoving(null)} onConfirm={() => remove(removing)} />}
       {edit && <DerivedVarDialog open initial={edit.initial} direction={edit.initial?.direction || direction} level={edit.initial?.level} state={state} usedBy={edit.initial ? derivedUsage(state, edit.initial) : []} onClose={() => setEdit(null)} onSave={save} onRestore={restore} />}
     </Section>
   );

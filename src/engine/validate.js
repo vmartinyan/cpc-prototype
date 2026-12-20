@@ -3,8 +3,9 @@
  *   • շարահյուսական սխալ (օր.՝ թվի սխալ գրառում «1.2.3», չփակված փակագիծ)
  *   • անծանոթ փոփոխական կամ կանոն (unknownRefs)
  *   • ցուցակ՝ ֆունկցիայից դուրս (listMisuse)
- *   • տեքստ թվաբանության մեջ. sum/min/max/avg/abs տեքստային կամ դասակարգչի ցուցակի վրա (textArithmetic)
- *   • կանոնների ցիկլ rule.X-ով (ruleCycle), բարդ փոփոխականների ցիկլ (DerivedVarDialog)
+ *   • ֆունկցիայի սխալ կանչ. արգումենտների քանակ, ցուցակի փոխարեն մեկ արժեք, թվերի փոխարեն տեքստերի ցուցակ (functionErrors)
+ *   • միացված կանոնը հղվում է անջատված կանոնի
+ *   • կանոնների ցիկլ rule.X-ով (cycleFrom), բարդ փոփոխականների ցիկլ (DerivedVarDialog)
  * Սահմանման սխալով կանոնը չի պահպանվում։ Եթե այդպիսի սխալ այնուամենայնիվ հանդիպում է գնահատման ժամանակ, կանոնի
  * արդյունքը «Գնահատման սխալ» է (ոչ թե «Չի գնահատվել»), և սխալը գրանցվում է մատյանում (console)
  */
@@ -70,52 +71,112 @@ export function unknownRefs(deps, groups) {
   return out;
 }
 
-const NUMERIC_FNS = new Set(['sum', 'min', 'max', 'avg', 'abs']);
-/** Տեքստային ցուցակ (տեքստ, դասակարգիչ, անուններ, պաշտոններ. թվային են միայն money/number ցուցակները) թվային ֆունկցիայում (sum, min, max, avg, abs). count/keywords/missing/common-ում՝ թույլատրված */
-export function textArithmetic(ast, groups) {
-  const textLists = new Set(groups.flatMap((g) => g.items.filter((it) => it.list && it.listKind !== 'money' && it.listKind !== 'number').map((it) => it.tok)));
-  const bad = new Set();
+/**
+ * Ֆունկցիաների կանչերի ստուգում. արգումենտների քանակը, ցուցակ՝ որտեղ ցուցակ է պետք, թվերի ցուցակ sum/min/max/avg-ում,
+ * բառերի ցուցակը՝ keywords()-ի առաջին արգումենտը։ Անծանոթ փոփոխականները այստեղ չեն նշվում (unknownRefs)։
+ * Թվային են money և number ցուցակները, մյուսները՝ տեքստերի ցուցակ
+ */
+export function functionErrors(ast, groups) {
+  const kinds = new Map(groups.flatMap((g) => g.items.map((it) => [it.tok, !it.list ? 'number' : it.listKind === 'money' || it.listKind === 'number' ? 'numbers' : 'texts'])));
+  const kindOf = (n) => (n.ns === 'rule' ? 'number' : kinds.get(`${n.ns}.${n.name}`));
+  const isList = (a) => a.k === 'ref' && kindOf(a) !== 'number';
+  const text = (a) => (a.k === 'ref' ? a.raw : '…');
+  const notList = (n, arg) => `${n.fn}()-ին անհրաժեշտ է ցուցակ (աղյուսակային փոփոխական). ${text(arg)}-ը ցուցակ չէ՝ ${n.fn}(${n.args.map(text).join(', ')})`;
+  const check = (n) => {
+    const { fn, args } = n;
+    if (fn === 'abs') return args.length === 1 ? null : 'abs()-ը ընդունում է մեկ թիվ';
+    if (fn === 'missing' || fn === 'common') {
+      if (args.length !== 2) return `${fn}()-ը ընդունում է երկու ցուցակ՝ ${fn}(A, B)`;
+      const bad = args.find((a) => !isList(a));
+      return bad ? notList(n, bad) : null;
+    }
+    if (fn === 'keywords') {
+      const [words, ...cols] = args;
+      if (words?.k !== 'ref' || words.ns !== 'var' || kindOf(words) === 'number') return 'keywords()-ի առաջին արգումենտը բանալի բառերի ցուցակ է (var.…)';
+      return !cols.length || cols.some((a) => !isList(a)) ? 'keywords()-ում բառերի ցուցակից հետո նշեք տեքստային ցուցակները (doc.…), որոնցում փնտրվում են բառերը' : null;
+    }
+    if (args.length !== 1) return `${fn}()-ը ընդունում է մեկ ցուցակ, օր.՝ ${fn}(doc.…)`;
+    if (!isList(args[0])) return notList(n, args[0]);
+    if (fn !== 'count' && kindOf(args[0]) === 'texts') return `${fn}()-ին անհրաժեշտ է թվերի ցուցակ. ${args[0].raw}-ը տեքստերի ցուցակ է՝ ${fn}(${args[0].raw}). տեքստերի ցուցակի համար՝ count(), keywords(), missing(), common()`;
+    return null;
+  };
+  const errors = new Set();
   (function walk(n) {
     if (!n) return;
-    if (n.k === 'call' && NUMERIC_FNS.has(n.fn)) for (const a of n.args) if (a.k === 'ref' && textLists.has(`${a.ns}.${a.name}`)) bad.add(`${n.fn}(${a.raw})`);
+    if (n.k === 'call') { const e = check(n); if (e) errors.add(e); }
     for (const key of ['l', 'r', 'e']) walk(n[key]);
     (n.args || []).forEach(walk);
   })(ast);
-  return bad.size ? `Տեքստը թվաբանության մեջ՝ ${[...bad].join(', ')}. տեքստային ցուցակի համար օգտագործեք count(), keywords(), missing() կամ common()` : null;
+  return [...errors];
 }
 
+/** Կանոնի պայմանի հղումներն այլ կանոնների (սխալ պայմանի դեպքում՝ դատարկ) */
+const ruleDeps = (expression) => { try { return [...dependencies(parse(expression || '0')).rule]; } catch { return []; } };
+
+/** Կանոններ, որոնց պայմանը կարդում է այս կանոնի արդյունքը (rule.<ID>). այդպիսի կանոնը չի ջնջվում */
+export const ruleUsage = (rules, rule) => rules.filter((r) => r.direction === rule.direction && r.id !== rule.id && ruleDeps(r.expression).includes(rule.id)).map((r) => r.id);
+
 /**
- * Կանոնների ցիկլ. ruleId կանոնի պայմանը (deps.rule) անուղղակիորեն հղվում է հենց իրեն։
- * rules՝ [{ id, expression }]. վերադարձնում է ցիկլի ճանապարհը (օր.՝ ['GIF-C01', 'GIF-C02', 'GIF-C01']) կամ null
+ * Ցիկլային կախվածություն rule.X-ով, որին հասնում է կանոնը. ճանապարհը՝ կանոնից մինչև առաջին կրկնվողը (օր.՝
+ * ['GIF-C01', 'GIF-C02', 'GIF-C01']), ցիկլ չկա՝ null։ rules՝ [{ id, expression }]
  */
-export function ruleCycle(ruleId, ruleDeps, rules) {
+export function cycleFrom(id, rules) {
   const byId = new Map(rules.map((r) => [r.id, r]));
-  const depsOf = (id) => { try { return [...dependencies(parse(byId.get(id)?.expression || '0')).rule]; } catch { return []; } };
-  const seen = new Set();
-  const dfs = (id, path) => {
-    if (id === ruleId) return [...path, id];
-    if (seen.has(id)) return null;
-    seen.add(id);
-    for (const d of depsOf(id)) { const p = dfs(d, [...path, id]); if (p) return p; }
+  const path = [];
+  const done = new Set();
+  const visit = (x) => {
+    if (path.includes(x)) return [...path, x];
+    if (done.has(x) || !byId.has(x)) return null;
+    path.push(x);
+    for (const d of ruleDeps(byId.get(x).expression)) { const c = visit(d); if (c) return c; }
+    path.pop();
+    done.add(x);
     return null;
   };
-  for (const d of ruleDeps) { const p = dfs(d, [ruleId]); if (p) return p; }
-  return null;
+  return visit(id);
+}
+
+/** Կանոնի պայմանի սխալները՝ առանց ցիկլի ստուգման. rule՝ { id, expression, enabled }, rules՝ ուղղության կանոնները */
+function conditionErrors(rule, groups, rules) {
+  let ast;
+  try { ast = parse(rule.expression); } catch (e) { return [e.message]; }
+  const deps = dependencies(ast);
+  const unknown = unknownRefs(deps, groups);
+  const disabled = rule.enabled === false ? [] : [...deps.rule].filter((d) => !unknown.includes(`rule.${d}`) && rules.some((r) => r.id === d && r.enabled === false));
+  return [
+    unknown.length ? `Անծանոթ՝ ${unknown.join(', ')}` : null,
+    disabled.length ? `Միացված կանոնը օգտագործում է անջատված կանոն՝ ${disabled.map((d) => `rule.${d}`).join(', ')}` : null,
+    listMisuse(ast, groups),
+    ...functionErrors(ast, groups),
+  ].filter(Boolean);
 }
 
 /**
- * Կանոնի պայմանի բոլոր սահմանման սխալները պահպանելիս. null՝ սխալ չկա։
- * groups՝ builderGroups-ի արդյունք (կանոնների խմբով), rules՝ նույն ուղղության կանոնները [{ id, expression }]
+ * Կանոնի պայմանի սահմանման սխալը պահպանելիս (առաջինը). null՝ սխալ չկա։
+ * groups՝ builderGroups-ի արդյունք (կանոնների խմբով), rules՝ նույն ուղղության կանոնները [{ id, expression, enabled }]
  */
-export function ruleDefinitionError(expression, { groups, ruleId, rules = [] }) {
-  let ast;
-  try { ast = parse(expression); } catch (e) { return e.message; }
-  const deps = dependencies(ast);
-  const unknown = unknownRefs(deps, groups);
-  if (unknown.length) return `Անծանոթ՝ ${unknown.join(', ')}`;
-  const misuse = listMisuse(ast, groups) || textArithmetic(ast, groups);
-  if (misuse) return misuse;
-  const cycle = ruleCycle(ruleId, deps.rule, rules);
-  if (cycle) return `Կանոնների ցիկլ՝ ${cycle.join(' → ')}`;
-  return null;
+export function ruleDefinitionError(expression, { groups, ruleId, rules = [], enabled = true }) {
+  const draft = { id: ruleId, expression, enabled };
+  const [error] = conditionErrors(draft, groups, rules);
+  if (error) return error;
+  const cycle = cycleFrom(ruleId, [...rules.filter((r) => r.id !== ruleId), draft]);
+  if (!cycle) return null;
+  return `${cycle[0] === cycle.at(-1) ? 'Կանոնն այլ կանոնների միջոցով կարդում է ինքն իրեն' : 'Կանոնը կարդում է ցիկլային կախվածությամբ կանոններ'}՝ ${cycle.join(' → ')}`;
+}
+
+/** Ուղղության բոլոր կանոնների սահմանման սխալները՝ կանոնի ID-ով */
+export function directionErrors(state, direction) {
+  const rules = (state.customRules || []).filter((r) => r.direction === direction);
+  const errors = rules.flatMap((r) => {
+    const level = direction === 'parties' ? r.level || 'person' : null;
+    return conditionErrors(r, builderGroups({ direction, level, state, rules, excludeRuleId: r.id }), rules).map((e) => `${r.id}. ${e}`);
+  });
+  const cyclic = rules.filter((r) => cycleFrom(r.id, rules)).map((r) => r.id);
+  return cyclic.length ? [...errors, `Կանոնների ցիկլային կախվածություն՝ ${cyclic.join(', ')}`] : errors;
+}
+
+/** Սխալները, որոնք ավելացնում է փոփոխությունը (նախկին սխալները չեն արգելում այլ փոփոխություններ) */
+export function newErrors(before, after, direction) {
+  const old = new Set(directionErrors(before, direction));
+  return directionErrors(after, direction).filter((e) => !old.has(e));
 }

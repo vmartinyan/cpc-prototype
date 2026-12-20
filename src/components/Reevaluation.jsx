@@ -54,14 +54,16 @@ export function ChangeNotice() {
   );
 }
 
+/** Գնահատման տողը. ամսաթիվ, ով և կանոնների տարբերակը (նախորդ տարբերակում պահված գնահատումը տարբերակի համար չունի) */
+export const evaluationText = (e) => `Գնահատվել է ${fmtDateTime(e.at)}${e.by ? ` · ${e.by}` : ''}${e.rulesVersion ? ` · կանոնների տարբերակ ${e.rulesVersion}` : ''}`;
+
 /** Փաստաթղթի էջում. գնահատման ամսաթիվը և վերագնահատման կոճակը */
 export function EvaluationNote({ evaluation, direction, keys }) {
   const { state, reevaluate } = useStore();
   if (!evaluation) return null;
-  const when = `Գնահատվել է ${fmtDateTime(evaluation.at)}${evaluation.by ? ` · ${evaluation.by}` : ''}`;
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1 }}>
-      <Typography variant="caption" color="text.secondary">{when}</Typography>
+      <Typography variant="caption" color="text.secondary">{evaluationText(evaluation)}</Typography>
       {canReevaluate(state.roles) && <Button size="small" startIcon={<RefreshIcon />} onClick={() => reevaluate(keys, direction)}>Վերագնահատել</Button>}
     </Stack>
   );

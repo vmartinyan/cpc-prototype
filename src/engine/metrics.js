@@ -275,8 +275,8 @@ const SIMPLE_FIELDS = {
   declarations: { year: 'de_declaration.year', is_published: 'de_declaration.wfstateid (7՝ հրապարակված)' },
   gifts: { amount_amd: 'de_gift.amount_amd (ձևաթղթում ներկայացված արժեքը ՀՀ դրամով)', giver_is_legal: 'de_gift.givertype (2՝ իրավաբանական անձ)', year: 'de_gift.receiptyear',
     ai_value_min: 'de_giftpriceevaluation.estimatedvaluemin_amd', ai_value: 'de_giftpriceevaluation.estimatedvalue_amd', ai_value_max: 'de_giftpriceevaluation.estimatedvaluemax_amd' },
-  parties: { has_identifier: 'identitydocumentnumber', cash_begin: 'amountatbeginningofyear', incomes_total: 'monetaryincomestotal', expenditures_total: 'monetaryexpenditurestotal', amount_correction: 'amountcorrection', nonmonetary_total: 'nonmonetaryincomestotal' },
-  integrity: { has_disciplinary: 'havedisciplinaryliabilities', has_conviction_revoked: 'isconvictionrevoked', has_terminated_prosecution: 'haveunfulfilledterminatedprosecutions', has_criminal: 'havecriminalliabilities', has_conviction: 'haveconviction', has_administrative: 'haveadministrativeliabilities', has_civil: 'havecivilcaseparticipation' },
+  parties: { has_identifier: 'identitydocumentnumber', cash_begin: 'de_reportcashflow.amountatbeginningofyear', incomes_total: 'de_reportincomes.monetaryincomestotal', expenditures_total: 'de_reportcashflow.monetaryexpenditurestotal', amount_correction: 'de_reportcashflow.amountcorrection', nonmonetary_total: 'de_reportincomes.nonmonetaryincomestotal' },
+  integrity: { has_disciplinary: 'de_integrityliability.havedisciplinaryliabilities', has_conviction_revoked: 'de_integrityliability.isconvictionrevoked', has_terminated_prosecution: 'de_integrityliability.haveunfulfilledterminatedprosecutions', has_criminal: 'de_integrityliability.havecriminalliabilities', has_conviction: 'de_integrityliability.haveconviction', has_administrative: 'de_integrityliability.haveadministrativeliabilities', has_civil: 'de_integrityliability.havecivilcaseparticipation' },
 };
 // EPD դաշտերի պարզ փոփոխականները (նշանը չպետք է համընկնի այլ փաստաթղթի փոփոխականի հետ)
 for (const [dir, M] of Object.entries(METRICS)) {
